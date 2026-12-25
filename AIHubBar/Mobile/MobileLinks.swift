@@ -581,18 +581,70 @@ final class MobileLinks {
         return states[pairing]?.collections["sessions"]?[session]?.object?["log_rev"]?.safeInteger
     }
 
-    /// A session there as that computer's last state gave it: whether its hub runs it itself (`writable`), whether it
-    /// is answering now, and whether one open elsewhere there takes a message (`inbox`).
-    func sessionRow(_ session: String, on pairing: String) -> (writable: Bool, running: Bool, inbox: Bool)? {
+    /// What a computer's last state says of one of its sessions.
+    struct SessionRow: Equatable, Sendable {
+        /// Its hub runs it itself.
+        var writable = false
+        /// It is answering now.
+        var running = false
+        /// Open elsewhere there, and it takes a message.
+        var inbox = false
+        /// Closed there: `session.resume` goes on with it.
+        var resumable = false
+    }
+
+    /// A session there as that computer's last state gave it.
+    func sessionRow(_ session: String, on pairing: String) -> SessionRow? {
         // `states` is not observed; `lastStates` is, and changes with every state that comes. Without this read a view
         // that shows the row («Стоп» while it answers) stayed as it was drawn until something else redrew it.
         _ = lastStates[pairing]?.rev
         return Self.sessionRow(states[pairing]?.collections["sessions"]?[session])
     }
 
-    nonisolated static func sessionRow(_ row: Mobile.JSON?) -> (writable: Bool, running: Bool, inbox: Bool)? {
+    nonisolated static func sessionRow(_ row: Mobile.JSON?) -> SessionRow? {
         guard let row = row?.object else { return nil }
-        return (row["writable"]?.bool == true, row["state"]?.string == "running", row["inbox"]?.bool == true)
+        return SessionRow(writable: row["writable"]?.bool == true, running: row["state"]?.string == "running",
+                          inbox: row["inbox"]?.bool == true, resumable: row["resumable"]?.bool == true)
+    }
+
+    /// The closed sessions there that can go on, for the main list: those that left the panel's list too.
+    func closed(on pairing: String) -> [RemoteSnapshot.Entry] {
+        _ = lastStates[pairing]?.rev
+        guard let record = records[pairing], let state = states[pairing] else { return [] }
+        return Mobile.linkedItems(state, hub: record.hub).entries.filter {
+            Self.sessionRow(state.collections["sessions"]?[$0.session.id])?.resumable == true
+        }
+    }
+
+    /// The hub's answer to `session.resume`: as to `session.start`, with its own words for a session that is open and for
+    /// a hub too old to know the message.
+    nonisolated static func resumeAnswer(_ reply: Mobile.Message?) -> Mobile.TaskAnswer {
+        switch reply?.b["error"]?.object?["code"]?.string {
+        case "busy": .failed(String(localized: "Сессия там сейчас открыта: пишите в неё как в открытую."))
+        case "unknown": .failed(String(localized: "На том компьютере AI Hub Bar старше: обновите его, чтобы продолжать сессии."))
+        default: Mobile.TaskAnswer(reply, session: true)
+        }
+    }
+
+    /// `session.resume` there: a closed session goes on as one its AI Hub Bar runs, with the message. Its limit question
+    /// comes back as `.question`, answered by sending again with `whenLimit` `force`.
+    func resumeSession(on pairing: String, session: Session, text: String, whenLimit: String? = nil) async -> Mobile.TaskAnswer {
+        guard let client, let record = records[pairing] else { return .failed(String(localized: "Тот компьютер не ответил.")) }
+        var body: [(String, Mobile.JSONOut)] = [("session", .string(session.id)), ("text", .string(String(text.prefix(16_000))))]
+        if let whenLimit { body.append(("when_limit", .string(whenLimit))) }
+        let answer = Self.resumeAnswer(await client.request(.sessionResume, body: .object(body), to: pairing, timeout: .seconds(30)))
+        let project = session.displayProject
+        switch answer {
+        case .started:
+            AppLog.action("Links: session \(session.id) goes on on \(record.hub.name)", says: String(localized: "Сессия в \(project) продолжается на \(record.hub.name)"))
+            ActionJournal.record(.sessionStarted, keys: [ActionJournal.sessionKey(session.id)], project: project,
+                                 computer: record.hub.name, title: Session.taskTitle(text))
+        case let .question(kind, _):
+            AppLog.info("Links: \(record.hub.name) asks first (\(kind)) to go on with a session in \(project)")
+        case let .failed(why):
+            AppLog.error("Links: session in \(project) on \(record.hub.name) did not go on: \(why)")
+        }
+        return answer
     }
 
     /// The hub's answer to `session.send` / `session.interrupt`: nil when it took it, else why not, in words.

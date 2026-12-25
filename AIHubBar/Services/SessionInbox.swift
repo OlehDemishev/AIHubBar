@@ -44,7 +44,7 @@ enum SessionInbox {
         guard !cleaned.isEmpty else { return nil }
         let content = prefix + cleaned
         let object: [String: Any] = ["type": "user", "message": ["role": "user", "content": content]]
-        guard let data = try? JSONSerialization.data(withJSONObject: object) else { return nil }
+        guard let data = try? JSONSerialization.data(withJSONObject: object, options: .sortedKeys) else { return nil }
         // JSON allows these two as they are; some line readers would break the line at them, so they go escaped.
         let line = String(decoding: data, as: UTF8.self)
             .replacingOccurrences(of: "\u{2028}", with: "\\u2028").replacingOccurrences(of: "\u{2029}", with: "\\u2029")

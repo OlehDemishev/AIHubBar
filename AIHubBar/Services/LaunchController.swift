@@ -360,6 +360,18 @@ final class LaunchController {
         queueAfterReset(pending.command, target: pending.target, resetsAt: pending.resetsAt, codexPath: pending.codexPath)
     }
 
+    /// The launcher's limit guard in words for a question a device or «Новая сессия» asks, with its reset: the session window (Claude) or Codex's nearly used up.
+    func limitHold(codex: Bool) -> (text: String, resetsAt: Date?)? {
+        if codex {
+            guard let window = codexLimits().first(where: { ($0.percent ?? 0) > Self.backgroundLimitGuard }) else { return nil }
+            let reset = window.resetsAt.map { String(localized: ", сброс в \($0.formatted(date: .omitted, time: .shortened))") } ?? ""
+            return (String(localized: "\(AgentKind.codex.title): \(window.title) использовано на \(UsageText.percent(window.percent ?? 0))\(reset). Фоновая задача может упереться в лимит."), window.resetsAt)
+        }
+        guard let session = usage.snapshot?.session, session.utilization > Self.backgroundLimitGuard else { return nil }
+        let reset = session.resetsAt.map { String(localized: ", сброс в \($0.formatted(date: .omitted, time: .shortened))") } ?? ""
+        return (String(localized: "Сессия использована на \(UsageText.percent(session.utilization))\(reset). Фоновая задача может упереться в лимит."), session.resetsAt)
+    }
+
     /// «После сброса лимита» from the commands: whatever the usage now, the run waits for the session reset.
     func queueAfterReset(_ command: ClaudeCommand, in project: Project) {
         messages[project.id] = nil

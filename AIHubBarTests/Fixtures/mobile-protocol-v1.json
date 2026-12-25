@@ -2292,6 +2292,77 @@
             }
           ]
         }
+      },
+      {
+        "v": 1,
+        "t": "patch",
+        "id": "82828282828282828282828282828282",
+        "re": null,
+        "at": 1764420000,
+        "b": {
+          "rev": 49,
+          "base": 48,
+          "ops": [
+            {
+              "op": "put",
+              "c": "sessions",
+              "v": {
+                "id": "6f1d0c4e-9d1b-4f43-8a52-1e4b2c3d4e5f",
+                "computer": "C0FFEE00-0000-4000-8000-000000000001",
+                "agent": "claude",
+                "project": "ClaudePult",
+                "worktree": null,
+                "state": "ended",
+                "task": "Почини календарь",
+                "doing": null,
+                "context_percent": null,
+                "changed_files": 1,
+                "started_at": 1764330000,
+                "updated_at": 1764334000,
+                "log_rev": 9,
+                "resumable": true
+              }
+            }
+          ]
+        }
+      },
+      {
+        "v": 1,
+        "t": "session.resume",
+        "id": "83838383838383838383838383838383",
+        "re": null,
+        "at": 1764420000,
+        "b": {
+          "session": "6f1d0c4e-9d1b-4f43-8a52-1e4b2c3d4e5f",
+          "text": "Продолжим: проверь ещё високосный год",
+          "when_limit": "ask"
+        }
+      },
+      {
+        "v": 1,
+        "t": "reply",
+        "id": "84848484848484848484848484848484",
+        "re": "83838383838383838383838383838383",
+        "at": 1764420000,
+        "b": {
+          "ok": true,
+          "note": null,
+          "id": "6f1d0c4e-9d1b-4f43-8a52-1e4b2c3d4e5f"
+        }
+      },
+      {
+        "v": 1,
+        "t": "reply",
+        "id": "85858585858585858585858585858585",
+        "re": "83838383838383838383838383838383",
+        "at": 1764420000,
+        "b": {
+          "ok": false,
+          "error": {
+            "code": "busy",
+            "text": "Сессия сейчас открыта в другом месте: пишите в неё там."
+          }
+        }
       }
     ],
     "invalid": [
@@ -2551,6 +2622,38 @@
             "computer": "C0FFEE00-0000-4000-8000-000000000001",
             "agent": "claude",
             "text": "Привет"
+          }
+        }
+      },
+      {
+        "why": "resume without a text",
+        "code": "shape",
+        "envelope": false,
+        "message": {
+          "v": 1,
+          "t": "session.resume",
+          "id": "86868686868686868686868686868686",
+          "re": null,
+          "at": 1764420000,
+          "b": {
+            "session": "6f1d0c4e-9d1b-4f43-8a52-1e4b2c3d4e5f"
+          }
+        }
+      },
+      {
+        "why": "resume after a reset",
+        "code": "shape",
+        "envelope": false,
+        "message": {
+          "v": 1,
+          "t": "session.resume",
+          "id": "87878787878787878787878787878787",
+          "re": null,
+          "at": 1764420000,
+          "b": {
+            "session": "6f1d0c4e-9d1b-4f43-8a52-1e4b2c3d4e5f",
+            "text": "Дальше",
+            "when_limit": "after_reset"
           }
         }
       },

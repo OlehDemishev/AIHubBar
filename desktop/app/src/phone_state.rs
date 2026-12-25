@@ -630,6 +630,8 @@ impl PhoneState {
             HubCommand::SessionSend { session, text } => Some(self.into_session(session, from, false, |h| h.send(session, text))),
             HubCommand::SessionInterrupt { session } => Some(self.into_session(session, from, true, |h| h.interrupt(session))),
             HubCommand::SessionStart(task) => Some((MessageType::Reply, self.start_session(task, from))),
+            // SPEC-session-window stage 8: no row here says `resumable`, so no client asks.
+            HubCommand::SessionResume { .. } => reply(false, Some("not_allowed")),
             HubCommand::SessionEnd { session } => Some(self.into_session(session, from, false, |h| {
                 h.end(session);
                 true

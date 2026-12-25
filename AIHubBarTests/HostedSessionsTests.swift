@@ -105,6 +105,7 @@ struct HostedSessionsTests {
         let hosted = HostedSessions()
         hosted.claudePath = { claude.path }
         hosted.approvalsDirectory = approvals
+        hosted.sessionsDirectory = folder.appending(path: "sessions")
         hosted.directory = folder.appending(path: "hosted")
 
         let id = try hosted.start(folder: folder.path, project: "Ambo", text: "почини тест")
@@ -163,6 +164,7 @@ struct HostedSessionsTests {
         let hosted = HostedSessions()
         hosted.claudePath = { claude.path }
         hosted.directory = folder.appending(path: "hosted")
+        hosted.sessionsDirectory = folder.appending(path: "sessions")
         hosted.approvalsDirectory = folder.appending(path: "approvals")
         hosted.restartDelay = .milliseconds(50)
 
@@ -191,6 +193,7 @@ struct HostedSessionsTests {
             let hosted = HostedSessions()
             hosted.claudePath = { claude.path }
             hosted.directory = folder.appending(path: "hosted")
+            hosted.sessionsDirectory = folder.appending(path: "sessions")
             hosted.approvalsDirectory = folder.appending(path: "approvals")
             return hosted
         }
@@ -380,9 +383,9 @@ struct LinkedSessionWriteTests {
 
     @Test func aRowSaysWhetherItIsWritableAndAnswering() throws {
         let row = try Mobile.parseJSON(Mobile.JSONOut.object([("id", .string("s")), ("state", .string("running")), ("writable", .bool(true))]).bytes)
-        #expect(MobileLinks.sessionRow(row)! == (true, true, false))
+        #expect(MobileLinks.sessionRow(row) == MobileLinks.SessionRow(writable: true, running: true))
         let terminal = try Mobile.parseJSON(Mobile.JSONOut.object([("id", .string("s")), ("state", .string("done"))]).bytes)
-        #expect(MobileLinks.sessionRow(terminal)! == (false, false, false))
+        #expect(MobileLinks.sessionRow(terminal) == MobileLinks.SessionRow())
         #expect(MobileLinks.sessionRow(nil) == nil)
     }
 

@@ -23,6 +23,31 @@ final class HostedSessions {
     }
 
     private(set) var sessions: [String: Info] = [:]
+    /// Sessions `resume` is going on with right now.
+    private(set) var resuming: Set<String> = []
+
+    /// Why a session is not gone on with.
+    enum Refusal: LocalizedError {
+        case open, gone
+        var errorDescription: String? {
+            switch self {
+            case .open: String(localized: "Сессия сейчас открыта в другом месте: пишите в неё там.")
+            case .gone: String(localized: "Папки этой сессии уже нет.")
+            }
+        }
+    }
+
+    /// Set by the app: whether a background run here is going on with this session.
+    @ObservationIgnored var isRunElsewhere: (String) -> Bool = { _ in false }
+    /// Where Claude Code's registry of live processes is; nil — by the session's record (`OpenSessions.registries`). The
+    /// unit tests' host never reads the real one.
+    @ObservationIgnored var registryDirectories: [URL]? = TestHost.isActive ? [] : nil
+    @ObservationIgnored var isProcessAlive: @Sendable (Int32) -> Bool = { OpenSessions.isAlive($0) }
+    /// How often the registry is read while a Claude Code session runs here.
+    @ObservationIgnored var letGoInterval: Duration = .seconds(3)
+    /// How long `restore` waits before it asks again about a session that looks open.
+    @ObservationIgnored var restoreRetry: Duration = .seconds(3)
+    @ObservationIgnored private var watching: Task<Void, Never>?
 
     /// The `claude` binary to run.
     @ObservationIgnored var claudePath: () -> String = { ClaudeLocator.resolve(configured: "") }
@@ -94,6 +119,51 @@ final class HostedSessions {
 
     func isHosted(_ id: String) -> Bool { sessions[id] != nil }
 
+    /// Runs here, or is being gone on with.
+    func holds(_ id: String) -> Bool { sessions[id] != nil || resuming.contains(id) }
+
+    /// `OpenSessions.isOpen` for one of this Mac's records, read away from the main actor.
+    func isOpen(_ id: String) async -> Bool? {
+        let records = sessionsDirectory, registries = registryDirectories, isAlive = isProcessAlive
+        return await Task.detached(priority: .userInitiated) {
+            OpenSessions.isOpen(id, records: records, registries: registries, isAlive: isAlive)
+        }.value
+    }
+
+    /// The only way to go on with a session: it starts here with the same id, and only when the session is known to be
+    /// closed — a second process on an open session's file would write over it. One that runs here already takes the text.
+    @discardableResult
+    func resume(_ session: Session, text: String?) async throws -> String {
+        let id = session.id
+        if isHosted(id) { return try into(id, text) }
+        // Another computer's session goes on there.
+        guard session.machine == nil, [.claudeCode, .codex].contains(session.agent) else { throw Refusal.open }
+        var isFolder: ObjCBool = false
+        guard !session.cwd.isEmpty, FileManager.default.fileExists(atPath: session.cwd, isDirectory: &isFolder), isFolder.boolValue else {
+            throw Refusal.gone
+        }
+        // Before the first await: a second request at the same time is refused.
+        guard !resuming.contains(id) else { throw Refusal.open }
+        resuming.insert(id)
+        defer { resuming.remove(id) }
+        guard !isRunElsewhere(id) else { throw Refusal.open }
+        switch await isOpen(id) {
+        case nil: throw Refusal.gone
+        case true?: throw Refusal.open
+        case false?: break
+        }
+        // What may have changed while it was read.
+        guard !quitting else { throw ProcessError.launchFailed("claude", underlying: "AI Hub Bar is quitting") }
+        if isHosted(id) { return try into(id, text) }
+        guard !isRunElsewhere(id) else { throw Refusal.open }
+        return try await start(session.agent, folder: session.cwd, project: session.displayProject, text: text, resume: id)
+    }
+
+    private func into(_ id: String, _ text: String?) throws -> String {
+        if let text, !text.isEmpty, !send(id, text) { throw ProcessError.launchFailed("claude", underlying: "not taken") }
+        return id
+    }
+
     /// Starts a session in `folder`: a new one with its first message, or an existing one (`resume`) going on here in
     /// place. Returns the session's id. The caller makes sure no other process has that session open.
     @discardableResult
@@ -107,6 +177,9 @@ final class HostedSessions {
         process.currentDirectoryURL = URL(fileURLWithPath: folder, isDirectory: true)
         var environment = ProcessRunner.environment()
         environment[HostedStream.environmentKey] = "1"
+        if let resume, let config = OpenSessions.otherConfig(of: OpenSessions.record(resume, in: sessionsDirectory)) {
+            environment["CLAUDE_CONFIG_DIR"] = config.path
+        }
         process.environment = environment
 
         let stdin = Pipe(), stdout = Pipe()
@@ -150,6 +223,7 @@ final class HostedSessions {
         running[id] = Running(process: process, input: stdin.fileHandleForWriting, reader: reader)
         sessions[id] = Info(id: id, folder: folder, project: project, answering: false)
         saveList()
+        watchHolders()
         AppLog.info("Hosted session \(id) started in \(folder)\(resume == nil ? "" : " (resumed)")")
         ActionJournal.record(.sessionStarted, keys: [ActionJournal.sessionKey(id)], project: project,
                              detail: resume == nil ? "AI Hub Bar" : "AI Hub Bar, resumed")
@@ -227,6 +301,13 @@ final class HostedSessions {
         var waiting = false
         for session in kept where sessions[session.id] == nil {
             guard FileManager.default.fileExists(atPath: session.folder) else { continue }
+            // Someone went on with it meanwhile: it is theirs now. Or its old process is still ending (an update): asked again.
+            if isRunElsewhere(session.id) || OpenSessions.isOpen(session.id, records: sessionsDirectory, registries: registryDirectories,
+                                                                  isAlive: isProcessAlive) == true {
+                AppLog.info("Hosted session \(session.id) not resumed yet: open elsewhere")
+                restoreLater(session.id)
+                continue
+            }
             if session.agent == AgentKind.codex.rawValue {
                 // Its thread opens asynchronously: the list stays as it is until it did (or failed).
                 waiting = true
@@ -247,6 +328,26 @@ final class HostedSessions {
             }
         }
         if !waiting { saveList() }
+    }
+
+    private func restoreLater(_ id: String) {
+        guard let session = OpenSessions.record(id, in: sessionsDirectory) else { return }
+        Task { @MainActor [weak self] in
+            for _ in 0..<5 {
+                guard let delay = self?.restoreRetry else { return }
+                try? await Task.sleep(for: delay)
+                guard let self, !quitting, !holds(id) else { return }
+                do {
+                    try await resume(session, text: nil)
+                    return
+                } catch Refusal.open {
+                    continue
+                } catch {
+                    AppLog.error("Hosted session \(id) not resumed: \(error.localizedDescription)")
+                    return
+                }
+            }
+        }
     }
 
     private func saveList() {
@@ -356,8 +457,52 @@ final class HostedSessions {
         }
     }
 
+    private func openElsewhereNow(_ id: String) async -> Bool {
+        if isRunElsewhere(id) { return true }
+        guard await isOpen(id) == true else { return false }
+        AppLog.info("Hosted session \(id) not resumed: open elsewhere")
+        return true
+    }
+
+    // MARK: - Letting go of a session opened elsewhere
+
+    private func watchHolders() {
+        guard watching == nil else { return }
+        watching = Task { @MainActor [weak self] in
+            while !Task.isCancelled {
+                guard let interval = self?.letGoInterval else { return }
+                try? await Task.sleep(for: interval)
+                guard !Task.isCancelled else { return }
+                await self?.letGoOfOpened()
+            }
+        }
+    }
+
+    /// A Claude Code session running here that another process has opened (Terminal, the Claude app, a background run)
+    /// is let go at once, even mid-answer: two processes never share its file for longer than `letGoInterval`.
+    func letGoOfOpened() async {
+        let ours = running.mapValues(\.process.processIdentifier)
+        guard !ours.isEmpty else { return }
+        let records = sessionsDirectory, override = registryDirectories, isAlive = isProcessAlive
+        let taken = await Task.detached(priority: .utility) {
+            ours.filter { id, pid in
+                let registries = override ?? OpenSessions.registries(for: OpenSessions.record(id, in: records))
+                return OpenSessions.holders(of: id, in: registries, isAlive: isAlive).contains { !OpenSessions.isDescendant($0, of: pid) }
+            }
+        }.value
+        for (id, pid) in taken where running[id]?.process.processIdentifier == pid && !ending.contains(id) {
+            let project = sessions[id]?.project ?? "?"
+            end(id)
+            AppLog.action("Session \(id) is open elsewhere: let go", says: String(localized: "Сессия «\(project)» открыта в другом месте: AI Hub Bar отпустил её"))
+        }
+    }
+
     private func ended(_ id: String, status: Int32) {
         guard let session = running.removeValue(forKey: id) else { return }
+        if running.isEmpty {
+            watching?.cancel()
+            watching = nil
+        }
         session.reader.cancel()
         for asked in session.asked.values { ApprovalFiles.close(asked.approval, in: approvalsDirectory) }
         let wanted = ending.remove(id) != nil
@@ -370,6 +515,10 @@ final class HostedSessions {
                 guard let self else { return }
                 try? await Task.sleep(for: restartDelay)
                 guard !quitting, running[id] == nil else { return }
+                guard await !openElsewhereNow(id), !quitting, running[id] == nil else {
+                    saveList()
+                    return
+                }
                 do {
                     try start(folder: info.folder, project: info.project, text: nil, resume: id)
                 } catch {
@@ -567,6 +716,11 @@ final class HostedSessions {
                 guard let self else { return }
                 try? await Task.sleep(for: restartDelay)
                 guard !quitting, sessions[id] == nil else { return }
+                guard await !openElsewhereNow(id), !quitting, sessions[id] == nil else {
+                    row(id).apply(.ended)
+                    saveList()
+                    return
+                }
                 do {
                     try await startCodex(folder: info.folder, project: info.project, text: nil, resume: id)
                 } catch {

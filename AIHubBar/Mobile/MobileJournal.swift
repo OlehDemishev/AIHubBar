@@ -94,6 +94,10 @@ extension Mobile {
             "Mobile: session \(plain(id)) started in \(plain(project)) from \(phone(name))"
         }
 
+        static func sessionResumed(_ id: String, project: String, from name: String) -> String {
+            "Mobile: session \(plain(id)) resumed in \(plain(project)) from \(phone(name))"
+        }
+
         /// «Забрать ветку» from a computer that sees this one: the run's branch pushed to the project's remote for it.
         static func branchPushed(_ id: String, project: String, pushed: Bool, from name: String) -> String {
             "Mobile: branch of run \(plain(id)) in \(plain(project)) \(pushed ? "pushed" : "not pushed") for \(phone(name))"

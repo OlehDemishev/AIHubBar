@@ -20,6 +20,8 @@ extension Mobile {
         case sessionSend = "session.send"
         case sessionInterrupt = "session.interrupt"
         case sessionStart = "session.start"
+        /// A closed session goes on, live, with a message (SPEC-session-window stage 2).
+        case sessionResume = "session.resume"
         /// Managing a session (README «Managing a session»).
         case sessionRename = "session.rename"
         case sessionEnd = "session.end"
@@ -50,7 +52,7 @@ extension Mobile {
         var isCommand: Bool {
             switch self {
             case .approvalAnswer, .taskStart, .sessionContinue, .runStop, .runStopAll, .runFetchBranch, .pushPrefs, .unpair, .linkOffer,
-                 .sessionSend, .sessionInterrupt, .sessionStart, .sessionRename, .sessionEnd, .sessionHide, .filesWrite: true
+                 .sessionSend, .sessionInterrupt, .sessionStart, .sessionResume, .sessionRename, .sessionEnd, .sessionHide, .filesWrite: true
             default: false
             }
         }
@@ -151,6 +153,13 @@ extension Mobile {
         let worktree: String?
     }
 
+    /// `session.resume`: one of the hub's closed sessions goes on as a session it runs, with a message.
+    struct SessionResume: Sendable, Equatable {
+        let session: String
+        let text: String
+        let whenLimit: String?
+    }
+
     struct Quiet: Codable, Sendable, Equatable {
         let from: Int64
         let to: Int64
@@ -174,6 +183,7 @@ extension Mobile {
         case sessionSend(session: String, text: String)
         case sessionInterrupt(session: String)
         case sessionStart(SessionStart)
+        case sessionResume(SessionResume)
         /// An empty title takes the person's title away.
         case sessionRename(session: String, title: String)
         case sessionEnd(session: String)
@@ -323,6 +333,11 @@ extension Mobile {
                 text: try b.required("text") { (1...16000).contains($0.unicodeScalars.count) },
                 whenLimit: try b.optional("when_limit") { ["ask", "force", "after_reset"].contains($0) },
                 worktree: try b.optional("worktree") { ["auto", "yes"].contains($0) }))
+        case .sessionResume:
+            return .sessionResume(SessionResume(
+                session: try b.required("session", isID),
+                text: try b.required("text") { (1...16000).contains($0.unicodeScalars.count) },
+                whenLimit: try b.optional("when_limit") { ["ask", "force"].contains($0) }))
         case .sessionRename:
             return .sessionRename(session: try b.required("session", isID),
                                   title: try b.required("title") { $0.unicodeScalars.count <= SessionMarks.titleLimit })

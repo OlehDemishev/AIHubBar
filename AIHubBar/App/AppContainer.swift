@@ -159,6 +159,7 @@ final class AppContainer {
         self.runs = runs
         let hosted = HostedSessions()
         hosted.claudePath = { [settings] in ClaudeLocator.resolve(configured: settings.claudePath) }
+        hosted.isRunElsewhere = { [runs] id in runs.running.contains { $0.continues == id || $0.id == id } }
         self.hosted = hosted
         let engine = CommandEngine(settings: settings, runs: runs)
         self.engine = engine
@@ -991,7 +992,7 @@ final class AppContainer {
                     guard item.state == .ended else { return .failed(CompanionAction.Problem.sessionElsewhere(place).note ?? "") }
                     Task { @MainActor in
                         do {
-                            try await hosted.start(session.agent, folder: session.cwd, project: session.displayProject, text: text, resume: id)
+                            try await hosted.resume(session, text: text)
                             companion.report(String(localized: "Сессия \(place) продолжается."))
                         } catch {
                             companion.report(error.localizedDescription)

@@ -48,7 +48,7 @@ struct SessionManageItems: View {
                 Button("Завершить", systemImage: "stop.circle") { end() }
             }
             Button("Скрыть", systemImage: "eye.slash") { hide() }
-            if item.session.machine == nil, item.state == .ended, !hosted.isHosted(item.id) {
+            if item.session.machine == nil, item.state == .ended, !hosted.holds(item.id) {
                 Divider()
                 Button("Удалить переписку…", systemImage: "trash", role: .destructive) { ask(.delete(item)) }
             }

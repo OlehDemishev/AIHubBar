@@ -28,6 +28,7 @@ pub enum MessageType {
     SessionSend,
     SessionInterrupt,
     SessionStart,
+    SessionResume,
     /// Managing a session (README «Managing a session»): the person's title, ending one the hub runs, hiding.
     SessionRename,
     SessionEnd,
@@ -56,7 +57,7 @@ pub enum MessageType {
 }
 
 impl MessageType {
-    pub const ALL: [MessageType; 37] = [
+    pub const ALL: [MessageType; 38] = [
         MessageType::PairAccept,
         MessageType::PairReject,
         MessageType::Hello,
@@ -75,6 +76,7 @@ impl MessageType {
         MessageType::SessionSend,
         MessageType::SessionInterrupt,
         MessageType::SessionStart,
+        MessageType::SessionResume,
         MessageType::SessionRename,
         MessageType::SessionEnd,
         MessageType::SessionHide,
@@ -116,6 +118,7 @@ impl MessageType {
             MessageType::SessionSend => "session.send",
             MessageType::SessionInterrupt => "session.interrupt",
             MessageType::SessionStart => "session.start",
+            MessageType::SessionResume => "session.resume",
             MessageType::SessionRename => "session.rename",
             MessageType::SessionEnd => "session.end",
             MessageType::SessionHide => "session.hide",
@@ -158,6 +161,7 @@ impl MessageType {
                 | MessageType::SessionSend
                 | MessageType::SessionInterrupt
                 | MessageType::SessionStart
+                | MessageType::SessionResume
                 | MessageType::SessionRename
                 | MessageType::SessionEnd
                 | MessageType::SessionHide
@@ -324,6 +328,8 @@ pub enum HubCommand {
     SessionInterrupt { session: String },
     /// A session the hub runs itself with its first message: `task.start`'s fields, the text up to 16000.
     SessionStart(TaskStart),
+    /// A closed session going on as one the hub runs; this hub doesn't yet (it never sends `resumable`).
+    SessionResume { session: String, text: String, when_limit: Option<String> },
     /// The person's own title for a session, at most 120 characters; empty takes it away.
     SessionRename { session: String, title: String },
     SessionEnd { session: String },
@@ -548,6 +554,11 @@ pub fn hub_command(message: &Message) -> Result<HubCommand, Refusal> {
                 worktree: b.optional("worktree", |w| ["auto", "yes"].contains(&w))?,
             })
         }
+        MessageType::SessionResume => HubCommand::SessionResume {
+            session: b.required("session", is_id)?,
+            text: b.required("text", |t| chars_in(t, 1..=16000))?,
+            when_limit: b.optional("when_limit", |w| ["ask", "force"].contains(&w))?,
+        },
         MessageType::SessionRename => HubCommand::SessionRename {
             session: b.required("session", is_id)?,
             title: b.required("title", |t| chars_in(t, 0..=120))?,

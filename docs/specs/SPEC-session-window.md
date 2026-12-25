@@ -7,8 +7,8 @@ decision 1 of [SPEC-remote-sessions](SPEC-remote-sessions.md) (a terminal sessio
 «надо сделать так, чтобы (при включенном компьютере конечно) можно было продолжать сессии на маке в Claude Code, так было
 задумано с самого начала, и так же начинать новые сессии. И не на одном компьютере но и на всех соединенных». So every
 stage below covers the phone and all connected computers, not this Mac alone. **State: stage 1 agreed
-2026-12-25 («Начинай этап 1»): the Mac's side merged (#1189), the phone's field written the same day in
-AIHubBar-mobile («Начинай телефон»); the later stages are proposed.**
+2026-12-25 («Начинай этап 1») and merged on the Mac (#1189) and the phone (AIHubBar-mobile#98); stage 2 agreed the
+same day («Начинай 2й этап»), written; the later stages are proposed.**
 
 ## The answer in short
 
@@ -87,7 +87,7 @@ for `AskUserQuestion` and `ExitPlanMode`, and its card shows a question without 
 | **`claude --bg` + `claude attach`** | Yes, fully: two windows attached to one session both typed as the person | Everything, but only as a terminal screen | Research preview. No documented way to send text from a program; AI Hub Bar would need a terminal inside. A Terminal session gets there by `/bg`; the docs say nothing of the Claude app |
 | **Remote Control** | Yes, fully (docs): Terminal or the Claude app, claude.ai and the phone | Nothing: no documented way in for another app | Goes through Anthropic's servers, which keep the transcript while connected. Not tried |
 | **Channels** | Yes (docs) | Messages and permissions, no questions or plans | Research preview; the session must be **started** with a flag, for our own channel `--dangerously-load-development-channels`. Not for sessions already open. Not tried |
-| **`claude --resume` beside an open session** | No | — | Two processes write one file. Never |
+| **`claude --resume` beside an open session** | No | — | Two processes write one file. Never. Claude Code 2.1.358 does not stop it (tried 2026-12-25), so AI Hub Bar does |
 
 ### Codex
 
@@ -185,10 +185,10 @@ session what that computer itself can.
 
 | From the phone or another computer | Today | After this spec |
 |---|---|---|
-| Start a session on any connected computer | yes: `session.start`, the hub's side on the Mac and Windows; «Сессия» on the phone, «Как → Сессия» in «Новая задача» on the Mac | one button «Новая» (⌘N) with the computer first (picture 7) |
+| Start a session on any connected computer | yes: `session.start`, the hub's side on the Mac and Windows; since stage 2 by one «Новая» (⌘N on the Mac) with the computer first (picture 7) | the same, with the full field |
 | Write into a session AI Hub Bar runs there | yes: `session.send` | the same, with the full field |
 | Write into a session open there in the Claude app or Terminal | since stage 1, by the same `session.send`: the hub passes it to the inbox. A phone's app from before it still offers «Продолжить…» with a copy | the same |
-| Go on with a closed session there | only «Продолжить…»: one background run | «Продолжить здесь»: a live session, in place (stage 2) |
+| Go on with a closed session there | since stage 2, `session.resume`: a live session, in place | the same |
 | Permissions | yes | yes |
 | Questions, plans | questions, in sessions AI Hub Bar runs | in open sessions too (stage 4) |
 
@@ -206,6 +206,26 @@ Two optional fields; a device that doesn't know them behaves as before, so the M
   it. `session.interrupt` and `session.end` stay `not_allowed`. Never together with `writable`.
 - A line of `session.log` may say `via: "hub"`: the person's message that came in this way. It appears once the agent has
   read it, so a client shows its own «Отправлено» until then.
+
+### Stage 2: going on and starting anywhere
+
+- **On the wire.** A row of `sessions` may say `resumable: true`: closed, open nowhere the hub can see. `session.resume
+  {session, text, when_limit?}` goes on with it as a session AI Hub Bar runs, with the same id and file. The row turns
+  `writable` and `session.send` takes over. A hub from before never says `resumable`, so nobody asks it.
+- **What counts as closed**, asked at that moment on the computer itself: no live process in Claude Code's own list of
+  open sessions (`<config>/sessions/<pid>.json`), the hook's record says the session is over, AI Hub Bar neither runs it
+  nor is about to, and no background task goes on with it. Both sources are needed: with two processes on one session,
+  the end of one writes «ended» over the other (tried 2026-12-25). A session not known to be closed is refused.
+- **Opened elsewhere afterwards** (the person clicks it in Claude or resumes it in Terminal): AI Hub Bar looks every few
+  seconds and lets its own process go at once, even in the middle of an answer.
+- **Another account's session** (its transcript under another config folder) goes on with that `CLAUDE_CONFIG_DIR`.
+- **How far back**: the last ten closed Claude Code sessions of the past week, besides those that ended in the last 15 minutes; Codex
+  only among the latter.
+- **Permissions**: a session goes on with the permission mode of the settings, not with the one it had; what needs asking
+  is asked by AI Hub Bar's cards.
+- **A new session**: «Новая» on the Mac and the phone, the computer first. A computer reached only over SSH has no AI
+  Hub Bar to run a session: it takes background tasks, as before.
+- **Not in this stage**: «В отдельной ветке» for a session, and the parts of the full field (stage 5).
 
 ## Security
 

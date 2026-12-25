@@ -243,7 +243,7 @@ struct OpenSessionWireTests {
         }
         let open = try row(writable: false, inbox: true)
         #expect(open.object?["inbox"] == .bool(true) && open.object?["writable"] == nil)
-        #expect(MobileLinks.sessionRow(open)! == (false, false, true))
+        #expect(MobileLinks.sessionRow(open) == MobileLinks.SessionRow(inbox: true))
         let hosted = try row(writable: true, inbox: true)
         #expect(hosted.object?["writable"] == .bool(true) && hosted.object?["inbox"] == nil)
         #expect(try row(writable: false, inbox: false).object?["inbox"] == nil)

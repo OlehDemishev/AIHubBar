@@ -271,6 +271,8 @@ enum SessionRules {
 
     /// How many finished sessions the panel offers to continue.
     static let resumableCount = 5
+    /// How many of them the main window and the other devices get.
+    static let closedCount = 10
 
     /// A finished Claude Code session that has left the list and can still be continued: its folder is there and
     /// nothing runs it. (Other agents have their own list, `AgentThread`.)

@@ -13,6 +13,7 @@ struct MobileJournalTests {
         let sessions: SessionStore
         let runs: RunStore
         let hosted: HostedSessions
+        let usage: UsageStore
         let state: MobileAppState
         let folder: URL
         var lines: [String] = []
@@ -28,7 +29,9 @@ struct MobileJournalTests {
             runs = RunStore(settings: settings)
             hosted = HostedSessions()
             hosted.approvalsDirectory = folder.appending(path: "approvals")
-            let usage = UsageStore(settings: settings, sessions: sessions)
+            hosted.sessionsDirectory = folder.appending(path: "sessions")
+            hosted.directory = folder.appending(path: "hosted")
+            usage = UsageStore(settings: settings, sessions: sessions)
             let projects = ProjectStore(settings: settings)
             state = MobileAppState(
                 settings: settings, sessions: sessions, runs: runs, usage: usage, limits: HubLimitsStore(settings: settings),
