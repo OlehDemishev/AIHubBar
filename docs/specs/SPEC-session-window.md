@@ -319,6 +319,7 @@ Left, and not closed:
 - The window can close between the check and `codex queue`: the service then runs the message with no window. A message
   still queued is taken back.
 - An answer once started goes on after its window closes: that is Codex's own.
+- A device that sent a message which then waited is not told when it does not go: the line and «Журнал» are on the Mac.
 - About 60 s after a window closes, the thread is still «open elsewhere», and «Продолжить здесь» refuses.
 - `codex_tui` is Codex's own detail, not a promise, and the service updates itself: a change there means no field.
 - Rows still come from the hooks. Until they are trusted in Codex, a Terminal session is not in the list. 0.180.0 asks
