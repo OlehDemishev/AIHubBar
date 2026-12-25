@@ -5,7 +5,7 @@
 **Updated:** 2026-12-25
 
 **Now:**
-- Antigravity's quota from its own command, `agy usage --json`, with no window open (branch `feat/antigravity-usage-command`, 2026-12-25, on Oleh's «После выпуска сразу добавь квоту»; not in 0.18.0, seen in a Debug build on the Mac mini)
+- **0.18.1-beta.1 published 2026-12-25** for those with «Бета-версии» on (build 2935, from main 74fdb8fa, tag `v0.18.1-beta.1`, on Oleh's «Да, бетой»; «latest» is 0.18.0): Antigravity's quota from its own command, `agy usage --json`, with no window open (#1202)
 - Gemini's exact quota is no longer asked of Google: the switch, the request and the reading of Gemini CLI's sign-in are gone on the Mac and in `desktop/` (branch `fix/remove-gemini-exact-quota`, 2026-12-25, on Oleh's «Ну, давай уберем»; not in a build, 0.18.0-beta.2 still has it)
 - **0.18.0-beta.2 published 2026-12-25** for those with «Бета-версии» on (build 2921, from main fa3d117c, tag `v0.18.0-beta.2`, GitHub pre-release; by the orchestrator session on Oleh's «Да, публикуй»; «latest» is still 0.17.2): the session window's stages 1 and 2, Lumen's beta badge, long conversations read in pieces, Gemini CLI's count, `agy --hub`; Oleh's Macs run build 2917 with the same code and get the beta through Sparkle
 - one build of main on both Macs (cb3bded6, shown as 0.17.2, build 2917; unpublished, newer than 0.18.0-beta.1) and AIHubBar-mobile main 2c5f925 on the iPhone 17 Pro Max, 2026-12-25, on Oleh's «Ставь сборку»: #1184, #1186, #1189, #1193 and #1194 are in it; the iPad mini 6 later
@@ -62,7 +62,7 @@
 - Windows: «Desktop» green again since #917 (2026-12-04; red since #899, the shared vectors grew past the Rust tests' counts): the Windows hub reads a computer's `pair.request`, `link.offer` and `session.continue` (and refuses the first, answers the other two `not_allowed`: no controller side, no continuing there yet); the catch-up list in Now; signing: SignPath Foundation declined 2026-12-02 (not enough public visibility yet; may reapply after 1.0's promotion, or a paid SignPath plan) — next an MSIX build for the Microsoft Store, signed by Microsoft (the account exists since 2026-12-02; the prompt for the laptop session was given), Telegram there untried
 
 **Needs Oleh:**
-- 0.18.0 is out: update both Macs («Проверить обновления»; the Mac mini and the Air run the unpublished build 2917) and say if the update or the start goes wrong — Sparkle's own update was not tried
+- 0.18.0 is out and 0.18.1-beta.1 after it: update both Macs («Проверить обновления»; «Бета-версии» is on, so the beta is offered; the Mac mini and the Air run the unpublished build 2917), look at Gemini's limits under Antigravity and say if the update or the start goes wrong — Sparkle's own update was not tried
 - the session window: with the next builds, look at the field in «Переписка», «Можно продолжить» and «Новая» on both Macs and on the phone
 - Lumen's beta badge and cost notice (merged #1186): in the next build switch Lumen off and on once to see the notice; its 12 translations have no second reader
 - 0.18.0-beta.1 is on both Macs: use it, look at the new Settings, «Справка» and the first-launch assistant; 0.18.0 for everyone is out since 2026-12-25. The kept previous builds (`~/AIHubBar-2841-previous.zip`, `~/AIHubBar-2851-previous.zip`) were deleted on both Macs on 2026-12-23 on Oleh's «Удали прежние сборки»
@@ -129,6 +129,13 @@
 - Windows: SignPath Foundation declined 2026-12-02 — a paid SignPath plan or reapplying later is yours to decide; Microsoft Store: the account is active (individual, publisher «Oleh Demishev»), reserve the name «AI Hub Bar» in Partner Center for the MSIX build, payout and tax profiles only if paid apps go there; turn on MFA on GitHub if it is off (`gh` could not read it); Telegram with a new bot, a copy of the updater key in the password manager
 - older open checks (0.7–0.14, Windows details) are listed in the journal entry «STATUS header tidied» below
 <!-- summary:end -->
+
+## 2026-12-25 — 0.18.1-beta.1 (branch `chore/record-0.18.1-beta.1`)
+
+Done: 0.18.1-beta.1 published for beta testers on Oleh's «Да, бетой»: build 2935 from main 74fdb8fa, the beta channel updated. Over 0.18.0 it has only Antigravity's quota without an open window (#1202). The Homebrew tap is on 0.18.0.
+Checked: `scripts/check.sh` in full inside `scripts/release.sh`, on the merged code; app and disk image notarized, Gatekeeper takes both. The signed build itself read the real quota on the Mac mini with Antigravity closed; «Лимиты» looked at in the demo copy, with sample numbers. After publishing: the public file is the checked one; the beta feed offers 0.18.1-beta.1, everyone's 0.18.0.
+Left: the real quota not seen in the panel; an update through Sparkle not tried.
+
 
 ## 2026-12-25 — 0.18.0 for everyone (branch `chore/record-0.18.0`)
 
