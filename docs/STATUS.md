@@ -5,7 +5,7 @@
 **Updated:** 2026-12-25
 
 **Now:**
-- writing into a Claude Code session open elsewhere (SPEC-session-window stage 1, agreed 2026-12-25): the Mac's side — from «Переписка», and `session.send` from paired devices into an open session — merged #1189, 2026-12-25, on Oleh's «Вливай оба»; not in a build, not seen in the running app; the phone's field written in AIHubBar-mobile (branch `feat/session-inbox`, PR open), its vectors here on `chore/vectors-session-inbox`
+- writing into a Claude Code session open elsewhere (SPEC-session-window stage 1, agreed 2026-12-25): the Mac's side — from «Переписка», and `session.send` from paired devices into an open session — merged #1189, 2026-12-25, on Oleh's «Вливай оба»; not in a build, not seen in the running app; the phone's field merged as AIHubBar-mobile#98 and its vectors here as #1191, the same day, on Oleh's second «Вливай оба»; stage 2 (go on with a closed session and start one on any connected computer) in work on `feat/session-resume` since Oleh's «Начинай 2й этап»
 - the session window (docs/specs/SPEC-session-window.md): how to write into a session open elsewhere tried on throwaway sessions, the design with 14 pictures in `build/session-window/`, eight stages that cover the phone and every connected computer (Oleh 2026-12-24) (branch `claude/session-window-da2efd`, 2026-12-24; merged #1188, 2026-12-25)
 - Lumen stays in beta into 1.0: the «бета» badge and a notice about costs when it is switched on (branch `claude/lumen-beta-cost-notice-5739b9`, merged #1186, 2026-12-24, on Oleh's «Вливай»; not in a build)
 - a conversation's file is read in pieces when it is opened: peak 1149 → 66 MB on the largest journal, 420 MB (branch `fix/conversation-file-in-pieces`, merged #1184, 2026-12-23; not in a build)
