@@ -276,6 +276,56 @@ Two optional fields; a device that doesn't know them behaves as before, so the M
   Hub Bar to run a session: it takes background tasks, as before.
 - **Not in this stage**: «В отдельной ветке» for a session, and the parts of the full field (stage 5).
 
+Tried again on 2026-12-25 with **codex-cli 0.180.0**: a plain `codex` is now a client of a background service
+(`codex app-server --listen unix:// --managed-daemon`), and the service holds the thread, its lock included. So the
+lock no longer names a window, and the hooks of such a session would record the service's pid and no `tty`
+(read from the process tree; not seen with trusted hooks).
+
+| Tried | What happened |
+|---|---|
+| Queue into a thread whose window is closed, while the service holds it | The service runs it with no window at once |
+| Window closed in the middle of an answer | The answer goes on in the service, a queued message runs after it |
+| Busy thread | A queued message runs after the whole answer |
+| A thread with no window | The service drops it after about 60 s; a message queued then stays until it is opened again |
+| `codex -c …` | No service: the window holds its own lock, as before |
+| `/new` | Asks where to run the new conversation; until that is answered the window has the earlier one. Then both threads name the window until the earlier one is dropped, about 60 s |
+| A second window on the same thread | The service keeps naming the first |
+| `codex queue` with no service running | Does not start one |
+
+**With the service** (`CodexDaemon`, `CodexWindows`, `CodexHeld`):
+
+- **The window of a thread.** Each window serves its own tools to the service at `http://127.0.0.1:<port>/mcp`, the
+  server `codex_tui` of `mcpServerStatus/list`. The window is the one process of this user named `codex`, with a
+  terminal, that listens on that loopback port. AI Hub Bar does not connect to the port. Subagents' threads are not
+  counted; two threads naming one window is a no.
+- **The service is only asked.** AI Hub Bar connects to `app-server-control/app-server-control.sock` in Codex's folder
+  only when the socket is there and is this user's, checks the other end's user, and never starts, updates or stops
+  the service. The methods: `initialize`, `thread/loaded/list`, `thread/read` without turns, `mcpServerStatus/list`,
+  `thread/queue/delete`. 10 seconds to answer, off the main thread; every 10 s while there is an open Codex row, every
+  5 s while such a conversation is on screen, every 3 s while a message waits. An unknown or missing field is a no, never a guess.
+- **Busy means AI Hub Bar holds the message** (`codex queue` would run it even with no window). It is shown under the
+  conversation with «Отменить», several keep their order, and before sending the window, the state and, for a device,
+  the session's mode are read again. A window closed, or gone to another conversation, gives the text back with a line
+  and a record in «Журнал». A quit keeps the texts (`codex-held.json`, 0600) and shows them as not sent at the next
+  launch; nothing is sent by itself after a restart.
+- **Without the service** the lock is the way, as above.
+- **A row of the service's session** is over once no window shows its thread. A service that does not answer changes
+  nothing.
+- **A Codex window is not a local server**: it listens on a port, so «Локальные серверы» leaves every `codex` out and
+  refuses to stop one.
+
+Left, and not closed:
+
+- The window can close between the check and `codex queue`: the service then runs the message with no window. A message
+  still queued is taken back.
+- An answer once started goes on after its window closes: that is Codex's own.
+- About 60 s after a window closes, the thread is still «open elsewhere», and «Продолжить здесь» refuses.
+- `codex_tui` is Codex's own detail, not a promise, and the service updates itself: a change there means no field.
+- Rows still come from the hooks. Until they are trusted in Codex, a Terminal session is not in the list. 0.180.0 asks
+  about them in each new window; «Continue without trusting» saves nothing. Sessions read from the service itself are
+  a task of their own.
+- Not tried live: a row put there by a trusted hook, `/new` in the middle of an answer, `/resume` inside a window.
+
 ## Security
 
 - **Codex takes a queued message as the person's own**, under the permissions of that session. So a paired device (the
@@ -292,6 +342,9 @@ Two optional fields; a device that doesn't know them behaves as before, so the M
   almost everything without asking. A mode changed while a message already waits is not looked at again.
   Tried on codex-cli 0.173.0: `thread/settings/update` writes `thread_settings_applied` at once, with no answer in
   between; the change through Terminal's own `/permissions` was not tried.
+- **Codex's background service** is another program of this user, on a socket in Codex's folder. AI Hub Bar reads
+  only the list, a thread's state without its turns and its tool servers, and takes back its own queued message. The
+  address in an answer is taken only when it is loopback, and only to find the listening process; nothing is sent to it.
 - **Never pretend to be the person.** The text goes as Claude Code's message from elsewhere, starting «From AI Hub Bar:»
   (into Codex too, whose own queue adds no mark).
   AI Hub Bar adds nothing that claims consent, presses no keys in other apps, and never runs a second process on an open

@@ -5,7 +5,8 @@
 **Updated:** 2026-12-25
 
 **Now:**
-- writing into a Codex session open in Terminal (`codex queue`, SPEC-session-window «Codex»): built and seen on a Debug copy, PR open, not merged (branch `claude/codex-queue-889692`)
+- Codex 0.180.0 runs a Terminal session in a background service: AI Hub Bar finds its window there, holds a message while Codex is busy, and keeps Codex windows out of «Локальные серверы» (branch `claude/codex-daemon-window`, PR open, not merged)
+- writing into a Codex session open in Terminal (`codex queue`, SPEC-session-window «Codex»): merged as #1207, 2026-12-25; not in a build
 - **0.18.1 published 2026-12-25** for everyone (build 2939, tag `v0.18.1`): Antigravity's quota from `agy usage --json` (#1202) and its limits' labels (#1205); it follows 0.18.1-beta.1 (2935) of the same day
 - Gemini's exact quota is no longer asked of Google: the switch, the request and the reading of Gemini CLI's sign-in are gone on the Mac and in `desktop/` (#1200, 2026-12-25, on Oleh's «Ну, давай уберем»; since 0.18.0)
 - **0.18.0-beta.2 published 2026-12-25** for those with «Бета-версии» on (build 2921, from main fa3d117c, tag `v0.18.0-beta.2`, GitHub pre-release; by the orchestrator session on Oleh's «Да, публикуй»; «latest» is still 0.17.2): the session window's stages 1 and 2, Lumen's beta badge, long conversations read in pieces, Gemini CLI's count, `agy --hub`; Oleh's Macs run build 2917 with the same code and get the beta through Sparkle
@@ -103,7 +104,7 @@
 - Lumen answering to its name and choosing who answers (#975, #977, merged 2026-12-04, not in a build): after a build — «Имя» → «Откликаться на имя», allow the microphone, say «Люмен, …»; the energy check needs it on for a while (Activity Monitor → «Энергия»)
 - Lumen's voice (#973, merged 2026-12-04, not in a build): after a build — Settings → «Компаньон» → «Голос», turn on «Говорить, удерживая клавишу», allow the microphone and speech recognition, hold ⌃⌥Space and ask aloud
 - 0.17.0-beta.11 (2026-12-04), published before anyone looked at it live: update through Sparkle, then look — «Компаньон» on in «Модули» (Lumen's right-click menu, dragging it, Settings → «Компаньон»), a session's «Файлы» and «⋯» in the main window, the main window's top dragged and double-clicked, the divider between panes
-- Codex: AI Hub Bar's hooks are in `~/.codex/hooks.json` (installed 2026-12-04) but still untrusted (seen 2026-12-25) — trust them once in Codex's `/hooks` («Trust all and continue»): without that a Terminal Codex session is not in the list and nothing can be written into it (sessions AI Hub Bar runs don't need them)
+- Codex: AI Hub Bar's hooks are in `~/.codex/hooks.json` (installed 2026-12-04) but still untrusted (seen 2026-12-25: each new `codex` window asks «Hooks need review», and `config.toml` has no entry) — choose «Trust all and continue» once («Continue without trusting» and Esc save nothing): without that a Terminal Codex session is not in the list and nothing can be written into it (sessions AI Hub Bar runs don't need them)
 - Codex: a message from AI Hub Bar shows in Terminal as «From AI Hub Bar: …» — say if it should go without the mark
 - after the next build try «Новая задача» → Codex → «Как → Сессия»
 - the Mac mini from the Air (#891–#899, in 0.17.0-beta.9, both Macs on it): checked at home by the agent — the link, the Mini's sessions on the Air, a task Air → Mini through MCP; left for you — the Mini's screen on the Air by eye, «Новая задача…» and «Продолжить…» there (an open session asks «Продолжить копией?»), then the same with the Air on the iPhone's hotspot
@@ -132,6 +133,12 @@
 - Windows: SignPath Foundation declined 2026-12-02 — a paid SignPath plan or reapplying later is yours to decide; Microsoft Store: the account is active (individual, publisher «Oleh Demishev»), reserve the name «AI Hub Bar» in Partner Center for the MSIX build, payout and tax profiles only if paid apps go there; turn on MFA on GitHub if it is off (`gh` could not read it); Telegram with a new bot, a copy of the updater key in the password manager
 - older open checks (0.7–0.14, Windows details) are listed in the journal entry «STATUS header tidied» below
 <!-- summary:end -->
+
+## 2026-12-25 — Codex's background service: the window of a session (branch `claude/codex-daemon-window`)
+
+Done: since codex-cli 0.180.0 a plain `codex` is a client of a background service that holds the thread, so the lock no longer names its window and nothing could be written from AI Hub Bar. It now asks the service which window shows a thread (`CodexDaemon`, `CodexWindows`): the listener of the window's own loopback tool server. While Codex is busy AI Hub Bar holds the message itself (`CodexHeld`) — shown, cancellable, in order, given back when the window closes or the app quits. A row of such a session ends when no window shows it. Codex windows are no longer listed or stoppable as local servers. Four strings in 13 languages. Spec: «Codex» and «Security» in SPEC-session-window.
+Checked: `scripts/check.sh` in full; new tests with a stand-in service on a temporary socket. Live on codex-cli 0.180.0 with throwaway windows in `~/Projects/_orchestrator`, the app's own code run from a temporary test against the real service (no app window opened: rows written by hand into a folder of its own, the field rendered to pictures): idle, busy (two held, one cancelled, the other sent after the answer), window closed while waiting (text back, nothing queued), `/new`, `codex -c` (the lock way), Codex windows absent from the local servers. Codex's `config.toml` and `hooks.json` unchanged.
+Left: not tried — a row from a trusted hook (the hooks stay untrusted), a click in the running app, the phone and a second Mac over a real link, a quit with a waiting message outside the tests, `/new` during an answer, `/resume` inside a window. Sessions read from the service itself, without hooks, are not part of this. The update through the app itself, left open for 0.18.1 below, is checked on the Mac mini (0.18.1), as reported by the orchestrator session.
 
 ## 2026-12-25 — Writing into a Codex session open in Terminal (branch `claude/codex-queue-889692`)
 

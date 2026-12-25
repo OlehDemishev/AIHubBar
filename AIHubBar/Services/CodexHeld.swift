@@ -23,7 +23,7 @@ struct CodexHeld: Codable, Identifiable, Equatable, Sendable {
 
     var words: String {
         switch reason {
-        case .windowClosed, nil: String(localized: "Не отправлено: окно Codex закрыли раньше.")
+        case .windowClosed, nil: String(localized: "Не отправлено: эту сессию в окне Codex закрыли раньше.")
         case .appQuit: String(localized: "Не отправлено: AI Hub Bar закрыли раньше.")
         case .noSandbox:
             String(localized: "Не отправлено: у Codex больше нет песочницы или режим не читается, писать с устройства нельзя.")

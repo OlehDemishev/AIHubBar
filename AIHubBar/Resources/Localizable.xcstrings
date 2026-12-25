@@ -115692,82 +115692,6 @@
         }
       }
     },
-    "Не отправлено: окно Codex закрыли раньше.": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "لم تُرسل: أُغلقت نافذة Codex قبل ذلك."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nicht gesendet: Das Codex-Fenster wurde vorher geschlossen."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Not sent: the Codex window was closed first."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No enviado: la ventana de Codex se cerró antes."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Non envoyé : la fenêtre Codex a été fermée avant."
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tidak terkirim: jendela Codex sudah ditutup lebih dulu."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Non inviato: la finestra di Codex è stata chiusa prima."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "送信されませんでした。その前にCodexのウインドウが閉じられました。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "보내지 않았습니다. 그 전에 Codex 창이 닫혔습니다."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Niewysłane: okno Codex zamknięto wcześniej."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Não enviado: a janela do Codex foi fechada antes."
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Не надіслано: вікно Codex закрили раніше."
-          }
-        }
-      }
-    },
     "Не отправлено: у Codex больше нет песочницы или режим не читается, писать с устройства нельзя.": {
       "localizations": {
         "ar": {
@@ -115840,6 +115764,82 @@
           "stringUnit": {
             "state": "translated",
             "value": "Не надіслано: у Codex більше немає пісочниці або режим не читається, писати з пристрою не можна."
+          }
+        }
+      }
+    },
+    "Не отправлено: эту сессию в окне Codex закрыли раньше.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لم تُرسل: أُغلقت هذه الجلسة في نافذة Codex قبل ذلك."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nicht gesendet: Diese Sitzung wurde im Codex-Fenster vorher geschlossen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not sent: this session was closed in the Codex window first."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No enviado: esta sesión se cerró antes en la ventana de Codex."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non envoyé : cette session a été fermée avant dans la fenêtre Codex."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tidak terkirim: sesi ini sudah ditutup lebih dulu di jendela Codex."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non inviato: questa sessione è stata chiusa prima nella finestra di Codex."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "送信されませんでした。その前にCodexのウインドウでこのセッションが閉じられました。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "보내지 않았습니다. 그 전에 Codex 창에서 이 세션이 닫혔습니다."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Niewysłane: tę sesję zamknięto wcześniej w oknie Codex."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não enviado: esta sessão foi fechada antes na janela do Codex."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не надіслано: цю сесію у вікні Codex закрили раніше."
           }
         }
       }
