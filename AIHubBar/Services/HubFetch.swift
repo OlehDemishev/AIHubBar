@@ -132,14 +132,23 @@ enum HubParse {
                      detail: String(localized: "\(count) из \(dailyLimit)"), resetsAt: reset)
     }
 
-    /// User turns in a session file written today (Pacific day): «type» or «role» == "user".
-    static func geminiUserTurns(_ data: Data, since start: Date) -> Int {
-        guard let object = object(data), let messages = object["messages"] as? [[String: Any]] else { return 0 }
-        return messages.filter { message in
-            let isUser = (message["type"] as? String ?? message["role"] as? String) == "user"
-            let time = date(message["timestamp"]) ?? .distantFuture
-            return isUser && time >= start
-        }.count
+    /// User turns in a session file written today (Pacific day): «type» or «role» == "user". Older Gemini CLI kept one
+    /// object with `messages`; 0.73.0 (looked at 2026-12-25) writes a line per record: a header, the messages,
+    /// `$set` updates that may carry the whole list again. A message is written anew when it changes, and an old file
+    /// taken up again is copied into a new one, so `seen` counts each `id` once over all files.
+    static func geminiUserTurns(_ data: Data, since start: Date, seen: inout Set<String>) -> Int {
+        let records = object(data).map { [$0] } ?? data.split(separator: UInt8(ascii: "\n")).compactMap { object(Data($0)) }
+        var count = 0
+        for record in records {
+            let list = record["messages"] ?? (record["$set"] as? [String: Any])?["messages"]
+            for message in list as? [[String: Any]] ?? [record] {
+                guard (message["type"] as? String ?? message["role"] as? String) == "user",
+                      date(message["timestamp"]) ?? .distantFuture >= start else { continue }
+                if let id = message["id"] as? String, !seen.insert(id).inserted { continue }
+                count += 1
+            }
+        }
+        return count
     }
 
     // OpenAI `GET /v1/organization/costs`: data[].results[].amount.value (dollars).
@@ -287,9 +296,10 @@ enum HubFetch {
         pacific.timeZone = TimeZone(identifier: "America/Los_Angeles")!
         let start = pacific.startOfDay(for: now)
         guard let enumerator = FileManager.default.enumerator(at: home.appending(path: ".gemini/tmp"), includingPropertiesForKeys: [.contentModificationDateKey]) else { return 0 }
+        var seen: Set<String> = []
         return enumerator.compactMap { $0 as? URL }
-            .filter { $0.pathExtension == "json" && $0.lastPathComponent.hasPrefix("session") && (modified($0) ?? .distantPast) >= start }
-            .reduce(0) { total, url in total + ((try? Data(contentsOf: url)).map { HubParse.geminiUserTurns($0, since: start) } ?? 0) }
+            .filter { ["json", "jsonl"].contains($0.pathExtension) && $0.lastPathComponent.hasPrefix("session") && (modified($0) ?? .distantPast) >= start }
+            .reduce(0) { total, url in total + ((try? Data(contentsOf: url)).map { HubParse.geminiUserTurns($0, since: start, seen: &seen) } ?? 0) }
     }
 
     /// Cursor's own access token from its settings database (read-only), only with the person's consent.

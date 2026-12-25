@@ -312,12 +312,28 @@ pub fn gemini_requests(count: usize, daily_limit: u64, now: DateTime<Utc>, s: &S
     )
 }
 
-/// User turns in a session file since `start`: «type» or «role» == "user".
-pub fn gemini_user_turns(body: &Value, start: DateTime<Utc>) -> usize {
-    body["messages"]
-        .as_array()
-        .map(|messages| messages.iter().filter(|m| first(m, &["type", "role"]) == "user" && date(&m["timestamp"]).is_some_and(|t| t >= start)).count())
-        .unwrap_or(0)
+/// User turns in a session file since `start`: «type» or «role» == "user". Older Gemini CLI kept one object with
+/// `messages`; 0.73.0 writes a line per record: a header, the messages, `$set` updates that may carry the whole list
+/// again. A message is written anew when it changes, and an old file taken up again is copied into a new one, so
+/// `seen` counts each `id` once over all files.
+pub fn gemini_user_turns(text: &str, start: DateTime<Utc>, seen: &mut std::collections::HashSet<String>) -> usize {
+    let records: Vec<Value> = match serde_json::from_str(text) {
+        Ok(body) => vec![body],
+        Err(_) => text.lines().filter_map(|line| serde_json::from_str(line).ok()).collect(),
+    };
+    let mut count = 0;
+    for record in &records {
+        let list = record["messages"].as_array().or_else(|| record["$set"]["messages"].as_array());
+        for message in list.map_or(std::slice::from_ref(record), Vec::as_slice) {
+            if first(message, &["type", "role"]) == "user"
+                && date(&message["timestamp"]).is_some_and(|t| t >= start)
+                && message["id"].as_str().is_none_or(|id| seen.insert(id.to_owned()))
+            {
+                count += 1;
+            }
+        }
+    }
+    count
 }
 
 /// OpenAI `GET /v1/organization/costs`: data[].results[].amount.value (dollars).
@@ -605,13 +621,13 @@ pub fn gemini_today_requests(home: &Path, now: DateTime<Utc>) -> usize {
     let (start, _) = pacific_day(now);
     let since: std::time::SystemTime = start.into();
     let mut files = Vec::new();
-    newest(&home.join(".gemini/tmp"), &|p| p.extension().is_some_and(|e| e == "json") && p.file_name().is_some_and(|n| n.to_string_lossy().starts_with("session")), &mut files, 0);
+    newest(&home.join(".gemini/tmp"), &|p| p.extension().is_some_and(|e| e == "json" || e == "jsonl") && p.file_name().is_some_and(|n| n.to_string_lossy().starts_with("session")), &mut files, 0);
+    let mut seen = std::collections::HashSet::new();
     files
         .into_iter()
         .filter(|(modified, _)| *modified >= since)
         .filter_map(|(_, path)| std::fs::read_to_string(path).ok())
-        .filter_map(|text| serde_json::from_str::<Value>(&text).ok())
-        .map(|body| gemini_user_turns(&body, start))
+        .map(|text| gemini_user_turns(&text, start, &mut seen))
         .sum()
 }
 
@@ -695,7 +711,18 @@ mod tests {
             {"role": "user", "timestamp": "2026-11-18T07:00:00Z"},
             {"type": "gemini", "timestamp": "2026-11-18T09:01:00Z"}
         ]});
-        assert_eq!(gemini_user_turns(&session, at("2026-11-18T08:00:00Z")), 1);
+        let mut seen = std::collections::HashSet::new();
+        assert_eq!(gemini_user_turns(&session.to_string(), at("2026-11-18T08:00:00Z"), &mut seen), 1);
+        // Gemini CLI 0.73.0: a line per record; a message again when it changes, the whole list in `$set`, a cut last line.
+        let lines = r#"{"sessionId":"a","startTime":"2026-11-18T07:50:00Z","kind":"main"}
+{"id":"u1","timestamp":"2026-11-18T07:59:00Z","type":"user"}
+{"id":"u2","timestamp":"2026-11-18T09:00:00Z","type":"user"}
+{"id":"g1","timestamp":"2026-11-18T09:00:05Z","type":"gemini"}
+{"id":"u2","timestamp":"2026-11-18T09:00:00Z","type":"user"}
+{"$set":{"messages":[{"id":"u2","timestamp":"2026-11-18T09:00:00Z","type":"user"},{"id":"u3","timestamp":"2026-11-18T10:00:00Z","type":"user"}]}}
+{"id":"u4","timestamp":"2026-11-18T11:"#;
+        assert_eq!(gemini_user_turns(lines, at("2026-11-18T08:00:00Z"), &mut seen), 2, "u2 and u3");
+        assert_eq!(gemini_user_turns(lines, at("2026-11-18T08:00:00Z"), &mut seen), 0, "the same messages in another file");
         let window = gemini_requests(250, 1000, at("2026-11-18T09:00:00Z"), &s());
         assert_eq!((window.percent, window.detail.as_deref(), window.resets_at), (Some(25.0), Some("250 из 1000"), Some(at("2026-11-19T08:00:00Z"))));
     }
@@ -754,6 +781,8 @@ mod tests {
         let now = Utc::now();
         std::fs::write(gemini.join("session-1.json"), json!({"messages": [{"type": "user", "timestamp": now.to_rfc3339()}, {"type": "user", "timestamp": now.to_rfc3339()}]}).to_string()).unwrap();
         assert_eq!(gemini_today_requests(&home, now), 2);
+        std::fs::write(gemini.join("session-2.jsonl"), format!("{}\n{}\n", json!({"sessionId": "b"}), json!({"id": "u1", "type": "user", "timestamp": now.to_rfc3339()}))).unwrap();
+        assert_eq!(gemini_today_requests(&home, now), 3);
         std::fs::write(home.join(".gemini/oauth_creds.json"), json!({"access_token": "t", "expiry_date": 1000}).to_string()).unwrap();
         assert_eq!(gemini_access_token(&home, now), None, "an expired token isn't refreshed");
         std::fs::remove_dir_all(home).unwrap();

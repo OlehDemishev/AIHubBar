@@ -5,6 +5,7 @@
 **Updated:** 2026-12-25
 
 **Now:**
+- Gemini CLI's requests of the day counted from its new `.jsonl` session files (Mac and Windows; the count was always 0), and `agy --hub` of the Gemini app no longer taken for an open Antigravity (branch `fix/gemini-count-and-agy-hub`; not merged, not in a build)
 - writing into a Claude Code session open elsewhere (SPEC-session-window stage 1, agreed 2026-12-25): the Mac's side — from «Переписка», and `session.send` from paired devices into an open session — merged #1189, 2026-12-25, on Oleh's «Вливай оба»; not in a build, not seen in the running app; the phone's field merged as AIHubBar-mobile#98 and its vectors here as #1191, the same day, on Oleh's second «Вливай оба»; stage 2 (go on with a closed session and start one on any connected computer) in work on `feat/session-resume` since Oleh's «Начинай 2й этап»
 - the session window (docs/specs/SPEC-session-window.md): how to write into a session open elsewhere tried on throwaway sessions, the design with 14 pictures in `build/session-window/`, eight stages that cover the phone and every connected computer (Oleh 2026-12-24) (branch `claude/session-window-da2efd`, 2026-12-24; merged #1188, 2026-12-25)
 - Lumen stays in beta into 1.0: the «бета» badge and a notice about costs when it is switched on (branch `claude/lumen-beta-cost-notice-5739b9`, merged #1186, 2026-12-24, on Oleh's «Вливай»; not in a build)
@@ -121,6 +122,12 @@
 - Windows: SignPath Foundation declined 2026-12-02 — a paid SignPath plan or reapplying later is yours to decide; Microsoft Store: the account is active (individual, publisher «Oleh Demishev»), reserve the name «AI Hub Bar» in Partner Center for the MSIX build, payout and tax profiles only if paid apps go there; turn on MFA on GitHub if it is off (`gh` could not read it); Telegram with a new bot, a copy of the updater key in the password manager
 - older open checks (0.7–0.14, Windows details) are listed in the journal entry «STATUS header tidied» below
 <!-- summary:end -->
+
+## 2026-12-25 — Gemini CLI's daily count, and `agy --hub` is no open Antigravity (branch `fix/gemini-count-and-agy-hub`)
+
+Done: two defects the orchestrator session found, on Oleh's «Исправь обе ошибки». (1) Gemini CLI 0.73.0 writes `session-*.jsonl`, a line per record, and AI Hub Bar looked only at `.json` with `messages`, so the requests of the day stayed at 0. Both formats are read now, on the Mac and in the desktop version; a message counts once by its `id`, also when it is written again, listed in `$set` or copied from an old file into a new one. (2) `pgrep -x agy` also found `agy --hub`, which the Gemini app keeps in the background, so «ждёт ответа» could stay after Antigravity was closed in the middle of a question. `isAgyOpen` looks at the arguments now and leaves `--hub` out: it serves a web page and has no status line. The percents of Antigravity's quota never depended on it.
+Checked: `scripts/check.sh` in full, green: 1696 Mac tests, 2 skipped, with new ones for the session lines and for `--hub`. The desktop core, CLI and hook tests on the Mac mini: all but `a_listening_socket_is_seen`, which reads Linux's `/proc` and cannot pass on a Mac; the desktop app's own tests are left to CI. Homebrew's `cargo` starts here with `DYLD_LIBRARY_PATH=/opt/homebrew/Cellar/llhttp/9.4.3/lib`. The format was read from Gemini CLI's own code and two real files; the arguments of `agy --hub` from the running process.
+Left: not seen in the running app; no requests to Gemini CLI were made for a live count. The exact Gemini quota (`cloudcode-pa`, with consent) is as it was.
 
 ## 2026-12-25 — The phone writes into open sessions: the vectors (branch `chore/vectors-session-inbox`)
 
