@@ -2238,6 +2238,60 @@
             "text": "OpenAI did not answer"
           }
         }
+      },
+      {
+        "v": 1,
+        "t": "patch",
+        "id": "80808080808080808080808080808080",
+        "re": null,
+        "at": 1764420000,
+        "b": {
+          "rev": 48,
+          "base": 47,
+          "ops": [
+            {
+              "op": "put",
+              "c": "sessions",
+              "v": {
+                "id": "6f1d0c4e-9d1b-4f43-8a52-1e4b2c3d4e5f",
+                "computer": "C0FFEE00-0000-4000-8000-000000000001",
+                "agent": "claude",
+                "project": "ClaudePult",
+                "worktree": null,
+                "state": "running",
+                "task": "Почини календарь",
+                "doing": null,
+                "context_percent": 12,
+                "changed_files": 1,
+                "started_at": 1764419400,
+                "updated_at": 1764420000,
+                "log_rev": 9,
+                "inbox": true
+              }
+            }
+          ]
+        }
+      },
+      {
+        "v": 1,
+        "t": "session.log",
+        "id": "81818181818181818181818181818181",
+        "re": "c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3",
+        "at": 1764420000,
+        "b": {
+          "session": "6f1d0c4e-9d1b-4f43-8a52-1e4b2c3d4e5f",
+          "rev": 9,
+          "more": false,
+          "lines": [
+            {
+              "n": 126,
+              "kind": "user",
+              "at": 1764419995,
+              "text": "Теперь закоммить и открой PR",
+              "via": "hub"
+            }
+          ]
+        }
       }
     ],
     "invalid": [
