@@ -5,6 +5,7 @@
 **Updated:** 2026-12-25
 
 **Now:**
+- Antigravity's quota from its own command, `agy usage --json`, with no window open (branch `feat/antigravity-usage-command`, 2026-12-25, on Oleh's «После выпуска сразу добавь квоту»; not in 0.18.0, seen in a Debug build on the Mac mini)
 - Gemini's exact quota is no longer asked of Google: the switch, the request and the reading of Gemini CLI's sign-in are gone on the Mac and in `desktop/` (branch `fix/remove-gemini-exact-quota`, 2026-12-25, on Oleh's «Ну, давай уберем»; not in a build, 0.18.0-beta.2 still has it)
 - **0.18.0-beta.2 published 2026-12-25** for those with «Бета-версии» on (build 2921, from main fa3d117c, tag `v0.18.0-beta.2`, GitHub pre-release; by the orchestrator session on Oleh's «Да, публикуй»; «latest» is still 0.17.2): the session window's stages 1 and 2, Lumen's beta badge, long conversations read in pieces, Gemini CLI's count, `agy --hub`; Oleh's Macs run build 2917 with the same code and get the beta through Sparkle
 - one build of main on both Macs (cb3bded6, shown as 0.17.2, build 2917; unpublished, newer than 0.18.0-beta.1) and AIHubBar-mobile main 2c5f925 on the iPhone 17 Pro Max, 2026-12-25, on Oleh's «Ставь сборку»: #1184, #1186, #1189, #1193 and #1194 are in it; the iPad mini 6 later
@@ -39,7 +40,6 @@
 
 **Next:**
 - 0.18.0 for everyone, on Oleh's word of 2026-12-25: from `main` once the «Что нового» lines are in
-- right after it, Antigravity's quota from its own command, `agy usage --json` (agy 1.6.3; found by the assistant Oleh asked, tried on the Mac mini 2026-12-25): it answers in about 8 s with no window open and no request spent, with groups, `buckets` (`id` as in the status line, `remaining_fraction`, `reset_time`), where the status line needs an open `agy`. To settle: how often to ask, an older `agy` without the command, whether the status line stays as the fallback
 - the session window in the demo's sample data, and a check of going on with a Codex session: not done for 0.18.0
 - right after 0.18.0 (Oleh, 2026-12-25): Codex — writing into a session open in Terminal (`codex queue`) — and a trial of Antigravity's sessions on a throwaway one (SPEC-session-window, «Right after 0.18.0»)
 - then the session window's stage 3 — the conversation in the main part of the window
@@ -130,6 +130,13 @@
 - Windows: SignPath Foundation declined 2026-12-02 — a paid SignPath plan or reapplying later is yours to decide; Microsoft Store: the account is active (individual, publisher «Oleh Demishev»), reserve the name «AI Hub Bar» in Partner Center for the MSIX build, payout and tax profiles only if paid apps go there; turn on MFA on GitHub if it is off (`gh` could not read it); Telegram with a new bot, a copy of the updater key in the password manager
 - older open checks (0.7–0.14, Windows details) are listed in the journal entry «STATUS header tidied» below
 <!-- summary:end -->
+
+## 2026-12-25 — Antigravity's quota without opening it (branch `feat/antigravity-usage-command`)
+
+Done: for whoever has «Квота Antigravity» on, AI Hub Bar asks `agy usage --json` with every refresh of the limits (5 min) and shows the 5-hour and weekly limits of both groups, the fullest first (`AntigravityUsage`). `agy` uses its own sign-in; no request is spent. It runs only with agy 1.5.28 or newer — the command is there since 1.5.22, but before 1.5.28 «no data» came as «0 left» (Antigravity's changelog) — and only when `agy login --status` says signed in, so no sign-in page opens by itself. The last answer is kept in `antigravity-usage.json`; without a new one the newer of it and the status line's file is shown, after 10 minutes with its time. The status line stays: for older `agy`, for the plan's name and for a conversation that waits. Texts in 13 languages, GUIDE.
+Checked: `scripts/check.sh` in full, green, before a last line that keeps the file readable to the owner only (GitHub's Mac tests cover it); new tests for the answer's format, the versions and the fallback. Live on the Mac mini, agy 1.6.4, Antigravity closed: `--services limits` of the Debug build gave Gemini 14 % of 5 hours and 3 % of the week, other models 0 %, in about 10 s.
+Left: not in a release; not seen in the panel; the 12 translations had no second reader. `desktop/` has no Antigravity quota at all, and the same command could give it one. The status line's script leaves `antigravity-status.json.<pid>` behind when `agy` stops it halfway (19 such files on the Mac mini, 1.4 KB each): not touched.
+
 
 ## 2026-12-25 — «Что нового» of 0.18.0 (branch `chore/release-0.18.0`)
 

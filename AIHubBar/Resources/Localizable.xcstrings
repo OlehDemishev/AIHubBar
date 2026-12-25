@@ -10119,82 +10119,6 @@
         }
       }
     },
-    "Antigravity сам передаёт остаток квоты и тариф своей строке состояния. AI Hub Bar добавляет в ~/.gemini/antigravity-cli/settings.json команду, которая сохраняет эти данные на Mac и ничего не выводит: обычная строка Antigravity остаётся на месте, вход Antigravity не читается. Перед изменением рядом кладётся резервная копия. Цифры обновляются, пока Antigravity открыт; свою строку состояния AI Hub Bar не заменяет.": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "يمرّر Antigravity بنفسه الحصة المتبقية والخطة إلى سطر الحالة الخاص به. يضيف AI Hub Bar إلى ~/.gemini/antigravity-cli/settings.json أمرًا يحفظ هذه البيانات على Mac ولا يطبع شيئًا: يبقى سطر Antigravity المعتاد في مكانه ولا يُقرأ تسجيل دخول Antigravity. قبل التغيير تُحفظ نسخة احتياطية بجانب الملف. تُحدَّث الأرقام ما دام Antigravity مفتوحًا، ولا يستبدل AI Hub Bar سطر الحالة الخاص بك."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Antigravity gibt das verbleibende Kontingent und den Tarif selbst an seine Statuszeile weiter. AI Hub Bar trägt in ~/.gemini/antigravity-cli/settings.json einen Befehl ein, der diese Daten auf dem Mac ablegt und nichts ausgibt: Die gewohnte Zeile von Antigravity bleibt, die Anmeldung von Antigravity wird nicht gelesen. Vor der Änderung wird daneben eine Sicherungskopie abgelegt. Die Zahlen werden aktualisiert, solange Antigravity geöffnet ist; eine eigene Statuszeile ersetzt AI Hub Bar nicht."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Antigravity itself passes the remaining quota and the plan to its status line. AI Hub Bar adds a command to ~/.gemini/antigravity-cli/settings.json that keeps this data on the Mac and prints nothing: Antigravity’s usual line stays in place, and Antigravity’s sign-in is not read. A backup is saved next to the file before the change. The numbers update while Antigravity is open; AI Hub Bar doesn’t replace a status line of your own."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Antigravity pasa por sí mismo la cuota restante y el plan a su línea de estado. AI Hub Bar añade a ~/.gemini/antigravity-cli/settings.json un comando que guarda esos datos en el Mac y no muestra nada: la línea habitual de Antigravity sigue en su sitio y el inicio de sesión de Antigravity no se lee. Antes del cambio se guarda al lado una copia de seguridad. Las cifras se actualizan mientras Antigravity está abierto; AI Hub Bar no sustituye tu propia línea de estado."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Antigravity transmet lui-même le quota restant et le forfait à sa ligne d’état. AI Hub Bar ajoute à ~/.gemini/antigravity-cli/settings.json une commande qui conserve ces données sur le Mac et n’affiche rien : la ligne habituelle d’Antigravity reste en place et la connexion d’Antigravity n’est pas lue. Une copie de sauvegarde est placée à côté avant la modification. Les chiffres se mettent à jour tant qu’Antigravity est ouvert ; AI Hub Bar ne remplace pas votre propre ligne d’état."
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Antigravity sendiri meneruskan sisa kuota dan paket ke baris statusnya. AI Hub Bar menambahkan perintah ke ~/.gemini/antigravity-cli/settings.json yang menyimpan data ini di Mac dan tidak menampilkan apa pun: baris Antigravity yang biasa tetap di tempatnya, dan info masuk Antigravity tidak dibaca. Sebelum diubah, salinan cadangan disimpan di sebelahnya. Angka diperbarui selama Antigravity terbuka; AI Hub Bar tidak mengganti baris status Anda sendiri."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Antigravity passa da sé la quota rimanente e il piano alla propria riga di stato. AI Hub Bar aggiunge a ~/.gemini/antigravity-cli/settings.json un comando che conserva questi dati sul Mac e non stampa nulla: la solita riga di Antigravity resta al suo posto e l’accesso di Antigravity non viene letto. Prima della modifica viene salvata accanto una copia di backup. I numeri si aggiornano mentre Antigravity è aperto; AI Hub Bar non sostituisce una tua riga di stato."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Antigravity は残りのクォータとプランを自分のステータスラインに渡します。AI Hub Bar は ~/.gemini/antigravity-cli/settings.json にコマンドを追加し、そのデータを Mac に保存するだけで何も表示しません。Antigravity の通常の行はそのまま残り、Antigravity のサインイン情報は読み取りません。変更前にバックアップを隣に保存します。数値は Antigravity を開いている間に更新されます。独自のステータスラインがある場合、AI Hub Bar はそれを置き換えません。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Antigravity는 남은 할당량과 요금제를 자체 상태 줄에 직접 전달합니다. AI Hub Bar는 ~/.gemini/antigravity-cli/settings.json에 이 데이터를 Mac에 저장하고 아무것도 출력하지 않는 명령을 추가합니다. Antigravity의 기본 줄은 그대로 남고 Antigravity 로그인 정보는 읽지 않습니다. 변경 전에 옆에 백업을 저장합니다. 숫자는 Antigravity가 열려 있는 동안 업데이트되며, 직접 설정한 상태 줄은 AI Hub Bar가 바꾸지 않습니다."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Antigravity sam przekazuje pozostały limit i plan do swojego wiersza stanu. AI Hub Bar dodaje do ~/.gemini/antigravity-cli/settings.json polecenie, które zapisuje te dane na Macu i niczego nie wypisuje: zwykły wiersz Antigravity zostaje na miejscu, a logowanie Antigravity nie jest odczytywane. Przed zmianą obok zapisywana jest kopia zapasowa. Liczby odświeżają się, gdy Antigravity jest otwarty; własnego wiersza stanu AI Hub Bar nie zastępuje."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "O próprio Antigravity passa a cota restante e o plano para a sua linha de status. O AI Hub Bar adiciona a ~/.gemini/antigravity-cli/settings.json um comando que guarda esses dados no Mac e não exibe nada: a linha habitual do Antigravity continua no lugar e o login do Antigravity não é lido. Antes da alteração, uma cópia de segurança é salva ao lado. Os números são atualizados enquanto o Antigravity está aberto; o AI Hub Bar não substitui uma linha de status sua."
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Antigravity сам передає залишок квоти й тариф своєму рядку стану. AI Hub Bar додає в ~/.gemini/antigravity-cli/settings.json команду, яка зберігає ці дані на Mac і нічого не виводить: звичайний рядок Antigravity лишається на місці, вхід Antigravity не читається. Перед зміною поруч кладеться резервна копія. Цифри оновлюються, поки Antigravity відкрито; власний рядок стану AI Hub Bar не замінює."
-          }
-        }
-      }
-    },
     "Claude Code не запустился.": {
       "localizations": {
         "en": {
@@ -238396,82 +238320,6 @@
         }
       }
     },
-    "включённая квота Antigravity (выше) и открытый agy": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "تشغيل حصة Antigravity (أعلاه) مع بقاء agy مفتوحًا"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "eingeschaltetes Antigravity-Kontingent (oben) und geöffnetes agy"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Antigravity quota turned on (above) and agy open"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "la cuota de Antigravity activada (arriba) y agy abierto"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "le quota Antigravity activé (ci-dessus) et agy ouvert"
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "kuota Antigravity dinyalakan (di atas) dan agy terbuka"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "la quota di Antigravity attiva (sopra) e agy aperto"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Antigravity のクォータをオン（上）にし、agy を開いておくこと"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "켜진 Antigravity 할당량(위)과 열려 있는 agy"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "włączony limit Antigravity (wyżej) i otwarty agy"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "a cota do Antigravity ativada (acima) e o agy aberto"
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "увімкнена квота Antigravity (вище) і відкритий agy"
-          }
-        }
-      }
-    },
     "влит в %@": {
       "localizations": {
         "ar": {
@@ -296946,6 +296794,234 @@
           "stringUnit": {
             "state": "translated",
             "value": "Gemini: точну квоту тепер показує лише Antigravity, перемикач «Точна квота через вхід Gemini CLI» прибрано. Запити Gemini CLI за добу рахуються, як і раніше."
+          }
+        }
+      }
+    },
+    "Antigravity сам передаёт остаток квоты и тариф своей строке состояния. AI Hub Bar добавляет в ~/.gemini/antigravity-cli/settings.json команду, которая сохраняет эти данные на Mac и ничего не выводит: обычная строка Antigravity остаётся на месте, вход Antigravity не читается. Перед изменением рядом кладётся резервная копия. Цифры AI Hub Bar спрашивает раз в 5 минут командой agy usage, открывать Antigravity не нужно; с agy старше 1.5.28 они обновляются, только пока он открыт. Свою строку состояния AI Hub Bar не заменяет.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يمرّر Antigravity بنفسه الحصة المتبقية والخطة إلى سطر الحالة الخاص به. يضيف AI Hub Bar إلى ~/.gemini/antigravity-cli/settings.json أمرًا يحفظ هذه البيانات على Mac ولا يطبع شيئًا: يبقى سطر Antigravity المعتاد في مكانه ولا يُقرأ تسجيل دخول Antigravity. قبل التغيير تُحفظ نسخة احتياطية بجانب الملف. يطلب AI Hub Bar الأرقام كل 5 دقائق بالأمر agy usage دون الحاجة إلى فتح Antigravity؛ ومع إصدار agy أقدم من 1.5.28 لا تُحدَّث إلا ما دام مفتوحًا. ولا يستبدل AI Hub Bar سطر الحالة الخاص بك."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Antigravity gibt das verbleibende Kontingent und den Tarif selbst an seine Statuszeile weiter. AI Hub Bar trägt in ~/.gemini/antigravity-cli/settings.json einen Befehl ein, der diese Daten auf dem Mac ablegt und nichts ausgibt: Die gewohnte Zeile von Antigravity bleibt, die Anmeldung von Antigravity wird nicht gelesen. Vor der Änderung wird daneben eine Sicherungskopie abgelegt. AI Hub Bar fragt die Zahlen alle 5 Minuten mit dem Befehl agy usage ab, Antigravity muss dafür nicht geöffnet sein; mit agy vor 1.5.28 werden sie nur aktualisiert, solange es geöffnet ist. Eine eigene Statuszeile ersetzt AI Hub Bar nicht."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Antigravity itself passes the remaining quota and the plan to its status line. AI Hub Bar adds a command to ~/.gemini/antigravity-cli/settings.json that keeps this data on the Mac and prints nothing: Antigravity’s usual line stays in place, and Antigravity’s sign-in is not read. A backup is saved next to the file before the change. AI Hub Bar asks for the numbers every 5 minutes with the command agy usage, Antigravity doesn’t have to be open; with agy older than 1.5.28 they update only while it is open. AI Hub Bar doesn’t replace a status line of your own."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Antigravity pasa por sí mismo la cuota restante y el plan a su línea de estado. AI Hub Bar añade a ~/.gemini/antigravity-cli/settings.json un comando que guarda esos datos en el Mac y no muestra nada: la línea habitual de Antigravity sigue en su sitio y el inicio de sesión de Antigravity no se lee. Antes del cambio se guarda al lado una copia de seguridad. AI Hub Bar pide las cifras cada 5 minutos con el comando agy usage, sin necesidad de abrir Antigravity; con agy anterior a 1.5.28 solo se actualizan mientras está abierto. AI Hub Bar no sustituye tu propia línea de estado."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Antigravity transmet lui-même le quota restant et le forfait à sa ligne d’état. AI Hub Bar ajoute à ~/.gemini/antigravity-cli/settings.json une commande qui conserve ces données sur le Mac et n’affiche rien : la ligne habituelle d’Antigravity reste en place et la connexion d’Antigravity n’est pas lue. Une copie de sauvegarde est placée à côté avant la modification. AI Hub Bar demande les chiffres toutes les 5 minutes avec la commande agy usage, sans qu’Antigravity soit ouvert ; avec agy antérieur à 1.5.28, ils ne se mettent à jour que tant qu’il est ouvert. AI Hub Bar ne remplace pas votre propre ligne d’état."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Antigravity sendiri meneruskan sisa kuota dan paket ke baris statusnya. AI Hub Bar menambahkan perintah ke ~/.gemini/antigravity-cli/settings.json yang menyimpan data ini di Mac dan tidak menampilkan apa pun: baris Antigravity yang biasa tetap di tempatnya, dan info masuk Antigravity tidak dibaca. Sebelum diubah, salinan cadangan disimpan di sebelahnya. AI Hub Bar meminta angkanya setiap 5 menit dengan perintah agy usage, Antigravity tidak perlu dibuka; dengan agy sebelum 1.5.28 angka hanya diperbarui selama Antigravity terbuka. AI Hub Bar tidak mengganti baris status Anda sendiri."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Antigravity passa da sé la quota rimanente e il piano alla propria riga di stato. AI Hub Bar aggiunge a ~/.gemini/antigravity-cli/settings.json un comando che conserva questi dati sul Mac e non stampa nulla: la solita riga di Antigravity resta al suo posto e l’accesso di Antigravity non viene letto. Prima della modifica viene salvata accanto una copia di backup. AI Hub Bar chiede i numeri ogni 5 minuti con il comando agy usage, senza bisogno di aprire Antigravity; con agy precedente alla 1.5.28 si aggiornano solo mentre è aperto. AI Hub Bar non sostituisce una tua riga di stato."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Antigravity は残りのクォータとプランを自分のステータスラインに渡します。AI Hub Bar は ~/.gemini/antigravity-cli/settings.json にコマンドを追加し、そのデータを Mac に保存するだけで何も表示しません。Antigravity の通常の行はそのまま残り、Antigravity のサインイン情報は読み取りません。変更前にバックアップを隣に保存します。数値は AI Hub Bar が agy usage コマンドで 5 分ごとに取得し、Antigravity を開いておく必要はありません。1.5.28 より前の agy では、開いている間だけ更新されます。独自のステータスラインがある場合、AI Hub Bar はそれを置き換えません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Antigravity는 남은 할당량과 요금제를 자체 상태 줄에 직접 전달합니다. AI Hub Bar는 ~/.gemini/antigravity-cli/settings.json에 이 데이터를 Mac에 저장하고 아무것도 출력하지 않는 명령을 추가합니다. Antigravity의 기본 줄은 그대로 남고 Antigravity 로그인 정보는 읽지 않습니다. 변경 전에 옆에 백업을 저장합니다. 숫자는 AI Hub Bar가 agy usage 명령으로 5분마다 가져오므로 Antigravity를 열어 둘 필요가 없습니다. 1.5.28 이전의 agy에서는 열려 있는 동안에만 업데이트됩니다. 직접 설정한 상태 줄은 AI Hub Bar가 바꾸지 않습니다."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Antigravity sam przekazuje pozostały limit i plan do swojego wiersza stanu. AI Hub Bar dodaje do ~/.gemini/antigravity-cli/settings.json polecenie, które zapisuje te dane na Macu i niczego nie wypisuje: zwykły wiersz Antigravity zostaje na miejscu, a logowanie Antigravity nie jest odczytywane. Przed zmianą obok zapisywana jest kopia zapasowa. AI Hub Bar pyta o liczby co 5 minut poleceniem agy usage, Antigravity nie musi być otwarty; z agy starszym niż 1.5.28 odświeżają się tylko, gdy jest otwarty. Własnego wiersza stanu AI Hub Bar nie zastępuje."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O próprio Antigravity passa a cota restante e o plano para a sua linha de status. O AI Hub Bar adiciona a ~/.gemini/antigravity-cli/settings.json um comando que guarda esses dados no Mac e não exibe nada: a linha habitual do Antigravity continua no lugar e o login do Antigravity não é lido. Antes da alteração, uma cópia de segurança é salva ao lado. O AI Hub Bar pede os números a cada 5 minutos com o comando agy usage, sem precisar abrir o Antigravity; com agy anterior à 1.5.28, eles só são atualizados enquanto ele está aberto. O AI Hub Bar não substitui uma linha de status sua."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Antigravity сам передає залишок квоти й тариф своєму рядку стану. AI Hub Bar додає в ~/.gemini/antigravity-cli/settings.json команду, яка зберігає ці дані на Mac і нічого не виводить: звичайний рядок Antigravity лишається на місці, вхід Antigravity не читається. Перед зміною поруч кладеться резервна копія. Цифри AI Hub Bar запитує раз на 5 хвилин командою agy usage, відкривати Antigravity не потрібно; з agy, старішим за 1.5.28, вони оновлюються, лише поки його відкрито. Власний рядок стану AI Hub Bar не замінює."
+          }
+        }
+      }
+    },
+    "включённая квота Antigravity (выше)": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تشغيل حصة Antigravity (أعلاه)"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "eingeschaltetes Antigravity-Kontingent (oben)"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Antigravity quota turned on (above)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "la cuota de Antigravity activada (arriba)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "le quota Antigravity activé (ci-dessus)"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "kuota Antigravity dinyalakan (di atas)"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "la quota di Antigravity attiva (sopra)"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Antigravity のクォータをオン（上）にすること"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "켜진 Antigravity 할당량(위)"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "włączony limit Antigravity (wyżej)"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "a cota do Antigravity ativada (acima)"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "увімкнена квота Antigravity (вище)"
+          }
+        }
+      }
+    },
+    "данные на %@ — Antigravity сейчас не отвечает": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بيانات %@ — لا يستجيب Antigravity الآن"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stand %@ — Antigravity antwortet gerade nicht"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "as of %@ — Antigravity isn’t answering right now"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "datos de %@: Antigravity no responde ahora"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "données de %@ — Antigravity ne répond pas pour le moment"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "data per %@ — Antigravity sedang tidak menjawab"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "dati delle %@: Antigravity al momento non risponde"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 時点のデータ — Antigravity が現在応答していません"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 기준 — 지금 Antigravity가 응답하지 않습니다"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "dane z %@ — Antigravity teraz nie odpowiada"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "dados de %@ — o Antigravity não está respondendo agora"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "дані на %@ — Antigravity зараз не відповідає"
           }
         }
       }

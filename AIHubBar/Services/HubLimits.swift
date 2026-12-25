@@ -64,7 +64,7 @@ struct HubLimit: Equatable, Identifiable, Sendable {
             case .openRouter: String(localized: "ключ OpenRouter")
             case .copilot: String(localized: "установленный gh с входом в GitHub и Copilot")
             case .gemini: String(localized: "установленный Gemini CLI")
-            case .antigravity: String(localized: "включённая квота Antigravity (выше) и открытый agy")
+            case .antigravity: String(localized: "включённая квота Antigravity (выше)")
             case .openAICosts: String(localized: "админский ключ организации OpenAI (sk-admin-…)")
             case .anthropicCosts: String(localized: "админский ключ Anthropic (sk-ant-admin…)")
             case .cursor: String(localized: "Cursor с входом и ваше согласие")
@@ -250,7 +250,7 @@ final class HubLimitsStore {
         case .gemini:
             return done([HubParse.geminiRequests(today: HubFetch.geminiTodayRequests(), dailyLimit: geminiDailyLimit)])
         case .antigravity:
-            return AntigravityStatusLine.live.limit()
+            return await AntigravityUsage().limit()
         case .openAICosts:
             guard let key = await APIKeyStore.read(account: "hub-openai-admin") else { return done(nil, .missing) }
             let start = Int(Calendar.current.dateInterval(of: .month, for: .now)?.start.timeIntervalSince1970 ?? 0)

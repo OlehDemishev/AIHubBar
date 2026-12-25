@@ -304,7 +304,7 @@ private struct AntigravityQuotaSection: View {
         } header: {
             Text("Квота Antigravity")
         } footer: {
-            Footnote(text: String(localized: "Antigravity сам передаёт остаток квоты и тариф своей строке состояния. AI Hub Bar добавляет в ~/.gemini/antigravity-cli/settings.json команду, которая сохраняет эти данные на Mac и ничего не выводит: обычная строка Antigravity остаётся на месте, вход Antigravity не читается. Перед изменением рядом кладётся резервная копия. Цифры обновляются, пока Antigravity открыт; свою строку состояния AI Hub Bar не заменяет."))
+            Footnote(text: String(localized: "Antigravity сам передаёт остаток квоты и тариф своей строке состояния. AI Hub Bar добавляет в ~/.gemini/antigravity-cli/settings.json команду, которая сохраняет эти данные на Mac и ничего не выводит: обычная строка Antigravity остаётся на месте, вход Antigravity не читается. Перед изменением рядом кладётся резервная копия. Цифры AI Hub Bar спрашивает раз в 5 минут командой agy usage, открывать Antigravity не нужно; с agy старше 1.5.28 они обновляются, только пока он открыт. Свою строку состояния AI Hub Bar не заменяет."))
         }
         .onAppear(perform: refresh)
     }

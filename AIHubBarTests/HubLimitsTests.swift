@@ -176,6 +176,60 @@ struct HubLimitsTests {
         #expect(HubParse.antigravityStatus(data("not json"), now: now) == nil)
     }
 
+    /// The answer of agy 1.6.3 (2026-12-25), shortened.
+    static let usage = """
+    {"conversation_id":"","status":"SUCCESS","response":"Gemini Models","command":{"name":"usage","data":{"groups":[
+      {"name":"Gemini Models","buckets":[
+        {"id":"gemini-weekly","window":"weekly","remaining_fraction":0.9581,"reset_time":"2027-01-01T03:32:34Z"},
+        {"id":"gemini-5h","window":"5h","remaining_fraction":0.8524,"reset_time":"2026-12-25T08:32:34Z"}]},
+      {"name":"Claude and GPT models","buckets":[
+        {"id":"3p-weekly","window":"weekly","remaining_fraction":1},{"id":"3p-5h","window":"5h"}]}]}}}
+    """
+
+    @Test func antigravityUsageCommand() throws {
+        let now = try #require(HubParse.date("2026-12-25T05:10:00Z"))
+        let windows = try #require(HubParse.antigravityUsage(data(Self.usage), now: now))
+        #expect(windows.map(\.title) == ["Gemini · 5h", "Gemini", HubParse.antigravityTitle("3p-weekly")], "the fullest first; no figure — no limit")
+        #expect(windows.map { ($0.percent ?? -1).rounded() } == [15, 4, 0])
+        #expect(windows[0].resetsAt == HubParse.date("2026-12-25T08:32:34Z") && windows[2].resetsAt == nil)
+        #expect(HubParse.antigravityUsage(data(Self.usage), now: now.addingTimeInterval(6 * 3600))?.count == 2, "a passed reset is no limit")
+        #expect(HubParse.antigravityUsage(data(#"{"status":"ERROR","response":"sign in"}"#), now: now) == nil)
+        #expect(HubParse.antigravityUsage(data("not json"), now: now) == nil)
+
+        #expect(["1.5.28\n", "1.6.4", "agy 1.10.0", "2.0.0"].allSatisfy(AntigravityUsage.isNewEnough))
+        #expect(!["1.5.27", "1.4.99", "", "dev"].contains(where: AntigravityUsage.isNewEnough))
+    }
+
+    /// The command first; without its answer the newer of what it and the status line left.
+    @Test func antigravityUsageFallsBack() async throws {
+        let folder = FileManager.default.temporaryDirectory.appending(path: "agy-usage-\(UUID())")
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let line = AntigravityStatusLine(settingsURL: folder.appending(path: "settings.json"), scriptURL: folder.appending(path: "statusline.sh"))
+        let now = Date.now, later = ISO8601DateFormatter().string(from: now.addingTimeInterval(6 * 3600))
+        let answer = data(#"{"command":{"data":{"groups":[{"buckets":[{"id":"gemini-5h","remaining_fraction":0.4,"reset_time":"\#(later)"}]}]}}}"#)
+        let answers = AntigravityUsage(line: line) { answer }, silent = AntigravityUsage(line: line) { nil }
+        #expect(await silent.limit(now: now, isOpen: { false }).windows.isEmpty, "nothing yet")
+
+        _ = await answers.limit(now: now, isOpen: { false })
+        #expect(!FileManager.default.fileExists(atPath: AntigravityUsage.keptURL(line).path), "switched off: nothing is kept")
+        try line.install()
+        try data(#"{"plan_tier":"Pro","quota":{"gemini-weekly":{"remaining_fraction":0.5}}}"#).write(to: line.statusURL)
+        try FileManager.default.setAttributes([.modificationDate: now.addingTimeInterval(-7200)], ofItemAtPath: line.statusURL.path)
+        let read = await answers.limit(now: now, isOpen: { false })
+        #expect(read.windows.map { $0.percent?.rounded() } == [60] && read.error == nil)
+        #expect(read.notes.first?.text.contains("Pro") == true, "the plan is in the status line only")
+
+        #expect(await silent.limit(now: now, isOpen: { false }).error == nil, "one missed answer, minutes old")
+        let old = await silent.limit(now: now.addingTimeInterval(3600), isOpen: { false })
+        #expect(old.windows.map { $0.percent?.rounded() } == [60] && old.error != nil)
+
+        try FileManager.default.setAttributes([.modificationDate: now.addingTimeInterval(60)], ofItemAtPath: line.statusURL.path)
+        #expect(await silent.limit(now: now.addingTimeInterval(120), isOpen: { false }).windows.map { $0.percent?.rounded() } == [50], "Antigravity was open since")
+
+        try line.uninstall()
+        #expect(!FileManager.default.fileExists(atPath: AntigravityUsage.keptURL(line).path))
+    }
+
     /// The fields as agy 1.5.13 sent them while it asked «Run this command?» (2026-11-20).
     @Test func antigravityWaitsWhileAConfirmationIsPending() throws {
         let pending = #"{"product":"antigravity","agent_state":"tool_use","tool_confirmation_pending":true,"conversation_id":"1e48","session_id":"1e48"}"#

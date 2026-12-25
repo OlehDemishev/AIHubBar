@@ -5,7 +5,8 @@ import Foundation
 /// Bar's command only keeps that JSON in a file and prints nothing; `stack_with_default` leaves Antigravity's own
 /// line on screen. Checked live with agy 1.5.5 on the free plan, 2026-11-11. The other ways were ruled out the same
 /// day: the Code Assist address answers only to a client that calls itself Antigravity, and print mode (`-p`) starts
-/// no status line. A status line the person set up themselves is never replaced.
+/// no status line. A status line the person set up themselves is never replaced. Since agy 1.5.28 the quota itself is
+/// asked with a command (`AntigravityUsage`); this is its fallback, and says when a conversation waits.
 struct AntigravityStatusLine {
     var settingsURL: URL
     var scriptURL: URL
@@ -66,6 +67,7 @@ struct AntigravityStatusLine {
     @discardableResult
     func uninstall() throws -> URL? {
         try? FileManager.default.removeItem(at: statusURL)
+        try? FileManager.default.removeItem(at: AntigravityUsage.keptURL(self))
         guard var settings = try file.read(), isOurs(settings) else { return nil }
         settings["statusLine"] = nil
         let backup = try file.backup()
@@ -147,13 +149,23 @@ struct AntigravityStatusLine {
             return HubLimit(source: .antigravity, windows: [], error: String(localized: "откройте Antigravity (agy), чтобы увидеть квоту"))
         }
         var limit = HubLimit(source: .antigravity, windows: status.windows)
-        limit.notes = status.plan.map { [ServiceNote(text: String(localized: "План: \($0)"), symbol: "person.crop.circle")] } ?? []
+        limit.notes = planNotes()
         if now.timeIntervalSince(at) > Self.fresh, !isOpen() {
-            let time = Calendar.current.isDate(at, inSameDayAs: now) ? at.formatted(date: .omitted, time: .shortened)
-                : at.formatted(date: .abbreviated, time: .shortened)
+            let time = Self.shown(at, now: now)
             limit.error = String(localized: "данные на \(time) — обновятся, когда открыт Antigravity")
         }
         return limit
+    }
+
+    /// The plan is only in the status line; `agy usage` does not name it.
+    func planNotes() -> [ServiceNote] {
+        guard let data = try? Data(contentsOf: statusURL), let plan = HubParse.object(data)?["plan_tier"] as? String, !plan.isEmpty else { return [] }
+        return [ServiceNote(text: String(localized: "План: \(plan)"), symbol: "person.crop.circle")]
+    }
+
+    static func shown(_ time: Date, now: Date) -> String {
+        Calendar.current.isDate(time, inSameDayAs: now) ? time.formatted(date: .omitted, time: .shortened)
+            : time.formatted(date: .abbreviated, time: .shortened)
     }
 }
 
@@ -171,8 +183,7 @@ extension HubParse {
     // with remaining_fraction (left out when nothing is left), reset_time; plan_tier.
     static func antigravityStatus(_ data: Data, now: Date = .now) -> (windows: [HubLimit.Window], plan: String?)? {
         guard let object = object(data), let quota = object["quota"] as? [String: Any] else { return nil }
-        // The fullest first: the first two are the rings, and what runs out soonest is what matters. Equal ones: Gemini
-        // first, then by name.
+        // Among equally full ones Gemini first, then by name.
         let names = quota.keys.sorted { ($0.hasPrefix("gemini") ? 0 : 1, $0) < ($1.hasPrefix("gemini") ? 0 : 1, $1) }
         let windows = names.compactMap { name -> HubLimit.Window? in
             guard let bucket = quota[name] as? [String: Any] else { return nil }
@@ -183,11 +194,7 @@ extension HubParse {
             return HubLimit.Window(title: antigravityTitle(name), percent: (1 - left) * 100, resetsAt: reset)
         }
         guard !windows.isEmpty else { return nil }
-        let fullestFirst = windows.enumerated().sorted {
-            let (a, b) = ($0.element.percent ?? 0, $1.element.percent ?? 0)
-            return a == b ? $0.offset < $1.offset : a > b
-        }.map(\.element)
-        return (fullestFirst, (object["plan_tier"] as? String).flatMap { $0.isEmpty ? nil : $0 })
+        return (fullestFirst(windows), (object["plan_tier"] as? String).flatMap { $0.isEmpty ? nil : $0 })
     }
 
     /// «gemini-weekly» → «Gemini», «3p-weekly» → «другие модели», «gemini-5h» → «Gemini · 5h»: a week is the usual
