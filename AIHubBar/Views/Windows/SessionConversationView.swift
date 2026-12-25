@@ -344,6 +344,11 @@ struct PendingMessages: Equatable {
         }
     }
 
+    /// Takes back the last one with this text: it didn't go after all.
+    mutating func drop(_ text: String) {
+        if let index = messages.lastIndex(where: { $0.text == SessionInbox.cleaned(text) }) { messages.remove(at: index) }
+    }
+
     static func unseen(_ message: Message, running: Bool, now: Date) -> Bool {
         !running && now.timeIntervalSince(message.sentAt) >= patience
     }
@@ -364,6 +369,9 @@ struct ConversationComposer: View {
     @State private var problem: String?
     @State private var sending = false
     @State private var pending = PendingMessages()
+    /// Held for Codex and handed to it since (`heldChanged`), and those cancelled here.
+    @State private var handedOver: Set<UUID> = []
+    @State private var cancelled: Set<UUID> = []
     /// A closed session is being gone on with: until it takes messages (or 20 s).
     @State private var goingOn = false
     /// What a linked computer asked before going on (its limit).
@@ -440,10 +448,98 @@ struct ConversationComposer: View {
         VStack(spacing: 0) {
             // Outside the field's own block: a session that closed before reading still says so.
             if !pending.messages.isEmpty { waiting }
+            // Not while the message just written is being tried.
+            if !held.isEmpty, !sending { heldLines }
+            if !returned.isEmpty { returnedLines }
             if writing == .none, hosted.stuck[session.id]?.isEmpty == false { leftInQueue }
             bottom
         }
         .onChange(of: feed.entries) { pending.update(feed.entries) }
+        .onChange(of: held) { old, new in heldChanged(from: old, to: new) }
+        .task(id: session.id) { await watchCodex() }
+    }
+
+    private var held: [CodexHeld] {
+        guard case .file = target.source else { return [] }
+        return hosted.held[session.id] ?? []
+    }
+
+    private var returned: [CodexHeld] {
+        guard case .file = target.source else { return [] }
+        return hosted.returned[session.id] ?? []
+    }
+
+    /// Which window shows a Codex thread is asked while its conversation is on screen.
+    private func watchCodex() async {
+        guard session.agent == .codex, session.machine == nil, case .file = target.source else { return }
+        while !Task.isCancelled {
+            await hosted.codexWindows.refresh()
+            try? await Task.sleep(for: .seconds(5))
+        }
+    }
+
+    /// One that left the line went to Codex, unless it was cancelled or given back: from then it waits to be read like any
+    /// other. One that Codex's queue gave back waits in the line again.
+    private func heldChanged(from old: [CodexHeld], to new: [CodexHeld]) {
+        for entry in new where handedOver.remove(entry.id) != nil { pending.drop(entry.text) }
+        // The message just written is `send`'s to follow.
+        guard !sending else { return }
+        for entry in old where !new.contains(where: { $0.id == entry.id }) && !cancelled.contains(entry.id)
+            && !returned.contains(where: { $0.id == entry.id }) {
+            handedOver.insert(entry.id)
+            pending.sent(entry.text, after: feed.entries.last?.id ?? -1)
+        }
+    }
+
+    private var heldLines: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Rectangle().fill(Design.Base.separator.color).frame(height: 1)
+            ForEach(held) { entry in
+                HStack(alignment: .firstTextBaseline, spacing: 10) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(verbatim: entry.text).scaledFont(size: 12).lineLimit(2)
+                        Text("Ждёт: AI Hub Bar отправит, когда Codex освободится.")
+                            .scaledFont(size: 11).foregroundStyle(Design.Base.secondary.color)
+                    }
+                    Spacer(minLength: 0)
+                    Button("Отменить") { cancel(entry) }.controlSize(.small)
+                }
+                .padding(.horizontal, 20)
+                .padding(.top, 4)
+            }
+        }
+    }
+
+    private var returnedLines: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Rectangle().fill(Design.Base.separator.color).frame(height: 1)
+            ForEach(returned) { entry in
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(verbatim: entry.text).scaledFont(size: 12).lineLimit(4).textSelection(.enabled)
+                    Text(verbatim: entry.words).scaledFont(size: 12).foregroundStyle(Color.failure)
+                        .fixedSize(horizontal: false, vertical: true)
+                    HStack(spacing: 8) {
+                        Button("Скопировать") {
+                            NSPasteboard.general.clearContents()
+                            NSPasteboard.general.setString(entry.text, forType: .string)
+                        }
+                        Button("Убрать") { hosted.dismissReturned(entry.id, in: session.id) }
+                    }
+                    .controlSize(.small)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, 20)
+                .padding(.top, 4)
+            }
+        }
+        .onAppear { for entry in returned { pending.drop(entry.text) } }
+        .onChange(of: returned) { _, entries in for entry in entries { pending.drop(entry.text) } }
+    }
+
+    private func cancel(_ entry: CodexHeld) {
+        cancelled.insert(entry.id)
+        // Back into the field, unless something else is being written there.
+        if let back = hosted.cancelHeld(entry.id, in: session.id), text.isEmpty { text = back }
     }
 
     private var waiting: some View {
@@ -575,7 +671,14 @@ struct ConversationComposer: View {
             sending = true
             Task {
                 problem = await hosted.write(message, into: session.id, in: sessions)
-                if problem == nil { waitFor(message, after: last) }
+                if problem == nil {
+                    // Held for Codex, it has its own line until it goes.
+                    if held.contains(where: { $0.text == SessionInbox.cleaned(message) }) {
+                        if text.trimmingCharacters(in: .whitespacesAndNewlines) == message { text = "" }
+                    } else {
+                        waitFor(message, after: last)
+                    }
+                }
                 sending = false
             }
         case .link(let pairing):

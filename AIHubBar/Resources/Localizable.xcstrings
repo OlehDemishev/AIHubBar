@@ -65732,6 +65732,82 @@
         }
       }
     },
+    "Ждёт: AI Hub Bar отправит, когда Codex освободится.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "في الانتظار: سيرسلها AI Hub Bar عندما يتفرّغ Codex."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wartet: AI Hub Bar sendet, sobald Codex frei ist."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Waiting: AI Hub Bar will send it once Codex is free."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En espera: AI Hub Bar lo enviará cuando Codex quede libre."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En attente : AI Hub Bar l’enverra quand Codex sera libre."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Menunggu: AI Hub Bar akan mengirimnya saat Codex sudah senggang."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In attesa: AI Hub Bar lo invierà quando Codex sarà libero."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "待機中：Codexの手が空いたらAI Hub Barが送信します。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "대기 중: Codex가 한가해지면 AI Hub Bar가 보냅니다."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Czeka: AI Hub Bar wyśle, gdy Codex będzie wolny."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aguardando: o AI Hub Bar envia quando o Codex estiver livre."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Чекає: AI Hub Bar надішле, коли Codex звільниться."
+          }
+        }
+      }
+    },
     "Живо": {
       "localizations": {
         "en": {
@@ -115536,6 +115612,234 @@
           "stringUnit": {
             "state": "translated",
             "value": "Не надіслано: перевірте токен і ID чату"
+          }
+        }
+      }
+    },
+    "Не отправлено: AI Hub Bar закрыли раньше.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لم تُرسل: أُغلق AI Hub Bar قبل ذلك."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nicht gesendet: AI Hub Bar wurde vorher beendet."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not sent: AI Hub Bar was closed first."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No enviado: AI Hub Bar se cerró antes."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non envoyé : AI Hub Bar a été fermé avant."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tidak terkirim: AI Hub Bar sudah ditutup lebih dulu."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non inviato: AI Hub Bar è stato chiuso prima."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "送信されませんでした。その前にAI Hub Barが終了しました。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "보내지 않았습니다. 그 전에 AI Hub Bar가 종료되었습니다."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Niewysłane: AI Hub Bar zamknięto wcześniej."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não enviado: o AI Hub Bar foi fechado antes."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не надіслано: AI Hub Bar закрили раніше."
+          }
+        }
+      }
+    },
+    "Не отправлено: окно Codex закрыли раньше.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لم تُرسل: أُغلقت نافذة Codex قبل ذلك."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nicht gesendet: Das Codex-Fenster wurde vorher geschlossen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not sent: the Codex window was closed first."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No enviado: la ventana de Codex se cerró antes."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non envoyé : la fenêtre Codex a été fermée avant."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tidak terkirim: jendela Codex sudah ditutup lebih dulu."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non inviato: la finestra di Codex è stata chiusa prima."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "送信されませんでした。その前にCodexのウインドウが閉じられました。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "보내지 않았습니다. 그 전에 Codex 창이 닫혔습니다."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Niewysłane: okno Codex zamknięto wcześniej."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não enviado: a janela do Codex foi fechada antes."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не надіслано: вікно Codex закрили раніше."
+          }
+        }
+      }
+    },
+    "Не отправлено: у Codex больше нет песочницы или режим не читается, писать с устройства нельзя.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لم تُرسل: لم يعد لدى Codex بيئة معزولة أو تعذّرت قراءة وضعه، لذا لا يمكن الكتابة من جهاز آخر."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nicht gesendet: Codex hat keine Sandbox mehr oder der Modus ist nicht lesbar, von einem Gerät aus kann nicht geschrieben werden."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not sent: Codex no longer has a sandbox or its mode can't be read, so a device can't write to it."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No enviado: Codex ya no tiene sandbox o no se puede leer su modo; no se puede escribir desde un dispositivo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non envoyé : Codex n’a plus de bac à sable ou son mode est illisible, impossible d’écrire depuis un appareil."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tidak terkirim: Codex tidak lagi punya sandbox atau modenya tidak bisa dibaca, jadi perangkat tidak bisa menulis ke sana."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non inviato: Codex non ha più una sandbox o la modalità non è leggibile, non si può scrivere da un dispositivo."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "送信されませんでした。Codexにサンドボックスがないか、モードを読み取れないため、デバイスからは書き込めません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "보내지 않았습니다. Codex에 샌드박스가 없거나 모드를 읽을 수 없어 기기에서는 쓸 수 없습니다."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Niewysłane: Codex nie ma już piaskownicy lub nie da się odczytać trybu, z urządzenia nie można pisać."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não enviado: o Codex não tem mais sandbox ou o modo não pode ser lido; não é possível escrever de um dispositivo."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не надіслано: у Codex більше немає пісочниці або режим не читається, писати з пристрою не можна."
           }
         }
       }

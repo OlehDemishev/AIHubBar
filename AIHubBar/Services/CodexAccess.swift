@@ -124,3 +124,15 @@ extension HostedSessions {
         return (url, UInt64(size))
     }
 }
+
+extension CodexAccess {
+    /// The mode in the session's file as it is now; a file that isn't there says nothing.
+    static func now(transcript: String?) async -> CodexAccess {
+        guard let transcript, transcript.hasPrefix("/"), transcript.hasSuffix(".jsonl") else { return .unknown }
+        let url = URL(fileURLWithPath: transcript)
+        return await Task.detached(priority: .userInitiated) {
+            guard (try? url.resourceValues(forKeys: [.isRegularFileKey]))?.isRegularFile == true else { return .unknown }
+            return CodexAccess.read(url)?.access ?? .unknown
+        }.value
+    }
+}
