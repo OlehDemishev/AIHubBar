@@ -271,6 +271,16 @@ What a stage needs on the wire goes first, as a PR in the phone's repository; th
 8. **Windows** catches up in sessions on the laptop. Its inbox is a named pipe that requires the token, so stage 1 there
    needs a security decision of its own: how the token gets from the hook to the app without being written in the open.
 
+**Right after 0.18.0** (Oleh, 2026-12-25: later, but in the next plan), before the rest of the list:
+
+- **Codex**: writing into a session open in Terminal through `codex queue` (taken out of stage 7), and a live check of
+  going on with a closed one.
+- **Antigravity**: a trial on a throwaway session before any code. By its own help, agy 1.6.3 goes on with a conversation
+  by id (`--conversation`) and takes messages as stream-json (`--print --input-format stream-json --output-format
+  stream-json`); not tried. The question that decides it: can it ask for a permission through AI Hub Bar, or does print
+  mode refuse or skip. No way to write into an open conversation is known. Gemini CLI has `--resume` and `--acp`, but
+  Google refuses its sign-in for personal accounts.
+
 Each stage: unit tests with fixtures from real lines, a look at the Debug copy in dark and light, 13 languages.
 
 ## Decisions (Oleh's)

@@ -2,6 +2,18 @@
 
 Decisions made where the spec is silent or does not match reality. Newest at the top.
 
+## 2026-12-25 — Gemini's exact quota is no longer asked of Google
+
+Oleh: «Ну, давай уберем», about the request to Google's internal Code Assist address with Gemini CLI's own sign-in.
+Google refuses it for personal accounts since late 2026 (checked live 2026-12-10), so the switch «Точная квота через
+вход Gemini CLI», the request, the reading of `~/.gemini/oauth_creds.json` and the three notes about a refusal are gone,
+on the Mac and in `desktop/`.
+
+- **What stays:** Gemini CLI's requests of the day, counted from its logs against the plan's limit, and the quota
+  Antigravity itself passes to its status line.
+- **What is lost:** a work account Google may still have answered has only the count now.
+- **The saved choice** (`hubGeminiQuota`) is ignored; nothing is migrated.
+
 ## 2026-12-24 — Lumen stays in beta and says what it costs when switched on
 
 Oleh: «Давай Lumen оставим в Бете, и при включении предупредим о расходах». Read as a visible «бета» badge

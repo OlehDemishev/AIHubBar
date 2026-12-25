@@ -79,12 +79,7 @@ struct HubLimitsTests {
         #expect(windows[0].resetsAt == ISODate.parse("2026-11-01T00:00:00.000Z"))
     }
 
-    @Test func geminiQuotaAndLogs() throws {
-        let answer = #"{"buckets":[{"modelId":"gemini-2.5-pro","remainingFraction":0.4,"resetTime":"2026-10-31T07:00:00Z"}]}"#
-        let windows = try #require(HubParse.geminiQuota(data(answer)))
-        #expect(abs((windows[0].percent ?? 0) - 60) < 0.001)
-        #expect(windows[0].title == "2.5-pro")
-
+    @Test func geminiCountsTheDaysRequests() throws {
         let start = try #require(ISODate.parse("2026-10-30T07:00:00Z"))
         let session = """
         {"messages":[{"type":"user","timestamp":"2026-10-30T08:00:00Z"},{"type":"gemini","timestamp":"2026-10-30T08:00:05Z"},\
@@ -135,24 +130,6 @@ struct HubLimitsTests {
         #expect(HubFetch.geminiTodayRequests(home: home, now: now) == 3)
     }
 
-    @Test func geminiSignInStates() throws {
-        let home = FileManager.default.temporaryDirectory.appending(path: "gemini-sign-in-\(UUID().uuidString)")
-        defer { try? FileManager.default.removeItem(at: home) }
-        let now = try #require(ISODate.parse("2026-12-10T12:00:00Z"))
-        #expect(HubFetch.geminiSignIn(home: home, now: now) == .missing)
-
-        try FileManager.default.createDirectory(at: home.appending(path: ".gemini"), withIntermediateDirectories: true)
-        let creds = home.appending(path: ".gemini/oauth_creds.json")
-        let ms = now.timeIntervalSince1970 * 1000
-        try data(#"{"access_token":"abc","expiry_date":\#(Int(ms) - 60_000)}"#).write(to: creds)
-        #expect(HubFetch.geminiSignIn(home: home, now: now) == .expired)
-        try data(#"{"access_token":"abc","expiry_date":\#(Int(ms) + 60_000)}"#).write(to: creds)
-        #expect(HubFetch.geminiSignIn(home: home, now: now) == .valid("abc"))
-
-        #expect(HubParse.geminiNote(.expired).text.contains("agy"))
-        #expect(HubParse.geminiNote(.expired) != HubParse.geminiNote(.signedOut))
-    }
-
     @Test func apiCosts() throws {
         let openAI = """
         {"object":"page","data":[{"results":[{"amount":{"value":1.25,"currency":"usd"}}]},\
@@ -184,12 +161,16 @@ struct HubLimitsTests {
         """
         let read = try #require(HubParse.antigravityStatus(data(status), now: now))
         #expect(read.plan == "Antigravity Starter Quota")
-        #expect(read.windows.map(\.title) == ["Gemini · 5h", "Gemini", String(localized: "другие модели")], "Gemini first; a passed reset is no limit")
+        #expect(read.windows.map(\.title) == ["Gemini · 5h", "Gemini", String(localized: "другие модели")], "the fullest first; a passed reset is no limit")
         #expect(read.windows[0].percent == 100, "nothing left: the zero is left out")
         #expect(read.windows[0].resetsAt == now.addingTimeInterval(3600))
         #expect(read.windows[1].percent == 25)
         #expect(read.windows[1].resetsAt == now.addingTimeInterval(100 * 3600))
         #expect(read.windows[2].percent == 0)
+        // Another family that is fuller leads; equal ones keep Gemini first.
+        let others = #"{"quota":{"gemini-weekly":{"remaining_fraction":0.9},"3p-weekly":{"remaining_fraction":0.2},"3p-5h":{"remaining_fraction":0.9}}}"#
+        let sorted = try #require(HubParse.antigravityStatus(data(others), now: now)).windows.map(\.title)
+        #expect(sorted == [HubParse.antigravityTitle("3p-weekly"), "Gemini", HubParse.antigravityTitle("3p-5h")])
         // Before the quota arrives («authenticating») there is nothing to show.
         #expect(HubParse.antigravityStatus(data(#"{"product":"antigravity","agent_state":"authenticating"}"#), now: now) == nil)
         #expect(HubParse.antigravityStatus(data("not json"), now: now) == nil)
@@ -320,9 +301,11 @@ struct HubLimitsTests {
         #expect(limit.error == nil)
         #expect(limit.windows.first?.percent == 50)
         #expect(limit.notes.first?.text.contains("Pro") == true)
-        let later = line.limit(now: Date.now.addingTimeInterval(3600))
+        let later = line.limit(now: Date.now.addingTimeInterval(3600), isOpen: { false })
         #expect(later.error != nil && later.windows.count == 1, "closed for an hour: the last numbers with their time")
         #expect(ServiceUsage.hub(later, history: LimitHistory()).isStale)
+        let stillOpen = line.limit(now: Date.now.addingTimeInterval(3600), isOpen: { true })
+        #expect(stillOpen.error == nil && stillOpen.windows.count == 1, "open and quiet for an hour: nothing has changed")
 
         try line.uninstall()
         settings = try #require(HubParse.object(try Data(contentsOf: line.settingsURL)))

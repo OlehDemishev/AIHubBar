@@ -102,7 +102,8 @@ struct AntigravityStatusLine {
 
     // MARK: Reading what was kept
 
-    /// How long the kept status counts as current: Antigravity runs the command while it is open.
+    /// How long the kept status counts as current once Antigravity is closed. While it is open the file's age says
+    /// nothing: the command runs when something changes, not on a timer.
     static let fresh: TimeInterval = 10 * 60
 
     /// The conversation waiting for an answer, as the kept status says. Antigravity runs the command when something
@@ -140,14 +141,14 @@ struct AntigravityStatusLine {
 
     /// The limit for the panel: the windows whose reset is still ahead, the plan as a note, and the time of the data
     /// once Antigravity has been closed for a while.
-    func limit(now: Date = .now) -> HubLimit {
+    func limit(now: Date = .now, isOpen: () -> Bool = AntigravityStatusLine.isAgyOpen) -> HubLimit {
         guard let data = try? Data(contentsOf: statusURL), let at = HubFetch.modified(statusURL),
               let status = HubParse.antigravityStatus(data, now: now) else {
             return HubLimit(source: .antigravity, windows: [], error: String(localized: "откройте Antigravity (agy), чтобы увидеть квоту"))
         }
         var limit = HubLimit(source: .antigravity, windows: status.windows)
         limit.notes = status.plan.map { [ServiceNote(text: String(localized: "План: \($0)"), symbol: "person.crop.circle")] } ?? []
-        if now.timeIntervalSince(at) > Self.fresh {
+        if now.timeIntervalSince(at) > Self.fresh, !isOpen() {
             let time = Calendar.current.isDate(at, inSameDayAs: now) ? at.formatted(date: .omitted, time: .shortened)
                 : at.formatted(date: .abbreviated, time: .shortened)
             limit.error = String(localized: "данные на \(time) — обновятся, когда открыт Antigravity")
@@ -170,7 +171,8 @@ extension HubParse {
     // with remaining_fraction (left out when nothing is left), reset_time; plan_tier.
     static func antigravityStatus(_ data: Data, now: Date = .now) -> (windows: [HubLimit.Window], plan: String?)? {
         guard let object = object(data), let quota = object["quota"] as? [String: Any] else { return nil }
-        // Gemini first, then the rest by name: the first two are the rings.
+        // The fullest first: the first two are the rings, and what runs out soonest is what matters. Equal ones: Gemini
+        // first, then by name.
         let names = quota.keys.sorted { ($0.hasPrefix("gemini") ? 0 : 1, $0) < ($1.hasPrefix("gemini") ? 0 : 1, $1) }
         let windows = names.compactMap { name -> HubLimit.Window? in
             guard let bucket = quota[name] as? [String: Any] else { return nil }
@@ -181,7 +183,11 @@ extension HubParse {
             return HubLimit.Window(title: antigravityTitle(name), percent: (1 - left) * 100, resetsAt: reset)
         }
         guard !windows.isEmpty else { return nil }
-        return (windows, (object["plan_tier"] as? String).flatMap { $0.isEmpty ? nil : $0 })
+        let fullestFirst = windows.enumerated().sorted {
+            let (a, b) = ($0.element.percent ?? 0, $1.element.percent ?? 0)
+            return a == b ? $0.offset < $1.offset : a > b
+        }.map(\.element)
+        return (fullestFirst, (object["plan_tier"] as? String).flatMap { $0.isEmpty ? nil : $0 })
     }
 
     /// «gemini-weekly» → «Gemini», «3p-weekly» → «другие модели», «gemini-5h» → «Gemini · 5h»: a week is the usual

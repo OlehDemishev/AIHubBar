@@ -34,7 +34,7 @@
 - Ключ — в Связке ключей, как остальные (`APIKeyStore`, провайдер «compatible» уже умеет OpenRouter).
 
 ### 2.3 Gemini CLI
-- Квота: внутренний API Google по входу из `~/.gemini/oauth_creds.json` (`access_token`, `refresh_token`, `expiry_date`): `POST https://cloudcode-pa.googleapis.com/v1internal/loadCodeAssist`, затем `…/retrieveUserQuota` → `remainingAmount`, `remainingFraction`. Нужен ID проекта Google Cloud. Время сброса и разбивка по моделям не описаны. Обновлять токен самим — значит трогать чужой вход: только с явного согласия.
+- Квота: внутренний API Google по входу из `~/.gemini/oauth_creds.json` (`access_token`, `refresh_token`, `expiry_date`): `POST https://cloudcode-pa.googleapis.com/v1internal/loadCodeAssist`, затем `…/retrieveUserQuota` → `remainingAmount`, `remainingFraction`. Нужен ID проекта Google Cloud. Время сброса и разбивка по моделям не описаны. Обновлять токен самим — значит трогать чужой вход: только с явного согласия. **Убрано 2026-12-25** (решение Олега, DECISIONS.md): личным аккаунтам Google квоту так больше не отдаёт; остались подсчёт по журналам и квота от Antigravity.
 - Запасной путь без сети: считать запросы за сегодня по журналам (`~/.gemini/tmp/**/chats/session-*.json` и, в новых версиях, `.jsonl`, путь менялся между версиями) и делить на дневной лимит тарифа: 1 000 (Google-аккаунт), 1 500 (AI Pro), 2 000 (AI Ultra / Enterprise), 250 (бесплатный ключ API, только Flash). Сброс — полночь по Тихоокеанскому времени.
 - `/stats model` работает только в интерактивной сессии.
 

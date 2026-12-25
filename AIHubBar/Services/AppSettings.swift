@@ -353,11 +353,6 @@ final class AppSettings {
         didSet { defaults.set(hubDisabled.sorted(), forKey: Keys.hubDisabled) }
     }
 
-    /// Consent to use Gemini CLI's own sign-in for the exact quota (otherwise requests are counted from its logs).
-    var hubGeminiQuota: Bool {
-        didSet { defaults.set(hubGeminiQuota, forKey: Keys.hubGeminiQuota) }
-    }
-
     /// Requests a day on the person's Gemini plan: 1000 Google account, 1500 AI Pro, 2000 Ultra, 250 free API key.
     var hubGeminiDailyLimit: Int {
         didSet { defaults.set(hubGeminiDailyLimit, forKey: Keys.hubGeminiDailyLimit) }
@@ -470,7 +465,6 @@ final class AppSettings {
         panelAnimations = defaults.bool(Keys.panelAnimations, default: true)
         hiddenBlocks = Set((defaults.stringArray(forKey: Keys.hiddenBlocks) ?? []).compactMap(PanelBlock.init(rawValue:)))
         hubDisabled = Set(defaults.stringArray(forKey: Keys.hubDisabled) ?? [])
-        hubGeminiQuota = defaults.bool(forKey: Keys.hubGeminiQuota)
         hubGeminiDailyLimit = defaults.positiveInt(Keys.hubGeminiDailyLimit, default: 1000)
         hubCursor = defaults.bool(forKey: Keys.hubCursor)
         mainService = defaults.string(forKey: Keys.mainService) ?? MainService.auto
@@ -542,7 +536,6 @@ final class AppSettings {
         static let panelAnimations = "panelAnimations"
         static let hiddenBlocks = "hiddenBlocks"
         static let hubDisabled = "hubDisabled"
-        static let hubGeminiQuota = "hubGeminiQuota"
         static let hubGeminiDailyLimit = "hubGeminiDailyLimit"
         static let hubCursor = "hubCursor"
         static let mainService = "mainService"

@@ -107,10 +107,9 @@ pub struct Settings {
     pub remote_secret_choices: std::collections::BTreeMap<String, Vec<String>>,
     /// «Быстрые переключатели» shown (the Mac's `quickToggles`); None — every one this system has.
     pub quick_toggles: Option<Vec<String>>,
-    /// Other AI services' limits (the Mac's `hubDisabled`, `hubGeminiQuota`, `hubGeminiDailyLimit`): each source is on
-    /// once found unless switched off; Gemini's exact quota only with consent; its plan's requests a day.
+    /// Other AI services' limits (the Mac's `hubDisabled`, `hubGeminiDailyLimit`): each source is on
+    /// once found unless switched off; the requests a day of the person's Gemini plan.
     pub hub_disabled: Vec<String>,
-    pub hub_gemini_quota: bool,
     pub hub_gemini_daily_limit: u64,
     /// Whose limits lead the panel and the tray icon (the Mac's `mainService`): `""` automatic, `claude` or a source.
     pub main_service: String,
@@ -179,7 +178,6 @@ impl Default for Settings {
             remote_secret_choices: Default::default(),
             quick_toggles: None,
             hub_disabled: Vec::new(),
-            hub_gemini_quota: false,
             hub_gemini_daily_limit: 1000,
             main_service: String::new(),
             tray_style: String::new(),
@@ -268,7 +266,6 @@ impl Settings {
             remote_computer_ids: value.get("remote_computer_ids").and_then(|v| serde_json::from_value(v.clone()).ok()).unwrap_or_default(),
             new_computer_hint_shown: value.get("new_computer_hint_shown").and_then(Value::as_array).map(|l| l.iter().filter_map(Value::as_str).map(str::to_owned).collect()).unwrap_or_default(),
             hub_disabled: value.get("hub_disabled").and_then(Value::as_array).map(|l| l.iter().filter_map(Value::as_str).map(str::to_owned).collect()).unwrap_or_default(),
-            hub_gemini_quota: value.get("hub_gemini_quota").and_then(Value::as_bool).unwrap_or(false),
             main_service: value.get("main_service").and_then(Value::as_str).unwrap_or_default().to_owned(),
             tray_style: value.get("tray_style").and_then(Value::as_str).unwrap_or_default().to_owned(),
             quick_prompt_hot_key: text("quick_prompt_hot_key").filter(|k| crate::quick_prompt::HotKey::parse(k).is_some()).unwrap_or(defaults.quick_prompt_hot_key),
