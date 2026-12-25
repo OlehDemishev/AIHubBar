@@ -8,7 +8,7 @@ decision 1 of [SPEC-remote-sessions](SPEC-remote-sessions.md) (a terminal sessio
 задумано с самого начала, и так же начинать новые сессии. И не на одном компьютере но и на всех соединенных». So every
 stage below covers the phone and all connected computers, not this Mac alone. **State: stage 1 agreed
 2026-12-25 («Начинай этап 1») and merged on the Mac (#1189) and the phone (AIHubBar-mobile#98); stage 2 agreed the
-same day («Начинай 2й этап»), written; the later stages are proposed.**
+same day («Начинай 2й этап») and merged (#1194, AIHubBar-mobile#100); the later stages are proposed.**
 
 ## The answer in short
 
