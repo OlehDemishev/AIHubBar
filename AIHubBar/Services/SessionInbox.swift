@@ -1,9 +1,10 @@
 import Darwin
 import Foundation
 
-/// Writing into a Claude Code session open elsewhere on this Mac (docs/specs/SPEC-session-window.md, stage 1 and «Security»):
+/// Writing into a session open elsewhere on this Mac (docs/specs/SPEC-session-window.md, stage 1, «Codex» and «Security»).
 /// Claude Code listens on a Unix socket its hooks name, and takes one line of JSON from it. The agent reads it as a message
-/// of another process, not as the person's: it gives no permission and runs no «/» command. The text is never logged.
+/// of another process, not as the person's: it gives no permission and runs no «/» command. A Codex session open in
+/// Terminal gets the text through `codex queue` (`CodexQueue`), marked the same way. The text is never logged.
 enum SessionInbox {
     /// In front of every message: who wrote it, for the agent, and how the transcript tells it back (`SessionTranscript`).
     static let prefix = "From AI Hub Bar: "
@@ -17,12 +18,22 @@ enum SessionInbox {
         case refused
     }
 
-    /// Whether this session of `items` takes a message this way. Sessions AI Hub Bar runs are the caller's to leave out.
-    static func takes(_ item: SessionStore.Item, among items: [SessionStore.Item]) -> Bool {
+    /// Whether this session of `items` takes a message. Sessions AI Hub Bar runs are the caller's to leave out.
+    /// `holdsThread`: whether a Codex session's process still has its thread open (`CodexQueue.holds`).
+    static func takes(_ item: SessionStore.Item, among items: [SessionStore.Item],
+                      holdsThread: (Int32, String) -> Bool = { CodexQueue.holds(pid: $0, thread: $1) }) -> Bool {
         let session = item.session
-        // In `bypassPermissions` Claude Code holds such a message for approval, which the Claude app can't show.
-        guard session.machine == nil, session.agent == .claudeCode, item.state != .ended, session.messagingSocket != nil,
-              session.permissionMode != "bypassPermissions", let pid = session.claudePID, pid > 0 else { return false }
+        guard session.machine == nil, item.state != .ended, let pid = session.claudePID, pid > 0 else { return false }
+        switch session.agent {
+        case .claudeCode:
+            // In `bypassPermissions` Claude Code holds such a message for approval, which the Claude app can't show.
+            guard session.messagingSocket != nil, session.permissionMode != "bypassPermissions" else { return false }
+        case .codex:
+            // Terminal's only: the Codex app and `codex exec` were not tried or don't read the queue.
+            guard session.tty != nil, holdsThread(pid, session.id) else { return false }
+        default:
+            return false
+        }
         // One process that moved to another conversation (or a reused pid): the text would land in the wrong one.
         return !items.contains {
             $0.id != item.id && $0.session.machine == nil && $0.session.claudePID == pid && $0.session.updatedAt > session.updatedAt
@@ -131,22 +142,35 @@ enum SessionInbox {
 }
 
 extension HostedSessions {
-    /// One way into a session, for the window and the hub: the process of one AI Hub Bar runs, else the socket of one open
-    /// elsewhere on this Mac. `fromThisMac` false — a device asked, and the hub writes its own «Журнал» lines.
-    func write(_ text: String, into id: String, in store: SessionStore, fromThisMac: Bool = true) async -> Bool {
-        if isHosted(id) { return send(id, text) }
+    /// One way into a session, for the window and the hub: the process of one AI Hub Bar runs, else the socket (Claude
+    /// Code) or the queue (Codex) of one open elsewhere on this Mac. It never opens a closed one. Nil once sent, else why
+    /// not, in words. `fromThisMac` false — a device asked, and the hub writes its own «Журнал» lines.
+    @discardableResult
+    func write(_ text: String, into id: String, in store: SessionStore, fromThisMac: Bool = true) async -> String? {
+        let closed = String(localized: "Сообщение не отправлено: сессия там закрылась или не отвечает.")
+        if isHosted(id) { return send(id, text) ? nil : closed }
         let known = store.items + store.hiddenItems
-        guard let item = store.items.first(where: { $0.id == id }), SessionInbox.takes(item, among: known),
-              let path = item.session.messagingSocket, let pid = item.session.claudePID else { return false }
-        if let failure = await SessionInbox.send(text, socket: path, pid: pid) {
-            AppLog.error("Message into open session \(id) not sent: \(failure)")
-            return false
+        guard let item = store.items.first(where: { $0.id == id }), takesMessage(item, among: known),
+              let pid = item.session.claudePID else { return closed }
+        if item.session.agent == .codex {
+            do {
+                try await queue(text, into: id, pid: pid)
+            } catch {
+                AppLog.error("Message into open Codex session \(id) not sent: \(error)")
+                return error.localizedDescription
+            }
+        } else {
+            guard let path = item.session.messagingSocket else { return closed }
+            if let failure = await SessionInbox.send(text, socket: path, pid: pid) {
+                AppLog.error("Message into open session \(id) not sent: \(failure)")
+                return closed
+            }
         }
         AppLog.info("Message sent into open session \(id)")
         if fromThisMac {
             ActionJournal.record(.other, keys: [ActionJournal.sessionKey(id)], project: item.session.displayProject,
                                  detail: String(localized: "Сообщение в открытую сессию"), origin: .mac)
         }
-        return true
+        return nil
     }
 }

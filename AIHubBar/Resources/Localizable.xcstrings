@@ -198176,6 +198176,690 @@
         }
       }
     },
+    "Сообщение не отправлено: Codex на этом Mac не найден.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لم تُرسل الرسالة: لم يُعثر على Codex على هذا الـ Mac."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nachricht nicht gesendet: Codex wurde auf diesem Mac nicht gefunden."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Message not sent: Codex was not found on this Mac."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mensaje no enviado: no se ha encontrado Codex en este Mac."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Message non envoyé : Codex est introuvable sur ce Mac."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pesan tidak terkirim: Codex tidak ditemukan di Mac ini."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Messaggio non inviato: Codex non è stato trovato su questo Mac."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "メッセージは送信されませんでした。このMacにCodexが見つかりません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "메시지를 보내지 못했습니다. 이 Mac에서 Codex를 찾을 수 없습니다."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wiadomość niewysłana: nie znaleziono Codex na tym Macu."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mensagem não enviada: o Codex não foi encontrado neste Mac."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Повідомлення не надіслано: Codex на цьому Mac не знайдено."
+          }
+        }
+      }
+    },
+    "Сообщение не отправлено: этот Codex не умеет принимать сообщения. Обновите его.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لم تُرسل الرسالة: هذا الإصدار من Codex لا يستقبل الرسائل. حدِّثه."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nachricht nicht gesendet: Diese Codex-Version kann keine Nachrichten annehmen. Aktualisiere sie."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Message not sent: this version of Codex can’t take messages. Update it."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mensaje no enviado: esta versión de Codex no puede recibir mensajes. Actualízala."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Message non envoyé : cette version de Codex ne peut pas recevoir de messages. Mettez-la à jour."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pesan tidak terkirim: versi Codex ini tidak bisa menerima pesan. Perbarui Codex."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Messaggio non inviato: questa versione di Codex non può ricevere messaggi. Aggiornala."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "メッセージは送信されませんでした。このCodexはメッセージを受け取れません。アップデートしてください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "메시지를 보내지 못했습니다. 이 버전의 Codex는 메시지를 받을 수 없습니다. 업데이트하세요."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wiadomość niewysłana: ta wersja Codex nie przyjmuje wiadomości. Zaktualizuj ją."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mensagem não enviada: esta versão do Codex não recebe mensagens. Atualize-o."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Повідомлення не надіслано: ця версія Codex не вміє приймати повідомлення. Оновіть її."
+          }
+        }
+      }
+    },
+    "Сообщение не отправлено: в этой сессии ещё ничего не писали. Напишите первое сообщение в Терминале.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لم تُرسل الرسالة: لم يُكتب شيء في هذه الجلسة بعد. اكتب الرسالة الأولى في Terminal."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nachricht nicht gesendet: In dieser Sitzung wurde noch nichts geschrieben. Schreibe die erste Nachricht im Terminal."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Message not sent: nothing has been written in this session yet. Write the first message in Terminal."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mensaje no enviado: todavía no se ha escrito nada en esta sesión. Escribe el primer mensaje en Terminal."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Message non envoyé : rien n’a encore été écrit dans cette session. Écrivez le premier message dans Terminal."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pesan tidak terkirim: belum ada yang ditulis di sesi ini. Tulis pesan pertama di Terminal."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Messaggio non inviato: in questa sessione non è ancora stato scritto nulla. Scrivi il primo messaggio in Terminale."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "メッセージは送信されませんでした。このセッションにはまだ何も書かれていません。最初のメッセージはターミナルで書いてください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "메시지를 보내지 못했습니다. 이 세션에는 아직 아무것도 입력되지 않았습니다. 첫 메시지는 터미널에서 입력하세요."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wiadomość niewysłana: w tej sesji nic jeszcze nie napisano. Napisz pierwszą wiadomość w Terminalu."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mensagem não enviada: nada foi escrito nesta sessão ainda. Escreva a primeira mensagem no Terminal."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Повідомлення не надіслано: у цій сесії ще нічого не писали. Напишіть перше повідомлення в Терміналі."
+          }
+        }
+      }
+    },
+    "Codex не ответил вовремя: посмотрите в Терминале, дошло ли сообщение.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لم يردّ Codex في الوقت المحدد: تحقّق في Terminal من وصول الرسالة."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex hat nicht rechtzeitig geantwortet: Prüfe im Terminal, ob die Nachricht angekommen ist."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex didn’t answer in time: check in Terminal whether the message arrived."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex no ha respondido a tiempo: comprueba en Terminal si el mensaje ha llegado."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex n’a pas répondu à temps : vérifiez dans Terminal si le message est arrivé."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex tidak merespons tepat waktu: periksa di Terminal apakah pesan sudah sampai."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex non ha risposto in tempo: controlla in Terminale se il messaggio è arrivato."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codexが時間内に応答しませんでした。メッセージが届いたかターミナルで確認してください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex가 제때 응답하지 않았습니다. 메시지가 도착했는지 터미널에서 확인하세요."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex nie odpowiedział na czas: sprawdź w Terminalu, czy wiadomość dotarła."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Codex não respondeu a tempo: veja no Terminal se a mensagem chegou."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex не відповів вчасно: перевірте в Терміналі, чи дійшло повідомлення."
+          }
+        }
+      }
+    },
+    "Сообщение не отправлено: Codex его не принял.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لم تُرسل الرسالة: لم يقبلها Codex."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nachricht nicht gesendet: Codex hat sie nicht angenommen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Message not sent: Codex didn’t accept it."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mensaje no enviado: Codex no lo ha aceptado."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Message non envoyé : Codex ne l’a pas accepté."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pesan tidak terkirim: Codex tidak menerimanya."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Messaggio non inviato: Codex non l’ha accettato."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "メッセージは送信されませんでした。Codexが受け付けませんでした。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "메시지를 보내지 못했습니다. Codex가 받아들이지 않았습니다."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wiadomość niewysłana: Codex jej nie przyjął."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mensagem não enviada: o Codex não a aceitou."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Повідомлення не надіслано: Codex його не прийняв."
+          }
+        }
+      }
+    },
+    "Сообщение убрано из очереди Codex: сессию закрыли раньше": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أُزيلت الرسالة من قائمة انتظار Codex: أُغلقت الجلسة قبل ذلك"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nachricht aus der Codex-Warteschlange entfernt: Die Sitzung wurde vorher geschlossen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Message removed from the Codex queue: the session was closed first"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mensaje retirado de la cola de Codex: la sesión se cerró antes"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Message retiré de la file de Codex : la session a été fermée avant"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pesan dihapus dari antrean Codex: sesi ditutup lebih dulu"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Messaggio rimosso dalla coda di Codex: la sessione è stata chiusa prima"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codexのキューからメッセージを削除しました。先にセッションが閉じられました"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex 대기열에서 메시지를 삭제했습니다. 세션이 먼저 닫혔습니다"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wiadomość usunięta z kolejki Codex: sesję zamknięto wcześniej"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mensagem removida da fila do Codex: a sessão foi fechada antes"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Повідомлення прибрано з черги Codex: сесію закрили раніше"
+          }
+        }
+      }
+    },
+    "Сессия открыта в Терминале. Codex получит текст с пометкой «From AI Hub Bar» и прочтёт, когда закончит ответ. Разрешение текстом не дать, и команды со «/» не сработают.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الجلسة مفتوحة في Terminal. يتلقى Codex النص موسومًا بعبارة «From AI Hub Bar» ويقرأه عند انتهائه من الرد. لا يمكن منح إذن بالنص، وأوامر «/» لا تعمل."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Sitzung ist im Terminal geöffnet. Codex erhält den Text mit dem Vermerk „From AI Hub Bar“ und liest ihn, wenn es seine Antwort beendet hat. Eine Berechtigung lässt sich per Text nicht erteilen, und „/“-Befehle funktionieren nicht."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The session is open in Terminal. Codex gets the text marked “From AI Hub Bar” and reads it when it finishes its answer. Text can’t grant a permission, and “/” commands don’t work."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La sesión está abierta en Terminal. Codex recibe el texto marcado «From AI Hub Bar» y lo lee cuando termina su respuesta. Un texto no concede permisos, y los comandos con «/» no funcionan."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La session est ouverte dans Terminal. Codex reçoit le texte avec la mention « From AI Hub Bar » et le lit quand il a fini sa réponse. Un texte ne donne pas d’autorisation, et les commandes « / » ne fonctionnent pas."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sesi ini terbuka di Terminal. Codex menerima teks bertanda “From AI Hub Bar” dan membacanya setelah selesai menjawab. Teks tidak bisa memberi izin, dan perintah “/” tidak berfungsi."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La sessione è aperta in Terminale. Codex riceve il testo contrassegnato «From AI Hub Bar» e lo legge quando finisce la risposta. Un testo non concede autorizzazioni e i comandi con «/» non funzionano."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このセッションはターミナルで開いています。Codexは「From AI Hub Bar」の印が付いたテキストを受け取り、回答を終えてから読みます。テキストでは許可を与えられず、「/」コマンドは使えません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "세션이 터미널에 열려 있습니다. Codex는 ‘From AI Hub Bar’ 표시가 붙은 텍스트를 받아 답변을 마친 뒤 읽습니다. 텍스트로는 권한을 줄 수 없고 ‘/’ 명령은 작동하지 않습니다."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sesja jest otwarta w Terminalu. Codex dostanie tekst z dopiskiem „From AI Hub Bar” i przeczyta go po zakończeniu odpowiedzi. Tekstem nie da się udzielić zgody, a polecenia z „/” nie zadziałają."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A sessão está aberta no Terminal. O Codex recebe o texto marcado “From AI Hub Bar” e o lê quando termina a resposta. Um texto não concede permissão, e comandos com “/” não funcionam."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сесія відкрита в Терміналі. Codex отримає текст із позначкою «From AI Hub Bar» і прочитає, коли закінчить відповідь. Дозвіл текстом не дати, і команди з «/» не спрацюють."
+          }
+        }
+      }
+    },
+    "Codex закрыли раньше, чем он это прочёл: сообщение убрано из очереди.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أُغلق Codex قبل أن يقرأ هذا: أُزيلت الرسالة من قائمة الانتظار."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex wurde geschlossen, bevor er das gelesen hat: Die Nachricht wurde aus der Warteschlange entfernt."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex was closed before it read this: the message was removed from the queue."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex se cerró antes de leerlo: el mensaje se ha retirado de la cola."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex a été fermé avant de l’avoir lu : le message a été retiré de la file."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex ditutup sebelum membacanya: pesan dihapus dari antrean."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex è stato chiuso prima di leggerlo: il messaggio è stato rimosso dalla coda."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codexが読む前に閉じられたため、メッセージをキューから削除しました。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex가 읽기 전에 종료되어 메시지를 대기열에서 삭제했습니다."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex zamknięto, zanim to przeczytał: wiadomość usunięto z kolejki."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Codex foi fechado antes de ler: a mensagem foi removida da fila."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex закрили раніше, ніж він це прочитав: повідомлення прибрано з черги."
+          }
+        }
+      }
+    },
+    "Отправлено: Codex прочтёт, когда закончит ответ": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أُرسلت: سيقرأها Codex عند انتهائه من الرد"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gesendet: Codex liest die Nachricht, wenn die Antwort fertig ist"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sent: Codex will read it when it finishes its answer"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enviado: Codex lo leerá cuando termine su respuesta"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Envoyé : Codex le lira quand il aura fini sa réponse"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terkirim: Codex akan membacanya setelah selesai menjawab"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inviato: Codex lo leggerà quando finisce la risposta"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "送信しました。Codexは回答を終えてから読みます"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "보냈습니다. Codex가 답변을 마친 뒤 읽습니다"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wysłano: Codex przeczyta po zakończeniu odpowiedzi"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enviado: o Codex vai ler quando terminar a resposta"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Надіслано: Codex прочитає, коли закінчить відповідь"
+          }
+        }
+      }
+    },
     "Сообщение отправлено в сессию на %@": {
       "localizations": {
         "ar": {

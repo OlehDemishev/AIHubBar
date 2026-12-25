@@ -21,7 +21,7 @@ enum SessionTranscript {
 
     /// Who put a person's message in, when not the person at the session.
     enum Via: String, Sendable {
-        /// AI Hub Bar, into a session open elsewhere (`SessionInbox`).
+        /// AI Hub Bar, into a session open elsewhere (`SessionInbox`, `CodexQueue`).
         case hub
     }
 
@@ -201,7 +201,13 @@ enum SessionTranscript {
             case "user":
                 // Codex puts its environment and the project's instructions in the conversation as the person's text.
                 let added = ["<environment_context>", "<user_instructions>", "<permissions", "# AGENTS.md"]
-                return added.contains(where: text.hasPrefix) ? [] : [Part(kind: .user, text: text)]
+                if added.contains(where: text.hasPrefix) { return [] }
+                // Sent through `codex queue` into the open session (`CodexQueue`).
+                if text.hasPrefix(SessionInbox.prefix) {
+                    let rest = text.dropFirst(SessionInbox.prefix.count).trimmingCharacters(in: .whitespacesAndNewlines)
+                    if !rest.isEmpty { return [Part(kind: .user, text: rest, via: .hub)] }
+                }
+                return [Part(kind: .user, text: text)]
             default: return [] // developer: Codex's own instructions
             }
         case "function_call", "local_shell_call":
