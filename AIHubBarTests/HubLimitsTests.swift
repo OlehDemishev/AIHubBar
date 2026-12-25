@@ -161,7 +161,7 @@ struct HubLimitsTests {
         """
         let read = try #require(HubParse.antigravityStatus(data(status), now: now))
         #expect(read.plan == "Antigravity Starter Quota")
-        #expect(read.windows.map(\.title) == ["Gemini · 5h", "Gemini", String(localized: "другие модели")], "the fullest first; a passed reset is no limit")
+        #expect(read.windows.map(\.title) == ["gemini-5h", "gemini-weekly", "3p-weekly"].map(HubParse.antigravityTitle), "the fullest first; a passed reset is no limit")
         #expect(read.windows[0].percent == 100, "nothing left: the zero is left out")
         #expect(read.windows[0].resetsAt == now.addingTimeInterval(3600))
         #expect(read.windows[1].percent == 25)
@@ -170,7 +170,7 @@ struct HubLimitsTests {
         // Another family that is fuller leads; equal ones keep Gemini first.
         let others = #"{"quota":{"gemini-weekly":{"remaining_fraction":0.9},"3p-weekly":{"remaining_fraction":0.2},"3p-5h":{"remaining_fraction":0.9}}}"#
         let sorted = try #require(HubParse.antigravityStatus(data(others), now: now)).windows.map(\.title)
-        #expect(sorted == [HubParse.antigravityTitle("3p-weekly"), "Gemini", HubParse.antigravityTitle("3p-5h")])
+        #expect(sorted == ["3p-weekly", "gemini-weekly", "3p-5h"].map(HubParse.antigravityTitle))
         // Before the quota arrives («authenticating») there is nothing to show.
         #expect(HubParse.antigravityStatus(data(#"{"product":"antigravity","agent_state":"authenticating"}"#), now: now) == nil)
         #expect(HubParse.antigravityStatus(data("not json"), now: now) == nil)
@@ -189,7 +189,7 @@ struct HubLimitsTests {
     @Test func antigravityUsageCommand() throws {
         let now = try #require(HubParse.date("2026-12-25T05:10:00Z"))
         let windows = try #require(HubParse.antigravityUsage(data(Self.usage), now: now))
-        #expect(windows.map(\.title) == ["Gemini · 5h", "Gemini", HubParse.antigravityTitle("3p-weekly")], "the fullest first; no figure — no limit")
+        #expect(windows.map(\.title) == ["gemini-5h", "gemini-weekly", "3p-weekly"].map(HubParse.antigravityTitle), "the fullest first; no figure — no limit")
         #expect(windows.map { ($0.percent ?? -1).rounded() } == [15, 4, 0])
         #expect(windows[0].resetsAt == HubParse.date("2026-12-25T08:32:34Z") && windows[2].resetsAt == nil)
         #expect(HubParse.antigravityUsage(data(Self.usage), now: now.addingTimeInterval(6 * 3600))?.count == 2, "a passed reset is no limit")
@@ -373,6 +373,15 @@ struct HubLimitsTests {
         try line.uninstall()
         #expect(try String(contentsOf: line.settingsURL, encoding: .utf8).contains("my-line.sh"))
         #expect(ServiceTab(hub: .antigravity) == .gemini)
+    }
+
+    @Test func antigravityTitles() {
+        let week = String(localized: "неделя"), others = String(localized: "другие")
+        #expect(HubParse.antigravityTitle("gemini-weekly") == "Gemini · \(week)")
+        #expect(HubParse.antigravityTitle("gemini-5h") == "Gemini · " + String(localized: "\(5) ч"))
+        #expect(HubParse.antigravityTitle("3p-weekly") == "\(others) · \(week)")
+        #expect(HubParse.antigravityTitle("new-family-monthly") == "new-family · monthly", "not known yet: as it came")
+        #expect(HubParse.antigravityTitle("gemini") == "Gemini")
     }
 
     @Test func windowTitles() {
