@@ -197,18 +197,21 @@ extension HubParse {
         return (fullestFirst(windows), (object["plan_tier"] as? String).flatMap { $0.isEmpty ? nil : $0 })
     }
 
-    /// «gemini-weekly» → «Gemini», «3p-weekly» → «другие модели», «gemini-5h» → «Gemini · 5h»: a week is the usual
-    /// period and the reset is shown anyway.
+    /// «gemini-weekly» → «Gemini · неделя», «gemini-5h» → «Gemini · 5 ч», «3p-weekly» → «другие · неделя» (Claude and
+    /// GPT there): the periods in the words of the other services, and short, since the column of names cuts a longer
+    /// one. A period that isn't known is shown as it came.
     static func antigravityTitle(_ bucket: String) -> String {
         var parts = bucket.split(separator: "-").map(String.init)
         let period = parts.count > 1 ? parts.removeLast() : nil
         let family = parts.joined(separator: "-")
         let name = switch family {
         case "gemini": "Gemini"
-        case "3p": String(localized: "другие модели")
+        case "3p": String(localized: "другие")
         default: family
         }
-        guard let period, period != "weekly" else { return name }
-        return "\(name) · \(period)"
+        guard let period else { return name }
+        let hours = period.last == "h" ? Double(period.dropLast()) : nil
+        let minutes = period == "weekly" ? 7 * 24 * 60 : hours.map { $0 * 60 }
+        return "\(name) · \(minutes.map { windowTitle(minutes: $0) } ?? period)"
     }
 }
