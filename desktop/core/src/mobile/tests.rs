@@ -570,7 +570,7 @@ fn invalid_messages() {
         checked_bodies += 1;
         assert_eq!(code_of(hub_command(&message)), s(&item["code"]), "{why}");
     }
-    assert_eq!(checked_bodies, 34);
+    assert_eq!(checked_bodies, 36);
 }
 
 #[test]
