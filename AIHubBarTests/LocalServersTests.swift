@@ -44,4 +44,10 @@ struct LocalServersTests {
         #expect(web.url?.absoluteString == "http://localhost:3000")
         #expect(web.id == "1:3000")
     }
+
+    @Test func aCodexWindowIsNotAServer() {
+        let window = LocalServers.Listener(pid: 812, command: "codex", port: 59171)
+        let web = LocalServers.Listener(pid: 90, command: "node", port: 3000)
+        #expect(LocalServers.servers([window, web], without: { $0 == 812 }) == [web])
+    }
 }
