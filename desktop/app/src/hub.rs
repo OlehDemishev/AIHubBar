@@ -61,7 +61,7 @@ impl Hub {
             if settings.hub_disabled.iter().any(|d| d == source.id()) {
                 continue;
             }
-            let options = Options { gemini_quota: settings.hub_gemini_quota, gemini_daily_limit: settings.hub_gemini_daily_limit, key };
+            let options = Options { gemini_daily_limit: settings.hub_gemini_daily_limit, key };
             limits.push(hub::read(source, &options, &home, now, &texts));
         }
         let mut alerts = Vec::new();
@@ -257,7 +257,6 @@ pub struct SourceRow {
 pub struct HubSettings {
     keys_available: bool,
     sources: Vec<SourceRow>,
-    gemini_quota: bool,
     gemini_daily_limit: u64,
 }
 
@@ -312,7 +311,7 @@ fn settings_view(app: &AppHandle) -> HubSettings {
             }
         })
         .collect();
-    HubSettings { keys_available: keys::available(), sources, gemini_quota: settings.hub_gemini_quota, gemini_daily_limit: settings.hub_gemini_daily_limit }
+    HubSettings { keys_available: keys::available(), sources, gemini_daily_limit: settings.hub_gemini_daily_limit }
 }
 
 #[tauri::command]
@@ -358,9 +357,8 @@ pub async fn delete_hub_key(app: AppHandle, id: String) -> Result<HubSettings, S
 }
 
 #[tauri::command]
-pub async fn set_gemini_options(app: AppHandle, quota: bool, daily_limit: u64) -> HubSettings {
+pub async fn set_gemini_options(app: AppHandle, daily_limit: u64) -> HubSettings {
     save(&app, |settings| {
-        settings.hub_gemini_quota = quota;
         if [250, 1000, 1500, 2000].contains(&daily_limit) {
             settings.hub_gemini_daily_limit = daily_limit;
         }

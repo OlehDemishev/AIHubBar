@@ -264,21 +264,6 @@ pub fn copilot(body: &Value, s: &Strings) -> Option<Vec<Window>> {
     (!windows.is_empty()).then_some(windows)
 }
 
-/// Gemini Code Assist `retrieveUserQuota`: buckets[] — remainingFraction, resetTime, modelId; three at most.
-pub fn gemini_quota(body: &Value, s: &Strings) -> Option<Vec<Window>> {
-    let windows: Vec<Window> = body["buckets"]
-        .as_array()?
-        .iter()
-        .filter_map(|bucket| {
-            let fraction = number(&bucket["remainingFraction"])?;
-            let model = bucket["modelId"].as_str().map_or_else(|| s.t("квота").to_owned(), |m| m.replace("gemini-", ""));
-            Some(Window::new(model, Some((1.0 - fraction) * 100.0), None, date(&bucket["resetTime"])))
-        })
-        .take(3)
-        .collect();
-    (!windows.is_empty()).then_some(windows)
-}
-
 /// Pacific time's offset from UTC at this moment: −7 h from the second Sunday of March 2:00 to the first Sunday of
 /// November 2:00 (US daylight saving), else −8 h. Gemini's daily limits reset at Pacific midnight.
 pub fn pacific_offset_hours(at: DateTime<Utc>) -> i64 {
@@ -450,7 +435,6 @@ pub fn alerts(limit: &Limit, thresholds: &[u32], notified: &mut std::collections
 /// What a read needs from Settings and the key store.
 #[derive(Debug, Clone, Default)]
 pub struct Options {
-    pub gemini_quota: bool,
     pub gemini_daily_limit: u64,
     pub key: Option<String>,
 }
@@ -475,14 +459,6 @@ fn get(url: &str, headers: &[(&str, &str)]) -> Result<Value, Error> {
         request = request.header(*name, *value);
     }
     finish(request.call())
-}
-
-fn post(url: &str, body: &Value, headers: &[(&str, &str)]) -> Result<Value, Error> {
-    let mut request = agent().post(url).header("User-Agent", "AIHubBar").header("Content-Type", "application/json");
-    for (name, value) in headers {
-        request = request.header(*name, *value);
-    }
-    finish(request.send(body.to_string()))
 }
 
 /// Whether the source can be read here: its tool or folder found, or its key saved.
@@ -513,11 +489,6 @@ pub fn read(source: Source, options: &Options, home: &Path, now: DateTime<Utc>, 
         },
         Source::Copilot => done(copilot_user().and_then(|body| copilot(&body, s).ok_or(Error::Unreadable))),
         Source::Gemini => {
-            if options.gemini_quota {
-                if let Some(windows) = gemini_access_token(home, now).and_then(|token| gemini_quota_call(&token, s)) {
-                    return done(Ok(windows));
-                }
-            }
             done(Ok(vec![gemini_requests(gemini_today_requests(home, now), options.gemini_daily_limit, now, s)]))
         }
         Source::OpenAiCosts => match key {
@@ -631,26 +602,6 @@ pub fn gemini_today_requests(home: &Path, now: DateTime<Utc>) -> usize {
         .sum()
 }
 
-/// Gemini CLI's own OAuth token, only while it is still valid (no refreshing someone else's sign-in).
-pub fn gemini_access_token(home: &Path, now: DateTime<Utc>) -> Option<String> {
-    let body: Value = serde_json::from_str(&std::fs::read_to_string(home.join(".gemini/oauth_creds.json")).ok()?).ok()?;
-    let token = body["access_token"].as_str()?.to_owned();
-    if number(&body["expiry_date"]).is_some_and(|ms| (ms / 1000.0) < now.timestamp() as f64) {
-        return None;
-    }
-    Some(token)
-}
-
-fn gemini_quota_call(token: &str, s: &Strings) -> Option<Vec<Window>> {
-    let base = "https://cloudcode-pa.googleapis.com/v1internal";
-    let auth = format!("Bearer {token}");
-    let headers = [("Authorization", auth.as_str())];
-    let load = post(&format!("{base}:loadCodeAssist"), &json!({"metadata": {"pluginType": "GEMINI"}}), &headers).ok()?;
-    let project = load["cloudaicompanionProject"].as_str()?;
-    let quota = post(&format!("{base}:retrieveUserQuota"), &json!({"project": project}), &headers).ok()?;
-    gemini_quota(&quota, s)
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -686,8 +637,6 @@ mod tests {
         assert_eq!(pilot.len(), 1);
         assert_eq!((pilot[0].title.as_str(), pilot[0].percent, pilot[0].detail.as_deref()), ("премиум-запросы", Some(75.0), Some("осталось 75 из 300")));
         assert_eq!(pilot[0].resets_at, Some(at("2026-12-01T00:00:00Z")));
-        let gemini = gemini_quota(&json!({"buckets": [{"remainingFraction": 0.25, "modelId": "gemini-2.5-pro", "resetTime": "2026-11-19T08:00:00Z"}]}), &s).unwrap();
-        assert_eq!((gemini[0].title.as_str(), gemini[0].percent), ("2.5-pro", Some(75.0)));
         let costs = openai_costs(&json!({"data": [{"results": [{"amount": {"value": 1.25}}, {"amount": {"value": "0.5"}}]}]}), &s).unwrap();
         assert_eq!(costs[0].detail.as_deref(), Some("$1.75"));
         let anthropic = anthropic_costs(&json!({"data": [{"results": [{"amount": "1234.5"}]}]}), &s).unwrap();
@@ -783,8 +732,6 @@ mod tests {
         assert_eq!(gemini_today_requests(&home, now), 2);
         std::fs::write(gemini.join("session-2.jsonl"), format!("{}\n{}\n", json!({"sessionId": "b"}), json!({"id": "u1", "type": "user", "timestamp": now.to_rfc3339()}))).unwrap();
         assert_eq!(gemini_today_requests(&home, now), 3);
-        std::fs::write(home.join(".gemini/oauth_creds.json"), json!({"access_token": "t", "expiry_date": 1000}).to_string()).unwrap();
-        assert_eq!(gemini_access_token(&home, now), None, "an expired token isn't refreshed");
         std::fs::remove_dir_all(home).unwrap();
     }
 }

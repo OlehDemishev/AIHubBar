@@ -166,10 +166,10 @@ final class HubLimitsStore {
         available = found
         savedKeys = keys
         let sources = HubLimit.Source.allCases.filter { found.contains($0) && settings.hubEnabled($0) }
-        let geminiLimit = settings.hubGeminiDailyLimit, geminiQuota = settings.hubGeminiQuota
+        let geminiLimit = settings.hubGeminiDailyLimit
         let results = await withTaskGroup(of: HubLimit.self) { group in
             for source in sources {
-                group.addTask { await Self.read(source, geminiDailyLimit: geminiLimit, geminiQuota: geminiQuota) }
+                group.addTask { await Self.read(source, geminiDailyLimit: geminiLimit) }
             }
             var all: [HubLimit] = []
             for await limit in group { all.append(limit) }
@@ -205,7 +205,7 @@ final class HubLimitsStore {
         }
     }
 
-    nonisolated static func read(_ source: HubLimit.Source, geminiDailyLimit: Int, geminiQuota: Bool) async -> HubLimit {
+    nonisolated static func read(_ source: HubLimit.Source, geminiDailyLimit: Int) async -> HubLimit {
         func done(_ windows: [HubLimit.Window]?, _ error: HubError? = nil) -> HubLimit {
             if let windows { return HubLimit(source: source, windows: windows) }
             return HubLimit(source: source, windows: [], error: (error ?? .unreadable).text)
@@ -248,26 +248,7 @@ final class HubLimitsStore {
             limit.projects = extras.projects
             return limit
         case .gemini:
-            var miss: HubParse.GeminiQuotaMiss?
-            if geminiQuota {
-                switch HubFetch.geminiSignIn() {
-                case let .valid(token):
-                    let base = "https://cloudcode-pa.googleapis.com/v1internal"
-                    let headers = ["Authorization": "Bearer \(token)"]
-                    if case let .success(load) = await HubFetch.post(URL(string: base + ":loadCodeAssist")!, body: ["metadata": ["pluginType": "GEMINI"]], headers: headers),
-                       let project = HubParse.object(load)?["cloudaicompanionProject"] as? String,
-                       case let .success(quota) = await HubFetch.post(URL(string: base + ":retrieveUserQuota")!, body: ["project": project], headers: headers),
-                       let windows = HubParse.geminiQuota(quota) {
-                        return done(windows)
-                    }
-                    miss = .refused
-                case .expired: miss = .expired
-                case .missing: miss = .signedOut
-                }
-            }
-            var limit = done([HubParse.geminiRequests(today: HubFetch.geminiTodayRequests(), dailyLimit: geminiDailyLimit)])
-            limit.notes = miss.map { [HubParse.geminiNote($0)] } ?? []
-            return limit
+            return done([HubParse.geminiRequests(today: HubFetch.geminiTodayRequests(), dailyLimit: geminiDailyLimit)])
         case .antigravity:
             return AntigravityStatusLine.live.limit()
         case .openAICosts:

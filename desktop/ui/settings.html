@@ -1844,21 +1844,15 @@
           box.append(line);
         }
         if (source.id === "gemini") {
-          const quota = document.createElement("label");
-          quota.className = "check-line";
-          const quotaBox = Object.assign(document.createElement("input"), { type: "checkbox", checked: view.geminiQuota });
-          quota.title = t("Иначе запросы считаются по журналам ~/.gemini за сегодня и делятся на дневной лимит тарифа");
-          quota.append(quotaBox, " ", t("Точная квота через вход Gemini CLI"));
           const plan = document.createElement("select");
           for (const [value, title] of [[250, t("250 — бесплатный ключ API")], [1000, t("1 000 — аккаунт Google")], [1500, t("1 500 — AI Pro")], [2000, t("2 000 — AI Ultra")]]) plan.add(new Option(title, String(value)));
           plan.value = String(view.geminiDailyLimit);
-          const storeGemini = async () => showHubSettings(await invoke("set_gemini_options", { quota: quotaBox.checked, dailyLimit: Number(plan.value) }));
-          quotaBox.onchange = storeGemini;
+          const storeGemini = async () => showHubSettings(await invoke("set_gemini_options", { dailyLimit: Number(plan.value) }));
           plan.onchange = storeGemini;
           const planRow = document.createElement("label");
           planRow.className = "row";
           planRow.append(Object.assign(document.createElement("span"), { textContent: t("Запросов в день по тарифу") }), plan);
-          box.append(quota, planRow);
+          box.append(planRow);
         }
         return box;
       }));

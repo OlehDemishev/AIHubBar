@@ -177,11 +177,11 @@ extension CommandLineTool {
     static func limitsReport() -> Int32 {
         // Read here: `AppSettings` belongs to the main thread, which `waitFor` blocks.
         let settings = AppSettings()
-        let geminiLimit = settings.hubGeminiDailyLimit, geminiQuota = settings.hubGeminiQuota
+        let geminiLimit = settings.hubGeminiDailyLimit
         return waitFor {
             for source in HubLimit.Source.allCases where source.keychainAccount == nil {
                 guard HubLimitsStore.toolPresent(source) else { print("\(source.rawValue): not found"); continue }
-                let limit = await HubLimitsStore.read(source, geminiDailyLimit: geminiLimit, geminiQuota: geminiQuota)
+                let limit = await HubLimitsStore.read(source, geminiDailyLimit: geminiLimit)
                 print("\(source.rawValue):" + (limit.error.map { " error: \($0)" } ?? ""))
                 for window in limit.windows {
                     print("  window \(window.title): " + [window.percent.map { "\($0) %" }, window.detail, window.resetsAt.map { "resets \($0.ISO8601Format())" }].compactMap { $0 }.joined(separator: ", "))

@@ -96,34 +96,8 @@ enum HubParse {
         return windows.isEmpty ? nil : windows
     }
 
-    // Gemini Code Assist `retrieveUserQuota`: buckets[] — remainingFraction, resetTime, modelId.
-    static func geminiQuota(_ data: Data) -> [HubLimit.Window]? {
-        guard let buckets = object(data)?["buckets"] as? [[String: Any]] else { return nil }
-        let windows = buckets.compactMap { bucket -> HubLimit.Window? in
-            guard let fraction = number(bucket["remainingFraction"]) else { return nil }
-            let model = (bucket["modelId"] as? String).map { $0.replacingOccurrences(of: "gemini-", with: "") } ?? String(localized: "квота")
-            return .init(title: model, percent: (1 - fraction) * 100, resetsAt: date(bucket["resetTime"]))
-        }
-        return windows.isEmpty ? nil : Array(windows.prefix(3))
-    }
-
-    /// Without the quota call: today's requests from the CLI's session files against the plan's daily limit.
-    /// Why the exact quota was not read although the person asked for it; the requests are counted from the logs then.
-    enum GeminiQuotaMiss: Equatable {
-        case expired, signedOut, refused
-    }
-
-    /// Since late 2026 Google refuses Gemini CLI's sign-in for personal accounts and sends them to Antigravity
-    /// (checked live 2026-12-10, Gemini CLI 0.73.0), so the note points there instead of to signing in again.
-    static func geminiNote(_ miss: GeminiQuotaMiss) -> ServiceNote {
-        let text = switch miss {
-        case .expired: String(localized: "Вход Gemini CLI истёк, а для личного аккаунта Google он больше не работает. Включите квоту Antigravity в Настройках → Gemini и откройте agy. Пока запросы считаются по журналам за сегодня")
-        case .signedOut: String(localized: "Gemini CLI без входа, а для личного аккаунта Google вход больше не работает. Включите квоту Antigravity в Настройках → Gemini и откройте agy. Пока запросы считаются по журналам за сегодня")
-        case .refused: String(localized: "Google не отдал точную квоту: для личного аккаунта он теперь отдаёт её только Antigravity. Включите квоту Antigravity в Настройках → Gemini и откройте agy. Пока запросы считаются по журналам за сегодня")
-        }
-        return ServiceNote(text: text, symbol: "exclamationmark.triangle")
-    }
-
+    /// Today's requests from the CLI's session files against the plan's daily limit. Google's exact quota is not asked
+    /// for: it needs Gemini CLI's own sign-in, which Google refuses for personal accounts (DECISIONS.md, 2026-12-25).
     static func geminiRequests(today count: Int, dailyLimit: Int, now: Date = .now) -> HubLimit.Window {
         var pacific = Calendar(identifier: .gregorian)
         pacific.timeZone = TimeZone(identifier: "America/Los_Angeles")!
@@ -315,19 +289,6 @@ enum HubFetch {
             }
         }
         return nil
-    }
-
-    enum GeminiSignIn: Equatable {
-        case valid(String), expired, missing
-    }
-
-    /// Gemini CLI's own OAuth token, used only while it is still valid (no refreshing someone else's sign-in): an
-    /// expired one is told apart, so the panel can say to run `gemini` again instead of quietly counting the logs.
-    static func geminiSignIn(home: URL = FileManager.default.homeDirectoryForCurrentUser, now: Date = .now) -> GeminiSignIn {
-        guard let data = try? Data(contentsOf: home.appending(path: ".gemini/oauth_creds.json")),
-              let object = HubParse.object(data), let token = object["access_token"] as? String, !token.isEmpty else { return .missing }
-        if let expiry = HubParse.number(object["expiry_date"]), Date(timeIntervalSince1970: expiry / 1000) < now { return .expired }
-        return .valid(token)
     }
 }
 
