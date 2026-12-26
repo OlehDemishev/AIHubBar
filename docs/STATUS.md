@@ -5,7 +5,7 @@
 **Updated:** 2026-12-26
 
 **Now:**
-- Antigravity's sessions on the Mac — new ones and closed conversations gone on with, through `agy acp` (branch `claude/antigravity-acp-548a03`, PR open, 2026-12-26; not merged, not in a build)
+- Antigravity's sessions on the Mac — new ones and closed conversations gone on with, through `agy acp` (branch `claude/antigravity-acp-548a03`, merged as #1212, 2026-12-26; in the local build 0.18.2-beta.5, 2961, on both of Oleh's Macs, **not published**)
 - **0.18.2-beta.4 published 2026-12-25** for those with «Бета-версии» on (build 2954, from main d14d97c4, tag `v0.18.2-beta.4`, GitHub pre-release; by the orchestrator session on Oleh's «Исправь и бета»; «latest» stays 0.18.1; betas 1–3 were never published): writing into a Codex session open in Terminal (#1207, #1208) and a click that goes to its window (#1209); on both of Oleh's Macs
 - **0.18.1 published 2026-12-25** for everyone (build 2939, tag `v0.18.1`): Antigravity's quota from `agy usage --json` (#1202) and its limits' labels (#1205); it follows 0.18.1-beta.1 (2935) of the same day
 - Gemini's exact quota is no longer asked of Google: the switch, the request and the reading of Gemini CLI's sign-in are gone on the Mac and in `desktop/` (#1200, 2026-12-25, on Oleh's «Ну, давай уберем»; since 0.18.0)
@@ -63,7 +63,7 @@
 - Windows: «Desktop» green again since #917 (2026-12-04; red since #899, the shared vectors grew past the Rust tests' counts): the Windows hub reads a computer's `pair.request`, `link.offer` and `session.continue` (and refuses the first, answers the other two `not_allowed`: no controller side, no continuing there yet); the catch-up list in Now; signing: SignPath Foundation declined 2026-12-02 (not enough public visibility yet; may reapply after 1.0's promotion, or a paid SignPath plan) — next an MSIX build for the Microsoft Store, signed by Microsoft (the account exists since 2026-12-02; the prompt for the laptop session was given), Telegram there untried
 
 **Needs Oleh:**
-- Antigravity's sessions: merge the PR. A phone and a second Mac can't write into them on a Mac with Antigravity's «Data Agent Kit» plugin (its tool hook may allow without asking); say if that is too strict
+- Antigravity's sessions: say when to publish them (a beta first). A phone and a second Mac can't write into them on a Mac with Antigravity's «Data Agent Kit» plugin (its tool hook may allow without asking); say if that is too strict
 - Update both Macs from 0.18.1-beta.1 to 0.18.1 with «Проверить сейчас» (Настройки → Основные): Sparkle's own update is still not tried
 - the session window: with the next builds, look at the field in «Переписка», «Можно продолжить» and «Новая» on both Macs and on the phone
 - Lumen's beta badge and cost notice (merged #1186): in the next build switch Lumen off and on once to see the notice; its 12 translations have no second reader
@@ -133,6 +133,12 @@
 - Windows: SignPath Foundation declined 2026-12-02 — a paid SignPath plan or reapplying later is yours to decide; Microsoft Store: the account is active (individual, publisher «Oleh Demishev»), reserve the name «AI Hub Bar» in Partner Center for the MSIX build, payout and tax profiles only if paid apps go there; turn on MFA on GitHub if it is off (`gh` could not read it); Telegram with a new bot, a copy of the updater key in the password manager
 - older open checks (0.7–0.14, Windows details) are listed in the journal entry «STATUS header tidied» below
 <!-- summary:end -->
+
+## 2026-12-26 — Antigravity's sessions on Oleh's Macs (branch `chore/record-antigravity`)
+
+Done: #1212 merged (4a2f76db). Build 0.18.2-beta.5 (2961, from 5289a445, the same tree) signed, notarized and put on the Mac mini and the MacBook Air on Oleh's «поставь»; not published.
+Checked: `scripts/check.sh` and all GitHub checks on that commit. Live in the installed app on the Mac mini, a throwaway conversation: Antigravity picked in «New session», the card showed the real command, «Отклонить» kept it from running, a message sent while the card waited went after it, the process killed and the conversation gone on with by itself with its memory, let go 2 s after another `agy acp` loaded it. «Можно продолжить» shows Oleh's own conversation and no machine runs.
+Left: «Разрешить», agy's questions and going on from «Можно продолжить» not clicked in the installed app (the first and the last were run by the live test); the MacBook Air only started. Seen: a message waiting for a card is shown nowhere until it goes; in the main window's list the finished session kept the blue «working» icon, and for a while its old command, while the right side said «готово» (cause not looked for).
 
 ## 2026-12-26 — Antigravity's sessions on the Mac (branch `claude/antigravity-acp-548a03`)
 
