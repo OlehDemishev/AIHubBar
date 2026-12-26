@@ -585,6 +585,7 @@ private struct ResumableSessionRow: View {
 /// don't say whether they wait; Antigravity says it is running and, with AI Hub Bar's status line, that it waits.
 private struct AgentThreadRow: View {
     let thread: AgentThread
+    @Environment(HostedSessions.self) private var hosted
     @State private var isHovered = false
 
     var body: some View {
@@ -636,6 +637,8 @@ private struct AgentThreadRow: View {
     private func open() {
         Task {
             let agent = thread.agent
+            // One AI Hub Bar runs is left first: agy would let both write into it.
+            if agent == .antigravity { await hosted.leaveToTerminal(thread.id) }
             guard let path = await Task.detached(operation: { agent.detect() }).value else {
                 AppLog.error("Resume: \(agent.binary) not found")
                 return

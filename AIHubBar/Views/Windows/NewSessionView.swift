@@ -79,7 +79,8 @@ struct NewSessionView: View {
 
     private var agents: [AgentKind] {
         if computer.isEmpty {
-            let installed = [AgentKind.claudeCode, .codex].filter { services.agents[$0] != nil }
+            // Antigravity on this Mac only: another computer's hub doesn't start it yet.
+            let installed = [AgentKind.claudeCode, .codex, .antigravity].filter { services.agents[$0] != nil }
             return installed.isEmpty ? [.claudeCode] : installed
         }
         guard let there = links.computer(computer) else { return [] }
@@ -280,7 +281,8 @@ struct NewSessionView: View {
             defer { sending = false }
             if computer.isEmpty {
                 guard let project = store.projects.first(where: { $0.path == picked }) else { return }
-                if whenLimit != "force", let limit = launcher.limitHold(codex: agent == .codex) {
+                // Antigravity has no limit AI Hub Bar holds a start for.
+                if whenLimit != "force", agent != .antigravity, let limit = launcher.limitHold(codex: agent == .codex) {
                     question = limit.text
                     return
                 }

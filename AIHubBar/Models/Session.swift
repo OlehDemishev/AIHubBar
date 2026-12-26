@@ -148,6 +148,7 @@ struct Session: Decodable, Identifiable, Equatable, Sendable {
         case .claudeCode: "Claude"
         case .copilot: "Copilot"
         case .codex: "Codex"
+        case .antigravity: "Antigravity"
         default: agent.binary
         }
     }

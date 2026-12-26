@@ -20,11 +20,15 @@ final class SessionStore {
     }
 
     private(set) var items: [Item] = []
-    /// This Mac's closed Claude Code sessions that left the list (`SessionRules.isResumable`), newest first, at most
-    /// `closedCount`: the person's titles on them, hidden ones left out.
+    /// This Mac's closed Claude Code sessions that left the list (`SessionRules.isResumable`) and Antigravity
+    /// conversations (`AntigravityHome.closedSessions`), newest first, at most `closedCount` of each: the person's titles
+    /// on them, hidden ones left out.
     private(set) var closedItems: [Item] = []
     /// The first of them, as the panel offers to continue them.
-    var resumable: [Session] { closedItems.prefix(SessionRules.resumableCount).map(\.session) }
+    var resumable: [Session] {
+        // The panel's row goes on in Terminal with `claude --resume`: Claude Code's only.
+        closedItems.filter { $0.session.agent == .claudeCode }.prefix(SessionRules.resumableCount).map(\.session)
+    }
     /// All of them as loaded, hidden ones too.
     private var loadedClosed: [Session] = []
     /// Open permission requests, by session id (`ApprovalFiles`). Set from outside only by the tests.
@@ -69,6 +73,9 @@ final class SessionStore {
     /// Which window shows a Codex thread, where Codex's background service holds it: the service outlives the windows, so
     /// a row's recorded process says nothing about them.
     var codexWindows = CodexWindows()
+    /// Where Antigravity keeps the closed conversations «Можно продолжить» offers; nil in tests, which never read the
+    /// real `~/.gemini`.
+    var antigravityHome: AntigravityHome?
     /// How often the service is asked while a Codex row is open.
     static let codexPoll: TimeInterval = 10
 
@@ -106,12 +113,13 @@ final class SessionStore {
 
     func reload() {
         guard !isDemo else { return }
-        let directory = directory, windows = codexWindows
+        let directory = directory, windows = codexWindows, antigravity = antigravityHome
         Task {
             var look = windows.look
             var (loaded, finished, requests) = await Task.detached(priority: .utility) { [look] in
-                (SessionStore.loadItems(from: directory, now: .now, codex: look), SessionStore.loadResumable(from: directory, now: .now),
-                 ApprovalFiles.requests())
+                let finished = SessionStore.loadResumable(from: directory, now: .now) + (antigravity?.closedSessions() ?? [])
+                return (SessionStore.loadItems(from: directory, now: .now, codex: look),
+                        finished.sorted { $0.updatedAt > $1.updatedAt }, ApprovalFiles.requests())
             }.value
             // Asked before the list is shown where the last word can't tell: else a closed window's session shows open for a
             // moment — the first list after a launch, or a hook of an answer the service finishes with no window.
@@ -215,7 +223,7 @@ final class SessionStore {
             let item = Item(session: session, state: .ended)
             if marks.hidden[session.id] != nil {
                 hidden.append(item)
-            } else if closed.count < SessionRules.closedCount {
+            } else if closed.count(where: { $0.session.agent == session.agent }) < SessionRules.closedCount {
                 closed.append(item)
             }
         }
@@ -551,7 +559,7 @@ final class SessionStore {
         if let request = approvals[session.id] {
             Notifier.post(
                 id: "waiting-\(session.id)",
-                title: request.agent == "codex" ? "\(request.asksTitle) — \(session.displayProject)"
+                title: request.otherAgent != nil ? "\(request.asksTitle) — \(session.displayProject)"
                     : String(localized: "Claude просит разрешение — \(session.placeTitle)"),
                 body: request.text,
                 target: .approval(sessionID: session.id, requestID: request.id)

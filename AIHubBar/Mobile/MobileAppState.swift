@@ -501,13 +501,15 @@ final class MobileAppState: Mobile.HubHandler {
         let known = items + sessions.hiddenItems
         // Closed ones too: what a device goes on with once they left the list.
         let listed = Set(items.map(\.id))
-        let rows = items + sessions.closedItems.filter { !listed.contains($0.id) }
+        // Antigravity's closed conversations stay on this Mac: no device goes on with one.
+        let rows = items + sessions.closedItems.filter { !listed.contains($0.id) && $0.session.agent != .antigravity }
         return [
             "computers": computers,
             "sessions": rows.map {
                 let runsHere = $0.session.machine == nil && hosted.isHosted($0.id)
                 return ($0.id, Mobile.session($0, computer: $0.session.machine.map { ids.computer(for: $0.id) } ?? id,
-                                              logRev: SessionTranscript.logRev(of: $0.session), writable: runsHere,
+                                              logRev: SessionTranscript.logRev(of: $0.session),
+                                              writable: runsHere && hosted.takesMessageFromDevice(hosted: $0.id),
                                               inbox: !runsHere && hosted.takesFromDevice($0, among: known),
                                               resumable: isResumable($0)))
             },
@@ -697,7 +699,8 @@ final class MobileAppState: Mobile.HubHandler {
                hosted.takesFromDevice(item, among: sessions.items + sessions.hiddenItems) {
                 return (.reply, await intoOpenSession(item, text: text, from: from))
             }
-            return (.reply, intoSession(id, from: from) { hosted.send(id, text) })
+            if let refused = unaskedAgent(id) { return (.reply, refused) }
+            return (.reply, intoSession(id, from: from) { hosted.send(id, text, fromDevice: true) })
         case let .sessionInterrupt(id):
             return (.reply, intoSession(id, from: from, interrupt: true) { hosted.interrupt(id) })
         case let .sessionRename(id, title):
@@ -821,6 +824,13 @@ final class MobileAppState: Mobile.HubHandler {
         return Mobile.reply(ok: true)
     }
 
+    /// The refusal of a device's message into a session whose agent may run commands without asking; nil — it may go.
+    private func unaskedAgent(_ id: String) -> Mobile.JSONOut? {
+        guard hosted.isHosted(id), !hosted.takesMessageFromDevice(hosted: id) else { return nil }
+        return Mobile.reply(ok: false, error: "not_allowed",
+                            text: String(localized: "Antigravity может действовать в этой сессии без вопросов: писать в неё можно только на Mac, где она идёт."))
+    }
+
     /// `session.send` / `session.interrupt` into a session the hub runs itself; any other is `not_allowed` (one open
     /// elsewhere takes `session.send` only, above). «Журнал» says who and which session, never the text.
     private func intoSession(_ id: String, from: String, interrupt: Bool = false, _ act: () -> Bool) -> Mobile.JSONOut {
@@ -908,7 +918,9 @@ final class MobileAppState: Mobile.HubHandler {
         let id = request.session
         guard let item = listed(id) else { return Mobile.reply(ok: false, error: "not_found") }
         guard item.session.machine == nil else { return Mobile.reply(ok: false, error: "not_allowed") }
-        if hosted.isHosted(id) { return intoSession(id, from: from) { hosted.send(id, request.text) } }
+        if hosted.isHosted(id) {
+            return unaskedAgent(id) ?? intoSession(id, from: from) { hosted.send(id, request.text, fromDevice: true) }
+        }
         guard [.claudeCode, .codex].contains(item.session.agent), !item.session.cwd.isEmpty,
               SessionFolderFiles.isSessionFolder(item.session.cwd) else { return Mobile.reply(ok: false, error: "not_allowed") }
         let open = HostedSessions.Refusal.open

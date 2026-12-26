@@ -3,13 +3,13 @@ import Darwin
 import Foundation
 import Observation
 
-/// Claude Code and Codex sessions AI Hub Bar runs itself («в пульте», docs/specs/SPEC-remote-sessions.md stage 2): the
+/// Claude Code, Codex and Antigravity sessions AI Hub Bar runs itself («в пульте», docs/specs/SPEC-remote-sessions.md stage 2): the
 /// process stays, so any device can type into it (`session.send`), stop the answer in progress (`session.interrupt`)
 /// and read it as it comes (`session.log`, from the same transcript file a terminal session writes). A Claude session's
 /// row comes from the hooks as any session's; a Codex session's AI Hub Bar writes itself (`HostedRow`: its
 /// `app-server` runs with hooks off). Permission requests and questions are written as the hook's own
 /// (`ApprovalFiles`), so «Разрешить» / «Отклонить» and the answers work from the panel, a notification, the phone and
-/// another Mac as they do now.
+/// another Mac as they do now. Antigravity's part is in `HostedAntigravity.swift`.
 @MainActor
 @Observable
 final class HostedSessions {
@@ -22,17 +22,20 @@ final class HostedSessions {
         var agent: AgentKind = .claudeCode
     }
 
-    private(set) var sessions: [String: Info] = [:]
+    var sessions: [String: Info] = [:]
     /// Sessions `resume` is going on with right now.
     private(set) var resuming: Set<String> = []
 
     /// Why a session is not gone on with.
     enum Refusal: LocalizedError {
         case open, gone
+        /// The agent's process says nobody is signed in.
+        case signedOut
         var errorDescription: String? {
             switch self {
             case .open: String(localized: "Сессия сейчас открыта в другом месте: пишите в неё там.")
             case .gone: String(localized: "Папки этой сессии уже нет.")
+            case .signedOut: String(localized: "Antigravity не выполнил вход: откройте agy в Терминале и войдите.")
             }
         }
     }
@@ -53,6 +56,12 @@ final class HostedSessions {
     @ObservationIgnored var claudePath: () -> String = { ClaudeLocator.resolve(configured: "") }
     /// The `codex` binary to run; nil — Codex is not installed.
     @ObservationIgnored var codexPath: () -> String? = { nil }
+    /// The `agy` binary to run; nil — Antigravity is not installed.
+    @ObservationIgnored var antigravityPath: () -> String? = { nil }
+    /// Antigravity's folder: its conversations, their locks and settings.
+    @ObservationIgnored var antigravityHome = AntigravityHome.live
+    /// The tests' own answer to «is this conversation open elsewhere»; nil — `AntigravityHome.isOpen`.
+    @ObservationIgnored var antigravityIsOpen: (@Sendable (String) -> Bool?)?
     /// Codex's own folder: its thread locks and its queue (`CodexQueue`).
     @ObservationIgnored var codexHome = CodexQueue.defaultHome
     /// The tests' own answer to «does this process have the thread open»; nil — `CodexQueue.holds`.
@@ -99,7 +108,7 @@ final class HostedSessions {
         let id: String
         let folder: String
         let project: String
-        /// `codex`; none — Claude Code (a list written before Codex).
+        /// `codex` or `antigravity`; none — Claude Code (a list written before Codex).
         var agent: String?
     }
 
@@ -138,8 +147,9 @@ final class HostedSessions {
     }
 
     @ObservationIgnored private var codex: [String: CodexRun] = [:]
+    @ObservationIgnored var antigravity: [String: AntigravityRun] = [:]
     /// Ended on purpose («Завершить», the quit): not restarted.
-    @ObservationIgnored private var ending: Set<String> = []
+    @ObservationIgnored var ending: Set<String> = []
     @ObservationIgnored private var restarts: [String: [Date]] = [:]
     /// The app is quitting: the list stays as `quit(keep:)` left it.
     @ObservationIgnored private(set) var quitting = false
@@ -152,7 +162,12 @@ final class HostedSessions {
     func holds(_ id: String) -> Bool { sessions[id] != nil || resuming.contains(id) }
 
     /// `OpenSessions.isOpen` for one of this Mac's records, read away from the main actor.
-    func isOpen(_ id: String) async -> Bool? {
+    func isOpen(_ id: String, agent: AgentKind = .claudeCode) async -> Bool? {
+        if agent == .antigravity {
+            if let antigravityIsOpen { return antigravityIsOpen(id) }
+            let home = antigravityHome
+            return await Task.detached(priority: .userInitiated) { home.isOpen(id) }.value
+        }
         let records = sessionsDirectory, registries = registryDirectories, isAlive = isProcessAlive
         return await Task.detached(priority: .userInitiated) {
             OpenSessions.isOpen(id, records: records, registries: registries, isAlive: isAlive)
@@ -166,7 +181,7 @@ final class HostedSessions {
         let id = session.id
         if isHosted(id) { return try into(id, text) }
         // Another computer's session goes on there.
-        guard session.machine == nil, [.claudeCode, .codex].contains(session.agent) else { throw Refusal.open }
+        guard session.machine == nil, [.claudeCode, .codex, .antigravity].contains(session.agent) else { throw Refusal.open }
         var isFolder: ObjCBool = false
         guard !session.cwd.isEmpty, FileManager.default.fileExists(atPath: session.cwd, isDirectory: &isFolder), isFolder.boolValue else {
             throw Refusal.gone
@@ -176,7 +191,7 @@ final class HostedSessions {
         resuming.insert(id)
         defer { resuming.remove(id) }
         guard !isRunElsewhere(id) else { throw Refusal.open }
-        switch await isOpen(id) {
+        switch await isOpen(id, agent: session.agent) {
         case nil: throw Refusal.gone
         case true?: throw Refusal.open
         case false?: break
@@ -262,7 +277,8 @@ final class HostedSessions {
 
     /// Types a message into the session; one sent while it answers waits in Claude's queue. False — not running here.
     @discardableResult
-    func send(_ id: String, _ text: String) -> Bool {
+    func send(_ id: String, _ text: String, fromDevice: Bool = false) -> Bool {
+        if antigravity[id] != nil { return sendAntigravity(id, text, fromDevice: fromDevice) }
         if var run = codex[id] {
             guard run.busy else { return startTurn(id, text) }
             run.queue.append(text)
@@ -277,6 +293,7 @@ final class HostedSessions {
     /// Stops the answer in progress; the session stays and takes the next message.
     @discardableResult
     func interrupt(_ id: String) -> Bool {
+        if antigravity[id] != nil { return interrupt(antigravity: id) }
         if var run = codex[id] {
             // «Стоп» stops what was queued too.
             run.queue.removeAll()
@@ -298,6 +315,12 @@ final class HostedSessions {
 
     /// Ends the session's process: its conversation stays in its transcript, `claude --resume` opens it later.
     func end(_ id: String) {
+        if let run = antigravity[id] {
+            ending.insert(id)
+            row(id, .antigravity).apply(.ended)
+            run.connection.close()
+            return
+        }
         if let run = codex[id] {
             ending.insert(id)
             row(id).apply(.ended)
@@ -311,7 +334,7 @@ final class HostedSessions {
     }
 
     func endAll() {
-        for id in Array(running.keys) + Array(codex.keys) { end(id) }
+        for id in Array(running.keys) + Array(codex.keys) + Array(antigravity.keys) { end(id) }
     }
 
     /// The app quits: its sessions end; `keep` leaves them in the list, to be resumed at the next launch.
@@ -332,20 +355,22 @@ final class HostedSessions {
         for session in kept where sessions[session.id] == nil {
             guard FileManager.default.fileExists(atPath: session.folder) else { continue }
             // Someone went on with it meanwhile: it is theirs now. Or its old process is still ending (an update): asked again.
-            if isRunElsewhere(session.id) || OpenSessions.isOpen(session.id, records: sessionsDirectory, registries: registryDirectories,
-                                                                  isAlive: isProcessAlive) == true {
+            let agent = session.agent.flatMap(AgentKind.init(rawValue:)) ?? .claudeCode
+            let taken = agent == .antigravity ? antigravityOpen(session.id) == true
+                : OpenSessions.isOpen(session.id, records: sessionsDirectory, registries: registryDirectories, isAlive: isProcessAlive) == true
+            if isRunElsewhere(session.id) || taken {
                 AppLog.info("Hosted session \(session.id) not resumed yet: open elsewhere")
                 restoreLater(session.id)
                 continue
             }
-            if session.agent == AgentKind.codex.rawValue {
-                // Its thread opens asynchronously: the list stays as it is until it did (or failed).
+            if agent != .claudeCode {
+                // Its conversation opens asynchronously: the list stays as it is until it did (or failed).
                 waiting = true
                 Task { @MainActor [weak self] in
                     do {
-                        try await self?.startCodex(folder: session.folder, project: session.project, text: nil, resume: session.id)
+                        _ = try await self?.start(agent, folder: session.folder, project: session.project, text: nil, resume: session.id)
                     } catch {
-                        AppLog.error("Hosted Codex session \(session.id) not resumed: \(error.localizedDescription)")
+                        AppLog.error("Hosted \(agent.rawValue) session \(session.id) not resumed: \(error.localizedDescription)")
                         self?.saveList()
                     }
                 }
@@ -380,10 +405,10 @@ final class HostedSessions {
         }
     }
 
-    private func saveList() {
+    func saveList() {
         guard !quitting else { return }
         let kept = sessions.values.map {
-            Kept(id: $0.id, folder: $0.folder, project: $0.project, agent: $0.agent == .codex ? AgentKind.codex.rawValue : nil)
+            Kept(id: $0.id, folder: $0.folder, project: $0.project, agent: $0.agent == .claudeCode ? nil : $0.agent.rawValue)
         }.sorted { $0.id < $1.id }
         do {
             try FileManager.default.createDirectory(at: listURL.deletingLastPathComponent(), withIntermediateDirectories: true)
@@ -444,7 +469,7 @@ final class HostedSessions {
 
     /// Waits for «Разрешить» / «Отклонить» or the answers on the card while it is still `asked`; past the card's time the
     /// agent is told no, so it doesn't wait for good.
-    private func watch(_ approval: String, asked: @escaping @MainActor () -> Bool,
+    func watch(_ approval: String, asked: @escaping @MainActor () -> Bool,
                        then answer: @escaping @MainActor (ApprovalDecision?) -> Void) {
         let directory = approvalsDirectory
         Task { @MainActor in
@@ -496,7 +521,7 @@ final class HostedSessions {
 
     // MARK: - Letting go of a session opened elsewhere
 
-    private func watchHolders() {
+    func watchHolders() {
         guard watching == nil else { return }
         watching = Task { @MainActor [weak self] in
             while !Task.isCancelled {
@@ -511,6 +536,10 @@ final class HostedSessions {
     /// A Claude Code session running here that another process has opened (Terminal, the Claude app, a background run)
     /// is let go at once, even mid-answer: two processes never share its file for longer than `letGoInterval`.
     func letGoOfOpened() async {
+        for id in Array(antigravity.keys) where !ending.contains(id) {
+            guard await isOpen(id, agent: .antigravity) == true, antigravity[id] != nil, !ending.contains(id) else { continue }
+            letGoOfAntigravity(id)
+        }
         let ours = running.mapValues(\.process.processIdentifier)
         guard !ours.isEmpty else { return }
         let records = sessionsDirectory, override = registryDirectories, isAlive = isProcessAlive
@@ -527,12 +556,15 @@ final class HostedSessions {
         }
     }
 
+    func stopWatchingHoldersIfNone() {
+        guard running.isEmpty, antigravity.isEmpty else { return }
+        watching?.cancel()
+        watching = nil
+    }
+
     private func ended(_ id: String, status: Int32) {
         guard let session = running.removeValue(forKey: id) else { return }
-        if running.isEmpty {
-            watching?.cancel()
-            watching = nil
-        }
+        stopWatchingHoldersIfNone()
         session.reader.cancel()
         for asked in session.asked.values { ApprovalFiles.close(asked.approval, in: approvalsDirectory) }
         let wanted = ending.remove(id) != nil
@@ -605,14 +637,17 @@ final class HostedSessions {
         return id
     }
 
-    /// Starts a session of either agent; Claude's id is there at once, Codex's when its thread opened.
+    /// Starts a session of any of the three; Claude's id is there at once, the others' when their conversation opened.
     @discardableResult
     func start(_ agent: AgentKind, folder: String, project: String, text: String?, resume: String? = nil) async throws -> String {
-        agent == .codex ? try await startCodex(folder: folder, project: project, text: text, resume: resume)
-            : try start(folder: folder, project: project, text: text, resume: resume)
+        switch agent {
+        case .codex: try await startCodex(folder: folder, project: project, text: text, resume: resume)
+        case .antigravity: try await startAntigravity(folder: folder, project: project, text: text, resume: resume)
+        default: try start(folder: folder, project: project, text: text, resume: resume)
+        }
     }
 
-    private func row(_ id: String) -> HostedRow { HostedRow(directory: sessionsDirectory, id: id) }
+    func row(_ id: String, _ agent: AgentKind = .codex) -> HostedRow { HostedRow(directory: sessionsDirectory, id: id, agent: agent) }
 
     private func stop(codex id: String, turn: String) {
         guard let connection = codex[id]?.connection else { return }
@@ -766,7 +801,7 @@ final class HostedSessions {
         ActionJournal.record(.sessionEnded, keys: [ActionJournal.sessionKey(id)], project: info?.project, detail: "AI Hub Bar, Codex")
     }
 
-    private func restartAllowed(_ id: String) -> Bool {
+    func restartAllowed(_ id: String) -> Bool {
         let now = Date.now
         let recent = (restarts[id] ?? []).filter { now.timeIntervalSince($0) < restartWindow }
         guard recent.count < restartLimit else { return false }

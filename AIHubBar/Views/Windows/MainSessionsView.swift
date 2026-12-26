@@ -353,7 +353,7 @@ struct MainSessionsView: View {
     /// Whether a closed session can go on from its conversation (`ConversationComposer` offers it by the same rule).
     private func goesOn(_ target: ConversationTarget) -> Bool {
         switch target.source {
-        case .file: target.session.machine == nil && [.claudeCode, .codex].contains(target.session.agent)
+        case .file: target.session.machine == nil && [.claudeCode, .codex, .antigravity].contains(target.session.agent)
         case .link(let pairing): links.sessionRow(target.session.id, on: pairing)?.resumable == true
         }
     }

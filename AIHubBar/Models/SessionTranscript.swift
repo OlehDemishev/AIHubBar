@@ -58,7 +58,7 @@ enum SessionTranscript {
     static func append(record: Substring, to lines: inout [Line]) {
         guard record.first == "{",
               let object = (try? JSONSerialization.jsonObject(with: Data(record.utf8))) as? [String: Any] else { return }
-        let at = (object["timestamp"] as? String).flatMap(date)
+        let at = ((object["timestamp"] ?? object["created_at"]) as? String).flatMap(date)
         for part in parts(object) {
             var chunks = chunked(part.text)
             if chunks.isEmpty { chunks = [""] }
@@ -68,11 +68,13 @@ enum SessionTranscript {
         }
     }
 
-    /// The parts of one record: a Codex record has a `payload`, a Claude Code one a `message`.
+    /// The parts of one record: a Codex record has a `payload`, an Antigravity one a `step_index`, a Claude Code one
+    /// a `message`.
     static func parts(_ record: [String: Any]) -> [Part] {
         if let payload = record["payload"] as? [String: Any] {
             return record["type"] as? String == "response_item" ? codexParts(payload) : []
         }
+        if record["step_index"] != nil { return antigravityParts(record) }
         return claudeParts(record)
     }
 
@@ -240,6 +242,44 @@ enum SessionTranscript {
         return output
     }
 
+    // MARK: Antigravity (`brain/<id>/.system_generated/logs/transcript_full.jsonl`, agy 1.6.4)
+
+    private static func antigravityParts(_ record: [String: Any]) -> [Part] {
+        let content = (record["content"] as? String ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        switch record["type"] as? String {
+        case "USER_INPUT":
+            // Around the person's text agy writes the time and what was changed in its settings.
+            let text = between(content, "<USER_REQUEST>", "</USER_REQUEST>") ?? content
+            return text.isEmpty ? [] : [Part(kind: .user, text: text)]
+        case "PLANNER_RESPONSE":
+            // Its thinking is not shown.
+            var parts = content.isEmpty ? [] : [Part(kind: .assistant, text: content)]
+            for call in record["tool_calls"] as? [[String: Any]] ?? [] {
+                let name = call["name"] as? String ?? "tool"
+                parts.append(Part(kind: .tool, text: antigravityInput(call["args"] as? [String: Any] ?? [:]), tool: name))
+            }
+            return parts
+        case "GENERIC":
+            // Every result starts with when it ran.
+            let text = content.split(separator: "\n", omittingEmptySubsequences: false)
+                .drop { $0.hasPrefix("Created At: ") || $0.hasPrefix("Completed At: ") }.joined(separator: "\n")
+                .trimmingCharacters(in: .whitespacesAndNewlines)
+            guard !text.isEmpty else { return [] }
+            let failed = ["ERROR", "CANCELED"].contains(record["status"] as? String ?? "")
+            return [Part(kind: failed ? .error : .result, text: text)]
+        default:
+            return [] // messages agy writes to itself
+        }
+    }
+
+    /// agy's tools name their inputs with capitals: the command, the file, else what `toolInput` makes of the rest.
+    private static func antigravityInput(_ args: [String: Any]) -> String {
+        for key in ["CommandLine", "Path", "TargetFile", "AbsolutePath", "DirectoryPath", "Query", "Url"] {
+            if let text = args[key] as? String, !text.isEmpty { return text }
+        }
+        return toolInput(args.filter { $0.key != "toolSummary" })
+    }
+
     // MARK: Helpers
 
     static func chunked(_ text: String) -> [String] {
@@ -332,8 +372,8 @@ enum SessionTranscript {
         return entries
     }
 
-    /// The transcript file a local Claude Code or Codex session's hooks named: a readable regular `.jsonl` file, else
-    /// nil. Only this path is ever read for a session — never one from elsewhere (nor one from the wire).
+    /// The transcript file a local session's row names — a Claude Code or Codex session's hooks, or AI Hub Bar for
+    /// Antigravity: a readable regular `.jsonl` file, else nil. Only this path is ever read for a session — never one from elsewhere (nor one from the wire).
     static func file(of session: Session) -> URL? {
         found(session)?.url
     }
@@ -344,7 +384,7 @@ enum SessionTranscript {
     }
 
     private static func found(_ session: Session) -> (url: URL, size: Int64)? {
-        guard session.machine == nil, [.claudeCode, .codex].contains(session.agent), let path = session.transcriptPath,
+        guard session.machine == nil, [.claudeCode, .codex, .antigravity].contains(session.agent), let path = session.transcriptPath,
               path.hasPrefix("/"), path.hasSuffix(".jsonl") else { return nil }
         let url = URL(fileURLWithPath: path)
         guard let values = try? url.resourceValues(forKeys: [.isRegularFileKey, .fileSizeKey]), values.isRegularFile == true else {
