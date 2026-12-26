@@ -1,13 +1,14 @@
 import Darwin
 import Foundation
 
-/// The row (`sessions/<id>.json`) of a Codex session AI Hub Bar runs itself, written here as the hook writes a
-/// terminal session's (`HookScript`, format 8: the same keys, the same `.lock`): `codex app-server` runs with its hooks
-/// off (`CodexAppServer`), so nothing else writes it. The panel, the main window, the phone and other computers read it
+/// The row (`sessions/<id>.json`) of a Codex or Antigravity session AI Hub Bar runs itself, written here as the hook
+/// writes a terminal session's (`HookScript`, format 8: the same keys, the same `.lock`): `codex app-server` runs with
+/// its hooks off (`CodexAppServer`) and `agy` has none of AI Hub Bar's, so nothing else writes it. The panel, the main window, the phone and other computers read it
 /// as any session's.
 struct HostedRow {
     var directory: URL
     let id: String
+    var agent: AgentKind = .codex
 
     /// The hook's `PROMPT_LIMIT`.
     static let promptLimit = 200
@@ -43,7 +44,7 @@ struct HostedRow {
         record["session_id"] = id
         record["updated_at"] = stamp
         if record["started_at"] == nil { record["started_at"] = stamp }
-        record["agent"] = AgentKind.codex.rawValue
+        record["agent"] = agent.rawValue
         record["entrypoint"] = "aihubbar"
         Self.apply(change, to: &record, stamp: stamp)
         guard let data = try? JSONSerialization.data(withJSONObject: record, options: [.prettyPrinted, .withoutEscapingSlashes]) else { return }

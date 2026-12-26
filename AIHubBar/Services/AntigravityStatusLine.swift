@@ -122,10 +122,14 @@ struct AntigravityStatusLine {
         return !pids.isEmpty && hasTerminalUI(output("/bin/ps", ["-ww", "-o", "args=", "-p", pids]))
     }
 
-    /// `ps -o args=` lines of `agy` processes. `agy --hub` serves a web page instead of the terminal UI and so has no
-    /// status line; the Gemini app keeps one running in the background (agy 1.6.3, 2026-12-25).
+    /// `ps -o args=` lines of `agy` processes, one each (ps writes a newline inside an argument as `\012`). Without the
+    /// terminal UI and so without a status line: `agy --hub`, which serves a web page and which the Gemini app keeps
+    /// running (agy 1.6.3, 2026-12-25); `agy acp`, AI Hub Bar's own sessions among them; a `-p` / `--print` run.
     static func hasTerminalUI(_ psOutput: String) -> Bool {
-        psOutput.split(separator: "\n").contains { !$0.split(separator: " ").contains("--hub") }
+        psOutput.split(separator: "\n").contains { line in
+            let words = line.split(separator: " ")
+            return words.dropFirst().first != "acp" && !words.contains { ["--hub", "-p", "--print", "--prompt"].contains($0) }
+        }
     }
 
     private static func output(_ executable: String, _ arguments: [String]) -> String {

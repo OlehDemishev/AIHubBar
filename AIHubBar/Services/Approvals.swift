@@ -25,16 +25,25 @@ struct ApprovalRequest: Codable, Equatable, Identifiable, Sendable {
 
     enum CodingKeys: String, CodingKey { case id, sessionID = "session_id", project, tool, summary, created, pid, agent, questions }
 
+    /// The other agent's name in a card's title; nil — Claude, which keeps its own, older wording.
+    var otherAgent: String? {
+        switch agent {
+        case "codex": HubLimit.Source.codex.shortTitle
+        case "antigravity": HubLimit.Source.antigravity.shortTitle
+        default: nil
+        }
+    }
+
     /// «Codex просит разрешение»; Claude keeps its own, older wording.
     var asksTitle: String {
-        agent == "codex" ? String(localized: "\(HubLimit.Source.codex.shortTitle) просит разрешение") : String(localized: "Claude просит разрешение")
+        otherAgent.map { String(localized: "\($0) просит разрешение") } ?? String(localized: "Claude просит разрешение")
     }
 
     var text: String { summary.isEmpty ? tool : "\(tool): \(summary)" }
 
     /// «Claude спрашивает»: a question with options, answered by choosing.
     var asksQuestionTitle: String {
-        agent == "codex" ? String(localized: "\(HubLimit.Source.codex.shortTitle) спрашивает") : String(localized: "Claude спрашивает")
+        otherAgent.map { String(localized: "\($0) спрашивает") } ?? String(localized: "Claude спрашивает")
     }
 
     /// The hook's limit for `summary` (`PROMPT_LIMIT`).

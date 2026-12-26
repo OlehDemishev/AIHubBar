@@ -438,7 +438,9 @@ final class AppContainer {
         }
         launcher.codexPath = { [services] in services.agents[.codex]?.path }
         hosted.codexPath = { [services] in services.agents[.codex]?.path }
+        hosted.antigravityPath = { [services] in services.agents[.antigravity]?.path }
         hosted.codexWindows = sessions.codexWindows
+        sessions.antigravityHome = .live
         launcher.codexLimits = { [hub] in hub.usages.first { $0.hubSource == .codex }?.rings ?? [] }
         hub.mainUsage = { [usage, hub, settings] in MainService.current(usage: usage, hub: hub, settings: settings) }
         hub.claudePercent = { [usage] in [usage.snapshot?.session?.utilization, usage.snapshot?.week?.utilization].compactMap { $0 }.max() }

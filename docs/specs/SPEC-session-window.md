@@ -161,8 +161,19 @@ Tried 2026-12-25 with `agy` 1.6.4, Oleh's sign-in, on throwaway conversations.
   conversation open; an unheld or missing file means closed. AI Hub Bar has to look before it goes on with one.
 - **So**: Antigravity as an agent AI Hub Bar runs itself — new sessions and going on with closed ones, with permissions —
   is possible through `agy acp`. Writing into a conversation open in Terminal is not.
-- **Not tried**: a second prompt during a turn, stopping, pictures, questions (`ask_question`), the phone, Windows, and
-  what `session/load` does while a window has the conversation.
+- **Tried when it was built** (2026-12-26, agy 1.6.4):
+  - `agy acp` takes no presence lock; a Terminal window takes it. Both keep `conversations/<id>.db` open, and
+    `session/load` succeeds while another process has it: agy refuses nobody, so AI Hub Bar looks.
+  - A second `session/prompt` during a turn is taken, and the **first** request is answered `end_turn` at once while the
+    work goes on. While a permission or a question waits it is refused (-32603). `session/cancel` ends the turn and kills
+    the running command; a closed stdin ends agy and its command.
+  - Signed out: `session/new` answers -32000, no browser opens. An unknown conversation: -32002.
+  - Questions come as `elicitation/create` when the client says it takes forms.
+  - `session/load` does not bring the model back; agy's transcript names it (`"model"` of the planner's records).
+  - In the mode `default` a command, a new file and an edit are asked about, inside the folder and outside it, trusted
+    folders included.
+- **Not tried**: pictures, `agy --hub`, a permission «always allow» given in a Terminal conversation and then gone on
+  with here, the phone, Windows.
 
 ### What was not tried
 
@@ -367,6 +378,16 @@ Left, and not closed:
 - **Codex's background service** is another program of this user, on a socket in Codex's folder. AI Hub Bar reads
   only the list, a thread's state without its turns and its tool servers, and takes back its own queued message. The
   address in an answer is taken only when it is loopback, and only to find the listening process; nothing is sent to it.
+- **Antigravity** (`AntigravityAccess`). agy runs without a question under `toolPermission` `always-proceed` or
+  `proceed-in-sandbox`, under a saved `allow` rule (`settings.json`, the shared `config.json`, a project's file) and when
+  a `PreToolUse` hook answers `auto_approve`. A paired device writes only into a conversation where none of that can be
+  true: any tool hook, of a plugin or of the folder, an unknown value, a file that doesn't read, or a conversation a
+  Terminal window has had (its lock file is there; it may keep what was allowed «for this conversation») is «can't be
+  told», and refused like «free». From this Mac it takes a message; where it is known to be free, a line under the field
+  says so. AI Hub Bar always sets the mode `default`, offers only «allow once», and never changes agy's settings.
+  A message that waited is checked again before it goes.
+  **On a Mac with the «Data Agent Kit» plugin of Antigravity every conversation is refused to devices**: it installs a
+  `PreToolUse` hook for all tools. Answering the permission cards from a device is not affected.
 - **Never pretend to be the person.** The text goes as Claude Code's message from elsewhere, starting «From AI Hub Bar:»
   (into Codex too, whose own queue adds no mark).
   AI Hub Bar adds nothing that claims consent, presses no keys in other apps, and never runs a second process on an open
@@ -414,9 +435,24 @@ What a stage needs on the wire goes first, as a PR in the phone's repository; th
 
 - **Codex**: writing into a session open in Terminal through `codex queue` (taken out of stage 7), and a live check of
   going on with a closed one. Built 2026-12-25, see «Codex».
-- **Antigravity**: tried 2026-12-25, see «Antigravity» in Part 1. Next, if Oleh agrees: Antigravity among the agents of
-  «New» and of «Can continue», through `agy acp`. Gemini CLI has `--resume` and `--acp`, but Google refuses its sign-in
-  for personal accounts.
+- **Antigravity**: built 2026-12-26 on this Mac (`HostedAntigravity`): among the agents of «New session» when `agy` is
+  installed, and a closed conversation of the past week is gone on with from its window. Offered (at most ten) are only
+  the ones a person had: those AI Hub Bar ran itself, and those agy titled and did not mark `non_top_level`, none in a
+  temporary folder. On the Mac mini most of a week's conversations are `agy -p` runs of scripts and agents (92, about 4
+  by hand): agy 1.6.4 marks its own `non_top_level`, earlier ones have neither the mark nor a title. A conversation
+  another program ran over `agy acp` has no title and is not offered. A permission card shows the command, the file,
+  else the tool's name with its inputs, never agy's or the model's words about the call. A message that doesn't go
+  (the session ended or was let go, agy refused it, a device may no longer write) stays under the conversation with why,
+  to copy.
+  A new conversation takes agy's default model; one gone on with gets its last model back where the transcript names it.
+  Open elsewhere = another `agy` holds its database or its lock (this app's own processes left out); it is looked at
+  before going on, before every message and every few seconds, and then AI Hub Bar lets go. Opening a conversation it
+  runs in Terminal ends its process first. Gemini CLI has `--resume` and `--acp`, but Google refuses its sign-in for
+  personal accounts.
+  Follow-ups: **the phone and other computers** — start and go on from a device (they would need `hasAntigravity` in the
+  computer's state, `agent: "antigravity"` in `session.start`, closed conversations in the rows, and the phone's name and
+  icon: today it shows «other»); **Windows** — the ACP client, the open-elsewhere check and the settings' paths anew;
+  **writing into one open in Terminal** — not possible with agy 1.6.4.
 
 Each stage: unit tests with fixtures from real lines, a look at the Debug copy in dark and light, 13 languages.
 

@@ -376,6 +376,8 @@ struct ConversationComposer: View {
     @State private var goingOn = false
     /// What a linked computer asked before going on (its limit).
     @State private var limitQuestion: String?
+    /// This Mac's Antigravity may run commands here without asking (`AntigravityAccess`).
+    @State private var actsUnasked = false
 
     private var session: Session { target.session }
 
@@ -433,7 +435,7 @@ struct ConversationComposer: View {
     /// Closed, and it can go on: this Mac's by `HostedSessions.resume`, which checks again; a linked computer's when its
     /// row says so.
     private var resumable: Bool {
-        guard [.claudeCode, .codex].contains(session.agent) else { return false }
+        guard [.claudeCode, .codex, .antigravity].contains(session.agent) else { return false }
         switch target.source {
         case .file:
             guard session.machine == nil, !hosted.holds(session.id) else { return false }
@@ -457,6 +459,7 @@ struct ConversationComposer: View {
         .onChange(of: feed.entries) { pending.update(feed.entries) }
         .onChange(of: held) { old, new in heldChanged(from: old, to: new) }
         .task(id: session.id) { await watchCodex() }
+        .task(id: session.id) { await readAntigravityAccess() }
     }
 
     private var held: [CodexHeld] {
@@ -467,6 +470,15 @@ struct ConversationComposer: View {
     private var returned: [CodexHeld] {
         guard case .file = target.source else { return [] }
         return hosted.returned[session.id] ?? []
+    }
+
+    /// Read while its conversation is on screen: the settings can change under it.
+    private func readAntigravityAccess() async {
+        guard session.agent == .antigravity, session.machine == nil, case .file = target.source else { return }
+        while !Task.isCancelled {
+            actsUnasked = hosted.antigravityAccess(session.id, folder: session.cwd) == .free
+            try? await Task.sleep(for: .seconds(5))
+        }
     }
 
     /// Which window shows a Codex thread is asked while its conversation is on screen.
@@ -588,6 +600,11 @@ struct ConversationComposer: View {
                     Text(verbatim: inboxNote).scaledFont(size: 12).foregroundStyle(Design.Base.secondary.color)
                         .fixedSize(horizontal: false, vertical: true)
                         .padding(.horizontal, 20).padding(.top, 8)
+                } else if actsUnasked {
+                    Text(verbatim: String(localized: "Antigravity может действовать здесь без вопросов: так он настроен на этом Mac. С телефона и других Mac писать в эту сессию нельзя."))
+                        .scaledFont(size: 12).foregroundStyle(Design.Base.secondary.color)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.horizontal, 20).padding(.top, 8)
                 }
                 HStack(alignment: .bottom, spacing: 10) {
                     TextField("Написать в сессию", text: $text, axis: .vertical)
@@ -665,7 +682,12 @@ struct ConversationComposer: View {
         let last = feed.entries.last?.id ?? -1
         switch target.source {
         case .file where state != .inbox:
-            guard hosted.send(session.id, message) else { return }
+            guard hosted.send(session.id, message) else {
+                // agy lets two processes write one conversation, so it is looked at before each message.
+                if session.agent == .antigravity { problem = HostedSessions.Refusal.open.localizedDescription }
+                return
+            }
+            problem = nil
             text = ""
         case .file:
             sending = true
