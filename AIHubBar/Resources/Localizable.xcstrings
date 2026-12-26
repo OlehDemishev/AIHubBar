@@ -66112,6 +66112,82 @@
         }
       }
     },
+    "Ждёт: уйдёт, когда вы ответите на запрос Antigravity.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "في الانتظار: ستُرسل عندما تردّ على طلب Antigravity."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wartet: wird gesendet, sobald Sie die Anfrage von Antigravity beantworten."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Waiting: it goes once you answer Antigravity’s request."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En espera: se enviará cuando responda a la solicitud de Antigravity."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En attente : partira quand vous aurez répondu à la demande d’Antigravity."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Menunggu: dikirim setelah Anda menjawab permintaan Antigravity."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In attesa: partirà quando risponderà alla richiesta di Antigravity."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "待機中：Antigravityの確認に答えると送信されます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "대기 중: Antigravity의 요청에 답하면 전송됩니다."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Czeka: zostanie wysłana, gdy odpowiesz na prośbę Antigravity."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aguardando: será enviada quando você responder ao pedido do Antigravity."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Чекає: піде, коли ви відповісте на запит Antigravity."
+          }
+        }
+      }
+    },
     "Живо": {
       "localizations": {
         "en": {

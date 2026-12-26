@@ -493,6 +493,8 @@ struct ConversationComposer: View {
     /// One that left the line went to Codex, unless it was cancelled or given back: from then it waits to be read like any
     /// other. One that Codex's queue gave back waits in the line again.
     private func heldChanged(from old: [CodexHeld], to new: [CodexHeld]) {
+        // Antigravity's goes to agy the moment it leaves the line, and «Стоп» takes it away.
+        guard session.agent != .antigravity else { return }
         for entry in new where handedOver.remove(entry.id) != nil { pending.drop(entry.text) }
         // The message just written is `send`'s to follow.
         guard !sending else { return }
@@ -510,7 +512,8 @@ struct ConversationComposer: View {
                 HStack(alignment: .firstTextBaseline, spacing: 10) {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(verbatim: entry.text).scaledFont(size: 12).lineLimit(2)
-                        Text("Ждёт: AI Hub Bar отправит, когда Codex освободится.")
+                        Text(session.agent == .antigravity ? "Ждёт: уйдёт, когда вы ответите на запрос Antigravity."
+                            : "Ждёт: AI Hub Bar отправит, когда Codex освободится.")
                             .scaledFont(size: 11).foregroundStyle(Design.Base.secondary.color)
                     }
                     Spacer(minLength: 0)
