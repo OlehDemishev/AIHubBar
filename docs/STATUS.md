@@ -135,6 +135,12 @@
 - older open checks (0.7–0.14, Windows details) are listed in the journal entry «STATUS header tidied» below
 <!-- summary:end -->
 
+## 2026-12-26 — Codex on the MacBook Air: no fault (branch `docs/codex-on-air`)
+
+Done: looked into why the Air offers Codex with no `codex` command there. It is meant so: `AgentLocator` takes, last, the `codex` inside the ChatGPT app (0.162.0-alpha.2 there, signed in). No code changed.
+Checked: live with 0.18.2, from the Mac mini's window: a Codex session started on the Air, answered, and remembered the first message in the second. Its process killed: the app resumed it, three times in ten minutes at most, as meant; then the test session was archived.
+Left: `codex` in a terminal on the Air starts Codex's own background service and unpacks about 320 MB into `~/.codex/packages`; what the check had left was removed.
+
 ## 2026-12-26 — The note of a closed Antigravity conversation (branch `fix/closed-antigravity-note`)
 
 Done: a closed Antigravity conversation no longer promises writing «с любого устройства» unless agy is known to ask there (`AntigravityAccess.limited`), as devices are refused otherwise. For 0.18.2, on Oleh's «Исправь и 0.18.2» (without a check from the iPhone).
