@@ -117,7 +117,8 @@ final class SessionStore {
         Task {
             var look = windows.look
             var (loaded, finished, requests) = await Task.detached(priority: .utility) { [look] in
-                let finished = SessionStore.loadResumable(from: directory, now: .now) + (antigravity?.closedSessions() ?? [])
+                let finished = SessionStore.loadResumable(from: directory, now: .now)
+                    + (antigravity?.closedSessions(ran: SessionStore.antigravityRan(in: directory)) ?? [])
                 return (SessionStore.loadItems(from: directory, now: .now, codex: look),
                         finished.sorted { $0.updatedAt > $1.updatedAt }, ApprovalFiles.requests())
             }.value
@@ -431,6 +432,16 @@ final class SessionStore {
                     ? session : nil
             }
         return sessions.sorted { $0.updatedAt > $1.updatedAt }
+    }
+
+    /// The Antigravity conversations AI Hub Bar ran itself: only it writes a row for one (`HostedRow`).
+    nonisolated static func antigravityRan(in directory: URL) -> Set<String> {
+        let files = (try? FileManager.default.contentsOfDirectory(at: directory, includingPropertiesForKeys: nil)) ?? []
+        return Set(files.filter { $0.pathExtension == "json" }.compactMap { url in
+            guard let data = try? Data(contentsOf: url), let session = try? JSONDecoder().decode(Session.self, from: data),
+                  session.agent == .antigravity else { return nil }
+            return session.id
+        })
     }
 
     /// True when `pid` has a child process that started after `date` and is still there: the agent is waiting for a

@@ -235,6 +235,15 @@ extension HostedSessions {
         journalReturned(entry)
     }
 
+    /// A message AI Hub Bar could not send to a session it runs (Antigravity): shown in its window like one Codex's
+    /// queue gave back, with why.
+    func returnUnsent(_ text: String, to thread: String, fromDevice: Bool, reason: CodexHeld.Reason = .failed, why: String? = nil) {
+        let entry = CodexHeld(thread: thread, text: text, window: 0, fromDevice: fromDevice, reason: reason, detail: why)
+        returned[thread, default: []].append(entry)
+        saveHeld()
+        journalReturned(entry)
+    }
+
     private func journalReturned(_ entry: CodexHeld) {
         ActionJournal.record(.other, keys: [ActionJournal.sessionKey(entry.thread)], detail: entry.words, origin: .mac)
     }

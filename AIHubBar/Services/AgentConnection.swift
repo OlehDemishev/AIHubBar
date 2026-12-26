@@ -12,6 +12,8 @@ protocol AgentEvent: Sendable {
 struct AgentFailure: LocalizedError {
     let message: String
     var code: Int?
+    /// The request never reached the process.
+    var unsent = false
     var errorDescription: String? { message }
 }
 
@@ -134,7 +136,7 @@ final class AgentConnection<Event: AgentEvent> {
         defer { timer?.cancel() }
         return try await withCheckedThrowingContinuation { continuation in
             pending[id] = continuation
-            if !send(line) { finish(id, .failure(Failure(message: "\(name) is not running"))) }
+            if !send(line) { finish(id, .failure(Failure(message: "\(name) is not running", unsent: true))) }
         }
     }
 

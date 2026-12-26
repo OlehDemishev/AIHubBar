@@ -41,14 +41,19 @@ struct AntigravityHome: Sendable {
     /// out. Nil — it can't be told: no such conversation, or the processes couldn't be listed.
     func isOpen(_ id: String, own: Int32 = getpid(), processes: () -> [Int32] = CodexProcesses.ofThisUser,
                 isAgy: (Int32) -> Bool = AntigravityHome.isAgy) -> Bool? {
+        let all = processes()
+        guard !all.isEmpty else { return nil }
+        return isOpen(id, own: own, agys: all.filter(isAgy))
+    }
+
+    /// The same with the `agy` processes already listed: for a look at many conversations at once.
+    private func isOpen(_ id: String, own: Int32, agys: [Int32]) -> Bool? {
         guard Self.isConversationID(id) else { return nil }
         var database = stat(), lock = stat()
         guard stat(self.database(id).path, &database) == 0 else { return nil }
         let locked = stat(presenceLock(id).path, &lock) == 0
-        let pids = processes()
-        guard !pids.isEmpty else { return nil }
-        return pids.contains { pid in
-            guard pid != own, isAgy(pid), !OpenSessions.isDescendant(pid, of: own) else { return false }
+        return agys.contains { pid in
+            guard pid != own, !OpenSessions.isDescendant(pid, of: own) else { return false }
             return CodexQueue.hasOpen(pid: pid, device: database.st_dev, inode: database.st_ino)
                 || locked && CodexQueue.hasOpen(pid: pid, device: lock.st_dev, inode: lock.st_ino)
         }
@@ -59,13 +64,32 @@ struct AntigravityHome: Sendable {
     /// How far back, and how many, «Можно продолжить» offers.
     static let closedWithin: TimeInterval = 7 * 86_400, closedCount = 10
 
-    /// The newest conversations of the past week that can be gone on with, as sessions that ended: the person's own
-    /// (not a subagent's), with a folder that is still there, and open in no other process.
-    func closedSessions(now: Date = .now, limit: Int = closedCount, isOpen: ((String) -> Bool?)? = nil) -> [Session] {
-        let rows = SQLiteReader.rows(cli.appending(path: "conversation_summaries.db"), """
+    /// Where scripts and reviews run agy: a conversation there is not offered.
+    static let temporaryFolders = ["/tmp", "/private/tmp", "/var/folders", "/private/var/folders", NSTemporaryDirectory()]
+
+    /// The newest conversations of the past week that a person had and can go on with, as sessions that ended: not a
+    /// subagent's, with a folder that is still there and is not a temporary one, and open in no other process.
+    ///
+    /// «A person had»: AI Hub Bar ran it itself (`ran`), or agy gave it a title and does not mark it `non_top_level`.
+    /// Most of the rest are `agy -p` runs of scripts and other agents: agy 1.6.4 marks its own so, the earlier ones have
+    /// no mark and no title (tried 2026-12-26).
+    func closedSessions(now: Date = .now, limit: Int = closedCount, ran: Set<String> = [],
+                        temporary: [String] = temporaryFolders, processes: () -> [Int32] = CodexProcesses.ofThisUser,
+                        isAgy: (Int32) -> Bool = AntigravityHome.isAgy, isOpen: ((String) -> Bool?)? = nil) -> [Session] {
+        let summaries = cli.appending(path: "conversation_summaries.db")
+        let marked = !SQLiteReader.rows(summaries, "SELECT 1 FROM pragma_table_info('conversation_summaries') WHERE name = 'non_top_level'",
+                                        []).isEmpty
+        let ids = ran.filter(Self.isConversationID).sorted()
+        // Picked in the query, so that no number of machine runs stands in front of the person's own.
+        let rows = SQLiteReader.rows(summaries, """
             SELECT conversation_id, title, workspace_uris, last_modified_time FROM conversation_summaries
-            WHERE last_modified_time >= ? AND parent_conversation_id = '' ORDER BY last_modified_time DESC LIMIT 40
-            """, [.text(AntigravityConversations.stamp(now.addingTimeInterval(-Self.closedWithin)))])
+            WHERE last_modified_time >= ? AND parent_conversation_id = ''
+              AND ((title != ''\(marked ? " AND non_top_level = 0" : "")) OR conversation_id IN (\(ids.map { _ in "?" }.joined(separator: ","))))
+            ORDER BY last_modified_time DESC
+            """, [.text(AntigravityConversations.stamp(now.addingTimeInterval(-Self.closedWithin)))] + ids.map { .text($0) })
+        guard !rows.isEmpty else { return [] }
+        let all = processes()
+        let agys = all.filter(isAgy)
         var closed: [Session] = []
         for row in rows where closed.count < limit {
             let id = row[0].text
@@ -74,7 +98,9 @@ struct AntigravityHome: Sendable {
             guard Self.isConversationID(id), let updated = AntigravityConversations.date(row[3].text),
                   let folder = workspaces.first.flatMap(URL.init(string:))?.path, !folder.isEmpty,
                   FileManager.default.fileExists(atPath: folder, isDirectory: &isFolder), isFolder.boolValue,
-                  SessionFolderFiles.isSessionFolder(folder), (isOpen?(id) ?? self.isOpen(id)) == false else { continue }
+                  SessionFolderFiles.isSessionFolder(folder), !Self.isInside(folder, temporary),
+                  (isOpen.map { $0(id) } ?? (all.isEmpty ? nil : self.isOpen(id, own: getpid(), agys: agys))) == false
+            else { continue }
             let title = row[1].text.isEmpty ? firstMessage(id) : row[1].text
             var record: [String: Any] = [
                 "session_id": id, "cwd": folder, "project": URL(fileURLWithPath: folder).lastPathComponent,
@@ -87,6 +113,14 @@ struct AntigravityHome: Sendable {
             closed.append(session)
         }
         return closed
+    }
+
+    private static func isInside(_ folder: String, _ places: [String]) -> Bool {
+        let paths = [folder, URL(fileURLWithPath: folder).resolvingSymlinksInPath().path]
+        return places.contains { place in
+            let root = place.count > 1 && place.hasSuffix("/") ? String(place.dropLast()) : place
+            return paths.contains { $0 == root || $0.hasPrefix(root + "/") }
+        }
     }
 
     /// The first thing the person wrote, for a conversation agy gave no title.

@@ -316,6 +316,12 @@ final class HostedSessions {
     /// Ends the session's process: its conversation stays in its transcript, `claude --resume` opens it later.
     func end(_ id: String) {
         if let run = antigravity[id] {
+            // Now, not when the process is gone: at a quit that may never be heard of.
+            if quitting {
+                returnWaiting(antigravity: id, reason: .appQuit)
+            } else {
+                returnWaiting(antigravity: id, why: String(localized: "Не отправлено: сессия закрылась раньше."))
+            }
             ending.insert(id)
             row(id, .antigravity).apply(.ended)
             run.connection.close()

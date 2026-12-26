@@ -436,7 +436,14 @@ What a stage needs on the wire goes first, as a PR in the phone's repository; th
 - **Codex**: writing into a session open in Terminal through `codex queue` (taken out of stage 7), and a live check of
   going on with a closed one. Built 2026-12-25, see «Codex».
 - **Antigravity**: built 2026-12-26 on this Mac (`HostedAntigravity`): among the agents of «New session» when `agy` is
-  installed, and a closed conversation of the past week (at most ten, not a subagent's) is gone on with from its window.
+  installed, and a closed conversation of the past week is gone on with from its window. Offered (at most ten) are only
+  the ones a person had: those AI Hub Bar ran itself, and those agy titled and did not mark `non_top_level`, none in a
+  temporary folder. On the Mac mini most of a week's conversations are `agy -p` runs of scripts and agents (92, about 4
+  by hand): agy 1.6.4 marks its own `non_top_level`, earlier ones have neither the mark nor a title. A conversation
+  another program ran over `agy acp` has no title and is not offered. A permission card shows the command, the file,
+  else the tool's name with its inputs, never agy's or the model's words about the call. A message that doesn't go
+  (the session ended or was let go, agy refused it, a device may no longer write) stays under the conversation with why,
+  to copy.
   A new conversation takes agy's default model; one gone on with gets its last model back where the transcript names it.
   Open elsewhere = another `agy` holds its database or its lock (this app's own processes left out); it is looked at
   before going on, before every message and every few seconds, and then AI Hub Bar lets go. Opening a conversation it

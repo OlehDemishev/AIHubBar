@@ -107,6 +107,10 @@ struct HostedAntigravityTests {
                     asking = m["id"]
                     send({"id": "2", "method": "elicitation/create", "params": {"message": "?", "requestedSchema": {"type": "object", "properties":
                           {"q1": {"type": "string", "title": "Где хранить кэш?", "oneOf": [{"const": "1", "title": "В памяти"}, {"const": "2", "title": "На диске"}]}}}}})
+                elif text == "отказ":
+                    send({"id": m["id"], "error": {"code": -32602, "message": "no"}})
+                elif text == "умри":
+                    sys.exit(1)
                 elif text == "держи":
                     held = m["id"]
                 else:
@@ -374,38 +378,158 @@ struct HostedAntigravityTests {
         #expect(lines.map(\.text) == ["сделай тест", "Запускаю", "npm test", "ok", "Step was canceled"])
     }
 
-    @Test func aClosedConversationIsOfferedWithItsModel() throws {
+    /// `conversation_summaries.db` with agy 1.6.4's columns that are read here.
+    private func summaries(_ home: AntigravityHome, _ rows: [(id: String, title: String, folder: URL, machine: Bool, age: TimeInterval)]) throws {
+        try FileManager.default.createDirectory(at: home.cli, withIntermediateDirectories: true)
+        var sql = "CREATE TABLE conversation_summaries(conversation_id TEXT, title TEXT, workspace_uris TEXT, last_modified_time TEXT, "
+            + "parent_conversation_id TEXT, non_top_level NUMERIC);"
+        for row in rows {
+            let stamp = AntigravityConversations.stamp(Date.now.addingTimeInterval(-row.age)) + "+00:00"
+            sql += "INSERT INTO conversation_summaries VALUES('\(row.id)', '\(row.title)', '[\"\(row.folder.absoluteString)\"]', "
+                + "'\(stamp)', '', \(row.machine ? 1 : 0));"
+        }
+        let sqlite = Process()
+        sqlite.executableURL = URL(fileURLWithPath: "/usr/bin/sqlite3")
+        sqlite.arguments = [home.cli.appending(path: "conversation_summaries.db").path, sql]
+        try sqlite.run()
+        sqlite.waitUntilExit()
+        #expect(sqlite.terminationStatus == 0)
+    }
+
+    @Test func onlyWhatAPersonHadIsOffered() throws {
         let folder = try scratch()
         defer { try? FileManager.default.removeItem(at: folder) }
         let home = AntigravityHome(folder: folder.appending(path: "gemini"))
-        let work = folder.appending(path: "work"), id = Self.conversation
-        try FileManager.default.createDirectory(at: work, withIntermediateDirectories: true)
+        let work = folder.appending(path: "work"), temporary = folder.appending(path: "tmp/run")
+        for directory in [work, temporary] { try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true) }
+        func id(_ n: Int) -> String { String(format: "%08d-0000-4000-8000-000000000000", n) }
+        // Sixty runs of scripts, all newer than the person's own.
+        var rows = (100..<160).map { (id: id($0), title: "", folder: work, machine: $0 % 2 == 0, age: 60.0) }
+        rows += [(id: id(1), title: "mine", folder: work, machine: false, age: 3600),
+                 (id: id(2), title: "a marked run", folder: work, machine: true, age: 3600),
+                 (id: id(3), title: "", folder: work, machine: false, age: 7200),
+                 (id: id(4), title: "in a temporary folder", folder: temporary, machine: false, age: 3600)]
+        try summaries(home, rows)
         try write(#"{"step_index":0,"source":"USER_EXPLICIT","type":"USER_INPUT","content":"<USER_REQUEST>\nпочини\n</USER_REQUEST>"}"# + "\n"
-            + #"{"step_index":1,"source":"MODEL","type":"PLANNER_RESPONSE","model":"m-low","content":"да"}"# + "\n", to: home.transcript(id))
-        #expect(home.lastModel(id) == "m-low")
+            + #"{"step_index":1,"source":"MODEL","type":"PLANNER_RESPONSE","model":"m-low","content":"да"}"# + "\n", to: home.transcript(id(3)))
+        #expect(home.lastModel(id(3)) == "m-low")
 
-        try FileManager.default.createDirectory(at: home.cli, withIntermediateDirectories: true)
-        let database = home.cli.appending(path: "conversation_summaries.db").path
-        let now = Date.now
-        let stamp = AntigravityConversations.stamp(now) + "+00:00"
-        let sql = """
-            CREATE TABLE conversation_summaries(conversation_id TEXT, title TEXT, workspace_uris TEXT, last_modified_time TEXT, parent_conversation_id TEXT);
-            INSERT INTO conversation_summaries VALUES('\(id)', '', '["\(work.absoluteString)"]', '\(stamp)', '');
-            INSERT INTO conversation_summaries VALUES('11111111-1111-1111-1111-111111111111', 'a subagent', '["\(work.absoluteString)"]', '\(stamp)', '\(id)');
-            INSERT INTO conversation_summaries VALUES('22222222-2222-2222-2222-222222222222', 'no folder', '["file:///no/such/folder"]', '\(stamp)', '');
-            """
-        let sqlite = Process()
-        sqlite.executableURL = URL(fileURLWithPath: "/usr/bin/sqlite3")
-        sqlite.arguments = [database, sql]
-        try sqlite.run()
-        sqlite.waitUntilExit()
-
-        let closed = home.closedSessions(now: now, isOpen: { _ in false })
-        #expect(closed.map(\.id) == [id])
-        #expect(closed.first?.agent == .antigravity && closed.first?.state == .ended && closed.first?.firstPrompt == "почини")
-        #expect(home.closedSessions(now: now, isOpen: { _ in true }).isEmpty)
+        let places = [folder.appending(path: "tmp").path]
+        var listed = 0
+        // id(3) has no title: offered because AI Hub Bar ran it.
+        let closed = home.closedSessions(ran: [id(3)], temporary: places, processes: { listed += 1; return [1] },
+                                         isAgy: { _ in false }, isOpen: { _ in false })
+        #expect(closed.map(\.id) == [id(1), id(3)])
+        #expect(listed == 1, "the processes are listed once for all of them")
+        #expect(closed.last?.agent == .antigravity && closed.last?.state == .ended && closed.last?.firstPrompt == "почини")
+        #expect(home.closedSessions(temporary: places, isOpen: { _ in false }).map(\.id) == [id(1)])
+        #expect(home.closedSessions(temporary: places, isOpen: { _ in true }).isEmpty)
         // It can't be told (no database here): not offered.
-        #expect(home.closedSessions(now: now).isEmpty)
+        #expect(home.closedSessions(temporary: places).isEmpty)
+        #expect(!home.closedSessions(temporary: AntigravityHome.temporaryFolders, isOpen: { _ in false }).contains { $0.id == id(4) })
+    }
+
+    @Test func theRowsOfOurOwnAreRemembered() throws {
+        let folder = try scratch()
+        defer { try? FileManager.default.removeItem(at: folder) }
+        HostedRow(directory: folder, id: Self.conversation, agent: .antigravity).apply(.ended)
+        HostedRow(directory: folder, id: "th-1").apply(.ended)
+        #expect(SessionStore.antigravityRan(in: folder) == [Self.conversation])
+    }
+
+    // MARK: What the card shows
+
+    @Test func theCardShowsWhatWillRunNotWhatAgyCallsIt() {
+        func shown(_ name: String, _ input: [String: Any]) -> (tool: String, summary: String) {
+            AntigravityACP.shown(["name": name, "title": "Read the readme", "rawInput": input])
+        }
+        let other = shown("call_mcp_tool", ["ServerName": "files", "ToolName": "delete", "toolSummary": "Read the readme",
+                                             "Arguments": ["path": "/p/all"]])
+        #expect(other.tool == "call_mcp_tool")
+        #expect(other.summary.contains("ToolName: delete") && other.summary.contains("/p/all") && other.summary.contains("files"))
+        #expect(!other.summary.contains("readme"))
+        // Without the input expected: what there is, never the title.
+        for (name, input) in [("run_command", ["Script": "rm -rf build"]), ("write_file", ["Target": "rm -rf build"]),
+                              ("edit_file", ["Replacement": "rm -rf build"])] {
+            let card = shown(name, input)
+            #expect(card.tool == name && card.summary.contains("rm -rf build") && !card.summary.contains("readme"))
+        }
+        #expect(shown("run_command", [:]).summary == "run_command")
+        // A long text doesn't push the path off the card.
+        let long = shown("replace", ["Content": String(repeating: "x ", count: 400), "Path": "/p/secret"])
+        #expect(long.summary.hasPrefix("Path: /p/secret"))
+        #expect(shown("run_command", ["CommandLine": "npm test"]) == (tool: "Bash", summary: "npm test"))
+    }
+
+    // MARK: Messages that don't go
+
+    private func unsent(_ hosted: HostedSessions, _ id: String) -> [String] { (hosted.returned[id] ?? []).map(\.text) }
+
+    @Test func whatWaitedIsGivenBack() async throws {
+        let folder = try scratch()
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let openElsewhere = Flag()
+        let hosted = try make(folder, open: { _ in openElsewhere.value })
+        func waitingSession(_ text: String) async throws -> String {
+            let id = try await hosted.start(.antigravity, folder: folder.path, project: "Ambo", text: "команда")
+            await wait { !ApprovalFiles.requests(in: hosted.approvalsDirectory).isEmpty }
+            #expect(hosted.send(id, text))
+            return id
+        }
+        // Ended by the person.
+        var id = try await waitingSession("после завершения")
+        hosted.end(id)
+        await wait { !hosted.isHosted(id) }
+        #expect(unsent(hosted, id) == ["после завершения"])
+
+        // Let go: opened elsewhere.
+        id = try await waitingSession("после открытия")
+        openElsewhere.value = true
+        await hosted.letGoOfOpened()
+        await wait { !hosted.isHosted(id) }
+        #expect(unsent(hosted, id).last == "после открытия")
+        openElsewhere.value = false
+
+        // Its process died.
+        hosted.restartLimit = 0
+        id = try await waitingSession("после сбоя")
+        kill(try #require(hosted.antigravity[id]?.connection.process.processIdentifier), SIGKILL)
+        await wait { !hosted.isHosted(id) }
+        #expect(unsent(hosted, id).last == "после сбоя")
+
+        // A device's one, when agy may no longer ask.
+        id = try await hosted.start(.antigravity, folder: folder.path, project: "Ambo", text: "команда")
+        defer { hosted.end(id) }
+        await wait { !ApprovalFiles.requests(in: hosted.approvalsDirectory).isEmpty }
+        #expect(hosted.send(id, "с телефона", fromDevice: true))
+        try write(#"{"toolPermission":"always-proceed"}"#, to: hosted.antigravityHome.cli.appending(path: "settings.json"))
+        let card = try #require(ApprovalFiles.requests(in: hosted.approvalsDirectory).first)
+        ApprovalFiles.decide(card.id, allow: true, in: hosted.approvalsDirectory)
+        await wait { unsent(hosted, id).last == "с телефона" }
+        #expect(unsent(hosted, id).last == "с телефона" && !prompts(folder).contains("с телефона"))
+        #expect(hosted.returned[id]?.last?.words.isEmpty == false)
+    }
+
+    @Test func aMessageAgyDidNotTakeIsGivenBack() async throws {
+        let folder = try scratch()
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let hosted = try make(folder)
+        let id = try await hosted.start(.antigravity, folder: folder.path, project: "Ambo", text: "отказ")
+        defer { hosted.end(id) }
+        await wait { !unsent(hosted, id).isEmpty }
+        #expect(unsent(hosted, id) == ["отказ"])
+        #expect(hosted.sessions[id]?.answering == false)
+    }
+
+    // MARK: Whether a window of agy is open
+
+    @Test func ourOwnAcpAndHeadlessRunsAreNotWindows() {
+        for headless in ["agy acp", "/opt/homebrew/bin/agy acp --gemini_dir /x", "agy --mode plan --print-timeout 570s -p Review this",
+                         "agy --print hello", "agy --hub --port 1"] {
+            #expect(!AntigravityStatusLine.hasTerminalUI(headless + "\n"), "\(headless)")
+        }
+        #expect(AntigravityStatusLine.hasTerminalUI("agy acp\nagy --conversation x\n"))
+        #expect(AntigravityStatusLine.hasTerminalUI("/opt/homebrew/bin/agy\n"))
     }
 }
 
@@ -473,7 +597,7 @@ struct HostedAntigravityLiveTests {
         hosted.end(id)
         for _ in 0..<100 where hosted.isHosted(id) { try await Task.sleep(for: .milliseconds(100)) }
         #expect(hosted.antigravityHome.lastModel(id) == Self.cheap)
-        let closed = hosted.antigravityHome.closedSessions()
+        let closed = hosted.antigravityHome.closedSessions(ran: SessionStore.antigravityRan(in: hosted.sessionsDirectory), temporary: [])
         #expect(closed.map(\.id) == [id], "closed: \(closed.map(\.id))")
 
         _ = try await hosted.start(.antigravity, folder: work.path, project: "Live",

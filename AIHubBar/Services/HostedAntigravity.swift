@@ -61,6 +61,7 @@ extension HostedSessions {
     /// Opened somewhere else: agy would let both write, so AI Hub Bar's process goes.
     func letGoOfAntigravity(_ id: String) {
         let project = sessions[id]?.project ?? "?"
+        returnWaiting(antigravity: id, why: String(localized: "Не отправлено: эту сессию открыли в другом месте."))
         end(id)
         AppLog.action("Session \(id) is open elsewhere: let go", says: String(localized: "Сессия «\(project)» открыта в другом месте: AI Hub Bar отпустил её"))
     }
@@ -155,6 +156,13 @@ extension HostedSessions {
         return true
     }
 
+    /// What waits for a card is given back to the person: it will not go.
+    func returnWaiting(antigravity id: String, reason: CodexHeld.Reason = .failed, why: String? = nil) {
+        guard let waiting = antigravity[id]?.waiting, !waiting.isEmpty else { return }
+        antigravity[id]?.waiting.removeAll()
+        for message in waiting { returnUnsent(message.text, to: id, fromDevice: message.fromDevice, reason: reason, why: why) }
+    }
+
     private func prompt(antigravity id: String, _ text: String, fromDevice: Bool) {
         guard var run = antigravity[id] else { return }
         run.turns += 1
@@ -172,8 +180,13 @@ extension HostedSessions {
                 self?.antigravity[id]?.turns -= 1
                 self?.antigravity[id]?.waiting.insert((text, fromDevice), at: 0)
             } catch {
+                AppLog.error("Hosted Antigravity session \(id): prompt failed: \(error.localizedDescription)")
+                // agy refused it, or it never got there. A process that stopped mid-answer had already taken it.
+                if let failure = error as? AgentFailure, failure.code != nil || failure.unsent {
+                    self?.returnUnsent(text, to: id, fromDevice: fromDevice,
+                                       why: String(localized: "Не отправлено: Antigravity не принял сообщение."))
+                }
                 guard self?.antigravity[id] != nil else { return }
-                AppLog.error("Hosted Antigravity session \(id): message not taken: \(error.localizedDescription)")
                 self?.answered(antigravity: id, failed: true)
             }
         }
@@ -196,18 +209,19 @@ extension HostedSessions {
     private func sendWaiting(antigravity id: String) {
         guard let waiting = antigravity[id]?.waiting, !waiting.isEmpty else { return }
         antigravity[id]?.waiting.removeAll()
-        for message in waiting {
+        for (index, message) in waiting.enumerated() {
             // A setting may have changed while it waited.
             if message.fromDevice, !takesMessageFromDevice(hosted: id) {
-                let project = sessions[id]?.project ?? "?"
-                AppLog.action("Session \(id): a device's message is not sent, Antigravity may run without asking now",
-                              says: String(localized: "Сообщение с другого устройства в сессию «\(project)» не отправлено: Antigravity теперь может действовать без вопросов"))
+                AppLog.info("Hosted Antigravity session \(id): a device's message is not sent, agy may run without asking now")
+                returnUnsent(message.text, to: id, fromDevice: true, why: String(localized: "Не отправлено: Antigravity теперь может действовать без вопросов, писать с устройства нельзя."))
                 continue
             }
             let open = antigravityOpen(id)
             guard open == false else {
-                if open == true { letGoOfAntigravity(id) }
-                return
+                // This one and those behind it go back.
+                antigravity[id]?.waiting = Array(waiting[index...])
+                if open == true { return letGoOfAntigravity(id) }
+                return returnWaiting(antigravity: id, why: String(localized: "Не отправлено: Antigravity не принял сообщение."))
             }
             prompt(antigravity: id, message.text, fromDevice: message.fromDevice)
         }
@@ -280,6 +294,8 @@ extension HostedSessions {
     }
 
     private func ended(antigravity id: String, status: Int32) {
+        // Before the run goes: what waited is given back.
+        returnWaiting(antigravity: id, why: String(localized: "Не отправлено: сессия закрылась раньше."))
         guard let run = antigravity.removeValue(forKey: id) else { return }
         for approval in run.asked.keys { ApprovalFiles.close(approval, in: approvalsDirectory) }
         stopWatchingHoldersIfNone()

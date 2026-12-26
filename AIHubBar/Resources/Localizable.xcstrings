@@ -115996,6 +115996,234 @@
         }
       }
     },
+    "Не отправлено: Antigravity не принял сообщение.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لم تُرسَل: لم يقبل Antigravity الرسالة."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nicht gesendet: Antigravity hat die Nachricht nicht angenommen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not sent: Antigravity didn’t take the message."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No enviado: Antigravity no aceptó el mensaje."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non envoyé : Antigravity n’a pas accepté le message."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tidak terkirim: Antigravity tidak menerima pesan."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non inviato: Antigravity non ha accettato il messaggio."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未送信：Antigravity がメッセージを受け付けませんでした。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "전송되지 않음: Antigravity가 메시지를 받지 않았습니다."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nie wysłano: Antigravity nie przyjął wiadomości."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não enviada: o Antigravity não aceitou a mensagem."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не надіслано: Antigravity не прийняв повідомлення."
+          }
+        }
+      }
+    },
+    "Не отправлено: Antigravity теперь может действовать без вопросов, писать с устройства нельзя.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لم تُرسَل: أصبح بإمكان Antigravity التصرّف دون سؤال، ولا يمكن الكتابة من جهاز."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nicht gesendet: Antigravity darf jetzt ohne Rückfrage handeln, Schreiben von einem Gerät ist nicht möglich."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not sent: Antigravity may now act without asking, so it can’t be written to from a device."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No enviado: Antigravity ahora puede actuar sin preguntar, no se puede escribir desde un dispositivo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non envoyé : Antigravity peut désormais agir sans demander, on ne peut pas y écrire depuis un appareil."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tidak terkirim: Antigravity sekarang dapat bertindak tanpa bertanya, tidak bisa ditulisi dari perangkat."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non inviato: ora Antigravity può agire senza chiedere, non si può scrivere da un dispositivo."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未送信：Antigravity が確認なしで操作できる状態のため、デバイスからは書き込めません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "전송되지 않음: 이제 Antigravity가 묻지 않고 작업할 수 있어 기기에서는 입력할 수 없습니다."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nie wysłano: Antigravity może teraz działać bez pytania, nie można pisać z urządzenia."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não enviada: o Antigravity agora pode agir sem perguntar, não dá para escrever de um dispositivo."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не надіслано: Antigravity тепер може діяти без запитань, писати з пристрою не можна."
+          }
+        }
+      }
+    },
+    "Не отправлено: сессия закрылась раньше.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لم تُرسَل: أُغلقت الجلسة قبل ذلك."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nicht gesendet: Die Sitzung wurde vorher beendet."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not sent: the session closed first."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No enviado: la sesión se cerró antes."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non envoyé : la session s’est fermée avant."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tidak terkirim: sesi sudah ditutup lebih dulu."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non inviato: la sessione si è chiusa prima."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未送信：先にセッションが終了しました。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "전송되지 않음: 세션이 먼저 종료되었습니다."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nie wysłano: sesja została wcześniej zamknięta."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não enviada: a sessão fechou antes."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не надіслано: сесія закрилася раніше."
+          }
+        }
+      }
+    },
     "Не отправлено: у Codex больше нет песочницы или режим не читается, писать с устройства нельзя.": {
       "localizations": {
         "ar": {
@@ -116144,6 +116372,82 @@
           "stringUnit": {
             "state": "translated",
             "value": "Не надіслано: цю сесію у вікні Codex закрили раніше."
+          }
+        }
+      }
+    },
+    "Не отправлено: эту сессию открыли в другом месте.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لم تُرسَل: فُتحت هذه الجلسة في مكان آخر."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nicht gesendet: Diese Sitzung wurde woanders geöffnet."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not sent: this session was opened elsewhere."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No enviado: esta sesión se abrió en otro sitio."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non envoyé : cette session a été ouverte ailleurs."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tidak terkirim: sesi ini dibuka di tempat lain."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non inviato: questa sessione è stata aperta altrove."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未送信：このセッションは別の場所で開かれました。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "전송되지 않음: 이 세션이 다른 곳에서 열렸습니다."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nie wysłano: tę sesję otwarto gdzie indziej."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não enviada: esta sessão foi aberta em outro lugar."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не надіслано: цю сесію відкрили в іншому місці."
           }
         }
       }
@@ -199160,82 +199464,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Повідомлення не надіслано: Codex його не прийняв."
-          }
-        }
-      }
-    },
-    "Сообщение с другого устройства в сессию «%@» не отправлено: Antigravity теперь может действовать без вопросов": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "لم تُرسَل رسالة من جهاز آخر إلى الجلسة «%@»: أصبح بإمكان Antigravity التصرّف دون سؤال"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nachricht von einem anderen Gerät an die Sitzung „%@“ nicht gesendet: Antigravity darf jetzt ohne Rückfrage handeln"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "A message from another device was not sent to the session “%@”: Antigravity may now act without asking"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No se envió a la sesión «%@» el mensaje de otro dispositivo: Antigravity ahora puede actuar sin preguntar"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Message d’un autre appareil non envoyé à la session « %@ » : Antigravity peut désormais agir sans demander"
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pesan dari perangkat lain tidak dikirim ke sesi “%@”: Antigravity sekarang dapat bertindak tanpa bertanya"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Messaggio da un altro dispositivo non inviato alla sessione «%@»: ora Antigravity può agire senza chiedere"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ほかのデバイスからのメッセージはセッション「%@」に送信されませんでした。Antigravity が確認なしで操作できる状態になっています"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "다른 기기의 메시지를 “%@” 세션에 보내지 않았습니다. 이제 Antigravity가 묻지 않고 작업할 수 있습니다"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Wiadomość z innego urządzenia nie została wysłana do sesji „%@”: Antigravity może teraz działać bez pytania"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "A mensagem de outro dispositivo não foi enviada à sessão “%@”: o Antigravity agora pode agir sem perguntar"
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Повідомлення з іншого пристрою в сесію «%@» не надіслано: Antigravity тепер може діяти без запитань"
           }
         }
       }

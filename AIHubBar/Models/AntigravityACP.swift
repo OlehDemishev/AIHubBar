@@ -193,20 +193,36 @@ enum AntigravityACP {
         return Form(id: id, fields: fields, shown: ApprovalQuestion.fitted(questions))
     }
 
-    /// A tool call as the card and the row name it.
+    /// A tool call as the card and the row name it: the command, the file, else the tool's name with its inputs. Never
+    /// agy's `title` or the model's summary of the call in their place: those may say something else than what runs.
     static func shown(_ call: [String: Any]) -> (tool: String, summary: String) {
         let name = call["name"] as? String ?? call["kind"] as? String ?? "tool"
         let input = call["rawInput"] as? [String: Any] ?? call["args"] as? [String: Any] ?? [:]
-        let title = call["title"] as? String ?? ""
         switch name {
         case "run_command":
-            return ("Bash", clip(input["CommandLine"] as? String ?? title))
+            if let command = input["CommandLine"] as? String, !command.isEmpty { return ("Bash", clip(command)) }
         case "write_file", "edit_file":
-            let path = (input["Path"] as? String ?? input["TargetFile"] as? String).map { ($0 as NSString).abbreviatingWithTildeInPath }
-            return (name == "write_file" ? "Write" : "Edit", clip(path ?? title))
+            if let path = input["Path"] as? String ?? input["TargetFile"] as? String, !path.isEmpty {
+                return (name == "write_file" ? "Write" : "Edit", clip((path as NSString).abbreviatingWithTildeInPath))
+            }
         default:
-            return (String(name.prefix(64)), clip(title.isEmpty ? SessionTranscript.toolInput(input) : title))
+            break
         }
+        let inputs = described(input)
+        return (String(name.prefix(64)), clip(inputs.isEmpty ? name : inputs))
+    }
+
+    /// `key: value` of each input, the shortest first, so that a long text doesn't push a name or a path off the card.
+    private static func described(_ input: [String: Any]) -> String {
+        input.filter { !["toolSummary", "toolAction"].contains($0.key) }.map { key, value in
+            let text = value as? String
+                ?? (try? JSONSerialization.data(withJSONObject: value, options: [.sortedKeys, .fragmentsAllowed, .withoutEscapingSlashes]))
+                    .map { String(decoding: $0, as: UTF8.self) } ?? ""
+            return (key: key, value: text)
+        }
+        .sorted { ($0.value.count, $0.key) < ($1.value.count, $1.key) }
+        .map { "\($0.key): \($0.value)" }
+        .joined(separator: " · ")
     }
 
     private static func update(_ update: [String: Any]) -> Event {
