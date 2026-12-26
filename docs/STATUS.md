@@ -134,6 +134,12 @@
 - older open checks (0.7–0.14, Windows details) are listed in the journal entry «STATUS header tidied» below
 <!-- summary:end -->
 
+## 2026-12-26 — The note of a closed Antigravity conversation (branch `fix/closed-antigravity-note`)
+
+Done: a closed Antigravity conversation no longer promises writing «с любого устройства» unless agy is known to ask there (`AntigravityAccess.limited`), as devices are refused otherwise. For 0.18.2, on Oleh's «Исправь и 0.18.2» (without a check from the iPhone).
+Checked: `scripts/check.sh` with the release build. beta.6 was used live on both Macs before it by the orchestrator session: «Allow», going on from the closed list, writing into a busy Codex window, a Claude session on the Air started and written into from the mini and let go when opened in Terminal.
+Left: writing into Codex or Antigravity from a phone or from another Mac is checked by tests only; Antigravity on the Air not tried. The Air offers Codex for a new session with no `codex` command found there (`services.agents`), not looked into. The new line in 12 languages has no second reader.
+
 ## 2026-12-26 — What waits for Antigravity's card, a finished session's row (branch `fix/antigravity-window`)
 
 Done: a message written while an Antigravity card waits is held where Codex's are (`HostedSessions.held`): under the conversation, with «Отменить», kept over a quit as not sent. The main window's list draws a session anew when it moves from «Работают» to «Готово»: the lazy stack went on drawing a row that changed `ForEach` under the same id as it last looked (reproduced in a small list by picture; the part of the list is now in the id). 0.18.2's notes name Antigravity's sessions. On Oleh's «Исправь и бета».

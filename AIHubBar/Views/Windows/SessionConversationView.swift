@@ -378,6 +378,8 @@ struct ConversationComposer: View {
     @State private var limitQuestion: String?
     /// This Mac's Antigravity may run commands here without asking (`AntigravityAccess`).
     @State private var actsUnasked = false
+    /// A phone and other computers may write here: into an Antigravity session only once it is known to ask.
+    @State private var takesDevices = false
 
     private var session: Session { target.session }
 
@@ -476,7 +478,9 @@ struct ConversationComposer: View {
     private func readAntigravityAccess() async {
         guard session.agent == .antigravity, session.machine == nil, case .file = target.source else { return }
         while !Task.isCancelled {
-            actsUnasked = hosted.antigravityAccess(session.id, folder: session.cwd) == .free
+            let access = hosted.antigravityAccess(session.id, folder: session.cwd)
+            actsUnasked = access == .free
+            takesDevices = access == .limited
             try? await Task.sleep(for: .seconds(5))
         }
     }
@@ -642,7 +646,7 @@ struct ConversationComposer: View {
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.horizontal, 20).padding(.top, 8)
             }
-            Text("Сессия закрыта. Напишите, что дальше, и она продолжится на «\(session.machine?.name ?? ThisMac.name)»; писать в неё можно будет с любого устройства.")
+            closedNote
                 .scaledFont(size: 12).foregroundStyle(Design.Base.secondary.color)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.horizontal, 20).padding(.top, 8)
@@ -675,6 +679,13 @@ struct ConversationComposer: View {
             .padding(.horizontal, 20)
             .padding(.vertical, 12)
         }
+    }
+
+    private var closedNote: Text {
+        let computer = session.machine?.name ?? ThisMac.name
+        return session.agent == .antigravity && !takesDevices
+            ? Text("Сессия закрыта. Напишите, что дальше, и она продолжится на «\(computer)».")
+            : Text("Сессия закрыта. Напишите, что дальше, и она продолжится на «\(computer)»; писать в неё можно будет с любого устройства.")
     }
 
     private func send() {

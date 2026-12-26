@@ -270078,6 +270078,82 @@
         }
       }
     },
+    "Сессия закрыта. Напишите, что дальше, и она продолжится на «%@».": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الجلسة مغلقة. اكتب ما التالي وستتابَع على «%@»."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Sitzung ist geschlossen. Schreib, wie es weitergeht, und sie läuft auf „%@“ weiter."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The session is closed. Write what’s next and it continues on “%@”."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La sesión está cerrada. Escribe lo siguiente y continuará en «%@»."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La session est fermée. Écrivez la suite et elle reprendra sur « %@ »."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sesi ditutup. Tulis apa selanjutnya dan sesi akan dilanjutkan di “%@”."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La sessione è chiusa. Scrivi cosa fare e continuerà su «%@»."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "セッションは終了しています。次の指示を書くと「%@」で再開します。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "세션이 닫혔습니다. 다음 할 일을 적으면 ‘%@’에서 이어집니다."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sesja jest zamknięta. Napisz, co dalej, a zostanie wznowiona na „%@”."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A sessão está fechada. Escreva o próximo passo e ela continuará em “%@”."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сесію закрито. Напишіть, що далі, і вона продовжиться на «%@»."
+          }
+        }
+      }
+    },
     "Сессия закрыта. Напишите, что дальше, и она продолжится на «%@»; писать в неё можно будет с любого устройства.": {
       "localizations": {
         "ar": {
