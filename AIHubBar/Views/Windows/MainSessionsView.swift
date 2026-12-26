@@ -142,6 +142,20 @@ struct MainSessionsView: View {
         var id: SessionPick { pick }
     }
 
+    /// A row in its part of the list. The part is in the id: a lazy stack goes on drawing a row that moved to another
+    /// `ForEach` under the same id as it last looked in the first (a finished session kept «работает»'s icon).
+    struct PlacedRow: Identifiable {
+        enum Part: Hashable { case waiting, working, done, closed }
+        struct ID: Hashable {
+            let part: Part
+            let pick: SessionPick
+        }
+
+        let part: Part
+        let row: Row
+        var id: ID { ID(part: part, pick: row.pick) }
+    }
+
     struct LinkedLog: Identifiable {
         let run: Mobile.LinkedRun
         let link: MobileLinks.Link
@@ -281,19 +295,19 @@ struct MainSessionsView: View {
             LazyVStack(alignment: .leading, spacing: 0) {
                 if !parts.waiting.isEmpty {
                     ListSectionTitle(title: String(localized: "Ждут вас"))
-                    ForEach(parts.waiting) { rowView($0, chosen: chosen, now: now) }
+                    rows(parts.waiting, in: .waiting, chosen: chosen, now: now)
                 }
                 if !parts.working.isEmpty {
                     ListSectionTitle(title: String(localized: "Работают · \(parts.working.count)"))
-                    ForEach(parts.working) { rowView($0, chosen: chosen, now: now) }
+                    rows(parts.working, in: .working, chosen: chosen, now: now)
                 }
                 if !parts.done.isEmpty {
                     ListSectionTitle(title: String(localized: "Готово · \(parts.done.count)"))
-                    ForEach(parts.done) { rowView($0, chosen: chosen, now: now) }
+                    rows(parts.done, in: .done, chosen: chosen, now: now)
                 }
                 if !parts.closed.isEmpty {
                     ListSectionTitle(title: String(localized: "Можно продолжить · \(parts.closed.count)"))
-                    ForEach(parts.closed) { rowView($0, chosen: chosen, now: now) }
+                    rows(parts.closed, in: .closed, chosen: chosen, now: now)
                 }
                 if !sessions.hiddenItems.isEmpty {
                     Button("Показать скрытые · \(sessions.hiddenItems.count)") { sessions.showHidden() }
@@ -326,6 +340,10 @@ struct MainSessionsView: View {
         guard !rows.isEmpty else { return }
         let index = chosen.flatMap { row in rows.firstIndex { $0.pick == row.pick } } ?? -1
         picked = rows[min(max(index + step, 0), rows.count - 1)].pick
+    }
+
+    private func rows(_ rows: [Row], in part: PlacedRow.Part, chosen: Row?, now: Date) -> some View {
+        ForEach(rows.map { PlacedRow(part: part, row: $0) }) { rowView($0.row, chosen: chosen, now: now) }
     }
 
     private func rowView(_ row: Row, chosen: Row?, now: Date) -> some View {

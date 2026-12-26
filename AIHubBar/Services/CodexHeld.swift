@@ -1,8 +1,9 @@
 import Foundation
 
-/// A message for a Codex window that AI Hub Bar keeps itself until Codex is free: in Codex's own queue it would run with
-/// no window once the window is closed (docs/specs/SPEC-session-window.md, «Codex»). Kept in a file so that a quit
-/// doesn't lose it — and after a launch it is only shown, never sent.
+/// A message AI Hub Bar keeps itself for now. For a Codex window until Codex is free: in Codex's own queue it would run
+/// with no window once the window is closed (docs/specs/SPEC-session-window.md, «Codex»). For an Antigravity session run
+/// here until its card is answered (`HostedAntigravity`, `window` 0): agy takes none meanwhile. Kept in a file so that
+/// a quit doesn't lose it — and after a launch it is only shown, never sent.
 struct CodexHeld: Codable, Identifiable, Equatable, Sendable {
     enum Reason: String, Codable, Sendable { case windowClosed, appQuit, noSandbox, failed }
 
@@ -72,6 +73,22 @@ extension HostedSessions {
         guard let entry = take(id, in: thread) else { return nil }
         answer(id, nil)
         return entry.text
+    }
+
+    /// A message for an Antigravity session whose card waits.
+    func keepHeld(_ text: String, for thread: String, fromDevice: Bool, first: Bool = false) {
+        let entry = CodexHeld(thread: thread, text: text, window: 0, fromDevice: fromDevice)
+        held[thread] = first ? [entry] + (held[thread] ?? []) : (held[thread] ?? []) + [entry]
+        saveHeld()
+    }
+
+    func dropHeld(_ id: UUID, in thread: String) { _ = take(id, in: thread) }
+
+    /// All that waits there, waiting no more.
+    func takeHeld(_ thread: String) -> [CodexHeld] {
+        guard let entries = held.removeValue(forKey: thread) else { return [] }
+        saveHeld()
+        return entries
     }
 
     func dismissReturned(_ id: UUID, in thread: String) {

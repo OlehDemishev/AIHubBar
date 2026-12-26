@@ -443,7 +443,7 @@ What a stage needs on the wire goes first, as a PR in the phone's repository; th
   another program ran over `agy acp` has no title and is not offered. A permission card shows the command, the file,
   else the tool's name with its inputs, never agy's or the model's words about the call. A message that doesn't go
   (the session ended or was let go, agy refused it, a device may no longer write) stays under the conversation with why,
-  to copy.
+  to copy. One written while a card waits is held there too (`HostedSessions.held`) and can be cancelled until the answer.
   A new conversation takes agy's default model; one gone on with gets its last model back where the transcript names it.
   Open elsewhere = another `agy` holds its database or its lock (this app's own processes left out); it is looked at
   before going on, before every message and every few seconds, and then AI Hub Bar lets go. Opening a conversation it

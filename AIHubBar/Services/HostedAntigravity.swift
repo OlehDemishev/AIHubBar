@@ -12,8 +12,6 @@ extension HostedSessions {
         var turns = 0
         /// The approval card's id → what agy is told when it's answered.
         var asked: [String: AntigravityAsk] = [:]
-        /// Messages written while a card waits: agy takes none meanwhile.
-        var waiting: [(text: String, fromDevice: Bool)] = []
         /// «Стоп» presses, to tell a message refused before one from a message it took back.
         var stops = 0
     }
@@ -141,15 +139,15 @@ extension HostedSessions {
 
     /// False — not running here, or the conversation is open elsewhere (then it is let go).
     func sendAntigravity(_ id: String, _ text: String, fromDevice: Bool) -> Bool {
-        guard var run = antigravity[id] else { return false }
+        guard let run = antigravity[id] else { return false }
         let open = antigravityOpen(id)
         guard open == false else {
             if open == true { letGoOfAntigravity(id) }
             return false
         }
+        // agy takes none while a card waits: it is held, in sight in the session's window, until the answer.
         if !run.asked.isEmpty {
-            run.waiting.append((text, fromDevice))
-            antigravity[id] = run
+            keepHeld(text, for: id, fromDevice: fromDevice)
             return true
         }
         prompt(antigravity: id, text, fromDevice: fromDevice)
@@ -158,9 +156,7 @@ extension HostedSessions {
 
     /// What waits for a card is given back to the person: it will not go.
     func returnWaiting(antigravity id: String, reason: CodexHeld.Reason = .failed, why: String? = nil) {
-        guard let waiting = antigravity[id]?.waiting, !waiting.isEmpty else { return }
-        antigravity[id]?.waiting.removeAll()
-        for message in waiting { returnUnsent(message.text, to: id, fromDevice: message.fromDevice, reason: reason, why: why) }
+        for message in takeHeld(id) { returnUnsent(message.text, to: id, fromDevice: message.fromDevice, reason: reason, why: why) }
     }
 
     private func prompt(antigravity id: String, _ text: String, fromDevice: Bool) {
@@ -178,7 +174,7 @@ extension HostedSessions {
                 && self?.antigravity[id]?.stops == stops && self?.antigravity[id]?.asked.isEmpty == false {
                 // agy asked something just before the message got to it: it goes after the answer.
                 self?.antigravity[id]?.turns -= 1
-                self?.antigravity[id]?.waiting.insert((text, fromDevice), at: 0)
+                self?.keepHeld(text, for: id, fromDevice: fromDevice, first: true)
             } catch {
                 AppLog.error("Hosted Antigravity session \(id): prompt failed: \(error.localizedDescription)")
                 // agy refused it, or it never got there. A process that stopped mid-answer had already taken it.
@@ -207,22 +203,22 @@ extension HostedSessions {
     }
 
     private func sendWaiting(antigravity id: String) {
-        guard let waiting = antigravity[id]?.waiting, !waiting.isEmpty else { return }
-        antigravity[id]?.waiting.removeAll()
-        for (index, message) in waiting.enumerated() {
+        guard antigravity[id] != nil else { return }
+        while let message = held[id]?.first {
             // A setting may have changed while it waited.
             if message.fromDevice, !takesMessageFromDevice(hosted: id) {
                 AppLog.info("Hosted Antigravity session \(id): a device's message is not sent, agy may run without asking now")
+                dropHeld(message.id, in: id)
                 returnUnsent(message.text, to: id, fromDevice: true, why: String(localized: "Не отправлено: Antigravity теперь может действовать без вопросов, писать с устройства нельзя."))
                 continue
             }
             let open = antigravityOpen(id)
             guard open == false else {
                 // This one and those behind it go back.
-                antigravity[id]?.waiting = Array(waiting[index...])
                 if open == true { return letGoOfAntigravity(id) }
                 return returnWaiting(antigravity: id, why: String(localized: "Не отправлено: Antigravity не принял сообщение."))
             }
+            dropHeld(message.id, in: id)
             prompt(antigravity: id, message.text, fromDevice: message.fromDevice)
         }
     }
@@ -230,7 +226,7 @@ extension HostedSessions {
     func interrupt(antigravity id: String) -> Bool {
         guard var run = antigravity[id] else { return false }
         // «Стоп» stops what waited too.
-        run.waiting.removeAll()
+        _ = takeHeld(id)
         run.stops += 1
         for (approval, ask) in run.asked {
             ApprovalFiles.close(approval, in: approvalsDirectory)

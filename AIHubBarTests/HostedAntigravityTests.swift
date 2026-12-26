@@ -465,6 +465,35 @@ struct HostedAntigravityTests {
 
     private func unsent(_ hosted: HostedSessions, _ id: String) -> [String] { (hosted.returned[id] ?? []).map(\.text) }
 
+    @Test func whatWaitsForACardIsInSightAndCanBeCancelled() async throws {
+        let folder = try scratch()
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let hosted = try make(folder)
+        let id = try await hosted.start(.antigravity, folder: folder.path, project: "Ambo", text: "команда")
+        defer { hosted.end(id) }
+        await wait { !ApprovalFiles.requests(in: hosted.approvalsDirectory).isEmpty }
+        #expect(hosted.send(id, "лишнее") && hosted.send(id, "вопрос после"))
+        #expect(hosted.held[id]?.map(\.text) == ["лишнее", "вопрос после"])
+        let first = try #require(hosted.held[id]?.first)
+        #expect(hosted.cancelHeld(first.id, in: id) == "лишнее")
+        #expect(hosted.held[id]?.map(\.text) == ["вопрос после"])
+
+        let card = try #require(ApprovalFiles.requests(in: hosted.approvalsDirectory).first)
+        ApprovalFiles.decide(card.id, allow: false, in: hosted.approvalsDirectory)
+        await wait { prompts(folder).contains("вопрос после") }
+        #expect(prompts(folder) == ["команда", "вопрос после"])
+        #expect(hosted.held.isEmpty && hosted.returned.isEmpty)
+    }
+
+    @Test func aRowThatMovesToAnotherPartIsDrawnAnew() throws {
+        let decoder = JSONDecoder()
+        decoder.dateDecodingStrategy = .secondsSince1970
+        let session = try decoder.decode(Session.self, from: Data(#"{"session_id":"a","cwd":"/tmp/x","state":"running","updated_at":100}"#.utf8))
+        let row = MainSessionsView.Row(pick: .session("a"), kind: .session(.init(session: session, state: .running)), computer: "", colorIndex: 0)
+        let working = MainSessionsView.PlacedRow(part: .working, row: row), done = MainSessionsView.PlacedRow(part: .done, row: row)
+        #expect(working.id != done.id && working.id == MainSessionsView.PlacedRow(part: .working, row: row).id)
+    }
+
     @Test func whatWaitedIsGivenBack() async throws {
         let folder = try scratch()
         defer { try? FileManager.default.removeItem(at: folder) }
