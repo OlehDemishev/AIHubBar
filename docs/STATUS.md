@@ -5,7 +5,7 @@
 **Updated:** 2026-12-26
 
 **Now:**
-- Antigravity's sessions on the Mac — new ones and closed conversations gone on with, through `agy acp` (branch `claude/antigravity-acp-548a03`, merged as #1212, 2026-12-26; in the local build 0.18.2-beta.5, 2961, on both of Oleh's Macs, **not published**)
+- **0.18.2-beta.6 published 2026-12-26** for those with «Бета-версии» on (build 2966, from main 350dc146, tag `v0.18.2-beta.6`, GitHub pre-release; by the orchestrator session on Oleh's «Исправь и бета»; «latest» stays 0.18.1; beta.5 was never published): Antigravity's sessions on the Mac through `agy acp` (#1212), what waits for its card in sight and a finished session's row (#1214); on both of Oleh's Macs
 - **0.18.2-beta.4 published 2026-12-25** for those with «Бета-версии» on (build 2954, from main d14d97c4, tag `v0.18.2-beta.4`, GitHub pre-release; by the orchestrator session on Oleh's «Исправь и бета»; «latest» stays 0.18.1; betas 1–3 were never published): writing into a Codex session open in Terminal (#1207, #1208) and a click that goes to its window (#1209); on both of Oleh's Macs
 - **0.18.1 published 2026-12-25** for everyone (build 2939, tag `v0.18.1`): Antigravity's quota from `agy usage --json` (#1202) and its limits' labels (#1205); it follows 0.18.1-beta.1 (2935) of the same day
 - Gemini's exact quota is no longer asked of Google: the switch, the request and the reading of Gemini CLI's sign-in are gone on the Mac and in `desktop/` (#1200, 2026-12-25, on Oleh's «Ну, давай уберем»; since 0.18.0)
@@ -63,7 +63,7 @@
 - Windows: «Desktop» green again since #917 (2026-12-04; red since #899, the shared vectors grew past the Rust tests' counts): the Windows hub reads a computer's `pair.request`, `link.offer` and `session.continue` (and refuses the first, answers the other two `not_allowed`: no controller side, no continuing there yet); the catch-up list in Now; signing: SignPath Foundation declined 2026-12-02 (not enough public visibility yet; may reapply after 1.0's promotion, or a paid SignPath plan) — next an MSIX build for the Microsoft Store, signed by Microsoft (the account exists since 2026-12-02; the prompt for the laptop session was given), Telegram there untried
 
 **Needs Oleh:**
-- Antigravity's sessions: say when to publish them (a beta first). A phone and a second Mac can't write into them on a Mac with Antigravity's «Data Agent Kit» plugin (its tool hook may allow without asking); say if that is too strict
+- Antigravity's sessions: a phone and a second Mac can't write into them on a Mac with Antigravity's «Data Agent Kit» plugin (its tool hook may allow without asking); say if that is too strict
 - Update both Macs from 0.18.1-beta.1 to 0.18.1 with «Проверить сейчас» (Настройки → Основные): Sparkle's own update is still not tried
 - the session window: with the next builds, look at the field in «Переписка», «Можно продолжить» and «Новая» on both Macs and on the phone
 - Lumen's beta badge and cost notice (merged #1186): in the next build switch Lumen off and on once to see the notice; its 12 translations have no second reader
@@ -137,7 +137,7 @@
 ## 2026-12-26 — What waits for Antigravity's card, a finished session's row (branch `fix/antigravity-window`)
 
 Done: a message written while an Antigravity card waits is held where Codex's are (`HostedSessions.held`): under the conversation, with «Отменить», kept over a quit as not sent. The main window's list draws a session anew when it moves from «Работают» to «Готово»: the lazy stack went on drawing a row that changed `ForEach` under the same id as it last looked (reproduced in a small list by picture; the part of the list is now in the id). 0.18.2's notes name Antigravity's sessions. On Oleh's «Исправь и бета».
-Checked: the tests around both, then `scripts/check.sh` with the release build.
+Checked: the tests around both, then the full `scripts/check.sh` on the Mac mini for 47e2a1d1 (GitHub gave no runner for «Mac tests», on main after #1212 too; its other checks passed). Live in beta.6 on the Mac mini: a waiting message shown, cancelled and not sent, the next one sent after the card's answer; the row's icon turned green with the window open.
 Left: the same pattern (one id in several `ForEach` of a lazy stack) was not looked for in the other windows. The new line in 12 languages has no second reader.
 
 ## 2026-12-26 — Antigravity's sessions on Oleh's Macs (branch `chore/record-antigravity`)
