@@ -134,6 +134,12 @@
 - older open checks (0.7–0.14, Windows details) are listed in the journal entry «STATUS header tidied» below
 <!-- summary:end -->
 
+## 2026-12-26 — What waits for Antigravity's card, a finished session's row (branch `fix/antigravity-window`)
+
+Done: a message written while an Antigravity card waits is held where Codex's are (`HostedSessions.held`): under the conversation, with «Отменить», kept over a quit as not sent. The main window's list draws a session anew when it moves from «Работают» to «Готово»: the lazy stack went on drawing a row that changed `ForEach` under the same id as it last looked (reproduced in a small list by picture; the part of the list is now in the id). 0.18.2's notes name Antigravity's sessions. On Oleh's «Исправь и бета».
+Checked: the tests around both, then `scripts/check.sh` with the release build.
+Left: the same pattern (one id in several `ForEach` of a lazy stack) was not looked for in the other windows. The new line in 12 languages has no second reader.
+
 ## 2026-12-26 — Antigravity's sessions on Oleh's Macs (branch `chore/record-antigravity`)
 
 Done: #1212 merged (4a2f76db). Build 0.18.2-beta.5 (2961, from 5289a445, the same tree) signed, notarized and put on the Mac mini and the MacBook Air on Oleh's «поставь»; not published.
