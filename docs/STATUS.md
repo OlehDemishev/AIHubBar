@@ -5,6 +5,7 @@
 **Updated:** 2026-12-30
 
 **Now:**
+- **0.19.0 (build 2980) on both Macs, not published** (2026-12-30): signed and notarized from main 2bf30dcc; the dmg and appcast are in `~/AIHubBar-0.19.0/` on the Mac mini; publishing waits for Oleh's word on this version
 - 1.0: what is left is listed in docs/specs/LEFT-1.0.md (2026-12-30); the open security items before 1.0 are closed on main, not in a release
 - **0.18.2 published 2026-12-26** for everyone (build 2970, tag `v0.18.2`, by the orchestrator session): #1207–#1209, #1212, #1214, #1216; on both of Oleh's Macs. Oleh chose to release without the check from the iPhone: a message from the phone into an open Codex session is still to be tried
 - **0.18.2-beta.6 published 2026-12-26** for those with «Бета-версии» on (build 2966, from main 350dc146, tag `v0.18.2-beta.6`, GitHub pre-release; by the orchestrator session on Oleh's «Исправь и бета»; «latest» stays 0.18.1; beta.5 was never published): Antigravity's sessions on the Mac through `agy acp` (#1212), what waits for its card in sight and a finished session's row (#1214); on both of Oleh's Macs
@@ -135,6 +136,17 @@
 - Windows: SignPath Foundation declined 2026-12-02 — a paid SignPath plan or reapplying later is yours to decide; Microsoft Store: the account is active (individual, publisher «Oleh Demishev»), reserve the name «AI Hub Bar» in Partner Center for the MSIX build, payout and tax profiles only if paid apps go there; turn on MFA on GitHub if it is off (`gh` could not read it); Telegram with a new bot, a copy of the updater key in the password manager
 - older open checks (0.7–0.14, Windows details) are listed in the journal entry «STATUS header tidied» below
 <!-- summary:end -->
+
+## 2026-12-30 — 0.19.0 built and installed on both Macs, not published (branch `docs/status-0.19.0-local`)
+
+Done: `scripts/release.sh 0.19.0` without `--publish` from main 2bf30dcc; installed on the Mac mini
+(`~/Applications`) and the Air (`/Applications`). The 0.18.2 app, its settings and Application Support are kept in
+`~/AIHubBar-before-0.19.0/` on each Mac. 0.19.0 and not 1.0: SPEC-1.0 ships 1.0 together with the mobile app.
+Checked: check.sh; both run, no crash report. Mac mini: panel, main window and Settings seen on screenshots (limits,
+sessions, notifications on). Air: main window read through Accessibility (computers, sessions, limits); no screenshot
+over SSH.
+Left: the panel on the Air could not be opened or seen from SSH, the same with 0.18.2 put back for a minute, so to
+try by hand. No release, appcast, cask or Worker deploy. The Mac mini has under 4 GB free.
 
 ## 2026-12-30 — What is left for 1.0, and the open security items (branch `claude/finish-1-0-37ee30`)
 
