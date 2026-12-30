@@ -115,6 +115,8 @@ actor MobileLinkClient {
     private var waiting: [String: CheckedContinuation<Mobile.Message?, Never>] = [:]
     /// Links whose hub answered `pair.accept {reverse: true}`: it waits for this computer's own code (`link.offer`).
     private var reverseAgreed: Set<String> = []
+    /// This Mac's computer id, from the last `pair`.
+    private var ownComputer: String?
     /// Links whose relay socket was refused for Pro (4402): the relay route is left out until then. A relay that is
     /// down (5xx / 429) is left out through `outage` instead.
     private var relayPausedUntil: [String: ContinuousClock.Instant] = [:]
@@ -184,6 +186,7 @@ actor MobileLinkClient {
         guard code.expires >= now() else { throw .expired }
         guard let me = await me() else { throw .failed }
         guard code.hub != me.device else { throw .itself }
+        ownComputer = me.computer
         let request: Mobile.OutgoingRequest
         do {
             request = try Mobile.controllerRequest(code: code, me: me, reverse: reverse, at: now())
@@ -296,6 +299,8 @@ actor MobileLinkClient {
         case .failure(let failure)?: throw failure
         case .success(.rejected(let reason))?: throw .refused(reason)
         case .success(.accepted(let accept))?:
+            // A hub that names this Mac's own computer id is not another computer.
+            if Mobile.sameComputer(accept.computer, ownComputer) { throw .itself }
             var record = session.record
             record.hub = .init(device: accept.hub, name: accept.hubName, computer: accept.computer)
             record.relay = Mobile.isRelayURL(accept.relay) ? accept.relay : code.relay

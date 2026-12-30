@@ -32,8 +32,11 @@ enum GitScanner {
         return try? JSONDecoder().decode(ProjectsReport.self, from: data)
     }
 
+    /// A scan runs nothing a repository's config names: no file-system monitor, no hooks.
+    static let quiet = ["-c", "core.fsmonitor=false", "-c", "core.hooksPath=/dev/null"]
+
     static func git(_ repo: URL, _ arguments: [String], timeout: Duration = .seconds(30)) async -> String {
-        guard let result = try? await ProcessRunner.run("/usr/bin/git", ["-C", repo.path] + arguments, timeout: timeout),
+        guard let result = try? await ProcessRunner.run("/usr/bin/git", quiet + ["-C", repo.path] + arguments, timeout: timeout),
               result.exitCode == 0 else { return "" }
         // Only the end: `status --porcelain` lines start with a significant space.
         var text = result.stdoutText

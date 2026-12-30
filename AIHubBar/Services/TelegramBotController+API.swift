@@ -41,7 +41,7 @@ extension TelegramBotController {
 
     /// The new message's id.
     func send(_ message: BotMessage) async -> Int? {
-        var parameters: [String: Any] = ["chat_id": chatID, "text": message.html, "parse_mode": "HTML", "disable_web_page_preview": true]
+        var parameters: [String: Any] = ["chat_id": chatID, "text": CompanionTalk.withoutKeys(message.html), "parse_mode": "HTML", "disable_web_page_preview": true]
         if message.installsMenu || message.removesMenu || !message.buttons.isEmpty { parameters["reply_markup"] = message.replyMarkup }
         let (_, data) = await api("sendMessage", parameters, timeout: 20)
         let object = data.flatMap { (try? JSONSerialization.jsonObject(with: $0)) as? [String: Any] }
@@ -50,7 +50,7 @@ extension TelegramBotController {
 
     func edit(_ messageID: Int, _ message: BotMessage) async {
         _ = await api("editMessageText", [
-            "chat_id": chatID, "message_id": messageID, "text": message.html, "parse_mode": "HTML",
+            "chat_id": chatID, "message_id": messageID, "text": CompanionTalk.withoutKeys(message.html), "parse_mode": "HTML",
             "disable_web_page_preview": true, "reply_markup": message.replyMarkup,
         ], timeout: 20)
     }

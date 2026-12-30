@@ -118,7 +118,7 @@ enum Telegram {
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         request.httpBody = try? JSONSerialization.data(withJSONObject: [
             "chat_id": credentials.chatID,
-            "text": html,
+            "text": CompanionTalk.withoutKeys(html),
             "parse_mode": "HTML",
             "disable_web_page_preview": true,
         ])

@@ -38,7 +38,7 @@ enum BackgroundPermissions {
     /// «Файлы + поиск в интернете» adds web search and page fetching.
     static func rules(_ profile: PermissionProfile) -> (allow: [String], deny: [String]) {
         let files = ["Read", "Glob", "Grep", "Edit(./**)", "TodoWrite"]
-        let secrets = deny.filter { $0.hasPrefix("Read(") }
+        let secrets = deny.filter { $0.hasPrefix("Read(") || $0.hasPrefix("Edit(") }
         switch profile {
         case .code: return (allow, deny)
         case .filesOnly: return (files, ["Bash", "WebFetch", "WebSearch", "NotebookEdit"] + secrets)
@@ -95,6 +95,8 @@ enum BackgroundPermissions {
         "Read(**/_daily-report/config.json)",
         "Bash(*.env*)", "Bash(*.pem*)", "Bash(*id_rsa*)", "Bash(*id_ed25519*)", "Bash(*_daily-report/config.json*)",
         "Bash(env)", "Bash(env *)", "Bash(printenv*)", "Bash(security *)",
+        // Git's own folder: a line in `.git/config` or a hook would run on the person's next git command.
+        "Edit(**/.git/**)",
     ]
 
     static func settingsJSON(_ profile: PermissionProfile = .code) -> String { settingsJSON(rules(profile)) }

@@ -166,7 +166,7 @@ final class TelegramApprovals {
         // New requests get a message; answered ones (here, in Claude or by timeout) lose their buttons.
         for request in open where sent[request.id] == nil {
             if let reply = await call(token, "sendMessage", [
-                "chat_id": chatID, "text": TelegramApprovalText.html(request), "parse_mode": "HTML",
+                "chat_id": chatID, "text": CompanionTalk.withoutKeys(TelegramApprovalText.html(request)), "parse_mode": "HTML",
                 "reply_markup": TelegramApprovalText.keyboard(request),
             ]), let message = (reply["result"] as? [String: Any])?["message_id"] as? Int {
                 sent[request.id] = message

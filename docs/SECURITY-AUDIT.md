@@ -75,6 +75,14 @@ Run as tests, so each repeats on every check: a stranger's bot link into a chat 
 6. **No spend cap for Lumen**: a phone's `companion.ask` and `companion.speech` have no per-hour limit; wake-word false starts each cost a call.
 7. Small: the link's pairing code on the clipboard is not marked concealed; past answers built from a web page go back to the model as its own words in the next turn; `later.add` has no cap per pairing; `glib` 0.18 (Linux only).
 
+Closed 2026-12-30 (branch `claude/finish-1-0-37ee30`, before 1.0): 5 (the CSP names the inline script by its hash;
+takes effect with the Worker's next deploy); 6 (60 answers and 200 spoken pieces an hour per paired device; a
+wake word's false starts stay the person's own cost); 7 (the code is marked concealed, `later.add` takes 20 per
+device; past web answers stay as they are); also no profile may edit `.git/`, the project scans run git with no
+file-system monitor or hooks, and known key shapes are cut from what goes to Telegram. 4 in part: a hub that names
+this Mac's own computer id is refused by both sides; a second computer claiming a paired one's id is not, since a
+reinstalled computer does exactly that.
+
 **Needs Oleh:** deploy the relay after merge (`npm run deploy` in `relay/telegram`; `/admin/setup` not needed); a rotation plan for `BOT_TOKEN`, `WEBHOOK_SECRET`, `ADMIN_SECRET` and 2FA on Cloudflare and Telegram; alerts in Cloudflare (Workers errors, Durable Object quota); decisions on Left 1 and 2; the outside pentest before Pro.
 
 ## 2026-12-07 — `desktop/`: the «Добавить компьютер…» wizard (branch `feat/desktop-host-key-fingerprint`)

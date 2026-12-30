@@ -29,6 +29,18 @@ async function readJSON(request, limit) {
   try { return JSON.parse(body); } catch { return null; }
 }
 
+/** The Mini App's CSP names its one inline script by hash, so no other inline script runs. */
+let appCSP;
+async function contentPolicy() {
+  appCSP ??= (async () => {
+    const script = APP_HTML.match(/<script>([\s\S]*?)<\/script>/)?.[1] ?? "";
+    const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(script));
+    const hash = btoa(String.fromCharCode(...new Uint8Array(digest)));
+    return `default-src 'none'; script-src 'sha256-${hash}' https://telegram.org; style-src 'unsafe-inline'; connect-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'; frame-ancestors https://web.telegram.org https://*.telegram.org`;
+  })();
+  return appCSP;
+}
+
 /** Personal data: never kept by a cache, never sniffed. */
 const PRIVATE = { "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" };
 
@@ -54,7 +66,7 @@ export default {
           "Content-Type": "text/html; charset=utf-8",
           "Cache-Control": "no-cache",
           // Telegram's web clients show the Mini App in a frame; its apps in a web view of their own.
-          "Content-Security-Policy": "default-src 'none'; script-src 'self' 'unsafe-inline' https://telegram.org; style-src 'unsafe-inline'; connect-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'; frame-ancestors https://web.telegram.org https://*.telegram.org",
+          "Content-Security-Policy": await contentPolicy(),
           "X-Content-Type-Options": "nosniff",
           "Referrer-Policy": "no-referrer",
         },
