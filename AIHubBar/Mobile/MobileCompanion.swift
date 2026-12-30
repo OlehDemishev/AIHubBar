@@ -4,6 +4,22 @@ import Foundation
 // companion in the `hub` row, a phone's question answered as the bubble's own are, its OpenAI voice for the phone.
 
 extension Mobile {
+    /// At most `most` in any hour for one key.
+    struct HourlyLimit: Sendable {
+        let most: Int
+        private var taken: [String: [Date]] = [:]
+
+        init(most: Int) { self.most = most }
+
+        mutating func take(_ key: String, now: Date = .now) -> Bool {
+            var recent = taken[key, default: []].filter { now.timeIntervalSince($0) < 3600 }
+            guard recent.count < most else { return false }
+            recent.append(now)
+            taken[key] = recent
+            return true
+        }
+    }
+
     /// `companion.ask`: a question with the phone's own conversation so far.
     struct CompanionAsk: Sendable, Equatable {
         struct Exchange: Sendable, Equatable {

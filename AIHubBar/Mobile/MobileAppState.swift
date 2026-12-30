@@ -384,6 +384,9 @@ final class MobileAppState: Mobile.HubHandler {
     var companion: Mobile.CompanionSide?
     /// The pairings whose question the companion is answering now: one at a time each (`busy`).
     private var companionAsking: Set<String> = []
+    /// Each answer and each spoken piece of text may cost money: an hour's worth per paired device.
+    private var companionAsks = Mobile.HourlyLimit(most: 60)
+    private var companionSpeeches = Mobile.HourlyLimit(most: 200)
 
     /// `session.continue` requests waiting for a limit's reset, kept across quits (tests point it at a temporary file).
     var later = Mobile.LaterContinues(file: SessionFiles.supportDirectory.appending(path: "later-continues.json"))
@@ -781,6 +784,9 @@ final class MobileAppState: Mobile.HubHandler {
                 return (.companionAnswer, Mobile.companionAnswer("", done: true, error: "busy"))
             }
             defer { companionAsking.remove(pairing.pairing) }
+            guard companionAsks.take(pairing.pairing) else {
+                return (.companionAnswer, Mobile.companionAnswer("", done: true, error: "busy"))
+            }
             journal(Mobile.Journal.companionAsked(byVoice: ask.voice, detailed: ask.detailed, from: pairing.phone.name))
             let pace = CompanionPace()
             let outcome = await companion.ask(ask) { text in
@@ -796,6 +802,9 @@ final class MobileAppState: Mobile.HubHandler {
             }
         case let .companionSpeech(text):
             guard row.voice == CompanionVoiceEngine.openai.rawValue else { return refused }
+            guard companionSpeeches.take(pairing.pairing) else {
+                return (.companionAudio, Mobile.companionAudio("", n: 0, done: true, error: "busy"))
+            }
             switch await companion.speech(text) {
             case let .success(audio):
                 let parts = Mobile.companionAudioParts(audio)
@@ -1108,7 +1117,7 @@ final class MobileAppState: Mobile.HubHandler {
             let at = (limit.resetsAt ?? .now.addingTimeInterval(3600)).addingTimeInterval(120)
             let item = Mobile.LaterContinue(id: UUID().uuidString, at: at, session: request.session, text: request.text,
                                             ifOpen: request.ifOpen, from: from)
-            later.add(item)
+            guard later.add(item) else { return Mobile.reply(ok: false, error: "busy") }
             schedule(item)
             journal(Mobile.Journal.task(.started(run: nil), project: project, from: from))
             return Mobile.reply(ok: true, note: String(localized: "Продолжу после сброса лимита, в \(at.formatted(date: .omitted, time: .shortened))"))

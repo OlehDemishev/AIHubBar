@@ -146,6 +146,8 @@ struct PhonePairingSheet: View {
                     Button("Скопировать код") {
                         NSPasteboard.general.clearContents()
                         NSPasteboard.general.setString(url, forType: .string)
+                        // The code pairs a device: clipboard managers are asked not to keep it.
+                        NSPasteboard.general.setString("", forType: NSPasteboard.PasteboardType("org.nspasteboard.ConcealedType"))
                     }
                     Spacer()
                     closeButton

@@ -38,8 +38,16 @@ extension Mobile {
             }
         }
 
-        func add(_ item: LaterContinue) {
-            save(load().filter { $0.id != item.id } + [item])
+        /// The most that may wait for one device.
+        static let perDevice = 20
+
+        /// False when the device already has `perDevice` waiting.
+        @discardableResult
+        func add(_ item: LaterContinue) -> Bool {
+            let others = load().filter { $0.id != item.id }
+            guard others.filter({ $0.from == item.from }).count < Self.perDevice else { return false }
+            save(others + [item])
+            return true
         }
 
         /// Takes the item out; false when it was already gone (sent, or taken by another copy of the scheduler).

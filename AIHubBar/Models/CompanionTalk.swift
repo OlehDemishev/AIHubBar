@@ -198,6 +198,11 @@ enum CompanionTalk {
     }
 
     /// Keys and tokens a person might have pasted into a prompt, out of anything that leaves the Mac.
+    /// Only the shapes that are surely keys, for a text a person reads (Telegram): a long path or a commit stays.
+    static func withoutKeys(_ text: String) -> String {
+        text.replacing(/sk-ant-[A-Za-z0-9_-]+|sk-[A-Za-z0-9_-]{20,}|gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|xox[abposr]-[A-Za-z0-9-]{10,}|AKIA[0-9A-Z]{16}|bot[0-9]+:[A-Za-z0-9_-]{20,}|\b[0-9]{8,10}:[A-Za-z0-9_-]{35}/, with: "‹key›")
+    }
+
     static func scrubbed(_ text: String) -> String {
         text.replacing(/sk-ant-[A-Za-z0-9_-]+|sk-[A-Za-z0-9_-]{20,}|gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|xox[abposr]-[A-Za-z0-9-]{10,}|AKIA[0-9A-Z]{16}|bot\d+:[A-Za-z0-9_-]{20,}|[A-Za-z0-9+_=-]{40,}/, with: "<key>")
     }
