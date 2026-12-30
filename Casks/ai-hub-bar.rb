@@ -1,6 +1,6 @@
 cask "ai-hub-bar" do
-  version "0.18.2"
-  sha256 "83b96a24124b77104a97715c27c1bd0c76b7cf01195a4d186f372998a304e29f"
+  version "0.19.0"
+  sha256 "a08eb6530b77af24f26f3a24b353035d1ebad80fb68394a070319bc3f8cf7638"
 
   url "https://github.com/OlehDemishev/AIHubBar/releases/download/v#{version}/AIHubBar-#{version}.dmg"
   name "AI Hub Bar"
