@@ -9,7 +9,7 @@ names carried over, the companion's stages 0–4. The mobile app's list is in it
 
 1. **The open security items** (docs/SECURITY-AUDIT.md, «Left») — done 2026-12-30; the Telegram Mini App's
    stricter CSP reaches people only with a deploy of the Worker, on Oleh's word.
-2. **A local build of main** to try — done: 0.19.0 on both Macs, not published.
+2. **A local build of main** to try — done: 0.19.0, released 2026-12-30.
 
 Not in SPEC-1.0, so not built for it: stages 3–8 of SPEC-session-window (proposed, not agreed), the session window in
 the demo's sample data.
