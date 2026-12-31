@@ -16,7 +16,7 @@ enum SessionManageAsk: Identifiable {
     }
 }
 
-/// «Переименовать…», «Завершить», «Скрыть», «Удалить переписку…» for one session (SPEC-remote-sessions stage 3): this
+/// «Закрепить», «Переименовать…», «Завершить», «Скрыть», «Удалить переписку…» for one session (SPEC-remote-sessions stage 3): this
 /// Mac's sessions here, a linked computer's through its hub. Deleting is only for this Mac's ended sessions.
 struct SessionManageItems: View {
     let item: SessionStore.Item
@@ -43,6 +43,11 @@ struct SessionManageItems: View {
 
     var body: some View {
         if Self.manageable(item, links: links) {
+            if item.session.pinned {
+                Button("Открепить", systemImage: "pin.slash") { pin(false) }
+            } else {
+                Button("Закрепить", systemImage: "pin") { pin(true) }
+            }
             Button("Переименовать…", systemImage: "pencil") { ask(.rename(item)) }
             if canEnd {
                 Button("Завершить", systemImage: "stop.circle") { end() }
@@ -59,6 +64,15 @@ struct SessionManageItems: View {
         guard let pairing else { return hosted.end(item.id) }
         let id = item.id
         Task { if let problem = await links.manage(id, .end, on: pairing) { ask(.problem(problem)) } }
+    }
+
+    private func pin(_ pinned: Bool) {
+        guard let pairing else {
+            sessions.pin(item.id, pinned)
+            return
+        }
+        let id = item.id
+        Task { if let problem = await links.manage(id, .pin(pinned), on: pairing) { ask(.problem(problem)) } }
     }
 
     private func hide() {
@@ -97,7 +111,7 @@ struct SessionManageSheets: ViewModifier {
                 }
                 Button("Отмена", role: .cancel) {}
             } message: { item in
-                Text("Видно в AI Hub Bar на всех устройствах; сам агент его не знает. Сессия: \(item.session.displayProject)")
+                Text("Видно в AI Hub Bar на всех устройствах; Claude Code узнает его с вашим следующим сообщением. Сессия: \(item.session.displayProject)")
             }
             .confirmationDialog("Удалить переписку?", isPresented: binding(deleting != nil), presenting: deleting) { item in
                 Button("Удалить в Корзину", role: .destructive) {

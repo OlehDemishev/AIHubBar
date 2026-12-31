@@ -52,6 +52,7 @@ extension Mobile {
               var session = try? JSONDecoder().decode(Session.self, from: data) else { return nil }
         session.machine = machine
         if let title = item["title"]?.string.flatMap(SessionMarks.title) { session.title = title }
+        session.pinned = item["pinned"]?.bool == true
         // The hub already chose what to show: a session it sends is shown, an ended one by its age.
         let context: Double? = switch item["context_percent"] {
         case .number(let percent)?: min(max(percent / 100, 0), 1)
@@ -673,12 +674,13 @@ final class MobileLinks {
         return refusal
     }
 
-    /// What can be done to a session of another computer from here (stage 3): rename and hide any, end only one its hub
-    /// runs itself; deleting its conversation is never sent.
+    /// What can be done to a session of another computer from here (stage 3): rename, pin and hide any, end only one its
+    /// hub runs itself. A Mac doesn't ask another to delete a conversation; the phone does.
     enum Manage: Sendable, Equatable {
         case rename(String)
         case end
         case hide
+        case pin(Bool)
     }
 
     /// The hub's answer to `session.rename` / `end` / `hide`: nil when it took it, else why not, in words.
@@ -704,10 +706,13 @@ final class MobileLinks {
             body.append(("title", .string(SessionMarks.title(title) ?? "")))
         case .end: type = .sessionEnd
         case .hide: type = .sessionHide
+        case .pin(let pinned):
+            type = .sessionPin
+            body.append(("pinned", .bool(pinned)))
         }
         let refusal = Self.manageRefusal(await client.request(type, body: .object(body), to: pairing))
         if refusal == nil {
-            let what = switch action { case .rename: "renamed"; case .end: "ended"; case .hide: "hidden" }
+            let what = switch action { case .rename: "renamed"; case .end: "ended"; case .hide: "hidden"; case .pin(let on): on ? "pinned" : "unpinned" }
             AppLog.action("Links: session \(session) on \(record.hub.name) \(what)", says: String(localized: "Сессия на \(record.hub.name) изменена"))
         }
         return refusal

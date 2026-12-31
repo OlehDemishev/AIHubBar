@@ -53,12 +53,13 @@ struct SessionRow: Identifiable, Equatable {
             ))
         }
         // The same floating order as the sessions (`SessionRules.sorted`), with the background runs in it.
-        return rows.enumerated().sorted {
+        let floating = rows.enumerated().sorted {
             let (a, b) = ($0.element, $1.element)
             if (a.state == .waiting) != (b.state == .waiting) { return a.state == .waiting }
             if a.state == .waiting { return $0.offset < $1.offset }
             return a.lastTurn != b.lastTurn ? a.lastTurn > b.lastTurn : $0.offset < $1.offset
         }.map(\.element)
+        return SessionRules.pinnedFirst(floating, waits: { $0.state == .waiting }, pinned: { $0.session?.pinned == true })
     }
 }
 
@@ -704,6 +705,7 @@ private struct SessionRowView: View {
                     .accessibilityElement()
                     .accessibilityLabel(paused ? String(localized: "на паузе до сброса лимита") : inBackground ? String(localized: "в фоне") : row.state.title)
                     .help(paused ? String(localized: "на паузе до сброса лимита") : inBackground ? String(localized: "в фоне") : row.state.title)
+                if row.session?.pinned == true { PinMark() }
                 Text(row.project)
                     .fontWeight(.semibold)
                     .lineLimit(1)

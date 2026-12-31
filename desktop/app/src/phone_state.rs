@@ -616,6 +616,7 @@ impl PhoneState {
             }
             HubCommand::RunFetchBranch { id } => Some((MessageType::Reply, self.fetch_branch(id, from))),
             HubCommand::EconomicsGet { size } => Some((MessageType::Economics, self.economics(size))),
+            HubCommand::LimitsHistory { service } => Some((MessageType::LimitsHistory, state::limits_history(service))),
             // `push.prefs` is kept by the hub itself.
             HubCommand::SessionContinue(request) => {
                 // Another computer's session goes on there; that is not done through this computer yet.
@@ -638,6 +639,20 @@ impl PhoneState {
             })),
             HubCommand::SessionRename { session, title } => Some(self.manage(session, "renamed", from, || crate::sessions::rename(app, session, title))),
             HubCommand::SessionHide { session } => Some(self.manage(session, "hidden", from, || crate::sessions::hide(app, session))),
+            HubCommand::SessionPin { session, pinned } => {
+                Some(self.manage(session, if *pinned { "pinned" } else { "unpinned" }, from, || crate::sessions::pin(app, session, *pinned)))
+            }
+            HubCommand::SessionRestore { session } => Some(self.manage(session, "restored", from, || crate::sessions::restore(app, session))),
+            HubCommand::SessionDelete { session } => {
+                let running = crate::sessions::local(session).is_some_and(|(_, state)| state != claudepult_core::sessions::State::Ended)
+                    || app.state::<crate::hosted::Hosted>().is_hosted(session);
+                if running {
+                    reply(false, Some("busy"))
+                } else {
+                    Some(self.manage(session, "deleted", from, || crate::sessions::delete_conversation(app, session).is_ok()))
+                }
+            }
+            HubCommand::SessionsArchived => Some((MessageType::SessionsArchived, state::archived(crate::sessions::hidden()))),
             HubCommand::JournalGet { before, filter } => {
                 use claudepult_core::journal;
                 let filter = journal::Filter::parse(filter).unwrap_or(journal::Filter::All);

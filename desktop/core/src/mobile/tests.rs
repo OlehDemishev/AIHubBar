@@ -540,7 +540,7 @@ fn session_writes_the_window_before_handing_on() {
 #[test]
 fn valid_messages() {
     let v = vectors();
-    for item in cases(&v, &["messages", "valid"], 90) {
+    for item in cases(&v, &["messages", "valid"], 99) {
         let bytes = serde_json::to_vec(item).unwrap();
         let Envelope::Known(message) = parse_message(&bytes).unwrap() else { panic!("{} read as unknown", s(&item["t"])) };
         assert_eq!(message.t.as_str(), s(&item["t"]));
@@ -555,7 +555,7 @@ fn valid_messages() {
 fn invalid_messages() {
     let v = vectors();
     let mut checked_bodies = 0;
-    for item in cases(&v, &["messages", "invalid"], 53) {
+    for item in cases(&v, &["messages", "invalid"], 56) {
         let why = s(&item["why"]);
         let bytes = serde_json::to_vec(&item["message"]).unwrap();
         if item["envelope"].as_bool() == Some(true) {
@@ -570,7 +570,7 @@ fn invalid_messages() {
         checked_bodies += 1;
         assert_eq!(code_of(hub_command(&message)), s(&item["code"]), "{why}");
     }
-    assert_eq!(checked_bodies, 36);
+    assert_eq!(checked_bodies, 39);
 }
 
 #[test]

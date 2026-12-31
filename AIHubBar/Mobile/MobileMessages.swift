@@ -26,6 +26,10 @@ extension Mobile {
         case sessionRename = "session.rename"
         case sessionEnd = "session.end"
         case sessionHide = "session.hide"
+        case sessionPin = "session.pin"
+        case sessionRestore = "session.restore"
+        case sessionDelete = "session.delete"
+        case sessionsArchived = "sessions.archived"
         /// The files of a session (README «Files of a session»).
         case sessionDiff = "session.diff"
         case filesList = "files.list"
@@ -33,6 +37,9 @@ extension Mobile {
         case filesWrite = "files.write"
         case economicsGet = "economics.get"
         case economics
+        /// What this Mac keeps about one AI service: its limits' readings, its notes, tokens per project (README «A service's
+        /// history»).
+        case limitsHistory = "limits.history"
         /// «Журнал»: a page of the computer's journal, newest first (README «Журнал»).
         case journalGet = "journal.get"
         case journal
@@ -52,7 +59,8 @@ extension Mobile {
         var isCommand: Bool {
             switch self {
             case .approvalAnswer, .taskStart, .sessionContinue, .runStop, .runStopAll, .runFetchBranch, .pushPrefs, .unpair, .linkOffer,
-                 .sessionSend, .sessionInterrupt, .sessionStart, .sessionResume, .sessionRename, .sessionEnd, .sessionHide, .filesWrite: true
+                 .sessionSend, .sessionInterrupt, .sessionStart, .sessionResume, .sessionRename, .sessionEnd, .sessionHide,
+                 .sessionPin, .sessionRestore, .sessionDelete, .filesWrite: true
             default: false
             }
         }
@@ -188,6 +196,11 @@ extension Mobile {
         case sessionRename(session: String, title: String)
         case sessionEnd(session: String)
         case sessionHide(session: String)
+        case sessionPin(session: String, pinned: Bool)
+        case sessionRestore(session: String)
+        /// The conversation to this Mac's Trash; an ended session only.
+        case sessionDelete(session: String)
+        case sessionsArchived
         /// The changed files (no path) or one file's diff.
         case sessionDiff(session: String, path: String?)
         /// A folder of the session's (`""` its own) from the entry after `after`.
@@ -195,6 +208,7 @@ extension Mobile {
         case filesRead(session: String, path: String, offset: Int64)
         case filesWrite(FilesWrite)
         case economicsGet(size: String)
+        case limitsHistory(service: String)
         /// Records older than `before` (the newest when nil), of one of «Всё», «Задачи», «Доступ», «Прочее».
         case journalGet(before: String?, filter: String)
         /// A question for the companion, answered by several `companion.answer`.
@@ -345,6 +359,15 @@ extension Mobile {
             return .sessionEnd(session: try b.required("session", isID))
         case .sessionHide:
             return .sessionHide(session: try b.required("session", isID))
+        case .sessionPin:
+            guard let pinned = b.value("pinned")?.bool else { throw .shape }
+            return .sessionPin(session: try b.required("session", isID), pinned: pinned)
+        case .sessionRestore:
+            return .sessionRestore(session: try b.required("session", isID))
+        case .sessionDelete:
+            return .sessionDelete(session: try b.required("session", isID))
+        case .sessionsArchived:
+            return .sessionsArchived
         case .sessionDiff:
             let session = try b.required("session", isID)
             let path = try b.optional("path", isPath)
@@ -415,6 +438,8 @@ extension Mobile {
             return .filesWrite(FilesWrite(session: session, path: path, version: version, edits: edits))
         case .economicsGet:
             return .economicsGet(size: try b.required("size") { ["question", "task", "feature"].contains($0) })
+        case .limitsHistory:
+            return .limitsHistory(service: try b.required("service") { (1...64).contains($0.unicodeScalars.count) })
         case .journalGet:
             return .journalGet(before: try b.optional("before", isID),
                                filter: try b.optional("filter") { ["all", "tasks", "access", "other"].contains($0) } ?? "all")

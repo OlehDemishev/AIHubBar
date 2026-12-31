@@ -106,8 +106,8 @@ final class SessionStore {
                 self?.reload()
             }
         }
-        Task.detached(priority: .background) { [directory] in
-            SessionStore.deleteOldFiles(in: directory, now: .now)
+        Task.detached(priority: .background) { [directory, pinned = marks.pinned] in
+            SessionStore.deleteOldFiles(in: directory, now: .now, keeping: pinned)
         }
     }
 
@@ -204,6 +204,7 @@ final class SessionStore {
         for var item in all {
             if item.session.machine == nil {
                 item.session.title = marks.titles[item.id]
+                item.session.pinned = marks.pinned.contains(item.id)
                 if let at = marks.hidden[item.id] {
                     if SessionMarks.staysHidden(item.session, state: item.state, hiddenAt: at, asks: requests[item.id] != nil) {
                         hidden.append(item)
@@ -221,16 +222,18 @@ final class SessionStore {
         var closed: [Item] = []
         for var session in loadedClosed where !listed.contains(session.id) {
             session.title = marks.titles[session.id]
+            session.pinned = marks.pinned.contains(session.id)
             let item = Item(session: session, state: .ended)
             if marks.hidden[session.id] != nil {
                 hidden.append(item)
-            } else if closed.count(where: { $0.session.agent == session.agent }) < SessionRules.closedCount {
+            } else if session.pinned || closed.count(where: { $0.session.agent == session.agent }) < SessionRules.closedCount {
                 closed.append(item)
             }
         }
+        closed = SessionRules.pinnedFirst(closed, waits: { _ in false }, pinned: \.session.pinned)
         if closed != closedItems { closedItems = closed }
         if hidden != hiddenItems { hiddenItems = hidden }
-        return shown
+        return SessionRules.pinnedFirst(shown, waits: { $0.state == .waiting }, pinned: \.session.pinned)
     }
 
     /// This Mac's session, shown or hidden.
@@ -262,6 +265,7 @@ final class SessionStore {
     func hide(_ id: String) -> Bool {
         guard let item = local(id) else { return false }
         marks.hidden[id] = .now
+        marks.pinned.remove(id)
         marks.keepOnly(known)
         marks.save(to: marksURL)
         AppLog.action("Session \(id) hidden", says: String(localized: "Сессия «\(item.session.displayProject)» скрыта"))
@@ -269,6 +273,31 @@ final class SessionStore {
             items.removeAll { $0.id == id }
             closedItems.removeAll { $0.id == id }
         }
+        reload()
+        return true
+    }
+
+    /// Pins one of this Mac's sessions above the others, or lets it go.
+    @discardableResult
+    func pin(_ id: String, _ pinned: Bool) -> Bool {
+        guard let item = local(id) else { return false }
+        if pinned { marks.pinned.insert(id) } else { marks.pinned.remove(id) }
+        marks.keepOnly(known)
+        marks.save(to: marksURL)
+        AppLog.action("Session \(id) \(pinned ? "pinned" : "unpinned")", says: pinned
+            ? String(localized: "Сессия «\(item.session.displayProject)» закреплена")
+            : String(localized: "Сессия «\(item.session.displayProject)» откреплена"))
+        reload()
+        return true
+    }
+
+    /// One hidden session back in the lists; true for one that is not hidden (it is there already).
+    @discardableResult
+    func restore(_ id: String) -> Bool {
+        guard let item = local(id) else { return false }
+        guard marks.hidden.removeValue(forKey: id) != nil else { return true }
+        marks.save(to: marksURL)
+        AppLog.action("Session \(id) shown again", says: String(localized: "Сессия «\(item.session.displayProject)» снова в списке"))
         reload()
         return true
     }
@@ -293,7 +322,7 @@ final class SessionStore {
     }
 
     /// Deletes an ended session of this Mac: its conversation file goes to the Trash and its row away (the person
-    /// confirmed it first). Never asked from another device.
+    /// confirmed it first, here or on the paired device that asked: `session.delete`).
     func deleteConversation(_ id: String) throws {
         guard let item = local(id) else { throw DeleteRefusal.notHere }
         guard item.state == .ended else { throw DeleteRefusal.running }
@@ -303,12 +332,15 @@ final class SessionStore {
         try? FileManager.default.removeItem(at: directory.appending(path: "\(id).json"))
         marks.titles[id] = nil
         marks.hidden[id] = nil
+        marks.pinned.remove(id)
         marks.save(to: marksURL)
         AppLog.action("Session \(id) conversation deleted", says: String(localized: "Переписка сессии «\(item.session.displayProject)» удалена в Корзину"))
         items.removeAll { $0.id == id }
         hiddenItems.removeAll { $0.id == id }
         closedItems.removeAll { $0.id == id }
         loadedClosed.removeAll { $0.id == id }
+        // Gone at once: asked again before the next reload, it is not found.
+        loadedAll.removeAll { $0.id == id }
         reload()
     }
 
@@ -471,11 +503,11 @@ final class SessionStore {
         return RunningSessions.sessionExecutableNames.contains(name)
     }
 
-    nonisolated static func deleteOldFiles(in directory: URL, now: Date) {
+    nonisolated static func deleteOldFiles(in directory: URL, now: Date, keeping pinned: Set<String> = []) {
         let files = (try? FileManager.default.contentsOfDirectory(
             at: directory, includingPropertiesForKeys: [.contentModificationDateKey]
         )) ?? []
-        for url in files {
+        for url in files where !pinned.contains(url.deletingPathExtension().lastPathComponent) {
             let modified = (try? url.resourceValues(forKeys: [.contentModificationDateKey]))?.contentModificationDate ?? now
             if now.timeIntervalSince(modified) > SessionRules.deleteAfter {
                 try? FileManager.default.removeItem(at: url)

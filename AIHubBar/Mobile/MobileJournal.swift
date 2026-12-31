@@ -71,7 +71,7 @@ extension Mobile {
             "Mobile: \(interrupt ? "answer stopped in" : "message sent into") session \(plain(id)) (\(plain(project))) from \(phone(name))"
         }
 
-        /// `session.rename` / `session.end` / `session.hide` (never the title itself).
+        /// `session.rename` / `end` / `hide` / `pin` / `restore` / `delete` (never the title itself).
         static func managed(_ what: String, _ id: String, project: String, from name: String) -> String {
             "Mobile: session \(plain(id)) (\(plain(project))) \(what) from \(phone(name))"
         }
@@ -81,6 +81,10 @@ extension Mobile {
             switch what {
             case "renamed": String(localized: "Сессия переименована с другого устройства")
             case "hidden": String(localized: "Сессия скрыта с другого устройства")
+            case "pinned": String(localized: "Сессия закреплена с другого устройства")
+            case "unpinned": String(localized: "Сессия откреплена с другого устройства")
+            case "restored": String(localized: "Скрытая сессия возвращена с другого устройства")
+            case "deleted": String(localized: "Переписка сессии удалена в Корзину с другого устройства")
             default: String(localized: "Сессия завершена с другого устройства")
             }
         }

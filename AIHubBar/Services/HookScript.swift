@@ -4,7 +4,9 @@ import Foundation
 /// Claude-style PascalCase events; `CopilotHooks`) and Codex CLI (`--agent codex`, `CodexHooks`). It must never
 /// affect the agent on its own:
 /// no stdout (SessionStart/UserPromptSubmit stdout would enter Claude's context), no stderr, always exit 0.
-/// The one exception is an answer the person gave in AI Hub Bar to a PermissionRequest (see `ApprovalFiles`).
+/// Two exceptions: an answer the person gave in AI Hub Bar to a PermissionRequest (see `ApprovalFiles`), and the name the
+/// person gave a Claude Code session there, passed on as UserPromptSubmit's documented `sessionTitle` (it renames the
+/// session in Claude Code, and adds nothing to its context).
 /// Events and fields follow code.claude.com/docs/en/hooks (checked 2026-10-29, see DECISIONS.md).
 enum HookScript {
     static func write(to url: URL) throws {
@@ -20,11 +22,12 @@ enum HookScript {
 
     static let source = #"""
     #!/usr/bin/python3
-    # AI Hub Bar hook, format 8. Installed by AI Hub Bar; records Claude Code (or, with --agent copilot / codex,
+    # AI Hub Bar hook, format 9. Installed by AI Hub Bar; records Claude Code (or, with --agent copilot / codex,
     # Copilot CLI / Codex CLI) session state in
     # ~/Library/Application Support/AI Hub Bar/sessions/<session_id>.json for the menu bar app.
     # Always exits 0 and prints nothing, except on PermissionRequest when the person answered «Разрешить» or
-    # «Отклонить» in AI Hub Bar: then it prints that decision. Claude shows its own dialog meanwhile.
+    # «Отклонить» in AI Hub Bar: then it prints that decision. Claude shows its own dialog meanwhile. And on a
+    # person's message, once, the name they gave the session in AI Hub Bar (`sessionTitle`).
     import datetime, fcntl, json, os, re, signal, subprocess, sys, time, uuid
 
     WAITING_NOTIFICATIONS = {"permission_prompt", "elicitation_dialog", "elicitation_url_dialog", "agent_needs_input"}
@@ -232,6 +235,22 @@ enum HookScript {
         return tool, target
 
 
+    def new_title(record, data, directory, session_id):
+        """The person's name for the session in AI Hub Bar (session-marks.json), when Claude Code was not told it yet:
+        told once, so a later name given in Claude itself stays."""
+        if agent() != "claude" or data.get("hook_event_name") != "UserPromptSubmit":
+            return None
+        try:
+            with open(os.path.join(os.path.dirname(os.path.normpath(directory)), "session-marks.json")) as f:
+                title = json.load(f).get("titles", {}).get(session_id)
+        except Exception:
+            return None
+        if not isinstance(title, str) or not title.strip() or record.get("told_title") == title:
+            return None
+        record["told_title"] = title
+        return None if data.get("session_title") == title else title
+
+
     def approvals_alive(directory):
         try:
             return time.time() - os.path.getmtime(os.path.join(directory, "alive")) < ALIVE_WITHIN
@@ -366,11 +385,16 @@ enum HookScript {
                 if isinstance(data.get("permission_mode"), str):
                     record["permission_mode"] = data["permission_mode"][:40]
             apply(record, data)
+            title = new_title(record, data, directory, session_id)
 
             tmp = path + ".tmp"
             with open(tmp, "w") as f:
                 json.dump(record, f, ensure_ascii=False, indent=1)
             os.replace(tmp, path)
+
+        if title:
+            sys.__stdout__.write(json.dumps({"hookSpecificOutput": {"hookEventName": "UserPromptSubmit", "sessionTitle": title}}))
+            sys.__stdout__.flush()
 
         if request_id:
             behavior = wait_for_decision(approvals, request_id, path)

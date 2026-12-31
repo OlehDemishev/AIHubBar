@@ -74,7 +74,7 @@ fn marked() -> (Vec<(Session, State)>, Vec<(Session, State)>) {
     let _guard = MARKS.lock().unwrap_or_else(|e| e.into_inner());
     let file = session_marks::file();
     let mut marks = Marks::load(&file);
-    if marks.titles.is_empty() && marks.hidden.is_empty() {
+    if marks.titles.is_empty() && marks.hidden.is_empty() && marks.pinned.is_empty() {
         return (all, Vec::new());
     }
     let asks = if marks.hidden.is_empty() {
@@ -135,6 +135,7 @@ pub(crate) fn hide(app: &AppHandle, id: &str) -> bool {
     let Some((session, _)) = local(id) else { return false };
     if change_marks(|marks| {
         marks.hidden.insert(id.to_owned(), session_marks::to_reference(Utc::now()));
+        marks.pinned.remove(id);
     })
     .is_err() {
         return false;
@@ -177,7 +178,8 @@ pub fn sessions_show_hidden(app: AppHandle) -> Result<(), String> {
 }
 
 /// «Удалить переписку…»: asks first, then an ended session of this computer has its conversation file put in the
-/// Recycle Bin and its row taken away (the Mac's `deleteConversation`). Never asked from another device.
+/// Recycle Bin and its row taken away (the Mac's `deleteConversation`). A paired device asks the person itself
+/// (`session.delete`).
 #[tauri::command]
 pub async fn session_delete(app: AppHandle, id: String) -> Result<(), String> {
     use tauri_plugin_dialog::{DialogExt, MessageDialogButtons, MessageDialogKind, MessageDialogResult};
@@ -213,7 +215,46 @@ fn deletable(app: &AppHandle, id: &str) -> Result<(Session, State), String> {
     Ok(found)
 }
 
-fn delete_conversation(app: &AppHandle, id: &str) -> Result<(), String> {
+/// This computer's hidden sessions, for `sessions.archived`.
+pub(crate) fn hidden() -> Vec<(Session, State)> {
+    marked().1
+}
+
+/// Pins one of this computer's sessions above the others, or lets it go.
+pub(crate) fn pin(app: &AppHandle, id: &str, pinned: bool) -> bool {
+    let Some((session, _)) = local(id) else { return false };
+    if change_marks(|marks| {
+        if pinned {
+            marks.pinned.insert(id.to_owned());
+        } else {
+            marks.pinned.remove(id);
+        }
+    })
+    .is_err()
+    {
+        return false;
+    }
+    let project = session.display_project();
+    let texts = strings(app);
+    let says = if pinned { texts.format("Сессия «%@» закреплена", &[&project]) } else { texts.format("Сессия «%@» откреплена", &[&project]) };
+    record_other(id, &project, says);
+    let _ = app.emit("sessions-changed", ());
+    true
+}
+
+/// One hidden session back in the lists.
+pub(crate) fn restore(app: &AppHandle, id: &str) -> bool {
+    let Some((session, _)) = local(id) else { return false };
+    if change_marks(|marks| drop(marks.hidden.remove(id))).is_err() {
+        return false;
+    }
+    let project = session.display_project();
+    record_other(id, &project, strings(app).format("Сессия «%@» снова в списке", &[&project]));
+    let _ = app.emit("sessions-changed", ());
+    true
+}
+
+pub(crate) fn delete_conversation(app: &AppHandle, id: &str) -> Result<(), String> {
     let (session, _) = deletable(app, id)?;
     if let Some((transcript, _)) = claudepult_core::transcript::file_of(&session) {
         claudepult_core::notes::trash(&transcript)?;
@@ -222,6 +263,7 @@ fn delete_conversation(app: &AppHandle, id: &str) -> Result<(), String> {
     change_marks(|marks| {
         marks.titles.remove(id);
         marks.hidden.remove(id);
+        marks.pinned.remove(id);
     })?;
     let project = session.display_project();
     record_other(id, &project, strings(app).format("Переписка сессии «%@» удалена в Корзину", &[&project]));

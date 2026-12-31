@@ -91,8 +91,10 @@ struct Session: Decodable, Identifiable, Equatable, Sendable {
     /// The other computer the session runs on (`RemoteMachine`); nil on this Mac. Not in the hook's file.
     var machine: SessionMachine?
     /// The person's own name for it (`SessionMarks`, or a linked hub's `title`), shown in place of the task. Not in the
-    /// hook's file; the agent's own name is not touched.
+    /// hook's file; Claude Code is told it with the person's next message (`HookScript`).
     var title: String?
+    /// Pinned by the person (`SessionMarks`, or a linked hub's `pinned`). Not in the hook's file.
+    var pinned = false
 
     enum CodingKeys: String, CodingKey {
         case cwd, project, state, event, message, tty, entrypoint, agent
@@ -309,6 +311,11 @@ enum SessionRules {
             let (first, second) = (lastTurn(a.session), lastTurn(b.session))
             return first != second ? first > second : a.session.id < b.session.id
         }
+    }
+
+    /// The pinned ones above the others, under those that wait for an answer; the order within each part stays.
+    static func pinnedFirst<T>(_ rows: [T], waits: (T) -> Bool, pinned: (T) -> Bool) -> [T] {
+        rows.filter(waits) + rows.filter { !waits($0) && pinned($0) } + rows.filter { !waits($0) && !pinned($0) }
     }
 
     /// When the person last gave the session work: their last prompt, else its start, else its last update.

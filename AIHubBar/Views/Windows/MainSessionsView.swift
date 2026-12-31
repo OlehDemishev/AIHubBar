@@ -217,6 +217,8 @@ struct MainSessionsView: View {
         }
         parts.working.sort { Self.updated($0) > Self.updated($1) }
         parts.done.sort { Self.updated($0) > Self.updated($1) }
+        parts.working = SessionRules.pinnedFirst(parts.working, waits: { _ in false }, pinned: Self.pinned)
+        parts.done = SessionRules.pinnedFirst(parts.done, waits: { _ in false }, pinned: Self.pinned)
         let listed = Set(sessions.items.map(\.id)).union(runIDs).union(remoteRunIDs).union(asking)
         parts.closed = Self.closed(local: sessions.closedItems,
                                    linked: links.links.filter { !$0.viaSSH }.flatMap { links.closed(on: $0.id) }, listed: listed)
@@ -233,8 +235,12 @@ struct MainSessionsView: View {
     static func closed(local: [SessionStore.Item], linked: [RemoteSnapshot.Entry], listed: Set<String>) -> [SessionStore.Item] {
         let all = local + linked.map { SessionStore.Item(session: $0.session, state: .ended) }
         var seen = listed
-        return Array(all.sorted { $0.session.updatedAt > $1.session.updatedAt }.filter { seen.insert($0.id).inserted }
-            .prefix(SessionRules.closedCount))
+        let newest = all.sorted { $0.session.updatedAt > $1.session.updatedAt }.filter { seen.insert($0.id).inserted }
+        return newest.filter(\.session.pinned) + newest.filter { !$0.session.pinned }.prefix(SessionRules.closedCount)
+    }
+
+    static func pinned(_ row: Row) -> Bool {
+        if case .session(let item) = row.kind { item.session.pinned } else { false }
     }
 
     static func updated(_ row: Row) -> Date {
@@ -514,6 +520,14 @@ struct MainSessionsView: View {
 }
 
 /// One row: its tile, what it is, the computer, how far along, when.
+/// A pinned session's mark in a list.
+struct PinMark: View {
+    var body: some View {
+        Image(systemName: "pin.fill").scaledFont(size: 10).foregroundStyle(Design.Base.secondary.color)
+            .accessibilityLabel(Text("Закреплено"))
+    }
+}
+
 private struct PultSessionRow: View {
     let row: MainSessionsView.Row
     let isSelected: Bool
@@ -583,6 +597,7 @@ private struct PultSessionRow: View {
             case .session(let item):
                 let state = MainState.of(item, now: now)
                 GlassTile.state(state)
+                if item.session.pinned { PinMark() }
                 nameLine(item.session.displayProject, branch: item.session.worktreeName, rest: subtitle(item))
                 computer
                 metric(item.context.map { "\(Int(($0 * 100).rounded())) %" } ?? "", help: item.context == nil ? nil : String(localized: "Контекст"))

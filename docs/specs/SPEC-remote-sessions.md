@@ -83,9 +83,19 @@ says so and offers the copy, as «Продолжить…» does now — two pro
 
 ## Stage 3 — managing
 
-Rename (the app's own title for the session; Claude Code's name is not touched), end a session in AI Hub Bar, hide a
-session from the lists, and delete its transcript — deletion only on that computer itself, after a confirmation that
-says it can't be undone (never from the phone).
+Rename (the app's own title for the session), pin, end a session in AI Hub Bar, hide a session from the lists (on the
+phone «Архивировать», with a list to bring it back), and delete its transcript.
+
+**Changed on Oleh's word, 2026-12-31:**
+
+- **Deleting from the phone too** (it was only on that computer itself). An ended session that AI Hub Bar doesn't run;
+  a confirmation on the device names the session; the file goes to that computer's Trash, never erased for good; the
+  journal names the device.
+- **The same in the Claude app, as far as it is supported.** A name given in AI Hub Bar reaches Claude Code with the
+  person's next message, by the documented `sessionTitle` of a `UserPromptSubmit` hook
+  (code.claude.com/docs/en/hooks), once, so a later name given in Claude stays. For pinning, archiving and deleting
+  a session of the Claude app its documentation gives another program no way (checked 2026-12-31: Desktop, CLI,
+  hooks, deep links, Agent SDK); the app's private files are not written and its window is not driven.
 
 ## Stage 4 — files
 
