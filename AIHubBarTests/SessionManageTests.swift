@@ -167,6 +167,66 @@ struct SessionManageTests {
         #expect(!mac.noted.map(\.words).joined().contains("секретное"))
     }
 
+    @Test func marksFromBeforePinningKeepTheirTitles() throws {
+        let marks = try JSONDecoder().decode(SessionMarks.self, from: Data(#"{"titles":{"s1":"Вход"},"hidden":{}}"#.utf8))
+        #expect(marks.titles == ["s1": "Вход"] && marks.pinned.isEmpty)
+    }
+
+    @Test func pinnedOnesStandUnderWhatWaitsAndAboveTheRest() {
+        let rows = [("new", false, false), ("waits", true, false), ("pinned", false, true), ("old", false, false)]
+        #expect(SessionRules.pinnedFirst(rows, waits: \.1, pinned: \.2).map(\.0) == ["waits", "pinned", "new", "old"])
+    }
+
+    @Test func aPinIsShownAndGoesWithTheArchive() async throws {
+        let folder = Folder()
+        try folder.write("old", prompt: Date(timeIntervalSinceNow: -700))
+        try folder.write("new")
+        let store = folder.store()
+        store.reload()
+        await until { store.items.count == 2 }
+        #expect(store.items.map(\.id) == ["new", "old"])
+        #expect(store.pin("old", true))
+        await until { store.items.first?.id == "old" }
+        #expect(store.items.map(\.id) == ["old", "new"] && store.items.first?.session.pinned == true)
+        #expect(store.hide("old"))
+        #expect(store.marks.pinned.isEmpty)
+        await until { store.hiddenItems.count == 1 }
+        #expect(store.restore("old"))
+        await until { store.items.count == 2 }
+        #expect(store.items.map(\.id) == ["new", "old"])
+        #expect(!store.pin("elsewhere", true) && !store.restore("elsewhere"))
+    }
+
+    @Test func thePhonePinsArchivesRestoresAndDeletes() async throws {
+        let mac = MobileJournalTests.Mac()
+        defer { mac.cleanUp() }
+        try await addSession("s1", to: mac)
+        #expect(await mac.send(.sessionPin(session: "s1", pinned: true)) == true)
+        #expect(mac.sessions.marks.pinned == ["s1"])
+        #expect(await mac.send(.sessionHide(session: "s1")) == true)
+        await until { mac.sessions.hiddenItems.count == 1 }
+        #expect(await mac.send(.sessionRestore(session: "s1")) == true)
+        await until { mac.sessions.items.contains { $0.id == "s1" } }
+        #expect(await mac.send(.sessionDelete(session: "s1")) == true)
+        #expect(!FileManager.default.fileExists(atPath: mac.folder.appending(path: "sessions/s1.json").path))
+        #expect(mac.lines.map { $0.contains("deleted") } == [false, false, false, true])
+        #expect(await mac.send(.sessionDelete(session: "s1")) == false)
+        #expect(mac.lines.count == 4)
+    }
+
+    @Test func aSessionStillGoingIsNotDeletedFromThePhone() async throws {
+        let mac = MobileJournalTests.Mac()
+        defer { mac.cleanUp() }
+        let row: [String: Any] = ["session_id": "s2", "cwd": "/nowhere", "project": "Ambo", "state": "done", "updated_at": Date().ISO8601Format()]
+        let folder = mac.folder.appending(path: "sessions")
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        try JSONSerialization.data(withJSONObject: row).write(to: folder.appending(path: "s2.json"))
+        mac.sessions.reload()
+        await until { !mac.sessions.items.isEmpty }
+        #expect(await mac.send(.sessionDelete(session: "s2")) == false)
+        #expect(FileManager.default.fileExists(atPath: folder.appending(path: "s2.json").path) && mac.lines.isEmpty)
+    }
+
     @Test func aTerminalSessionIsNotEndedAndAnUnknownOneIsNotFound() async throws {
         let mac = MobileJournalTests.Mac()
         defer { mac.cleanUp() }

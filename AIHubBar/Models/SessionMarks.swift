@@ -2,12 +2,24 @@ import Foundation
 
 /// The person's own marks on this Mac's sessions (docs/specs/SPEC-remote-sessions.md stage 3, «managing»): a title of
 /// AI Hub Bar's (the agent's own name for the session is not touched) and sessions hidden from the lists. Kept in
-/// `session-marks.json` next to the sessions folder; the hub sends a title in a session's row (`title`) and leaves a
+/// `session-marks.json` next to the sessions folder (the hook reads a title there, `HookScript`); the hub sends a title in a session's row (`title`) and leaves a
 /// hidden session out of `sessions`.
 struct SessionMarks: Codable, Equatable, Sendable {
     var titles: [String: String] = [:]
     /// When each was hidden: it comes back by itself once it works again (`staysHidden`).
     var hidden: [String: Date] = [:]
+    /// Pinned ones: above the others in the lists, under what waits for an answer.
+    var pinned: Set<String> = []
+
+    init() {}
+
+    /// A file from before pinning has no `pinned`: without this its titles would be lost.
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        titles = try c.decodeIfPresent([String: String].self, forKey: .titles) ?? [:]
+        hidden = try c.decodeIfPresent([String: Date].self, forKey: .hidden) ?? [:]
+        pinned = try c.decodeIfPresent(Set<String>.self, forKey: .pinned) ?? []
+    }
 
     /// The wire's limit for `title`.
     static let titleLimit = 120
@@ -46,8 +58,9 @@ struct SessionMarks: Codable, Equatable, Sendable {
 
     /// Only the marks of sessions still known, so the file doesn't grow for good.
     mutating func keepOnly(_ known: Set<String>) {
-        guard titles.count + hidden.count > Self.keep else { return }
+        guard titles.count + hidden.count + pinned.count > Self.keep else { return }
         titles = titles.filter { known.contains($0.key) }
         hidden = hidden.filter { known.contains($0.key) }
+        pinned = pinned.intersection(known)
     }
 }

@@ -2,6 +2,22 @@
 
 Passes over `~/Projects/SECURITY-CHECKLIST.md`. Each pass says what it covered; the newest is on top.
 
+## 2026-12-31 — Deleting, pinning and the archive from the phone (branch `feat/limits-history-for-devices`)
+
+**Scope.** The hub's `session.pin`, `session.restore`, `session.delete`, `sessions.archived`, `limits.history`
+(`AIHubBar/Mobile/MobileAppState.swift`), and the hook that passes a session's name on (`HookScript`).
+
+**A rule changed on Oleh's word:** a conversation was deleted only on its own computer; now a paired device may ask.
+
+| # | Item | Status | Where / what |
+|---|---|---|---|
+| 4 | Validation | OK | The id by its pattern, `pinned` a boolean, the service's name by its length; the path to delete comes from the session's own record, never from the wire. |
+| 11 | Who may do what | OK | Only a paired device; only this Mac's sessions; deleting only an ended one that AI Hub Bar doesn't run (`busy` else). To the Trash, never erased. The device asks the person first; the hub can't see that, so «Журнал» names the device every time. |
+| 16 | Leaks | OK | The history sends percentages, notes, token counts and project names, never a path. |
+| 19 | Hook output | OK | The name goes out as JSON's `sessionTitle`, made by `json.dumps`, one line of at most 120 characters, only for that session id and only to Claude Code; it doesn't enter the context. |
+
+**Left.** A lost phone can empty the lists into the Trash until «Отвязать»: seen in «Журнал», undone from the Trash.
+
 ## 2026-12-09 — Before 1.0: the whole checklist, Lumen, linking computers, the Telegram relay (branch `chore/security-audit-1.0`)
 
 **Scope.** The pass the checklist asks for before the first 1.0 release. The three parts no pass had read: Lumen (`Companion*.swift`, `ActionJournal.swift`, `MobileCompanion.swift`, `MobileJournal.swift`, what `AppContainer` does for `companion.act`); linking computers through the relay and the LAN (`MobileLink*.swift`, `MobileLANKnock.swift`, the link parts of `MobileHub`/`MobilePhones`/`MobileRelay`, `HubMCP.swift`); and the server side of the shared Telegram bot (`relay/telegram`, deployed 2026-12-08). Then B22–B25 over the whole repository and the release bundle, and the table below over all 40 items, taken from this pass and the eight before it. Three independent read-throughs, one per part; every finding below was read in the code before it was fixed or written down. The phone app and the device relay live in `AIHubBar-mobile`; their items (C26–C29, the relay's D items) are that repository's pass.

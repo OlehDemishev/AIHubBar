@@ -2363,6 +2363,163 @@
             "text": "Сессия сейчас открыта в другом месте: пишите в неё там."
           }
         }
+      },
+      {
+        "v": 1,
+        "t": "limits.history",
+        "id": "51515151515151515151515151515151",
+        "re": null,
+        "at": 1764420000,
+        "b": {
+          "service": "codex"
+        }
+      },
+      {
+        "v": 1,
+        "t": "limits.history",
+        "id": "52525252525252525252525252525252",
+        "re": "51515151515151515151515151515151",
+        "at": 1764420000,
+        "b": {
+          "service": "codex",
+          "windows": [
+            {
+              "window": "0",
+              "title": "5 часов",
+              "points": [
+                {
+                  "at": 1764412800,
+                  "percent": 81.5
+                },
+                {
+                  "at": 1764416400,
+                  "percent": 3
+                },
+                {
+                  "at": 1764419940,
+                  "percent": 22
+                }
+              ]
+            },
+            {
+              "window": "1",
+              "title": "Неделя",
+              "points": []
+            }
+          ],
+          "notes": [
+            "План Plus"
+          ],
+          "projects": [
+            {
+              "name": "ClaudePult",
+              "tokens": 1240000
+            }
+          ]
+        }
+      },
+      {
+        "v": 1,
+        "t": "session.pin",
+        "id": "54545454545454545454545454545454",
+        "re": null,
+        "at": 1764420000,
+        "b": {
+          "session": "6f1d0c4e-9d1b-4f43-8a52-1e4b2c3d4e5f",
+          "pinned": true
+        }
+      },
+      {
+        "v": 1,
+        "t": "patch",
+        "id": "55555555555555555555555555555555",
+        "re": null,
+        "at": 1764420000,
+        "b": {
+          "rev": 50,
+          "base": 49,
+          "ops": [
+            {
+              "op": "put",
+              "c": "sessions",
+              "v": {
+                "id": "6f1d0c4e-9d1b-4f43-8a52-1e4b2c3d4e5f",
+                "computer": "C0FFEE00-0000-4000-8000-000000000001",
+                "agent": "claude",
+                "project": "ClaudePult",
+                "worktree": null,
+                "state": "done",
+                "task": "Почини календарь",
+                "doing": null,
+                "context_percent": 9,
+                "started_at": 1764420000,
+                "updated_at": 1764420000,
+                "pinned": true
+              }
+            }
+          ]
+        }
+      },
+      {
+        "v": 1,
+        "t": "sessions.archived",
+        "id": "56565656565656565656565656565656",
+        "re": null,
+        "at": 1764420000,
+        "b": {}
+      },
+      {
+        "v": 1,
+        "t": "sessions.archived",
+        "id": "57575757575757575757575757575757",
+        "re": "56565656565656565656565656565656",
+        "at": 1764420000,
+        "b": {
+          "sessions": [
+            {
+              "id": "6f1d0c4e-9d1b-4f43-8a52-1e4b2c3d4e5f",
+              "agent": "claude",
+              "project": "ClaudePult",
+              "task": "Почини календарь",
+              "title": "Кэш календаря",
+              "updated_at": 1764420000
+            }
+          ]
+        }
+      },
+      {
+        "v": 1,
+        "t": "session.restore",
+        "id": "58585858585858585858585858585858",
+        "re": null,
+        "at": 1764420000,
+        "b": {
+          "session": "6f1d0c4e-9d1b-4f43-8a52-1e4b2c3d4e5f"
+        }
+      },
+      {
+        "v": 1,
+        "t": "session.delete",
+        "id": "59595959595959595959595959595959",
+        "re": null,
+        "at": 1764420000,
+        "b": {
+          "session": "6f1d0c4e-9d1b-4f43-8a52-1e4b2c3d4e5f"
+        }
+      },
+      {
+        "v": 1,
+        "t": "reply",
+        "id": "5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a",
+        "re": "59595959595959595959595959595959",
+        "at": 1764420000,
+        "b": {
+          "ok": false,
+          "error": {
+            "code": "busy",
+            "text": "Сессия ещё идёт: сначала завершите её."
+          }
+        }
       }
     ],
     "invalid": [
@@ -3591,6 +3748,47 @@
             "n": 0,
             "done": true
           }
+        }
+      },
+      {
+        "why": "limits.history without a service",
+        "code": "shape",
+        "envelope": false,
+        "message": {
+          "v": 1,
+          "t": "limits.history",
+          "id": "53535353535353535353535353535353",
+          "re": null,
+          "at": 1764420000,
+          "b": {}
+        }
+      },
+      {
+        "why": "pin that says neither",
+        "code": "shape",
+        "envelope": false,
+        "message": {
+          "v": 1,
+          "t": "session.pin",
+          "id": "5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b",
+          "re": null,
+          "at": 1764420000,
+          "b": {
+            "session": "6f1d0c4e-9d1b-4f43-8a52-1e4b2c3d4e5f"
+          }
+        }
+      },
+      {
+        "why": "delete without a session",
+        "code": "shape",
+        "envelope": false,
+        "message": {
+          "v": 1,
+          "t": "session.delete",
+          "id": "5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c",
+          "re": null,
+          "at": 1764420000,
+          "b": {}
         }
       }
     ],

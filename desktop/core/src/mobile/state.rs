@@ -90,7 +90,26 @@ pub fn session(session: &Session, state: State, context: Option<f64>, computer: 
     if let (Some(title), Out::Object(fields)) = (&session.title, &mut row) {
         fields.push(("title".to_owned(), Out::str(prefix(title, crate::session_marks::TITLE_LIMIT))));
     }
+    if let (true, Out::Object(fields)) = (session.pinned, &mut row) {
+        fields.push(("pinned".to_owned(), Out::Bool(true)));
+    }
     row
+}
+
+/// `sessions.archived`'s answer: this computer's hidden sessions, newest first, at most 100.
+pub fn archived(mut hidden: Vec<(Session, State)>) -> Out {
+    hidden.sort_by_key(|(session, _)| std::cmp::Reverse(session.updated_at));
+    let rows = hidden.iter().take(100).map(|(session, _)| {
+        Out::object(vec![
+            ("id", Out::str(&session.id)),
+            ("agent", Out::str(session.agent.as_deref().unwrap_or("claude"))),
+            ("project", Out::str(prefix(&session.display_project(), 128))),
+            ("task", optional(session.task.as_deref().map(|t| cut(t, 200)))),
+            ("title", optional(session.title.as_deref().map(|t| prefix(t, crate::session_marks::TITLE_LIMIT)))),
+            ("updated_at", seconds(session.updated_at)),
+        ])
+    });
+    Out::object(vec![("sessions", Out::Array(rows.collect()))])
 }
 
 pub fn request(request: &Request, agent: &str, computer: &str, wait_seconds: i64) -> Out {
@@ -439,6 +458,16 @@ pub fn run_log(id: &str, entries: &[(&str, String)], after: usize) -> Out {
         ("after", Out::Integer(start as i64)),
         ("lines", Out::Array(lines)),
         ("more", Out::Bool(start + page.len() < entries.len())),
+    ])
+}
+
+/// `limits.history`'s answer here: Windows keeps no readings of the services' limits yet, so its lists are empty.
+pub fn limits_history(service: &str) -> Out {
+    Out::object(vec![
+        ("service", Out::str(service)),
+        ("windows", Out::Array(Vec::new())),
+        ("notes", Out::Array(Vec::new())),
+        ("projects", Out::Array(Vec::new())),
     ])
 }
 

@@ -39,6 +39,12 @@ pub enum MessageType {
     FilesRead,
     FilesWrite,
     EconomicsGet,
+    /// What the hub keeps about one AI service (README «A service's history»).
+    LimitsHistory,
+    SessionPin,
+    SessionRestore,
+    SessionDelete,
+    SessionsArchived,
     Economics,
     /// «Журнал»: a page of the computer's journal (README «Журнал»).
     JournalGet,
@@ -57,7 +63,7 @@ pub enum MessageType {
 }
 
 impl MessageType {
-    pub const ALL: [MessageType; 38] = [
+    pub const ALL: [MessageType; 43] = [
         MessageType::PairAccept,
         MessageType::PairReject,
         MessageType::Hello,
@@ -85,6 +91,11 @@ impl MessageType {
         MessageType::FilesRead,
         MessageType::FilesWrite,
         MessageType::EconomicsGet,
+        MessageType::LimitsHistory,
+        MessageType::SessionPin,
+        MessageType::SessionRestore,
+        MessageType::SessionDelete,
+        MessageType::SessionsArchived,
         MessageType::Economics,
         MessageType::JournalGet,
         MessageType::Journal,
@@ -127,6 +138,11 @@ impl MessageType {
             MessageType::FilesRead => "files.read",
             MessageType::FilesWrite => "files.write",
             MessageType::EconomicsGet => "economics.get",
+            MessageType::LimitsHistory => "limits.history",
+            MessageType::SessionPin => "session.pin",
+            MessageType::SessionRestore => "session.restore",
+            MessageType::SessionDelete => "session.delete",
+            MessageType::SessionsArchived => "sessions.archived",
             MessageType::Economics => "economics",
             MessageType::JournalGet => "journal.get",
             MessageType::Journal => "journal",
@@ -165,6 +181,9 @@ impl MessageType {
                 | MessageType::SessionRename
                 | MessageType::SessionEnd
                 | MessageType::SessionHide
+                | MessageType::SessionPin
+                | MessageType::SessionRestore
+                | MessageType::SessionDelete
                 | MessageType::FilesWrite
         )
     }
@@ -334,6 +353,10 @@ pub enum HubCommand {
     SessionRename { session: String, title: String },
     SessionEnd { session: String },
     SessionHide { session: String },
+    SessionPin { session: String, pinned: bool },
+    SessionRestore { session: String },
+    SessionDelete { session: String },
+    SessionsArchived,
     /// The changed files (no path) or one file's diff.
     SessionDiff { session: String, path: Option<String> },
     FilesList { session: String, path: String, after: Option<String> },
@@ -341,6 +364,7 @@ pub enum HubCommand {
     /// Byte-range edits against `version` (`None`: a new file).
     FilesWrite { session: String, path: String, version: Option<String>, edits: Vec<(i64, i64, String)> },
     EconomicsGet { size: String },
+    LimitsHistory { service: String },
     /// Records older than `before` (the newest when `None`), of `all`, `tasks`, `access` or `other`.
     JournalGet { before: Option<String>, filter: String },
     /// A question for the companion (≤ 2000 characters) with at most 6 earlier exchanges.
@@ -565,6 +589,13 @@ pub fn hub_command(message: &Message) -> Result<HubCommand, Refusal> {
         },
         MessageType::SessionEnd => HubCommand::SessionEnd { session: b.required("session", is_id)? },
         MessageType::SessionHide => HubCommand::SessionHide { session: b.required("session", is_id)? },
+        MessageType::SessionPin => HubCommand::SessionPin {
+            session: b.required("session", is_id)?,
+            pinned: b.value("pinned").and_then(Value::as_bool).ok_or(Refusal::Shape)?,
+        },
+        MessageType::SessionRestore => HubCommand::SessionRestore { session: b.required("session", is_id)? },
+        MessageType::SessionDelete => HubCommand::SessionDelete { session: b.required("session", is_id)? },
+        MessageType::SessionsArchived => HubCommand::SessionsArchived,
         MessageType::SessionDiff => {
             let session = b.required("session", is_id)?;
             let path = b.optional("path", is_path)?;
@@ -637,6 +668,7 @@ pub fn hub_command(message: &Message) -> Result<HubCommand, Refusal> {
             HubCommand::FilesWrite { session, path, version, edits }
         }
         MessageType::EconomicsGet => HubCommand::EconomicsGet { size: b.required("size", |s| ["question", "task", "feature"].contains(&s))? },
+        MessageType::LimitsHistory => HubCommand::LimitsHistory { service: b.required("service", |s| (1..=64).contains(&s.chars().count()))? },
         MessageType::JournalGet => HubCommand::JournalGet {
             before: b.optional("before", is_id)?,
             filter: b.optional("filter", |s| ["all", "tasks", "access", "other"].contains(&s))?.unwrap_or_else(|| "all".to_owned()),

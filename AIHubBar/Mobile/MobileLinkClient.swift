@@ -576,7 +576,7 @@ actor MobileLinkClient {
                 state.lastSeen = .now
                 state.online = true
             }
-        case .reply, .economics, .runLog, .sessionLog, .sessionDiff, .filesList, .filesRead, .filesWrite:
+        case .reply, .economics, .limitsHistory, .sessionsArchived, .runLog, .sessionLog, .sessionDiff, .filesList, .filesRead, .filesWrite:
             // Every answer the hub gives under its own type; left out, a request waits its whole timeout for nothing.
             if let re = message.re, let continuation = waiting.removeValue(forKey: re) { continuation.resume(returning: message) }
         case .unpair:

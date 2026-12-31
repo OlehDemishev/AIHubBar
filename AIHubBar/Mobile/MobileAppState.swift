@@ -101,7 +101,23 @@ extension Mobile {
         else if inbox { fields.append(("inbox", .bool(true))) }
         else if resumable { fields.append(("resumable", .bool(true))) }
         if let title = session.title { fields.append(("title", .string(String(title.prefix(SessionMarks.titleLimit))))) }
+        if session.pinned { fields.append(("pinned", .bool(true))) }
         return .object(fields)
+    }
+
+    /// `sessions.archived`'s answer: this Mac's hidden sessions, newest first, at most 100.
+    static func archived(_ items: [SessionStore.Item]) -> JSONOut {
+        let rows = items.sorted { $0.session.updatedAt > $1.session.updatedAt }.prefix(100).map { item -> JSONOut in
+            let session = item.session
+            return .object([
+                ("id", .string(session.id)), ("agent", .string(agent(session.agent))),
+                ("project", .string(String(session.displayProject.prefix(128)))),
+                ("task", optional(session.promptTask.map { cut($0) })),
+                ("title", optional(session.title.map { String($0.prefix(SessionMarks.titleLimit)) })),
+                ("updated_at", seconds(session.updatedAt)),
+            ])
+        }
+        return .object([("sessions", .array(rows))])
     }
 
     /// The most lines in a `session.log` page, and the most bytes they take, so the frame stays under 60 KB.
@@ -351,6 +367,57 @@ extension Mobile {
                 ("cache_read", .integer(Int64(month.cacheRead))), ("cache_write", .integer(Int64(month.cacheWrite))),
             ])),
         ])
+    }
+
+    // MARK: A service's history
+
+    static let historyWindows = 12
+    static let historyPoints = 400
+    /// All the windows' together: at some 36 bytes each the answer stays well under a frame's 60 KB.
+    static let historyTotal = 1_300
+    /// One reading for each half an hour: 8 days of them (`LimitHistory.keep`) are 384.
+    static let historyStep: TimeInterval = 30 * 60
+
+    /// `limits.history`: the readings kept of a service's windows, its notes and its tokens per project. A service this
+    /// Mac doesn't read has empty lists; nothing is worked out from a percentage.
+    static func limitsHistory(service: String, limit: HubLimit?, history: LimitHistory, now: Date) -> JSONOut {
+        let shown = Array((limit?.windows ?? []).prefix(historyWindows))
+        let readings = shown.map { window in limit.map { history.readings[LimitHistory.key($0.source, window.title)] ?? [] } ?? [] }
+        var step = historyStep
+        var points = readings.map { thinned($0, step: step, now: now) }
+        while points.reduce(0, { $0 + $1.count }) > historyTotal {
+            step *= 2
+            points = readings.map { thinned($0, step: step, now: now) }
+        }
+        let windows = shown.enumerated().map { index, window in
+            JSONOut.object([
+                ("window", .string(String(index))), ("title", .string(String(window.title.prefix(128)))),
+                ("points", .array(points[index].map {
+                    .object([("at", seconds($0.at)), ("percent", .number((min(max($0.percent, 0), 150) * 10).rounded() / 10))])
+                })),
+            ])
+        }
+        return .object([
+            ("service", .string(service)), ("windows", .array(windows)),
+            ("notes", .array((limit?.notes ?? []).prefix(10).map { .string(cut($0.text, 190)) })),
+            ("projects", .array((limit?.projects ?? []).prefix(20).map {
+                .object([("name", .string(String($0.name.prefix(128)))), ("tokens", .integer(Int64(max(0, $0.tokens))))])
+            })),
+        ])
+    }
+
+    /// The last reading of every `step`, the oldest first; those of the days kept only (a service no longer read
+    /// keeps its old ones in the file).
+    static func thinned(_ readings: [LimitHistory.Reading], step: TimeInterval = historyStep, now: Date) -> [LimitHistory.Reading] {
+        var kept: [LimitHistory.Reading] = []
+        var slot: Int?
+        for reading in readings where now.timeIntervalSince(reading.at) <= LimitHistory.keep {
+            let own = Int((reading.at.timeIntervalSince1970 / step).rounded(.down))
+            if own == slot { kept.removeLast() }
+            kept.append(reading)
+            slot = own
+        }
+        return kept.suffix(historyPoints)
     }
 }
 
@@ -710,6 +777,14 @@ final class MobileAppState: Mobile.HubHandler {
             return (.reply, manage(id, "renamed", from: from) { sessions.rename(id, to: title) })
         case let .sessionHide(id):
             return (.reply, manage(id, "hidden", from: from) { sessions.hide(id) })
+        case let .sessionPin(id, pinned):
+            return (.reply, manage(id, pinned ? "pinned" : "unpinned", from: from) { sessions.pin(id, pinned) })
+        case let .sessionRestore(id):
+            return (.reply, manage(id, "restored", from: from) { sessions.restore(id) })
+        case let .sessionDelete(id):
+            return (.reply, delete(id, from: from))
+        case .sessionsArchived:
+            return (.sessionsArchived, Mobile.archived(sessions.hiddenItems))
         case let .sessionEnd(id):
             guard hosted.isHosted(id) else {
                 // A terminal session ends in its terminal; another computer's on that computer.
@@ -759,6 +834,9 @@ final class MobileAppState: Mobile.HubHandler {
                 size: size, days: usage.days, price: settings.aiServices.prices[APIProvider.anthropic.rawValue],
                 models: prices.list?.models ?? [], speeds: prices.speeds?.speeds ?? [:], readAt: prices.list?.fetchedAt,
                 now: .now))
+        case let .limitsHistory(service):
+            return (.limitsHistory, Mobile.limitsHistory(
+                service: service, limit: limits.limits.first { $0.source.rawValue == service }, history: limits.history, now: .now))
         case let .journalGet(before, filter):
             // Up to 20 000 lines: read away from the main thread.
             let events = await Task.detached(priority: .userInitiated) { ActionJournal.load() }.value
@@ -866,6 +944,25 @@ final class MobileAppState: Mobile.HubHandler {
         journal(Mobile.Journal.managed(what, id, project: project, from: from))
         noted(Mobile.Journal.managedWords(what), id, project, from)
         return Mobile.reply(ok: true)
+    }
+
+    /// `session.delete`: the person confirmed it on the device. An ended session of this Mac that AI Hub Bar doesn't run
+    /// loses its conversation to the Trash; one still going is `busy`.
+    private func delete(_ id: String, from: String) -> Mobile.JSONOut {
+        let running = Mobile.reply(ok: false, error: "busy", text: SessionStore.DeleteRefusal.running.errorDescription)
+        guard !hosted.holds(id) else { return running }
+        var refusal: SessionStore.DeleteRefusal?
+        let reply = manage(id, "deleted", from: from) {
+            do {
+                try sessions.deleteConversation(id)
+                return true
+            } catch {
+                refusal = error as? SessionStore.DeleteRefusal
+                if refusal == nil { AppLog.error("Session \(id) not deleted: \(error.localizedDescription)") }
+                return false
+            }
+        }
+        return refusal == .running ? running : reply
     }
 
     /// The files of one of this Mac's sessions (stage 4): its own folder, never another computer's session's

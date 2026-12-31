@@ -160,6 +160,61 @@ struct MobileStateTests {
         #expect(Mobile.IdentityStore.sharedComputerID(at: url) == nil)
     }
 
+    /// A service's readings go out one for each half an hour, only the days kept, with its notes and tokens per project;
+    /// a service this Mac doesn't read is empty lists.
+    @Test func limitsHistory() throws {
+        let now = Date(timeIntervalSince1970: 1_764_420_000)
+        var history = LimitHistory()
+        let key = LimitHistory.key(.antigravity, "Gemini · неделя")
+        for (ago, percent) in [(9.0 * 86_400, 90.0), (7200, 10), (3600 + 600, 20), (3600, 25.55), (60, 3)] {
+            history.record(key, percent: percent, resetsAt: nil, at: now.addingTimeInterval(-ago))
+        }
+        var limit = HubLimit(source: .antigravity, windows: [
+            .init(title: "Gemini · неделя", percent: 3), .init(title: "Gemini · 5 ч", percent: 0),
+        ])
+        limit.notes = [ServiceNote(text: "Pro", symbol: "person")]
+        limit.projects = [ProjectTokens(path: "/Users/x/Projects/Secret", name: "Secret", tokens: 1200)]
+        let out = Mobile.limitsHistory(service: "antigravity", limit: limit, history: history, now: now)
+        #expect(!out.text.contains("/Users/x"), "a folder's path stays here")
+        let body = try json(out).object ?? [:]
+        let windows = try #require(body["windows"]?.array)
+        #expect(windows.map { $0.object?["window"]?.string } == ["0", "1"])
+        let points = try #require(windows[0].object?["points"]?.array)
+        // One reading for each half an hour: the 20 % gives way to the 25.55 % ten minutes later.
+        #expect(points.map { $0.object?["percent"] } == [.number(10), .number(25.6), .number(3)])
+        #expect(points.last?.object?["at"]?.safeInteger == 1_764_419_940)
+        #expect(windows[1].object?["points"]?.array?.isEmpty == true)
+        #expect(body["notes"]?.array == [.string("Pro")])
+        #expect(body["projects"]?.array?.first?.object?["tokens"]?.safeInteger == 1200)
+
+        let none = try json(Mobile.limitsHistory(service: "mistral", limit: nil, history: history, now: now)).object ?? [:]
+        #expect(none["windows"]?.array?.isEmpty == true && none["service"]?.string == "mistral")
+    }
+
+    @Test func thinnedHistoryFitsTheWire() {
+        let now = Date(timeIntervalSince1970: 1_764_420_000)
+        let readings = (0..<2304).reversed().map { LimitHistory.Reading(at: now.addingTimeInterval(Double(-$0) * 300), percent: Double($0 % 100)) }
+        let kept = Mobile.thinned(readings, now: now)
+        #expect(kept.count <= Mobile.historyPoints && kept.count >= 380)
+        #expect(kept.last == readings.last)
+        #expect(zip(kept, kept.dropFirst()).allSatisfy { $0.at < $1.at })
+    }
+
+    /// Twelve full windows still go in one frame (60 KB).
+    @Test func fullHistoryFitsAFrame() {
+        let now = Date(timeIntervalSince1970: 1_764_420_000)
+        let titles = (0..<12).map { "Окно \($0)" }
+        var history = LimitHistory()
+        for step in (0..<384).reversed() {
+            for title in titles {
+                history.record(LimitHistory.key(.codex, title), percent: Double(step % 90) + 0.5, resetsAt: nil, at: now.addingTimeInterval(Double(-step) * 1800))
+            }
+        }
+        let limit = HubLimit(source: .codex, windows: titles.map { .init(title: $0, percent: 1) })
+        let bytes = Mobile.limitsHistory(service: "codex", limit: limit, history: history, now: now).bytes.count
+        #expect(bytes < 56_000 && bytes > 15_000)
+    }
+
     @Test func economics() throws {
         let now = Date(timeIntervalSince1970: 1_764_460_800) // 2025-11-30
         let days = [

@@ -76,6 +76,8 @@ pub struct Session {
     pub prompt_at: Option<DateTime<Utc>>,
     /// The person's own name for it (`session_marks`), shown in place of the task; not in the hook's file.
     pub title: Option<String>,
+    /// Pinned by the person (`session_marks`). Not in the hook's file.
+    pub pinned: bool,
 }
 
 fn text(value: &Value, key: &str) -> Option<String> {
@@ -117,6 +119,7 @@ impl Session {
             last_tool_at: text(&value, "last_tool_at").and_then(|at| DateTime::parse_from_rfc3339(&at).ok()).map(|at| at.with_timezone(&Utc)),
             prompt_at: text(&value, "prompt_at").and_then(|at| DateTime::parse_from_rfc3339(&at).ok()).map(|at| at.with_timezone(&Utc)),
             title: None,
+            pinned: false,
         })
     }
 

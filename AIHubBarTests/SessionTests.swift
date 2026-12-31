@@ -129,6 +129,27 @@ struct HookScriptTests {
         }
     }
 
+    /// The name given in AI Hub Bar goes to Claude Code with a message, once, and to no other agent.
+    @Test func aNameGivenInAIHubBarIsToldToClaudeCodeOnce() async throws {
+        let h = try Harness()
+        defer { try? FileManager.default.removeItem(at: h.dir) }
+        let marks = h.dir.appending(path: "session-marks.json")
+        try Data(#"{"titles":{"s1":"Вход по Apple"},"hidden":{}}"#.utf8).write(to: marks)
+        func told(_ arguments: [String] = [], id: String = "s1", _ more: [String: Any] = [:]) async throws -> String? {
+            let sent: [String: Any] = ["hook_event_name": "UserPromptSubmit", "session_id": id, "cwd": "/tmp", "prompt": "Дальше"]
+            let result = try await h.send(sent.merging(more) { $1 }, arguments: arguments)
+            guard !result.stdout.isEmpty else { return nil }
+            let json = try JSONSerialization.jsonObject(with: result.stdout) as? [String: [String: String]]
+            return json?["hookSpecificOutput"]?["sessionTitle"]
+        }
+        #expect(try await told(["--agent", "codex"]) == nil)
+        #expect(try await told() == "Вход по Apple")
+        #expect(try await told() == nil, "a later name given in Claude stays")
+        #expect(try await told(id: "s2") == nil)
+        try Data(#"{"titles":{"s1":"Новое"}}"#.utf8).write(to: marks)
+        #expect(try await told([], ["session_title": "Новое"]) == nil)
+    }
+
     @Test func theClaudeAppsSystemTextIsNotATitle() async throws {
         let h = try Harness()
         defer { try? FileManager.default.removeItem(at: h.dir) }

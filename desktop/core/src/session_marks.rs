@@ -4,7 +4,7 @@
 //! times are seconds since 2001, as Swift's `JSONEncoder` writes a `Date`); the hub sends a title in a session's row
 //! (`title`) and leaves a hidden session out of `sessions`.
 
-use std::collections::{BTreeMap, HashSet};
+use std::collections::{BTreeMap, BTreeSet, HashSet};
 use std::path::{Path, PathBuf};
 
 use chrono::{DateTime, TimeZone, Utc};
@@ -26,6 +26,9 @@ pub struct Marks {
     /// When each was hidden, in seconds since 2001: it comes back by itself once it works again (`stays_hidden`).
     #[serde(default)]
     pub hidden: BTreeMap<String, f64>,
+    /// Pinned ones: above the others in the lists, under what waits for an answer.
+    #[serde(default)]
+    pub pinned: BTreeSet<String>,
 }
 
 pub fn file() -> PathBuf {
@@ -56,11 +59,12 @@ impl Marks {
 
     /// Only the marks of sessions still known, so the file doesn't grow for good.
     pub fn keep_only(&mut self, known: &HashSet<String>) {
-        if self.titles.len() + self.hidden.len() <= KEEP {
+        if self.titles.len() + self.hidden.len() + self.pinned.len() <= KEEP {
             return;
         }
         self.titles.retain(|id, _| known.contains(id));
         self.hidden.retain(|id, _| known.contains(id));
+        self.pinned.retain(|id| known.contains(id));
     }
 
     /// The sessions with their titles, split into the shown and the hidden; a hidden one that works again comes back
@@ -70,6 +74,7 @@ impl Marks {
         let (mut shown, mut hidden, mut changed) = (Vec::new(), Vec::new(), false);
         for (mut session, state) in all {
             session.title = self.titles.get(&session.id).cloned();
+            session.pinned = self.pinned.contains(&session.id);
             if let Some(at) = self.hidden.get(&session.id).copied() {
                 if stays_hidden(&session, state, from_reference(at), asks(&session.id)) {
                     hidden.push((session, state));
@@ -79,6 +84,10 @@ impl Marks {
                 changed = true;
             }
             shown.push((session, state));
+        }
+        // A stable sort: the order within each part stays; with nothing pinned, all of it.
+        if !self.pinned.is_empty() {
+            shown.sort_by_key(|(session, state)| (*state != State::Waiting, *state != State::Waiting && !session.pinned));
         }
         (shown, hidden, changed)
     }
@@ -147,5 +156,15 @@ mod tests {
         assert!(changed);
         assert_eq!(marks.hidden.keys().collect::<Vec<_>>(), ["quiet"]);
         assert!(!stays_hidden(&session("w", now, None), State::Waiting, hidden_at, false));
+    }
+
+    #[test]
+    fn a_pinned_session_stands_under_what_waits_and_above_the_rest() {
+        let session = |id: &str| Session::parse(&format!(r#"{{"session_id":"{id}","updated_at":"2026-12-31T10:00:00Z"}}"#)).unwrap();
+        let mut marks: Marks = serde_json::from_str(r#"{"titles":{"new":"t"},"hidden":{}}"#).unwrap();
+        marks.pinned.insert("pinned".to_owned());
+        let all = vec![(session("new"), State::Done), (session("waits"), State::Waiting), (session("pinned"), State::Done)];
+        let (shown, _, _) = marks.apply(all, |_| false);
+        assert_eq!(shown.iter().map(|(s, _)| (s.id.as_str(), s.pinned)).collect::<Vec<_>>(), [("waits", false), ("pinned", true), ("new", false)]);
     }
 }
