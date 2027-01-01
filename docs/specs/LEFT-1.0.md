@@ -11,8 +11,8 @@ names carried over, the companion's stages 0–4. The mobile app's list is in it
    stricter CSP reaches people only with a deploy of the Worker, on Oleh's word.
 2. **A local build of main** to try — done: 0.19.0, released 2026-12-30.
 
-Not in SPEC-1.0, so not built for it: stages 3–8 of SPEC-session-window (proposed, not agreed), the session window in
-the demo's sample data.
+Not in SPEC-1.0, so not built for it: stages 3–8 of SPEC-session-window (proposed, not agreed). The session window in
+the demo's sample data: done 2027-01-01. Compared again that day: nothing else agreed is missing on the Mac.
 
 ## Only Oleh
 

@@ -128,6 +128,14 @@ enum DemoMode {
             try? FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
             try? Data(text.utf8).write(to: file, options: .atomic)
         }
+        // 0.18: the session window's conversations.
+        for session in data.sessions.map(\.session) {
+            guard let path = session.transcriptPath else { continue }
+            let file = URL(fileURLWithPath: path)
+            try? FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
+            let text = DemoConversation.jsonl(session.id, agent: session.agent, from: session.startedAt ?? session.updatedAt, to: session.updatedAt)
+            try? Data(text.utf8).write(to: file, options: .atomic)
+        }
         try? FileManager.default.createDirectory(at: BackgroundRun.runsDirectory, withIntermediateDirectories: true)
         for run in data.runs {
             try? Data(DemoData.log(of: run).utf8).write(to: run.logURL, options: .atomic)
