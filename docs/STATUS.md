@@ -150,7 +150,8 @@ this Mac only sends. «Проверить» without a network says «Нет св
 bot has no connection or no paired chat. One way to lose the chat is closed too: a key the Keychain doesn't give for a moment
 (locked, no answer) counted as «no key», and the Mac registered anew — for the shared bot with no chat, for the phones'
 relay with a new id, which is what broke three pairings on 2026-12-05. Now only «not found» registers.
-Checked: CHECKED
+Checked: `scripts/check.sh` (1,799 Mac tests, strings, relay). New tests with a fake Telegram: two pending requests and a
+refused token give one call in two minutes and one notification. Nothing was tried against Telegram or seen in the app.
 Left: not in a build. Whether the chat was in fact lost that way on the Mac mini is not known: the log doesn't say.
 The saved token itself is refused by Telegram: for Oleh.
 
