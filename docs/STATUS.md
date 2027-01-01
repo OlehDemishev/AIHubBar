@@ -138,6 +138,22 @@
 - older open checks (0.7–0.14, Windows details) are listed in the journal entry «STATUS header tidied» below
 <!-- summary:end -->
 
+## 2027-01-01 — A refused Telegram token, and a key the Keychain doesn't give (branch `fix/telegram-refused-token`)
+
+Done: the log's «Telegram sendMessage returned HTTP 401» every 2 seconds (1,261 lines since 2026-12-16) came from the
+separate bot for permission requests (`TelegramApprovals`): a message that didn't go out left the request unsent, and
+the next round sent it again. Now a refused token (401, or 404) waits 30 minutes, whatever is pending, and is said in
+Settings → «Сессии» → «Ответы из Telegram» and in one notification; another failure waits 30 seconds; updates that
+can't be read no longer spin at 5 rounds a second. The «Telegram» module's own bot says a refused token too, where
+this Mac only sends. «Проверить» without a network says «Нет связи», not a refused token.
+**Why the old bot was asked at all:** this Mac uses the shared bot, and the separate one steps in whenever the shared
+bot has no connection or no paired chat. One way to lose the chat is closed too: a key the Keychain doesn't give for a moment
+(locked, no answer) counted as «no key», and the Mac registered anew — for the shared bot with no chat, for the phones'
+relay with a new id, which is what broke three pairings on 2026-12-05. Now only «not found» registers.
+Checked: CHECKED
+Left: not in a build. Whether the chat was in fact lost that way on the Mac mini is not known: the log doesn't say.
+The saved token itself is refused by Telegram: for Oleh.
+
 ## 2026-12-31 — A service's limit history, pinning, the archive and deleting for the phone (branch `feat/limits-history-for-devices`)
 
 Done: a paired device may ask what this Mac keeps about one AI service, `limits.history {service}` (AIHubBar-mobile's

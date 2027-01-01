@@ -24,6 +24,25 @@ struct TelegramRelayTests {
         #expect(RelayMessage.decode(#"{"type":"surprise"}"#) == nil)
     }
 
+    /// A key that can't be read now is not «no key»: a new registration would have no chat paired.
+    @MainActor @Test func aKeyThatCannotBeReadIsNotReplaced() async {
+        let relay = TelegramRelay()
+        // Nothing listens there: had it tried to register, it would say the same, so the key's own answer is checked too.
+        let base = URL(string: "http://127.0.0.1:9")!
+        relay.readKey = { .unreadable }
+        #expect(await relay.deviceKey(name: "Mac", base: base) == nil)
+        relay.readKey = { .found("kept-key") }
+        #expect(await relay.deviceKey(name: "Mac", base: base) == "kept-key")
+    }
+
+    @Test func onlyNotFoundMeansNoKey() {
+        #expect(APIKeyStore.lookup(exitCode: 0, output: "secret-key\n") == .found("secret-key"))
+        #expect(APIKeyStore.lookup(exitCode: 0, output: "\n") == .missing)
+        #expect(APIKeyStore.lookup(exitCode: 44, output: "") == .missing)
+        // Locked with nobody to ask, refused, cancelled.
+        for code: Int32 in [36, 51, 128, 1] { #expect(APIKeyStore.lookup(exitCode: code, output: "") == .unreadable) }
+    }
+
     /// Updates from the relay read exactly like the own bot's `getUpdates`.
     @Test func updatesReadLikeGetUpdates() throws {
         guard case let .update(data) = RelayMessage.decode(

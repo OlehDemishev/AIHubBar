@@ -255,7 +255,7 @@ final class TelegramApprovals {
 
     private func callData(_ token: String, _ method: String, _ parameters: [String: Any], timeout: TimeInterval) async -> Data? {
         let (code, data) = if let transport { await transport(method, parameters) } else {
-            await Self.request(token, method, parameters, timeout: timeout)
+            await Self.request(token, method, body: try? JSONSerialization.data(withJSONObject: parameters), timeout: timeout)
         }
         // A token replaced while this was on its way says nothing about the new one.
         guard token == self.token else { return nil }
@@ -280,16 +280,15 @@ final class TelegramApprovals {
     }
 
     /// A long poll that ended with no presses, or a call stopped with the app: not a failure.
-    static let quietEnd = -1
+    nonisolated static let quietEnd = -1
 
     /// HTTP status and body; 0 — no answer. The URL holds the token: errors are logged with the method only.
-    private nonisolated static func request(_ token: String, _ method: String, _ parameters: [String: Any],
-                                            timeout: TimeInterval) async -> (Int, Data?) {
+    private nonisolated static func request(_ token: String, _ method: String, body: Data?, timeout: TimeInterval) async -> (Int, Data?) {
         guard let url = URL(string: "https://api.telegram.org/bot\(token)/\(method)") else { return (0, nil) }
         var request = URLRequest(url: url, timeoutInterval: timeout)
         request.httpMethod = "POST"
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        request.httpBody = try? JSONSerialization.data(withJSONObject: parameters)
+        request.httpBody = body
         do {
             let (data, response) = try await URLSession.shared.data(for: request)
             let code = (response as? HTTPURLResponse)?.statusCode ?? 0

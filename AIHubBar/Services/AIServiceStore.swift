@@ -54,12 +54,32 @@ enum APIKeyStore {
     /// old item stays: an older AI Hub Bar on this Mac still reads it (on 2026-12-02 a build of this version beside
     /// the installed 0.16 took its Telegram keys away). Deleting a key removes both.
     static func read(account: String) async -> String? {
-        if let key = await find(service: service, account: account) { return key }
-        guard let key = await find(service: LegacyNames.keychainService, account: account) else { return nil }
-        if (try? await save(key, account: account, label: account, journal: false)) != nil {
+        if case let .found(key) = await look(account: account) { key } else { nil }
+    }
+
+    /// What the Keychain says about a key. «Not there» and «couldn't be read» (locked, refused, no answer in time) are
+    /// different things for a key that would otherwise be made anew: a new one breaks what hangs on the old.
+    enum Lookup: Equatable, Sendable {
+        case found(String)
+        case missing
+        case unreadable
+    }
+
+    static func look(account: String) async -> Lookup {
+        let current = await find(service: service, account: account)
+        guard current == .missing else { return current }
+        let old = await find(service: LegacyNames.keychainService, account: account)
+        if case let .found(key) = old, (try? await save(key, account: account, label: account, journal: false)) != nil {
             AppLog.info("Key for \(account) copied from the ClaudePult Keychain item")
         }
-        return key
+        return old
+    }
+
+    /// `security`'s answer: 44 (errSecItemNotFound) is the only «no such key»; an empty one is as good as none.
+    static func lookup(exitCode: Int32, output: String) -> Lookup {
+        guard exitCode == 0 else { return exitCode == 44 ? .missing : .unreadable }
+        let key = output.trimmingCharacters(in: .whitespacesAndNewlines)
+        return key.isEmpty ? .missing : .found(key)
     }
 
     static func exists(account: String) async -> Bool {
@@ -79,12 +99,11 @@ enum APIKeyStore {
         ActionJournal.record(.keyChanged, title: account, result: .off)
     }
 
-    private static func find(service: String, account: String) async -> String? {
+    private static func find(service: String, account: String) async -> Lookup {
         guard let result = try? await ProcessRunner.run(
             "/usr/bin/security", ["find-generic-password", "-s", service, "-a", account, "-w"], timeout: .seconds(120)
-        ), result.exitCode == 0 else { return nil }
-        let key = result.stdoutText.trimmingCharacters(in: .whitespacesAndNewlines)
-        return key.isEmpty ? nil : key
+        ) else { return .unreadable }
+        return lookup(exitCode: result.exitCode, output: result.stdoutText)
     }
 
     private static func remove(service: String, account: String) async {
