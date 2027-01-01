@@ -43,9 +43,16 @@ extension TelegramBotController {
     func send(_ message: BotMessage) async -> Int? {
         var parameters: [String: Any] = ["chat_id": chatID, "text": CompanionTalk.withoutKeys(message.html), "parse_mode": "HTML", "disable_web_page_preview": true]
         if message.installsMenu || message.removesMenu || !message.buttons.isEmpty { parameters["reply_markup"] = message.replyMarkup }
-        let (_, data) = await api("sendMessage", parameters, timeout: 20)
+        let (code, data) = await api("sendMessage", parameters, timeout: 20)
+        // A Mac that doesn't read the bot learns only here that its token is refused (`tick` says it otherwise).
+        if !usesSharedBot, [401, 404].contains(code) { refuseToken() }
         let object = data.flatMap { (try? JSONSerialization.jsonObject(with: $0)) as? [String: Any] }
         return (object?["result"] as? [String: Any])?["message_id"] as? Int
+    }
+
+    func refuseToken() {
+        tokenRefused = true
+        status = String(localized: "Telegram не принял токен")
     }
 
     func edit(_ messageID: Int, _ message: BotMessage) async {

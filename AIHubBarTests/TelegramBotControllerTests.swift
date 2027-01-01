@@ -15,6 +15,7 @@ struct TelegramBotControllerTests {
         let approvalsFolder: URL
         var calls: [(method: String, parameters: [String: Any])] = []
         var failSends = false
+        var refuseToken = false
         var nextUpdates: (code: Int, data: Data?) = (200, Data(#"{"ok":true,"result":[]}"#.utf8))
         var ranCommands: [String] = []
         private var nextMessage = 100
@@ -44,6 +45,8 @@ struct TelegramBotControllerTests {
                     return (200, Data(#"{"ok":true,"result":{"username":"test_bot"}}"#.utf8))
                 case "getUpdates":
                     return nextUpdates
+                case "sendMessage" where refuseToken:
+                    return (401, nil)
                 case "sendMessage" where failSends:
                     return (0, nil)
                 case "sendMessage":
@@ -359,6 +362,19 @@ struct TelegramBotControllerTests {
         bot.failSends = false
         await bot.controller.syncRequests()
         #expect(bot.count("sendMessage") == 1)
+    }
+
+    @Test func aRefusedTokenIsSaidAndWaitsLonger() async throws {
+        let bot = Bot()
+        bot.addRequest()
+        bot.refuseToken = true
+        await bot.controller.syncRequests()
+        #expect(bot.controller.status == String(localized: "Telegram не принял токен"))
+        let retry = try #require(bot.controller.retryRequests["req1"])
+        #expect(retry.timeIntervalSinceNow > TelegramApprovals.refusedPause - 60)
+        // The bot reads again: the words go.
+        _ = await bot.controller.tick()
+        #expect(bot.controller.status == nil)
     }
 
     @Test func aClosedRequestLosesItsButtons() async throws {

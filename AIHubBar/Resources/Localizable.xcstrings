@@ -73656,6 +73656,82 @@
         }
       }
     },
+    "Запросы разрешений не приходят в Telegram. Замените или удалите токен бота в настройках, раздел «Ответы из Telegram».": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "طلبات الإذن لا تصل إلى Telegram. استبدل رمز البوت أو احذفه في الإعدادات، قسم «الردود من Telegram»."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Berechtigungsanfragen kommen nicht in Telegram an. Ersetzen oder löschen Sie das Bot-Token in den Einstellungen, Abschnitt „Antworten aus Telegram“."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Permission requests aren’t reaching Telegram. Replace or delete the bot’s token in Settings, section “Answers from Telegram”."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las solicitudes de permiso no llegan a Telegram. Cambia o elimina el token del bot en los ajustes, sección «Respuestas desde Telegram»."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les demandes d’autorisation n’arrivent pas dans Telegram. Remplacez ou supprimez le jeton du bot dans les réglages, section « Réponses depuis Telegram »."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Permintaan izin tidak sampai ke Telegram. Ganti atau hapus token bot di pengaturan, bagian “Jawaban dari Telegram”."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le richieste di permesso non arrivano su Telegram. Sostituisci o elimina il token del bot nelle impostazioni, sezione «Risposte da Telegram»."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "許可リクエストが Telegram に届いていません。設定の「Telegram から応答」でボットのトークンを入れ替えるか削除してください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "권한 요청이 Telegram에 전달되지 않습니다. 설정의 ‘Telegram에서 응답’에서 봇 토큰을 바꾸거나 삭제하세요."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prośby o zgodę nie docierają do Telegramu. Zmień lub usuń token bota w ustawieniach, w sekcji „Odpowiedzi z Telegramu”."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Os pedidos de permissão não estão chegando ao Telegram. Troque ou exclua o token do bot nos ajustes, seção “Respostas pelo Telegram”."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Запити дозволів не надходять у Telegram. Замініть або видаліть токен бота в налаштуваннях, розділ «Відповіді з Telegram»."
+          }
+        }
+      }
+    },
     "Запросы разрешений в этот бот": {
       "localizations": {
         "ar": {

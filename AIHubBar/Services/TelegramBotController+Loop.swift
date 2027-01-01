@@ -33,14 +33,14 @@ extension TelegramBotController {
             return 60
         case 401, 404:
             isReading = false
-            status = String(localized: "Telegram не принял токен")
+            refuseToken()
             return 60
         default:
             isReading = false
             return 10
         }
         guard let data else { return 1 }
-        if conflict { conflict = false; status = nil }
+        if conflict || tokenRefused { conflict = false; tokenRefused = false; status = nil }
         isReading = true
         // Presses carry no time: right after a gap (the Mac slept, the app started) they only navigate (§4).
         let afterGap = lastRead.map { Date.now.timeIntervalSince($0) > BotUpdate.maxAge } ?? true
