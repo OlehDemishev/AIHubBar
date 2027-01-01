@@ -55,6 +55,23 @@ final class DemoTests: XCTestCase {
         XCTAssertEqual(data.sessions.first?.session.agent, .codex)
     }
 
+    /// 0.18: every session of this Mac has a conversation, read by the same code as a real file, and it ends where the
+    /// session's row says it is.
+    func testEverySessionHasItsConversation() throws {
+        for scene in [DemoMode.Scene.standard, .codexMain] {
+            for session in DemoData.make(scene: scene, now: now).sessions.map(\.session) where session.machine == nil {
+                XCTAssertEqual(session.transcriptPath, DemoConversation.path(session.id))
+                let start = try XCTUnwrap(session.startedAt)
+                let lines = SessionTranscript.lines(fromJSONL: DemoConversation.jsonl(session.id, agent: session.agent, from: start, to: session.updatedAt))
+                XCTAssertEqual(lines.first?.text, session.firstPrompt, session.id)
+                XCTAssertEqual(lines.last { $0.kind == .user }?.text, session.lastPrompt, session.id)
+                XCTAssertEqual(lines.last?.kind, session.state == .done ? .assistant : .tool, session.id)
+                XCTAssertFalse(lines.contains { $0.kind == .error || $0.text.isEmpty })
+                XCTAssertEqual(try XCTUnwrap(lines.last?.at).timeIntervalSince(session.updatedAt), 0, accuracy: 0.01)
+            }
+        }
+    }
+
     /// 0.16: another computer — a session there and two background tasks, one with its branch waiting to be fetched.
     func testAnotherComputerHasASessionAndTasks() throws {
         let data = DemoData.make(scene: .standard, now: now)

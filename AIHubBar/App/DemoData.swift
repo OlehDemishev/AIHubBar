@@ -166,7 +166,7 @@ struct DemoData {
             now.addingTimeInterval(-secondsAgo).formatted(Date.ISO8601FormatStyle(includingFractionalSeconds: true))
         }
         let waiting = Self.session([
-            "session_id": "demo-session-1", "cwd": path("atlas-api"), "project": "atlas-api", "project_path": path("atlas-api"),
+            "session_id": "demo-session-1", "transcript_path": DemoConversation.path("demo-session-1"), "cwd": path("atlas-api"), "project": "atlas-api", "project_path": path("atlas-api"),
             "state": "waiting", "agent": mainAgent.rawValue, "term_program": "Apple_Terminal",
             "started_at": iso(38 * 60), "updated_at": iso(20), "prompt_at": iso(6 * 60),
             "first_prompt": "Add rate limiting to the public API", "last_prompt": "Run the migration on staging and check the logs",
@@ -174,7 +174,7 @@ struct DemoData {
             "last_tool": "Read", "last_target": "migrations/0042_rate_limits.sql", "last_tool_at": iso(40),
         ])
         let working = Self.session([
-            "session_id": "demo-session-2", "cwd": path("atlas-web"), "project": "atlas-web", "project_path": path("atlas-web"),
+            "session_id": "demo-session-2", "transcript_path": DemoConversation.path("demo-session-2"), "cwd": path("atlas-web"), "project": "atlas-web", "project_path": path("atlas-web"),
             "state": "running", "agent": mainAgent.rawValue, "term_program": "Apple_Terminal",
             "started_at": iso(72 * 60), "updated_at": iso(4), "prompt_at": iso(9 * 60),
             "first_prompt": "Redesign the pricing page", "last_prompt": "Make the pricing table work on phones",
@@ -186,14 +186,14 @@ struct DemoData {
             ],
         ])
         let other = Self.session([
-            "session_id": "demo-session-3", "cwd": path("notes-app"), "project": "notes-app", "project_path": path("notes-app"),
+            "session_id": "demo-session-3", "transcript_path": DemoConversation.path("demo-session-3"), "cwd": path("notes-app"), "project": "notes-app", "project_path": path("notes-app"),
             "state": "running", "agent": AgentKind.codex.rawValue, "term_program": "Apple_Terminal",
             "started_at": iso(15 * 60), "updated_at": iso(9), "prompt_at": iso(3 * 60),
             "first_prompt": "Find why search is slow with many notes", "last_prompt": "Find why search is slow with many notes",
             "last_tool": "Bash", "last_target": "swift test --filter SearchTests", "last_tool_at": iso(9),
         ])
         let finished = Self.session([
-            "session_id": "demo-session-4", "cwd": path("landing"), "project": "landing", "project_path": path("landing"),
+            "session_id": "demo-session-4", "transcript_path": DemoConversation.path("demo-session-4"), "cwd": path("landing"), "project": "landing", "project_path": path("landing"),
             "state": "done", "agent": mainAgent.rawValue, "term_program": "Apple_Terminal",
             "started_at": iso(55 * 60), "updated_at": iso(14 * 60), "prompt_at": iso(21 * 60),
             "first_prompt": "Add the FAQ section", "last_prompt": "Add the FAQ section",
