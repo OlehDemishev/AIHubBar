@@ -344,6 +344,27 @@ struct MobileRelayTests {
         #expect(relay.connected.isEmpty, "no socket tries again and again on a relay that is full")
     }
 
+    /// 2026-12-05: the token wasn't read at one start, the Mac took a new id and three pairings were refused as «taken».
+    @Test func aTokenThatCannotBeReadIsNotReplaced() async throws {
+        let host = "relay-\(UUID().uuidString.lowercased()).test"
+        let routes = MockRelay.Routes()
+        MockRelay.register(host, routes)
+        defer { MockRelay.unregister(host) }
+        let memory = Mobile.RelayKeychain.Memory()
+        let keychain = Mobile.RelayKeychain(account: "test", memory: memory)
+        let auth = Mobile.RelayAuth(url: "https://\(host)", device: "0123456789abcdef", token: "kept-token")
+        await keychain.save(auth)
+        memory.unreadable = true
+        let relay = MobileRelay(
+            url: auth.url, device: auth.device, http: MockRelay.http, keychain: keychain, removals: Mobile.RelayRemovals(file: nil))
+        #expect(await relay.ensureDevice() == false)
+        #expect(routes.requests.isEmpty, "nothing registered anew")
+        memory.unreadable = false
+        #expect(await relay.authForLinks() == auth)
+        #expect(routes.requests.isEmpty)
+        await relay.stop()
+    }
+
     // MARK: Removing pairings on the relay
 
     @Test func aFailedRemovalIsKeptAndTriedAgain() async throws {

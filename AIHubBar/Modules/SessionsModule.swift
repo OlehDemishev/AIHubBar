@@ -163,7 +163,7 @@ struct TelegramApprovalsSection: View {
                 }
                 .disabled(!telegram.hasToken || busy)
                 if let status = telegram.status {
-                    Text(status).scaledFont(.caption).foregroundStyle(Design.Base.secondary.color)
+                    Text(status).scaledFont(.caption).foregroundStyle(telegram.isRefused ? .attention : Design.Base.secondary.color)
                 }
             }
         } header: {

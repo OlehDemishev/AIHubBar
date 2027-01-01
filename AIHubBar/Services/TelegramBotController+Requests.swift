@@ -30,7 +30,7 @@ extension TelegramBotController {
                 sentRequests[request.id] = (message, request, project)
                 retryRequests[request.id] = nil
             } else {
-                retryRequests[request.id] = .now.addingTimeInterval(30)
+                retryRequests[request.id] = .now.addingTimeInterval(tokenRefused && !usesSharedBot ? TelegramApprovals.refusedPause : TelegramApprovals.retryPause)
             }
         }
         for (id, entry) in sentRequests where !open.contains(where: { $0.id == id }) {

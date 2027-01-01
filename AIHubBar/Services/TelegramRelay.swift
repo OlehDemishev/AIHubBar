@@ -90,6 +90,8 @@ final class TelegramRelay {
     private(set) var lastError: String?
     /// Answers the Mini App's calls (`TelegramBotController.handleApp`).
     @ObservationIgnored var onApp: ((String, Data) async -> Data)?
+    /// This Mac's key; the tests answer here.
+    @ObservationIgnored var readKey: @MainActor () async -> APIKeyStore.Lookup = { await APIKeyStore.look(account: TelegramRelay.keychainAccount) }
 
     private var socket: URLSessionWebSocketTask?
     private var loop: Task<Void, Never>?
@@ -265,8 +267,18 @@ final class TelegramRelay {
     }
 
     /// The key from the Keychain, or a new registration.
-    private func deviceKey(name: String, base: URL) async -> String? {
-        if let key = await APIKeyStore.read(account: Self.keychainAccount) { return key }
+    func deviceKey(name: String, base: URL) async -> String? {
+        switch await readKey() {
+        case let .found(key):
+            return key
+        case .unreadable:
+            // Not «no key»: a new registration would be another Mac to the Worker, with no chat paired.
+            AppLog.error("Telegram relay: this Mac's key can't be read from the Keychain, trying again later")
+            lastError = String(localized: "Нет связи с общим ботом")
+            return nil
+        case .missing:
+            break
+        }
         var request = URLRequest(url: base.appending(path: "v1/devices"), timeoutInterval: 20)
         request.httpMethod = "POST"
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")

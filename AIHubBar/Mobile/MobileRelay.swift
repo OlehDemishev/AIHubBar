@@ -513,7 +513,13 @@ actor MobileRelay: MobileRelayRoute {
     @discardableResult
     func ensureDevice() async -> Bool {
         if let auth, auth.url == url, auth.device == device { return true }
-        if let saved = await keychain.load() {
+        let kept = await keychain.look()
+        if kept == .unreadable {
+            // Not «no token»: registering again would be refused (409), and a new id leaves every pairing behind.
+            AppLog.error("Mobile: the relay's token can't be read from the Keychain, trying again later")
+            return false
+        }
+        if case let .found(saved) = kept {
             if saved.url == url, saved.device == device {
                 auth = saved
                 return true
@@ -894,6 +900,13 @@ extension Mobile {
         final class Memory: @unchecked Sendable {
             private let lock = NSLock()
             private var values: [String: String] = [:]
+            private var locked = false
+
+            /// As a Keychain that is locked or doesn't answer.
+            var unreadable: Bool {
+                get { lock.withLock { locked } }
+                set { lock.withLock { locked = newValue } }
+            }
 
             subscript(account: String) -> String? {
                 get { lock.withLock { values[account] } }
@@ -922,8 +935,27 @@ extension Mobile {
         private var earlierAccount: String { account + "-earlier" }
 
         private func read(_ account: String) async -> String? {
-            if let memory { return memory[account] }
-            return account.isEmpty ? nil : await APIKeyStore.read(account: account)
+            if case let .found(text) = await lookUp(account) { text } else { nil }
+        }
+
+        private func lookUp(_ account: String) async -> APIKeyStore.Lookup {
+            if let memory { return memory.unreadable ? .unreadable : memory[account].map { .found($0) } ?? .missing }
+            return account.isEmpty ? .missing : await APIKeyStore.look(account: account)
+        }
+
+        enum Kept: Equatable {
+            case found(RelayAuth)
+            case missing
+            case unreadable
+        }
+
+        /// The sign-in, told apart from one that is there but can't be read now.
+        func look() async -> Kept {
+            switch await lookUp(account) {
+            case let .found(text): Self.decoded(RelayAuth.self, from: text).map { .found($0) } ?? .missing
+            case .missing: .missing
+            case .unreadable: .unreadable
+            }
         }
 
         /// What goes into the Keychain: the JSON as base64url. `APIKeyStore` takes a plain token only — JSON itself, with

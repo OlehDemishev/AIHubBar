@@ -15,6 +15,8 @@ final class TelegramBotController {
     var status: String?
     /// Another reader of this bot answered first (HTTP 409): another Mac or `bot.py`.
     var conflict = false
+    /// Telegram refused the own bot's token (HTTP 401, or 404 for one it can't read).
+    var tokenRefused = false
     var isReading = false
     /// «Привязать чат»: the code the `/start` link carries, while it is waited for.
     private(set) var bindingCode: String?
@@ -146,6 +148,8 @@ final class TelegramBotController {
     func loadToken() async {
         token = await APIKeyStore.read(account: Telegram.keychainAccount)
         hasToken = token != nil
+        tokenRefused = false
+        retryRequests = [:]
         await Telegram.loadOwnBot(chatID: settings.telegramChatID)
         await loadName()
     }
@@ -168,6 +172,7 @@ final class TelegramBotController {
         bindingCode = nil
         status = nil
         conflict = false
+        tokenRefused = false
         commandsSetFor = nil
         await Telegram.loadOwnBot(chatID: settings.telegramChatID)
     }
