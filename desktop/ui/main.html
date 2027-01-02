@@ -378,7 +378,7 @@
       let fresh;
       try {
         const view = await invoke("conversation_view", { id: row.id, known: known?.rev ?? null, machine: row.machineId });
-        fresh = view.entries ? { rev: view.rev, last: view.entries.filter((e) => e.kind === "user" || e.kind === "assistant").slice(-2).map(({ kind, text }) => ({ kind, text: text.slice(0, 1200) })) } : known;
+        fresh = view.blocks ? { rev: view.rev, last: view.blocks.filter((e) => e.kind === "user" || e.kind === "assistant").slice(-2).map(({ kind, text }) => ({ kind, text: text.slice(0, 1200) })) } : known;
       } catch (error) { fresh = { rev: entry.rev, last: entry.last, problem: String(error) }; }
       said.set(key, fresh);
       if (JSON.stringify(fresh) !== JSON.stringify(known) && chosenRow() && keyOf(chosenRow()) === key) detail(chosenRow());

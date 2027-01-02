@@ -1029,3 +1029,6 @@ button.destructive { color: #ff453a; }
 .composer-row .primary { background: var(--accent); border-color: var(--accent); color: #fff; }
 .composer-row .primary:disabled { opacity: 0.5; }
 .conversation-resume { display: flex; align-items: center; gap: 10px; }
+/* Commands and outputs read left to right in every language. */
+.block-text, .step-full pre, .step-line .cut, .step-why { unicode-bidi: plaintext; }
+:root[dir="rtl"] .step-line[aria-expanded="true"] .mark { transform: rotate(-90deg); }
