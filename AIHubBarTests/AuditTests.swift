@@ -51,9 +51,7 @@ struct AuditTests {
     @Test func arabicIsLaidOutRightToLeft() {
         #expect(RightToLeftLayout.isNeeded(language: "ar"))
         #expect(!RightToLeftLayout.isNeeded(language: "ru") && !RightToLeftLayout.isNeeded(language: "ja"))
-        let name = "aihubbar-rtl-\(UUID().uuidString)"
-        let defaults = UserDefaults(suiteName: name)!
-        defer { defaults.removePersistentDomain(forName: name) }
+        let defaults = TestDefaults()
         let before = defaults.volatileDomain(forName: UserDefaults.argumentDomain)
         defer { defaults.setVolatileDomain(before, forName: UserDefaults.argumentDomain) }
         RightToLeftLayout.apply(defaults: defaults, language: "ar")

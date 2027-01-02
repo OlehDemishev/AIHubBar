@@ -6,15 +6,8 @@ import Testing
 
 @MainActor
 struct AppearanceTests {
-    private func freshDefaults() -> UserDefaults {
-        let name = "aihubbar-tests-\(UUID().uuidString)"
-        let defaults = UserDefaults(suiteName: name)!
-        defaults.removePersistentDomain(forName: name)
-        return defaults
-    }
-
     @Test func defaultsAndPersistence() {
-        let defaults = freshDefaults()
+        let defaults = TestDefaults()
         let settings = AppSettings(defaults: defaults)
         #expect(settings.panelTextSize == .normal)
         #expect(settings.panelWidth == .normal)
@@ -47,7 +40,7 @@ struct AppearanceTests {
     }
 
     @Test func unknownStoredValuesFallBack() {
-        let defaults = freshDefaults()
+        let defaults = TestDefaults()
         defaults.set("gigantic", forKey: "panelTextSize")
         defaults.set(["limits", "nonsense"], forKey: "hiddenBlocks")
         defaults.set("frosted", forKey: "panelBackground")
@@ -138,9 +131,7 @@ struct CollapsedBlocksTests {
 @MainActor
 struct SettingsStorageTests {
     @Test func zeroMeansWhatItMeantBefore() throws {
-        let name = "aihubbar-storage-\(UUID().uuidString)"
-        let defaults = try #require(UserDefaults(suiteName: name))
-        defer { defaults.removePersistentDomain(forName: name) }
+        let defaults = TestDefaults()
         let fresh = AppSettings(defaults: defaults)
         #expect(fresh.nightStartHour == 1 && fresh.backgroundTimeLimitMinutes == 90 && fresh.telegramForBackground)
 

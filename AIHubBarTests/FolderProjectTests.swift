@@ -145,9 +145,7 @@ struct FolderScannerTests {
     @Test func storeCreatesProjectsAndChangesStages() async throws {
         let root = try makeTree()
         defer { try? FileManager.default.removeItem(at: root) }
-        let name = "aihubbar-folders-\(UUID().uuidString)"
-        let settings = AppSettings(defaults: try #require(UserDefaults(suiteName: name)))
-        defer { UserDefaults.standard.removePersistentDomain(forName: name) }
+        let settings = AppSettings(defaults: TestDefaults())
         settings.activeSource = .folders(root.path)
         let store = FolderProjectStore(settings: settings)
         await store.refresh()

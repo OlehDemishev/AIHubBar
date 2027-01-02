@@ -5,15 +5,9 @@ import Testing
 /// «Компаньон» stays in beta and says what it costs when a person switches it on (Oleh, 2026-12-24).
 @MainActor
 struct CompanionCostTests {
-    private func settings(_ name: String) -> AppSettings {
-        let defaults = UserDefaults(suiteName: name)!
-        defaults.removePersistentDomain(forName: name)
-        return AppSettings(defaults: defaults)
-    }
-
     private func store() throws -> (ProfileStore, AppSettings, URL) {
         let name = "aihubbar-companion-cost-\(UUID().uuidString)"
-        let settings = settings(name)
+        let settings = AppSettings(defaults: TestDefaults())
         let dir = FileManager.default.temporaryDirectory.appending(path: name)
         try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         try Data(#"{"id": "m1", "name": "Видео", "source": {"folders": {"_0": "~/Videos"}}}"#.utf8)

@@ -11,7 +11,7 @@ struct NotchIslandTests {
     private let notch = CGRect(x: 640, y: 924, width: 190, height: 32)
 
     private func island(fullScreen: Bool = false, _ configure: (inout NotchSettings) -> Void = { _ in }) -> (NotchIsland, Decisions) {
-        let settings = AppSettings(defaults: UserDefaults(suiteName: "notch-island-\(UUID().uuidString)")!)
+        let settings = AppSettings(defaults: TestDefaults())
         configure(&settings.notch)
         let island = NotchIsland(settings: settings)
         island.places = [NotchPlace(geometry: NotchGeometry(notch: notch, screen: screen), isFullScreen: fullScreen)]

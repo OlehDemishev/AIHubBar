@@ -13,7 +13,7 @@ struct DockPresenceTests {
     }
 
     @Test func savedWithDefaults() {
-        let defaults = UserDefaults(suiteName: "dock-presence-\(UUID().uuidString)")!
+        let defaults = TestDefaults()
         let settings = AppSettings(defaults: defaults)
         // Nothing changes for people who had the app before: only while the window is open, and no new key.
         #expect(settings.dockIcon == .whileOpen)

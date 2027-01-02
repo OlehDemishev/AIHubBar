@@ -31,8 +31,7 @@ struct FileFormatTests {
 
     @Test func exportKeys() throws {
         let name = "aihubbar-format-\(UUID().uuidString)"
-        let defaults = UserDefaults(suiteName: name)!
-        defaults.removePersistentDomain(forName: name)
+        let defaults = TestDefaults()
         let dir = FileManager.default.temporaryDirectory.appending(path: name)
         defer { try? FileManager.default.removeItem(at: dir) }
         let store = ProfileStore(settings: AppSettings(defaults: defaults), directory: dir)

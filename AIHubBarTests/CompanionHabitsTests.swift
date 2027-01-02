@@ -59,9 +59,7 @@ import Testing
     }
 
     @Test func habitsAreKeptBetweenStarts() throws {
-        let name = "CompanionHabitsTests-\(UUID().uuidString)"
-        let defaults = try #require(UserDefaults(suiteName: name))
-        defer { defaults.removePersistentDomain(forName: name) }
+        let defaults = TestDefaults()
         var habits = CompanionHabits.load(from: defaults)
         #expect(habits == CompanionHabits())
         _ = habits.closed(.done, shownFor: 1, now: now)

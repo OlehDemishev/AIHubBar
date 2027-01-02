@@ -22,7 +22,7 @@ struct TelegramBotControllerTests {
 
         init(chat: String = "42") {
             let name = "telegram-controller-\(UUID().uuidString)"
-            settings = AppSettings(defaults: UserDefaults(suiteName: name)!)
+            settings = AppSettings(defaults: TestDefaults())
             let folder = FileManager.default.temporaryDirectory.appending(path: name)
             approvalsFolder = folder.appending(path: "approvals")
             try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)

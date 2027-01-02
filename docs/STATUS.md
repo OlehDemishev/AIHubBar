@@ -2,7 +2,7 @@
 
 <!-- summary:start -->
 **Stage:** Mac 0.19.0 is out for everyone since 2026-12-30 (build 2980). The Mac's part of 1.0 is in the code; 1.0 waits for the phone app and Oleh's checks. Lumen stays in beta.
-**Updated:** 2027-01-01
+**Updated:** 2027-01-02
 
 **Now:**
 - merged after 0.19.0, not released: limit history, pinning, the archive and deleting for paired devices (#1223, on the Mac mini as build 2987); a refused Telegram token and unreadable keys (#1224); conversations in the demo (#1225)
@@ -19,6 +19,18 @@
 - **Accounts:** «Communication Notifications» for the App ID, APNs and Firebase keys, the stores' agreements, 2FA and alerts on Cloudflare, a deploy of the Telegram Worker, the privacy policy read
 - older checks, one by one: the journal entry «The header shortened» (2027-01-01)
 <!-- summary:end -->
+
+## 2027-01-02 — The tests leave no preferences files behind (branch `fix/test-preferences-leftovers`)
+
+Done: every test takes its settings from `TestDefaults`, a `UserDefaults` kept in memory, so a passing, failing or
+crashed test writes nothing to `~/Library/Preferences`. Before, each `UserDefaults(suiteName:)` with a UUID left a file:
+`removePersistentDomain` only empties it to 42 bytes, and many tests did not call it. 104,000 files had gathered on the Mac
+mini. The app's own code opens no such suite. `scripts/test-leftovers.py`, called by `scripts/check.sh` and so by CI,
+fails when a test opens a real suite or a run adds a file with one of our prefixes; it never deletes.
+Checked: on the Mac mini every test file compiles against the app with warnings as errors, and the check was tried on a file
+left on purpose (caught, then removed). The disk there was below 10 GB, so the full `scripts/check.sh` ran in CI on the
+PR: it lists such files before and after the tests and fails on a new one.
+Left: the test host's own suite, `com.demishev.aihubbar.test-host`, is one file with a fixed name and stays.
 
 ## 2027-01-01 — The demo's sessions have their conversations (branch `feat/demo-conversation`)
 

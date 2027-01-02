@@ -174,9 +174,7 @@ struct CalendarStoreTests {
         let planURL = root.appending(path: "контент-план.md")
         try "| Дата | Время | Тема |\n|---|---|---|\n| 2026-11-07 | 18:00 | Пост |\n".write(to: planURL, atomically: true, encoding: .utf8)
 
-        let name = "aihubbar-calstore-\(UUID().uuidString)"
-        let defaults = try #require(UserDefaults(suiteName: name))
-        defer { defaults.removePersistentDomain(forName: name) }
+        let defaults = TestDefaults()
         let settings = AppSettings(defaults: defaults)
         settings.calendarReminderHours = []
         TestFolders.seedDeveloperProfile(in: root.appending(path: ".modes"))

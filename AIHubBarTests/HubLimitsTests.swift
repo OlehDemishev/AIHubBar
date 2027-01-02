@@ -391,7 +391,7 @@ struct HubLimitsTests {
     }
 
     @MainActor @Test func switchedOffAndConsent() {
-        let defaults = UserDefaults(suiteName: "hub-\(UUID())")!
+        let defaults = TestDefaults()
         let settings = AppSettings(defaults: defaults)
         #expect(settings.hubEnabled(.codex))
         #expect(!settings.hubEnabled(.cursor), "Cursor waits for consent")

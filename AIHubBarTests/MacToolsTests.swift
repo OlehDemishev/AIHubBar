@@ -14,8 +14,7 @@ struct MacToolsTests {
 
     private func store(_ profile: String = Self.utilitiesProfile) throws -> (ProfileStore, AppSettings, URL) {
         let name = "aihubbar-mactools-\(UUID().uuidString)"
-        let defaults = UserDefaults(suiteName: name)!
-        defaults.removePersistentDomain(forName: name)
+        let defaults = TestDefaults()
         let settings = AppSettings(defaults: defaults)
         let dir = FileManager.default.temporaryDirectory.appending(path: name)
         try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
@@ -198,9 +197,7 @@ struct MacToolsTests {
     }
 
     @Test func claudeAndTheSeenRuleHoldTheMacWhileHidden() {
-        let name = "aihubbar-mactools-awake-\(UUID().uuidString)"
-        let defaults = UserDefaults(suiteName: name)!
-        defer { defaults.removePersistentDomain(forName: name) }
+        let defaults = TestDefaults()
         let settings = AppSettings(defaults: defaults)
         settings.keepAwakeRules.keepDisplayOn = true
         settings.keepAwakeRules.whileOnPower = true
@@ -265,7 +262,7 @@ struct MacToolsTests {
     // MARK: The services
 
     @Test func hiddenServicesNeverStart() async throws {
-        let settings = AppSettings(defaults: UserDefaults(suiteName: "aihubbar-mactools-monitor-\(UUID().uuidString)")!)
+        let settings = AppSettings(defaults: TestDefaults())
         let monitor = SystemMonitor(settings: settings)
         monitor.isWithdrawn = { true }
         monitor.isActive = { true }
@@ -402,7 +399,7 @@ struct MacToolsTests {
     // MARK: Quick commands
 
     @Test func hiddenQuickCommandsRegisterNoHotKeys() {
-        let settings = AppSettings(defaults: UserDefaults(suiteName: "aihubbar-mactools-keys-\(UUID().uuidString)")!)
+        let settings = AppSettings(defaults: TestDefaults())
         settings.quickCommands = [QuickCommand(id: "a", title: "A", kind: .script, value: "true",
                                                hotKey: KeyCombo(keyCode: 40, modifiers: UInt32(0x1000 | 0x0800)))]
         var registered: [[String]] = []

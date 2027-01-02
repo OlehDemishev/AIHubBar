@@ -37,7 +37,7 @@ struct QuickToolsTests {
     }
 
     @MainActor @Test func islandToggleHidesTheIsland() {
-        let settings = AppSettings(defaults: UserDefaults(suiteName: "quick-island-\(UUID().uuidString)")!)
+        let settings = AppSettings(defaults: TestDefaults())
         let tools = QuickToolsController(settings: settings)
         #expect(tools.isOn(.notchIsland) == true)
         tools.perform(.notchIsland)
@@ -48,7 +48,7 @@ struct QuickToolsTests {
 
     /// The Telegram tile: off holds notifications back until it is pressed again, on also ends «Тишина на 1 ч».
     @MainActor @Test func telegramToggleMutesUntilSwitchedOn() {
-        let defaults = UserDefaults(suiteName: "quick-telegram-\(UUID().uuidString)")!
+        let defaults = TestDefaults()
         defaults.set(["darkMode"], forKey: "quickToggles")
         let settings = AppSettings(defaults: defaults)
         #expect(settings.quickToggles == [.darkMode, .telegram], "a saved choice gets the new tile once")
@@ -100,8 +100,7 @@ struct UtilitiesTemplateTests {
 
     @Test func addingItFromSettingsInstallsItsModules() throws {
         let name = "aihubbar-utilities-\(UUID().uuidString)"
-        let defaults = UserDefaults(suiteName: name)!
-        defer { defaults.removePersistentDomain(forName: name) }
+        let defaults = TestDefaults()
         let settings = AppSettings(defaults: defaults)
         let dir = FileManager.default.temporaryDirectory.appending(path: name)
         defer { try? FileManager.default.removeItem(at: dir) }

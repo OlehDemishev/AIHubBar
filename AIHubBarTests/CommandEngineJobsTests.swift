@@ -33,7 +33,7 @@ struct CommandEngineJobsTests {
 
         init() throws {
             let name = "command-engine-\(UUID().uuidString)"
-            defaults = try #require(UserDefaults(suiteName: name))
+            defaults = TestDefaults()
             settings = AppSettings(defaults: defaults)
             folder = FileManager.default.temporaryDirectory.appending(path: name)
             try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)

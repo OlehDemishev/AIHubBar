@@ -52,7 +52,7 @@ struct CompanionShortcutsTests {
     }
 
     private func companion(_ calls: Calls, free: Set<String> = [], runs: Bool = true) -> CompanionController {
-        let settings = AppSettings(defaults: UserDefaults(suiteName: "companion-home-\(UUID().uuidString)")!)
+        let settings = AppSettings(defaults: TestDefaults())
         settings.companion.freeShortcuts = free
         settings.companion.runsShortcuts = runs
         let companion = CompanionController(settings: settings)

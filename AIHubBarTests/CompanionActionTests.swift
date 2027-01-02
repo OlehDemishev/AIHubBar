@@ -121,7 +121,7 @@ import Testing
     }
 
     private func companion(_ calls: Calls, acts: CompanionActs = .confirm, free: Set<String> = []) -> CompanionController {
-        let settings = AppSettings(defaults: UserDefaults(suiteName: "companion-acts-\(UUID().uuidString)")!)
+        let settings = AppSettings(defaults: TestDefaults())
         settings.companion.acts = acts
         settings.companion.freeActs = free
         let companion = CompanionController(settings: settings)

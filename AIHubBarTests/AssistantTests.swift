@@ -89,8 +89,7 @@ struct AssistantDraftTests {
 struct AssistantModeStoreTests {
     @Test func firstStartGetsTheAssistant() throws {
         let name = "aihubbar-starter-\(UUID().uuidString)"
-        let defaults = try #require(UserDefaults(suiteName: name))
-        defer { defaults.removePersistentDomain(forName: name) }
+        let defaults = TestDefaults()
         let settings = AppSettings(defaults: defaults)
         let dir = FileManager.default.temporaryDirectory.appending(path: name)
         defer { try? FileManager.default.removeItem(at: dir) }

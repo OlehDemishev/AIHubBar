@@ -62,7 +62,7 @@ struct SessionChangesTests {
     }
 
     @Test func limitHitsAreKeptAMonth() {
-        let defaults = UserDefaults(suiteName: "hits-\(UUID())")!
+        let defaults = TestDefaults()
         LimitHits.record("five_hour", at: .now.addingTimeInterval(-40 * 86_400), defaults: defaults)
         LimitHits.record("seven_day", at: .now, defaults: defaults)
         #expect(LimitHits.all(defaults: defaults).map(\.window) == ["seven_day"])

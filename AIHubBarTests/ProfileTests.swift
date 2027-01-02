@@ -4,10 +4,8 @@ import Testing
 
 @MainActor
 struct ProfileStoreTests {
-    private func environment() -> (AppSettings, URL) {
+    private func environment(_ defaults: UserDefaults = TestDefaults()) -> (AppSettings, URL) {
         let name = "aihubbar-modes-\(UUID().uuidString)"
-        let defaults = UserDefaults(suiteName: name)!
-        defaults.removePersistentDomain(forName: name)
         let settings = AppSettings(defaults: defaults)
         settings.projectsDirectory = NSHomeDirectory() + "/Projects"
         settings.defaultLaunchMode = .background
@@ -20,8 +18,7 @@ struct ProfileStoreTests {
     /// projects folder's CLAUDE.md, and its file is written again without the old source.
     @Test func aReportProfileBecomesGitWithSharedRules() throws {
         let name = "aihubbar-modes-\(UUID().uuidString)"
-        let defaults = try #require(UserDefaults(suiteName: name))
-        defaults.removePersistentDomain(forName: name)
+        let defaults = TestDefaults()
         let settings = AppSettings(defaults: defaults)
         let dir = FileManager.default.temporaryDirectory.appending(path: name)
         defer { try? FileManager.default.removeItem(at: dir) }
@@ -113,7 +110,8 @@ struct ProfileStoreTests {
         let data = try ProfileStore.encode(store.exportBundle())
         #expect(!String(decoding: data, as: UTF8.self).contains(NSHomeDirectory()), "home folder is written as ~")
 
-        let (otherSettings, otherDir) = environment()
+        let otherDefaults = TestDefaults()
+        let (otherSettings, otherDir) = environment(otherDefaults)
         defer { try? FileManager.default.removeItem(at: otherDir) }
         let other = ProfileStore(settings: otherSettings, directory: otherDir)
         let bundle = try #require(ProfileStore.decodeBundle(data))
@@ -125,7 +123,7 @@ struct ProfileStoreTests {
         #expect(otherSettings.claudePath.isEmpty, "a file does not say which program to start")
         #expect(otherSettings.menuBarConfig == settings.menuBarConfig)
         #expect(otherSettings.aiServices == settings.aiServices)
-        let reloaded = AppSettings(defaults: try #require(UserDefaults(suiteName: otherDir.lastPathComponent)))
+        let reloaded = AppSettings(defaults: otherDefaults)
         #expect(reloaded.menuBarConfig == settings.menuBarConfig, "stored as JSON in defaults")
         #expect(ProfileStore(settings: otherSettings, directory: otherDir).modes.count == 2)
     }

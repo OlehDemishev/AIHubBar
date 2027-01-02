@@ -38,9 +38,7 @@ struct CompanionRemindersTests {
     }
 
     @Test func remindersAreKeptBetweenStarts() throws {
-        let name = "reminders-\(UUID().uuidString)"
-        let defaults = try #require(UserDefaults(suiteName: name))
-        defer { defaults.removePersistentDomain(forName: name) }
+        let defaults = TestDefaults()
         #expect(CompanionReminders.load(from: defaults).isEmpty)
         let list = [CompanionReminder(at: now.addingTimeInterval(600), text: "b"), CompanionReminder(at: now, text: "a")]
         CompanionReminders.save(list, to: defaults)

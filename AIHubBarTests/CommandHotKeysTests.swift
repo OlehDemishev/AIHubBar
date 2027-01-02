@@ -11,7 +11,7 @@ struct CommandHotKeysTests {
     private var controlOptionK: KeyCombo { KeyCombo(keyCode: UInt32(kVK_ANSI_K), modifiers: controlOption) }
 
     private func settings() -> AppSettings {
-        AppSettings(defaults: UserDefaults(suiteName: "command-hot-keys-\(UUID().uuidString)")!)
+        AppSettings(defaults: TestDefaults())
     }
 
     @Test func storedWithAndWithoutAShortcut() throws {
@@ -29,7 +29,7 @@ struct CommandHotKeysTests {
     }
 
     @Test func savedInTheSettings() {
-        let defaults = UserDefaults(suiteName: "command-hot-keys-\(UUID().uuidString)")!
+        let defaults = TestDefaults()
         let settings = AppSettings(defaults: defaults)
         settings.quickCommands = [QuickCommand(title: "x", kind: .script, value: "true", hotKey: controlOptionK)]
         #expect(AppSettings(defaults: defaults).quickCommands.first?.hotKey == controlOptionK)

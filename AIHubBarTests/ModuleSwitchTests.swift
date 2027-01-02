@@ -7,8 +7,7 @@ import Testing
 struct ModuleSwitchTests {
     private func store() throws -> (ProfileStore, AppSettings, URL) {
         let name = "aihubbar-switch-\(UUID().uuidString)"
-        let defaults = UserDefaults(suiteName: name)!
-        defaults.removePersistentDomain(forName: name)
+        let defaults = TestDefaults()
         let settings = AppSettings(defaults: defaults)
         let dir = FileManager.default.temporaryDirectory.appending(path: name)
         try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
@@ -169,8 +168,7 @@ struct FootnoteTests {
 struct ModuleEnableTests {
     @Test func calendarButtonBringsInUpcoming() throws {
         let name = "aihubbar-enable-\(UUID().uuidString)"
-        let defaults = UserDefaults(suiteName: name)!
-        defaults.removePersistentDomain(forName: name)
+        let defaults = TestDefaults()
         let settings = AppSettings(defaults: defaults)
         let dir = FileManager.default.temporaryDirectory.appending(path: name)
         defer { try? FileManager.default.removeItem(at: dir) }

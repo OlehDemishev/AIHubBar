@@ -11,6 +11,7 @@ on:
       - "project.yml"
       - "scripts/check.sh"
       - "scripts/strings-check.py"
+      - "scripts/test-leftovers.py"
       - "desktop/scripts/strings.py"
       - ".github/workflows/mac.yml"
   push:
@@ -22,6 +23,7 @@ on:
       - "project.yml"
       - "scripts/check.sh"
       - "scripts/strings-check.py"
+      - "scripts/test-leftovers.py"
       - "desktop/scripts/strings.py"
       - ".github/workflows/mac.yml"
   workflow_dispatch:

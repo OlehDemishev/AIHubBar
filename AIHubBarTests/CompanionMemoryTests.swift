@@ -148,7 +148,7 @@ import Testing
     }
 
     private func companion(_ calls: Calls, in dir: URL, claude: Bool = true) -> (CompanionController, AppSettings) {
-        let settings = AppSettings(defaults: UserDefaults(suiteName: "companion-memory-\(UUID().uuidString)")!)
+        let settings = AppSettings(defaults: TestDefaults())
         let companion = CompanionController(settings: settings)
         companion.memoryDirectory = dir
         companion.canSearch = { _ in claude }

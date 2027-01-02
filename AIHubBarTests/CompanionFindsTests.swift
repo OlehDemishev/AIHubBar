@@ -216,7 +216,7 @@ import Testing
     }
 
     private func companion(_ calls: Calls, searches: Bool = true, tells: Bool = true) -> (CompanionController, AppSettings) {
-        let settings = AppSettings(defaults: UserDefaults(suiteName: "companion-finds-\(UUID().uuidString)")!)
+        let settings = AppSettings(defaults: TestDefaults())
         settings.companion.tellsAboutWork = tells
         let companion = CompanionController(settings: settings)
         let now = Date.now

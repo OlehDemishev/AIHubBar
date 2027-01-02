@@ -138,7 +138,7 @@ import Testing
     // MARK: - In the conversation
 
     @Test func anotherServicesSearchIsOnAndItsCitationsAreTheSources() async {
-        let settings = AppSettings(defaults: UserDefaults(suiteName: "companion-web-\(UUID().uuidString)")!)
+        let settings = AppSettings(defaults: TestDefaults())
         settings.companion.service = .api(.openai)
         let companion = CompanionController(settings: settings)
         companion.canSearch = { _ in false }

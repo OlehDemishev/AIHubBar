@@ -188,9 +188,7 @@ struct TelegramOwnBotTests {
 
     /// Only the «Telegram» module's bots send: no other program's bot is borrowed.
     @MainActor @Test func onlyTheModulesBotSends() throws {
-        let name = "aihubbar-tg-\(UUID().uuidString)"
-        let defaults = try #require(UserDefaults(suiteName: name))
-        defer { defaults.removePersistentDomain(forName: name) }
+        let defaults = TestDefaults()
         let settings = AppSettings(defaults: defaults)
         let saved = (Telegram.ownBot, Telegram.shared)
         defer { Telegram.ownBot = saved.0; Telegram.shared = saved.1 }

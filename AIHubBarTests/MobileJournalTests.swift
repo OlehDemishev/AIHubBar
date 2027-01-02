@@ -22,7 +22,7 @@ struct MobileJournalTests {
 
         init() {
             let name = "mobile-journal-\(UUID().uuidString)"
-            settings = AppSettings(defaults: UserDefaults(suiteName: name)!)
+            settings = AppSettings(defaults: TestDefaults())
             folder = FileManager.default.temporaryDirectory.appending(path: name)
             try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
             sessions = SessionStore(directory: folder.appending(path: "sessions"), approvalsDirectory: folder.appending(path: "approvals"))

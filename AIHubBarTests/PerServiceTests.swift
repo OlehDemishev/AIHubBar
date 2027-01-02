@@ -8,7 +8,7 @@ struct PerServiceTests {
     private let now = Date(timeIntervalSince1970: 1_793_000_000)
 
     @Test func thresholdsPerService() {
-        let defaults = UserDefaults(suiteName: "thresholds-\(UUID())")!
+        let defaults = TestDefaults()
         let settings = AppSettings(defaults: defaults)
         settings.limitThresholds = [50, 80]
         #expect(settings.thresholds(for: .codex) == [50, 80], "common by default")
