@@ -7,7 +7,7 @@
 
 use std::collections::HashMap;
 use std::sync::Mutex;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use chrono::{DateTime, Utc};
 use claudepult_core::i18n::Strings;
@@ -38,6 +38,53 @@ struct State {
     sent: HashMap<String, (i64, Request, String)>,
     /// Requests answered from the chat, until their message is closed.
     answered: HashMap<String, bool>,
+    /// Telegram refused the token: nothing is asked with it until then, or until another is saved or «Проверить» passes.
+    refused_until: Option<Instant>,
+    /// Said in a notification once for a token.
+    told_refused: bool,
+    /// Requests whose message didn't go out: when it may be tried again.
+    retries: HashMap<String, Instant>,
+}
+
+fn is_paused(app: &AppHandle) -> bool {
+    app.state::<Telegram>().state.lock().unwrap().refused_until.is_some_and(|until| until > Instant::now())
+}
+
+/// What Telegram answered says of the token: a refused one waits, is said in Settings and in one notification.
+fn note_token<T>(app: &AppHandle, token: &str, result: &Result<T, telegram::Error>) {
+    use tauri_plugin_notification::NotificationExt;
+    match result {
+        Ok(_) => {
+            let mut was = false;
+            {
+                let state = app.state::<Telegram>();
+                let mut state = state.state.lock().unwrap();
+                if state.refused_until.take().is_some() {
+                    (state.told_refused, state.status, was) = (false, None, true);
+                }
+            }
+            if was {
+                let _ = app.emit("telegram-changed", ());
+            }
+        }
+        // One replaced while this was on its way says nothing about the new one.
+        Err(error) if telegram::is_refused(*error) && keys::read(telegram::KEY).as_deref() == Some(token) => {
+            let texts = crate::strings(app);
+            let title = texts.t("Telegram не принял токен").to_owned();
+            let mut tell = false;
+            change(app, |state| {
+                state.refused_until = Some(Instant::now() + telegram::REFUSED_PAUSE);
+                state.status = Some(title.clone());
+                state.bot = None;
+                tell = !std::mem::replace(&mut state.told_refused, true);
+            });
+            if tell {
+                eprintln!("telegram: the token is refused, not asking again for {} min", telegram::REFUSED_PAUSE.as_secs() / 60);
+                let _ = app.notification().builder().title(title).body(texts.t("Сообщения не приходят в Telegram. Замените или удалите токен бота в настройках, раздел «Telegram».")).show();
+            }
+        }
+        Err(_) => {}
+    }
 }
 
 #[derive(Serialize)]
@@ -110,7 +157,9 @@ fn problem_text(s: &Strings, error: telegram::Error) -> String {
 pub fn start(app: AppHandle) {
     std::thread::spawn(move || {
         if let Some(token) = keys::read(telegram::KEY) {
-            match telegram::bot_name(&token) {
+            let named = telegram::bot_name(&token);
+            note_token(&app, &token, &named);
+            match named {
                 Ok(name) => change(&app, |state| state.bot = Some(name)),
                 Err(error) => eprintln!("telegram getMe: {error:?}"),
             }
@@ -160,7 +209,7 @@ fn read_loop(app: AppHandle) {
     let mut commands_for: Option<String> = None;
     loop {
         let binding = app.state::<Telegram>().state.lock().unwrap().binding.is_some();
-        let Some((token, chat)) = bot(&app).filter(|_| answers_here(&app) && !binding) else {
+        let Some((token, chat)) = bot(&app).filter(|_| answers_here(&app) && !binding && !is_paused(&app)) else {
             set_reading(&app, false, None, false);
             // Presses made while nothing read are as old as after a sleep.
             offset = None;
@@ -178,7 +227,9 @@ fn read_loop(app: AppHandle) {
                 commands_for = Some(token.clone());
             }
         }
-        match telegram::read(&token, offset, 25) {
+        let read = telegram::read(&token, offset, 25);
+        note_token(&app, &token, &read);
+        match read {
             Ok(updates) => {
                 set_reading(&app, true, None, false);
                 // A press carries no time: right after a gap (the computer slept, the app started) it only navigates.
@@ -195,12 +246,7 @@ fn read_loop(app: AppHandle) {
                 last_read = None;
                 std::thread::sleep(Duration::from_secs(60));
             }
-            Err(telegram::Error::Http(401)) | Err(telegram::Error::Http(404)) => {
-                let texts = crate::strings(&app);
-                set_reading(&app, false, Some(texts.t("Telegram не принял токен").to_owned()), false);
-                last_read = None;
-                std::thread::sleep(Duration::from_secs(60));
-            }
+            Err(error) if telegram::is_refused(error) => set_reading(&app, false, None, false),
             Err(error) => {
                 eprintln!("telegram getUpdates: {error:?}");
                 set_reading(&app, false, None, false);
@@ -410,19 +456,31 @@ fn computer_name() -> String {
 /// agent itself) lose their buttons. Runs every few seconds and right after an answer from the chat.
 fn sync_requests(app: &AppHandle) {
     let on = app.state::<crate::AppState>().settings.lock().unwrap().telegram_requests;
-    let Some((token, chat)) = bot(app).filter(|_| on) else { return };
+    let Some((token, chat)) = bot(app).filter(|_| on && !is_paused(app)) else { return };
     let texts = crate::strings(app);
     let can_answer = answers_here(app);
     let open = open_requests();
     for (request, project) in &open {
-        if app.state::<Telegram>().state.lock().unwrap().sent.contains_key(&request.id) {
-            continue;
+        {
+            let state = app.state::<Telegram>();
+            let state = state.state.lock().unwrap();
+            if state.sent.contains_key(&request.id) || state.retries.get(&request.id).is_some_and(|at| *at > Instant::now()) {
+                continue;
+            }
         }
-        match telegram::send_message(&token, &chat, &telegram::request_message(request, project, can_answer, &texts)) {
+        let sent = telegram::send_message(&token, &chat, &telegram::request_message(request, project, can_answer, &texts));
+        note_token(app, &token, &sent);
+        match sent {
             Ok(message) => {
                 app.state::<Telegram>().state.lock().unwrap().sent.insert(request.id.clone(), (message, request.clone(), project.clone()));
             }
-            Err(error) => eprintln!("telegram: request not sent: {error:?}"),
+            Err(error) => {
+                eprintln!("telegram: request not sent: {error:?}");
+                if telegram::is_refused(error) {
+                    return;
+                }
+                app.state::<Telegram>().state.lock().unwrap().retries.insert(request.id.clone(), Instant::now() + telegram::RETRY_PAUSE);
+            }
         }
     }
     let closed: Vec<(String, (i64, Request, String), Option<bool>)> = {
@@ -431,6 +489,7 @@ fn sync_requests(app: &AppHandle) {
         let gone: Vec<String> = state.sent.keys().filter(|id| !open.iter().any(|(r, _)| &r.id == *id)).cloned().collect();
         let closed = gone.into_iter().filter_map(|id| { let entry = state.sent.remove(&id)?; let outcome = state.answered.remove(&id); Some((id, entry, outcome)) }).collect();
         state.answered.retain(|id, _| open.iter().any(|(r, _)| &r.id == id));
+        state.retries.retain(|id, _| open.iter().any(|(r, _)| &r.id == id));
         closed
     };
     for (_, (message, request, project), outcome) in closed {
@@ -593,7 +652,12 @@ pub async fn telegram_test(app: AppHandle) -> TelegramView {
         (_, None) => texts.t("Сначала привяжите чат").to_owned(),
         (Some(token), Some(chat)) => {
             let html = telegram::escape(texts.t("AI Hub Bar: уведомления работают"));
-            match tauri::async_runtime::spawn_blocking(move || telegram::send(&token, &chat, &html)).await {
+            let asked = token.clone();
+            let sent = tauri::async_runtime::spawn_blocking(move || telegram::send(&asked, &chat, &html)).await;
+            if let Ok(result) = &sent {
+                note_token(&app, &token, result);
+            }
+            match sent {
                 Ok(Ok(())) => texts.t("Работает: тестовое сообщение отправлено").to_owned(),
                 Ok(Err(error)) => problem_text(&texts, error),
                 Err(error) => error.to_string(),
@@ -628,10 +692,13 @@ pub fn notify(app: &AppHandle, event: &'static str, html: String) {
         }
         settings.telegram_chat.clone()
     };
-    let Some(chat) = chat else { return };
+    let Some(chat) = chat.filter(|_| !is_paused(app)) else { return };
+    let app = app.clone();
     std::thread::spawn(move || {
         let Some(token) = keys::read(telegram::KEY) else { return };
-        match telegram::send(&token, &chat, &html) {
+        let sent = telegram::send(&token, &chat, &html);
+        note_token(&app, &token, &sent);
+        match sent {
             Ok(()) => eprintln!("telegram: {event} sent"),
             Err(error) => eprintln!("telegram: {event} not sent: {error:?}"),
         }

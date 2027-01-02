@@ -142,7 +142,9 @@ pub fn continue_session(app: &AppHandle, computer: &str, request: &SessionContin
                 if_open: request.if_open.clone(),
                 from: from.to_owned(),
             };
-            later_continues::add(&later_continues::file(), item.clone());
+            if !later_continues::add(&later_continues::file(), item.clone()) {
+                return failed("busy", None);
+            }
             schedule(app.clone(), computer.to_owned(), item, Duration::ZERO);
             let when = at.with_timezone(&chrono::Local).format("%H:%M").to_string();
             return noted(true, None, &texts.format("Продолжу после сброса лимита, в %@", &[&when]));
@@ -200,7 +202,7 @@ fn worktree_branch(folder: &Path) -> Option<String> {
         return None;
     }
     let git = command::find("git")?;
-    let mut call = command::command(&git);
+    let mut call = command::git(&git);
     call.args(["rev-parse", "--abbrev-ref", "HEAD"]).current_dir(folder);
     let output = command::run(call, Duration::from_secs(10)).filter(|o| o.ok())?;
     Some(output.stdout.trim().to_owned()).filter(|b| !b.is_empty() && b != "HEAD")
