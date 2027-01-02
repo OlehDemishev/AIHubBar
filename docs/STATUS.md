@@ -14,6 +14,7 @@
 - the session window (SPEC-session-window): stages 5–7 on the Mac, stage 8 on Windows
 
 - Windows: the session window's stages 3–7 after the Mac's pattern; what linked computers still lack (SPEC-windows §12, line 9)
+- the session window on the Mac: stages 4–7
 
 **Needs Oleh:**
 - **Telegram:** the saved token of the separate bot for permission requests is refused. Настройки → «Сессии» → «Ответы из Telegram»: delete it, and see in «Telegram» that the shared bot is connected to your chat
