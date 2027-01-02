@@ -5,7 +5,7 @@
 **Updated:** 2027-01-02
 
 **Now:**
-- merged after 0.19.0, not released: limit history, pinning, the archive and deleting for paired devices (#1223, on the Mac mini as build 2987); a refused Telegram token and unreadable keys (#1224); conversations in the demo (#1225); the session window, stage 3 (#1237)
+- merged after 0.19.0, not released: limit history, pinning, the archive and deleting for paired devices (#1223, on the Mac mini as build 2987); a refused Telegram token and unreadable keys (#1224); conversations in the demo (#1225); the session window, stages 3–4
 
 **Next:**
 - the phone app's part of 1.0, in AIHubBar-mobile (its own session)
@@ -20,6 +20,16 @@
 - **Accounts:** «Communication Notifications» for the App ID, APNs and Firebase keys, the stores' agreements, 2FA and alerts on Cloudflare, a deploy of the Telegram Worker, the privacy policy read
 - older checks, one by one: the journal entry «The header shortened» (2027-01-01)
 <!-- summary:end -->
+
+## 2027-01-02 — Questions and plans of open sessions answered here (branch `feat/session-window-questions`)
+
+Done: stage 4 of SPEC-session-window. A question with options and a plan of a Claude Code session open in Terminal or the
+Claude app are answered in the conversation, the panel, and from a paired device: options, «Утвердить», or «Вернуть план» with
+what to change. A plain «Разрешить» no longer passes for an answer. A session that acts without asking is answered on this
+Mac only. The hook is format 11 with stage 7, 10 here. Protocol: AIHubBar-mobile#115, #116. 13 languages.
+Checked: new tests of the hook, the store and the wire; the protocol's vectors; the plan card drawn off screen in light and
+dark. The whole suite: CI.
+Left: not tried in a real open session on screen.
 
 ## 2027-01-02 — A session's conversation in the main part of the window (branch `feat/session-window-reading`)
 
