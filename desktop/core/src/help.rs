@@ -5,6 +5,7 @@
 //! «Раскладка» and «Для скриптов» have nothing to say yet. No pictures: the Mac draws its own in SwiftUI.
 
 use crate::i18n::Strings;
+use crate::settings::TOOLS_RELEASED;
 use serde::Serialize;
 
 #[derive(Debug, Clone, Serialize)]
@@ -60,7 +61,7 @@ pub fn topics(s: &Strings) -> Vec<Topic> {
         sections,
         settings,
     };
-    vec![
+    let mut topics = vec![
         topic(
             "start",
             basics,
@@ -87,7 +88,7 @@ pub fn topics(s: &Strings) -> Vec<Topic> {
             "▤",
             s.t("Панель открывается по клику на значок в трее: блоки модулей текущего профиля сверху вниз и поиск."),
             vec![s.t("Откройте Настройки → «Что показывать».")],
-            vec![section(does, vec![fact(s.t("Поиск"), s.t("Поле сверху панели ищет проекты, сессии, команды и свои промпты. Открыть с клавиатуры — сочетание в «Клавишах»."))])],
+            vec![section(does, vec![fact(s.t("Поиск"), if TOOLS_RELEASED { s.t("Поле сверху панели ищет проекты, сессии, команды и свои промпты. Открыть с клавиатуры — сочетание в «Клавишах».") } else { s.t("Поле сверху панели ищет проекты, сессии и свои промпты. Открыть с клавиатуры — сочетание в «Клавишах».") })])],
             Some("show"),
         ),
         topic(
@@ -273,7 +274,10 @@ pub fn topics(s: &Strings) -> Vec<Topic> {
             )],
             Some("telegram"),
         ),
-    ]
+    ];
+    // «Утилиты» are the modules taken out with everything that is not AI.
+    topics.retain(|topic| topic.id != "utilities" || TOOLS_RELEASED);
+    topics
 }
 
 impl Topic {
@@ -296,9 +300,9 @@ mod tests {
     fn the_topics_are_about_this_system() {
         let topics = topics(&Strings::default());
         let ids: Vec<_> = topics.iter().map(|t| t.id).collect();
-        assert_eq!(ids, ["start", "panel", "modules", "limits", "sessions", "computers", "services", "projects", "calendar", "utilities", "alerts"]);
+        assert_eq!(ids, ["start", "panel", "modules", "limits", "sessions", "computers", "services", "projects", "calendar", "alerts"], "«Утилиты» goes with the modules taken out");
         let groups: Vec<_> = topics.iter().map(|t| t.group.as_str()).collect();
-        assert_eq!(groups, ["Основы", "Основы", "Основы", "AI", "AI", "AI", "AI", "Работа", "Работа", "Ещё", "Ещё"], "the Mac's sections, without «Mac»");
+        assert_eq!(groups, ["Основы", "Основы", "Основы", "AI", "AI", "AI", "AI", "Работа", "Работа", "Ещё"], "the Mac's sections, without «Mac»");
         for topic in &topics {
             assert!(!topic.title.is_empty() && topic.summary.ends_with('.'), "{}", topic.id);
             let texts = [&topic.summary].into_iter().chain(&topic.steps).chain(topic.sections.iter().flat_map(|s| s.facts.iter().map(|f| &f.detail)));
