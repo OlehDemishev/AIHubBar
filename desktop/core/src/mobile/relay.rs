@@ -135,7 +135,7 @@ pub struct SocketRefusal {
 impl SocketRefusal {
     /// The relay itself is down or over its limits, not this socket wrong: Cloudflare's free plan answers 500 to
     /// everything once the day's requests are spent.
-    fn is_down(self) -> bool {
+    pub(super) fn is_down(self) -> bool {
         self.status == 429 || (500..600).contains(&self.status)
     }
 }
@@ -155,16 +155,16 @@ pub struct DownPause {
 /// Whether the relay is down and until when, for every pairing's socket at once (the Mac's `RelayOutage`): one refused
 /// try pauses them all.
 #[derive(Default)]
-struct Outage(Mutex<Option<(Instant, Duration)>>);
+pub(super) struct Outage(Mutex<Option<(Instant, Duration)>>);
 
 impl Outage {
-    fn paused_until(&self, now: Instant) -> Option<Instant> {
+    pub(super) fn paused_until(&self, now: Instant) -> Option<Instant> {
         self.0.lock().unwrap().map(|(until, _)| until).filter(|until| *until > now)
     }
 
     /// A pause still running is kept; otherwise the next is twice the last, at most `cap` and no shorter than
     /// `Retry-After` (capped too). One that ended more than `cap` ago is forgotten.
-    fn down(&self, refusal: SocketRefusal, pause: DownPause, now: Instant) {
+    pub(super) fn down(&self, refusal: SocketRefusal, pause: DownPause, now: Instant) {
         let mut entry = self.0.lock().unwrap();
         if entry.is_some_and(|(until, _)| until > now) {
             return;
@@ -176,7 +176,7 @@ impl Outage {
         eprintln!("Mobile: the relay answers {}, next try in {} s", refusal.status, wait.as_secs());
     }
 
-    fn up(&self) {
+    pub(super) fn up(&self) {
         if self.0.lock().unwrap().take().is_some() {
             eprintln!("Mobile: the relay answers again");
         }
@@ -189,6 +189,11 @@ pub trait RelaySocket: Send {
     /// False once the socket is broken.
     fn send(&mut self, text: &str) -> bool;
     fn close(&mut self);
+    /// Asks the other side whether it is there once nothing came for `every`; false when nothing came for `wait` after
+    /// that. A socket whose other side is gone stays open for ever otherwise.
+    fn alive(&mut self, _every: Duration, _wait: Duration) -> bool {
+        true
+    }
 }
 
 /// The relay's calls (`relay/src/index.ts`); a status of 0 means the relay could not be reached. `HttpApi` is the
@@ -200,6 +205,10 @@ pub trait RelayApi: Send + Sync {
     fn check_device(&self, auth: &RelayAuth) -> DeviceCheck;
     /// `GET /v1/rendezvous/<rv>` → `{sealed: […]}`.
     fn read_rendezvous(&self, auth: &RelayAuth, rendezvous: &str) -> (u16, Vec<String>);
+    /// `POST /v1/rendezvous/<rv> {sealed}`: a controller's request into the mailbox of another hub's code.
+    fn post_rendezvous(&self, _auth: &RelayAuth, _rendezvous: &str, _sealed: &str) -> u16 {
+        0
+    }
     /// `POST /v1/pairings {relay, pairing, phone}`: 201 new, 200 again, 409 another hub's, 429 over 64.
     fn register_pairing(&self, auth: &RelayAuth, target: &RelayTarget) -> (u16, RelayRegistration);
     /// `DELETE /v1/pairings/<relay id>`: 204 removed, 404 gone already, 401 a token the relay doesn't know.
@@ -1202,6 +1211,11 @@ impl RelayApi for HttpApi {
         (200, sealed)
     }
 
+    fn post_rendezvous(&self, auth: &RelayAuth, rendezvous: &str, sealed: &str) -> u16 {
+        let body = Out::object(vec![("sealed", Out::str(sealed))]);
+        self.call("POST", &format!("{}/v1/rendezvous/{rendezvous}", auth.url), Some(auth), Some(&body)).map_or(0, |(status, _)| status)
+    }
+
     fn register_pairing(&self, auth: &RelayAuth, target: &RelayTarget) -> (u16, RelayRegistration) {
         let body = Out::object(vec![("relay", Out::str(&target.relay)), ("pairing", Out::str(&target.pairing)), ("phone", Out::str(&target.phone))]);
         let Some((status, _)) = self.call("POST", &format!("{}/v1/pairings", auth.url), Some(auth), Some(&body)) else { return (0, RelayRegistration::Unreachable) };
@@ -1309,6 +1323,31 @@ fn parts(url: &str) -> Option<(bool, String, u16, String)> {
 
 pub(super) struct WebSocketLine {
     socket: WebSocket<Stream>,
+    /// When anything last came, and when a ping went out since.
+    heard: Instant,
+    pinged: Option<Instant>,
+}
+
+impl WebSocketLine {
+    fn new(socket: WebSocket<Stream>) -> WebSocketLine {
+        let _ = socket.get_ref().tcp().set_read_timeout(Some(Duration::from_millis(50)));
+        WebSocketLine { socket, heard: Instant::now(), pinged: None }
+    }
+
+    fn config() -> WebSocketConfig {
+        WebSocketConfig::default().max_message_size(Some(128 * 1024)).max_frame_size(Some(128 * 1024))
+    }
+}
+
+/// Another hub's socket in this network, `ws://<host:port>/v1` (README «Same network»); None unless it opens in `wait`.
+pub(super) fn open_lan_socket(address: &str, wait: Duration) -> Option<WebSocketLine> {
+    let tcp = address.to_socket_addrs().ok()?.find_map(|address| TcpStream::connect_timeout(&address, wait).ok())?;
+    let _ = tcp.set_nodelay(true);
+    let _ = tcp.set_read_timeout(Some(wait));
+    let _ = tcp.set_write_timeout(Some(Duration::from_secs(10)));
+    let request = tungstenite::ClientRequestBuilder::new(format!("ws://{address}/v1").parse().ok()?);
+    let (socket, _) = tungstenite::client::client_with_config(request, Stream::Plain(tcp), Some(WebSocketLine::config())).ok()?;
+    Some(WebSocketLine::new(socket))
 }
 
 /// The pairing's socket, or the status the relay refused the upgrade with (401 a token it doesn't know, 404 a pairing
@@ -1332,21 +1371,23 @@ pub(super) fn open_socket(auth: &RelayAuth, relay: &str) -> Result<WebSocketLine
     let request = tungstenite::ClientRequestBuilder::new(address.parse().map_err(|_| nowhere)?)
         .with_sub_protocol("aihb.v1")
         .with_sub_protocol(format!("aihb.auth.{}.{}", auth.device, auth.token));
-    let config = WebSocketConfig::default().max_message_size(Some(128 * 1024)).max_frame_size(Some(128 * 1024));
-    let (socket, _) = tungstenite::client::client_with_config(request, stream, Some(config)).map_err(|error| match error {
+    let (socket, _) = tungstenite::client::client_with_config(request, stream, Some(WebSocketLine::config())).map_err(|error| match error {
         tungstenite::HandshakeError::Failure(tungstenite::Error::Http(response)) => SocketRefusal {
             status: response.status().as_u16(),
             retry_after: response.headers().get("retry-after").and_then(|v| v.to_str().ok()?.trim().parse().ok()).map(Duration::from_secs),
         },
         _ => SocketRefusal::default(),
     })?;
-    let _ = socket.get_ref().tcp().set_read_timeout(Some(Duration::from_millis(50)));
-    Ok(WebSocketLine { socket })
+    Ok(WebSocketLine::new(socket))
 }
 
 impl RelaySocket for WebSocketLine {
     fn read(&mut self) -> SocketRead {
-        match self.socket.read() {
+        let read = self.socket.read();
+        if read.is_ok() {
+            (self.heard, self.pinged) = (Instant::now(), None);
+        }
+        match read {
             Ok(Message::Text(text)) => SocketRead::Text(text.as_str().to_owned()),
             Ok(Message::Close(frame)) => {
                 let _ = self.socket.flush();
@@ -1371,6 +1412,17 @@ impl RelaySocket for WebSocketLine {
     fn close(&mut self) {
         let _ = self.socket.close(Some(CloseFrame { code: CloseCode::Normal, reason: "".into() }));
         let _ = self.socket.flush();
+    }
+
+    fn alive(&mut self, every: Duration, wait: Duration) -> bool {
+        match self.pinged {
+            Some(at) => at.elapsed() < wait,
+            None if self.heard.elapsed() >= every => {
+                self.pinged = Some(Instant::now());
+                !matches!(self.socket.send(Message::Ping(Default::default())), Err(tungstenite::Error::ConnectionClosed | tungstenite::Error::AlreadyClosed))
+            }
+            None => true,
+        }
     }
 }
 

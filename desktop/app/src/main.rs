@@ -32,6 +32,7 @@ mod hosted_antigravity;
 mod hosted_codex;
 mod hosted_list;
 mod journal;
+mod links;
 mod skills;
 mod versions;
 mod local_servers;
@@ -605,6 +606,7 @@ fn main() {
         .manage(remote_setup::RemoteSetup::default())
         .manage(remote::Remote::default())
         .manage(phones::Phones::default())
+        .manage(links::Links::default())
         .manage(Projects::default())
         .manage(Runs::default())
         .manage(commands::Jobs::default())
@@ -637,7 +639,7 @@ fn main() {
             batch::batch_dismiss,
             ui_texts, set_language, dismiss_tray_hint, autostart_enabled, set_autostart, open_settings, take_settings_page, hide_panel, quit,
             limits::limits_view, limits::spend_view, limits::limit_thresholds, limits::set_limit_thresholds, limits::renew_claude_login, limits::set_renew_claude_login, limits::open_status_page, limits::refresh_limits,
-            sessions::sessions_view, sessions::decide_request, conversation::open_conversation, conversation::conversation_view, conversation::conversation_send, conversation::conversation_stop, conversation::conversation_resume, conversation::close_conversation, sessions::answer_request, sessions::resume_session, sessions::session_rename, sessions::session_hide, sessions::session_pin, sessions::session_restore, sessions::session_end, sessions::sessions_show_hidden, sessions::session_delete, sessions::hooks_state, sessions::install_hooks,
+            sessions::sessions_view, sessions::decide_request, conversation::open_conversation, conversation::conversation_view, conversation::conversation_send, conversation::conversation_stop, conversation::conversation_resume, conversation::conversation_resume_there, conversation::close_conversation, sessions::answer_request, sessions::resume_session, sessions::session_rename, sessions::session_hide, sessions::session_pin, sessions::session_restore, sessions::session_end, sessions::sessions_show_hidden, sessions::session_delete, sessions::hooks_state, sessions::install_hooks,
             sessions::uninstall_hooks, sessions::agent_hooks_state, sessions::install_agent_hooks, sessions::uninstall_agent_hooks,
             projects::projects_view, projects::refresh_projects, projects::projects_panel_opened, projects::open_project,
             projects::open_link, projects::launch_claude, projects::set_project_stage, projects::create_project_card,
@@ -680,6 +682,7 @@ fn main() {
             quick_prompt::quick_prompt_settings, quick_prompt::set_quick_prompt_hot_key, quick_prompt::open_quick_prompt,
             quick_prompt::close_quick_prompt, command_hot_keys::hot_key_from_press, command_hot_keys::set_hot_key_recording,
             profiles::choose_import, profiles::import_view, profiles::apply_import, profiles::cancel_import,
+            links::links_view, links::links_pair, links::links_cancel, links::links_unpair, links::links_start, links::links_stop_run,
             phones::phones_view, phones::phones_pair, phones::phones_copy_code, phones::phones_decide, phones::phones_cancel, phones::phones_unpair,
             remote::remote_view, remote::remote_discover, remote::remote_update, remote::remote_remove, remote::remote_install,
             remote::remote_reconnect, remote::remote_terminal, remote::remote_startable, remote::remote_start,
@@ -705,6 +708,7 @@ fn main() {
             handle.state::<remote::Remote>().start(handle.clone());
             remote::schedule_new_computer_hint(handle.clone());
             handle.state::<phones::Phones>().start(&handle);
+            handle.state::<links::Links>().start(&handle);
             handle.state::<Projects>().start(handle.clone());
             handle.state::<Runs>().start(handle.clone());
             handle.state::<queue::Queue>().start(handle.clone());
@@ -774,6 +778,7 @@ fn main() {
                 agent_tasks::stop();
                 app.state::<remote::Remote>().stop_all();
                 app.state::<phones::Phones>().stop();
+                app.state::<links::Links>().stop();
                 app.state::<keep_awake::KeepAwake>().release();
             }
             _ => {}

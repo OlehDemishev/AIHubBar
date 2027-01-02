@@ -8,6 +8,7 @@
 use std::collections::BTreeMap;
 use std::fs;
 use std::io::Write;
+use std::marker::PhantomData;
 use std::path::{Path, PathBuf};
 
 use serde::{Deserialize, Serialize};
@@ -72,8 +73,38 @@ pub struct PairingRecord {
     pub push: Option<PushPrefs>,
 }
 
-impl PairingRecord {
-    pub fn keys(&self) -> Option<SessionKeys> {
+/// What is kept of one pairing, on either side of it: the hub's `PairingRecord`, a controller's `link::LinkRecord`.
+pub trait FramedRecord: Clone + Serialize + serde::de::DeserializeOwned {
+    fn pairing(&self) -> &str;
+    fn keys(&self) -> Option<SessionKeys>;
+    fn next(&self) -> i64;
+    fn window(&self) -> &ReplayWindow;
+    fn set_next(&mut self, next: i64);
+    fn set_window(&mut self, window: ReplayWindow);
+}
+
+impl FramedRecord for PairingRecord {
+    fn pairing(&self) -> &str {
+        &self.pairing
+    }
+
+    fn next(&self) -> i64 {
+        self.next
+    }
+
+    fn window(&self) -> &ReplayWindow {
+        &self.window
+    }
+
+    fn set_next(&mut self, next: i64) {
+        self.next = next;
+    }
+
+    fn set_window(&mut self, window: ReplayWindow) {
+        self.window = window;
+    }
+
+    fn keys(&self) -> Option<SessionKeys> {
         let tx = sodium::from_base64url(&self.tx).filter(|k| k.len() == sodium::KEY_BYTES)?;
         let rx = sodium::from_base64url(&self.rx).filter(|k| k.len() == sodium::KEY_BYTES)?;
         Some(SessionKeys { pairing: self.pairing.clone(), tx, rx, sends: Direction::HubToPhone })
@@ -81,9 +112,9 @@ impl PairingRecord {
 }
 
 #[derive(Serialize, Deserialize)]
-struct File {
+struct File<R> {
     machine: String,
-    record: PairingRecord,
+    record: R,
 }
 
 /// The start of a sealed pairing file; what follows is DPAPI's blob of the JSON.
@@ -107,26 +138,31 @@ fn sealed(json: Vec<u8>) -> Result<Vec<u8>, String> {
 }
 
 #[derive(Debug, Clone)]
-pub struct PairingStore {
+pub struct RecordStore<R> {
     pub folder: PathBuf,
     pub machine: String,
+    records: PhantomData<fn() -> R>,
 }
 
-#[derive(Debug, Default, PartialEq)]
-pub struct Loaded {
-    pub records: Vec<PairingRecord>,
+pub type PairingStore = RecordStore<PairingRecord>;
+
+#[derive(Debug, PartialEq)]
+pub struct Loaded<R> {
+    pub records: Vec<R>,
     pub lost: Vec<String>,
 }
 
 impl PairingStore {
-    pub fn new(folder: PathBuf, machine: String) -> PairingStore {
-        PairingStore { folder, machine }
-    }
-
     /// `…\ClaudePult\Mobile\Pairings` (a debug build `Mobile-debug`, so trying it never touches the installed app's
     /// phones), held to this computer's id.
     pub fn standard() -> PairingStore {
         PairingStore::new(super::folder().join("Pairings"), machine_id().unwrap_or_else(|| "unknown".into()))
+    }
+}
+
+impl<R: FramedRecord> RecordStore<R> {
+    pub fn new(folder: PathBuf, machine: String) -> RecordStore<R> {
+        RecordStore { folder, machine, records: PhantomData }
     }
 
     fn file(&self, pairing: &str) -> Option<PathBuf> {
@@ -149,14 +185,14 @@ impl PairingStore {
 
     /// Every pairing kept here. Files that can't be trusted — unreadable, from another computer, misnamed — are
     /// removed and their ids returned as `lost`.
-    pub fn load_all(&self) -> Loaded {
-        let mut loaded = Loaded::default();
+    pub fn load_all(&self) -> Loaded<R> {
+        let mut loaded = Loaded { records: Vec::new(), lost: Vec::new() };
         for name in self.names() {
             let pairing = name.trim_end_matches(".json").to_owned();
             let path = self.folder.join(&name);
-            let saved = fs::read(&path).ok().and_then(opened).and_then(|(json, plain)| Some((serde_json::from_slice::<File>(&json).ok()?, plain)));
+            let saved = fs::read(&path).ok().and_then(opened).and_then(|(json, plain)| Some((serde_json::from_slice::<File<R>>(&json).ok()?, plain)));
             match saved {
-                Some((file, plain)) if file.machine == self.machine && file.record.pairing == pairing && file.record.keys().is_some() => {
+                Some((file, plain)) if file.machine == self.machine && file.record.pairing() == pairing && file.record.keys().is_some() => {
                     // Written by an earlier version in the clear: sealed now. Kept plain if that fails — the phone stays paired.
                     if plain {
                         if let Err(error) = self.save(&file.record) {
@@ -175,11 +211,11 @@ impl PairingStore {
     }
 
     /// Writes the record and flushes it to the disk before returning.
-    pub fn save(&self, record: &PairingRecord) -> Result<(), String> {
-        let path = self.file(&record.pairing).ok_or("bad pairing id")?;
+    pub fn save(&self, record: &R) -> Result<(), String> {
+        let path = self.file(record.pairing()).ok_or("bad pairing id")?;
         let data = sealed(serde_json::to_vec(&File { machine: self.machine.clone(), record: record.clone() }).map_err(|e| e.to_string())?)?;
         fs::create_dir_all(&self.folder).map_err(|e| e.to_string())?;
-        let temporary = self.folder.join(format!(".{}.tmp", record.pairing));
+        let temporary = self.folder.join(format!(".{}.tmp", record.pairing()));
         let written = (|| -> std::io::Result<()> {
             let mut file = open_private(&temporary)?;
             file.write_all(&data)?;
@@ -272,31 +308,33 @@ pub fn machine_id() -> Option<String> {
 
 /// One pairing after the handshake: seals with the counter on disk first, opens through the replay window on disk
 /// first. The transport only moves the frames' text.
-pub struct PairingSession {
-    record: PairingRecord,
+pub struct FrameSession<R> {
+    record: R,
     pub keys: SessionKeys,
-    pub store: Option<PairingStore>,
+    pub store: Option<RecordStore<R>>,
 }
 
-impl PairingSession {
+pub type PairingSession = FrameSession<PairingRecord>;
+
+impl<R: FramedRecord> FrameSession<R> {
     /// `store` None: nothing kept (a `pair.reject` sealed for a phone that is not paired).
-    pub fn new(record: PairingRecord, store: Option<PairingStore>) -> Option<PairingSession> {
+    pub fn new(record: R, store: Option<RecordStore<R>>) -> Option<FrameSession<R>> {
         let keys = record.keys()?;
-        Some(PairingSession { record, keys, store })
+        Some(FrameSession { record, keys, store })
     }
 
-    pub fn record(&self) -> &PairingRecord {
+    pub fn record(&self) -> &R {
         &self.record
     }
 
     /// The frame's JSON text for one message's bytes; the next counter is on disk before the frame exists.
     pub fn seal(&mut self, message: &[u8]) -> Result<String, Failure> {
         let mut next = self.record.clone();
-        next.next += 1;
+        next.set_next(next.next() + 1);
         if let Some(store) = &self.store {
             store.save(&next).map_err(Failure::Store)?;
         }
-        let frame = seal_frame(&self.keys, self.record.next, message, None)?;
+        let frame = seal_frame(&self.keys, self.record.next(), message, None)?;
         self.record = next;
         Ok(frame.json())
     }
@@ -305,19 +343,22 @@ impl PairingSession {
     pub fn open(&mut self, json: &[u8]) -> Result<Envelope, Failure> {
         let current = self.record.clone();
         let store = self.store.clone();
-        let mut receiver = FrameReceiver::new(self.keys.clone(), self.record.window.clone(), |window: &ReplayWindow| {
+        let mut receiver = FrameReceiver::new(self.keys.clone(), self.record.window().clone(), |window: &ReplayWindow| {
             let mut next = current.clone();
-            next.window = window.clone();
+            next.set_window(window.clone());
             match &store {
                 Some(store) => store.save(&next),
                 None => Ok(()),
             }
         });
         let message = receiver.receive(json)?;
-        self.record.window = receiver.window().clone();
+        self.record.set_window(receiver.window().clone());
         Ok(parse_message(&message)?)
     }
 
+}
+
+impl PairingSession {
     /// The phone's `push.prefs`, on disk before it counts.
     pub fn set_push(&mut self, prefs: PushPrefs) -> Result<(), String> {
         let mut next = self.record.clone();
