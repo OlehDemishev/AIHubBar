@@ -89,15 +89,58 @@ fn marked() -> (Vec<(Session, State)>, Vec<(Session, State)>) {
     (shown, hidden)
 }
 
-/// This computer's session, shown or hidden, with its title.
+/// This computer's session, shown, hidden or closed a while ago, with its title.
 pub(crate) fn local(id: &str) -> Option<(Session, State)> {
     let (shown, hidden) = marked();
-    shown.into_iter().chain(hidden).find(|(s, _)| s.id == id)
+    shown.into_iter().chain(hidden).find(|(s, _)| s.id == id).or_else(|| {
+        let (closed, hidden) = closed_marked(all_closed());
+        closed.into_iter().chain(hidden).find(|s| s.id == id).map(|s| (s, State::Ended))
+    })
+}
+
+fn all_closed() -> Vec<Session> {
+    sessions::load_closed(&paths::sessions_dir(), Utc::now(), process::is_alive)
+}
+
+fn closed_marked(loaded: Vec<Session>) -> (Vec<Session>, Vec<Session>) {
+    let _guard = MARKS.lock().unwrap_or_else(|e| e.into_inner());
+    Marks::load(&session_marks::file()).closed(loaded)
+}
+
+/// The sessions closed a while ago that can go on (the Mac's `closedItems`): the pinned ones, then the newest of each
+/// agent.
+pub(crate) fn closed() -> Vec<Session> {
+    closed_marked(all_closed()).0
+}
+
+/// «Недавно завершённые»: Claude Code's, for the panel.
+fn resumable_here() -> Vec<Session> {
+    let mut found: Vec<Session> = closed().into_iter().filter(|s| matches!(s.agent.as_deref(), None | Some("claude"))).collect();
+    found.truncate(sessions::RESUMABLE_COUNT);
+    found
+}
+
+/// A closed session «Продолжить здесь» is offered for (the Mac's `isResumable`): Claude Code's or Codex's, in a folder
+/// of its own — in the home folder or above it a phone's message would reach all the person's files. Whether somebody
+/// opened it meanwhile is asked when it is resumed (`Hosted::resume`).
+pub(crate) fn can_resume(session: &Session, state: State, hosted: &crate::hosted::Hosted) -> bool {
+    let folder = Path::new(&session.cwd);
+    state == State::Ended
+        && matches!(session.agent.as_deref(), None | Some("claude" | "codex"))
+        && !session.cwd.is_empty()
+        && !hosted.is_hosted(&session.id)
+        && paths::is_session_folder(folder, &dirs::home_dir().unwrap_or_default())
+        && folder.is_dir()
+}
+
+/// A background task goes on with this session now.
+pub(crate) fn runs_in_background(app: &AppHandle, id: &str) -> bool {
+    app.state::<Runs>().list().iter().any(|run| run.is_running() && (run.id == id || run.continues() == Some(id)))
 }
 
 /// Changes the marks file; the known sessions keep it from growing for good.
 fn change_marks(change: impl FnOnce(&mut Marks)) -> Result<(), String> {
-    let known: HashSet<String> = sessions::load(&paths::sessions_dir(), Utc::now(), process::is_alive).into_iter().map(|(s, _)| s.id).collect();
+    let known = sessions::recorded(&paths::sessions_dir());
     let _guard = MARKS.lock().unwrap_or_else(|e| e.into_inner());
     let file = session_marks::file();
     let mut marks = Marks::load(&file);
@@ -146,7 +189,7 @@ pub(crate) fn hide(app: &AppHandle, id: &str) -> bool {
     true
 }
 
-fn record_other(id: &str, project: &str, says: String) {
+pub(crate) fn record_other(id: &str, project: &str, says: String) {
     use claudepult_core::journal::{self, Entry, Kind};
     eprintln!("{says}");
     journal::record(Kind::Other, Entry::new().key(journal::session_key(id)).project(project).detail(says));
@@ -162,13 +205,25 @@ pub fn session_hide(app: AppHandle, id: String) -> Result<(), String> {
     hide(&app, &id).then_some(()).ok_or_else(|| strings(&app).t("Не получилось").to_owned())
 }
 
+/// «Закрепить» / «Открепить».
+#[tauri::command]
+pub fn session_pin(app: AppHandle, id: String, pinned: bool) -> Result<(), String> {
+    pin(&app, &id, pinned).then_some(()).ok_or_else(|| strings(&app).t("Не получилось").to_owned())
+}
+
+/// «Вернуть»: one hidden session back in the lists.
+#[tauri::command]
+pub fn session_restore(app: AppHandle, id: String) -> Result<(), String> {
+    restore(&app, &id).then_some(()).ok_or_else(|| strings(&app).t("Не получилось").to_owned())
+}
+
 /// «Завершить»: a session AI Hub Bar runs ends; its conversation stays.
 #[tauri::command]
 pub fn session_end(app: AppHandle, id: String) {
     app.state::<crate::hosted::Hosted>().end(&id);
 }
 
-/// «Показать скрытые»: every hidden session back in the lists.
+/// «Вернуть все»: every hidden session back in the lists.
 #[tauri::command]
 pub fn sessions_show_hidden(app: AppHandle) -> Result<(), String> {
     change_marks(|marks| marks.hidden.clear())?;
@@ -217,7 +272,9 @@ fn deletable(app: &AppHandle, id: &str) -> Result<(Session, State), String> {
 
 /// This computer's hidden sessions, for `sessions.archived`.
 pub(crate) fn hidden() -> Vec<(Session, State)> {
-    marked().1
+    let mut hidden = marked().1;
+    hidden.extend(closed_marked(all_closed()).1.into_iter().map(|s| (s, State::Ended)));
+    hidden
 }
 
 /// Pins one of this computer's sessions above the others, or lets it go.
@@ -245,7 +302,7 @@ pub(crate) fn pin(app: &AppHandle, id: &str, pinned: bool) -> bool {
 /// One hidden session back in the lists.
 pub(crate) fn restore(app: &AppHandle, id: &str) -> bool {
     let Some((session, _)) = local(id) else { return false };
-    if change_marks(|marks| drop(marks.hidden.remove(id))).is_err() {
+    if change_marks(|marks| { marks.hidden.remove(id); }).is_err() {
         return false;
     }
     let project = session.display_project();
@@ -287,6 +344,10 @@ impl Sessions {
 
     pub fn start(&self, app: AppHandle) {
         let this = self.clone();
+        std::thread::spawn(|| loop {
+            sessions::delete_old(&paths::sessions_dir(), Utc::now(), &Marks::load(&session_marks::file()).pinned);
+            std::thread::sleep(std::time::Duration::from_secs(3600));
+        });
         std::thread::spawn(move || loop {
             // The hooks wait for an answer only while this is fresh.
             approvals::touch_alive(&paths::approvals_dir());
@@ -425,6 +486,9 @@ pub(crate) fn context_of(session: &Session) -> Option<f64> {
 #[serde(rename_all = "camelCase")]
 pub struct RequestRow {
     id: String,
+    /// Nobody waits for the answer after this (milliseconds since 1970).
+    until: i64,
+    tool: String,
     title: String,
     text: String,
     /// A question with options asked on this computer: answered by choosing (`answer_request`).
@@ -434,7 +498,7 @@ pub struct RequestRow {
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct SessionRow {
-    id: String,
+    pub(crate) id: String,
     project: String,
     /// The worktree's name when the session or run works in one of the project's worktrees.
     worktree: Option<String>,
@@ -465,6 +529,65 @@ pub struct SessionRow {
     title: Option<String>,
     /// «Переименовать…», «Скрыть» and the rest: only this computer's sessions.
     manage: Option<ManageRow>,
+    info: RowInfo,
+}
+
+/// What the main window says about the chosen row beyond the panel's line. Times are milliseconds since 1970.
+#[derive(Serialize, Default)]
+#[serde(rename_all = "camelCase")]
+pub struct RowInfo {
+    agent: Option<&'static str>,
+    /// What the session was asked; a run's task.
+    task: Option<String>,
+    /// What the agent does now.
+    action: Option<String>,
+    started: Option<i64>,
+    updated: Option<i64>,
+    /// How full the context is, from 0 to 1, however little.
+    context: Option<f64>,
+    todos: Vec<sessions::Todo>,
+    /// A finished run's answer.
+    summary: Option<String>,
+    /// Closed, and goes on from «Переписка».
+    resumable: bool,
+}
+
+impl RowInfo {
+    fn of(session: &Session, state: State, context: Option<f64>, texts: &claudepult_core::i18n::Strings) -> RowInfo {
+        RowInfo {
+            agent: Some(session.agent_name()),
+            task: session.task.clone(),
+            action: matches!(state, State::Running | State::Unknown).then(|| session.action_text(texts)).flatten(),
+            started: session.started_at.map(|at| at.timestamp_millis()),
+            updated: (session.updated_at > chrono::DateTime::<Utc>::MIN_UTC).then(|| session.updated_at.timestamp_millis()),
+            context,
+            todos: session.todos.clone(),
+            summary: None,
+            resumable: false,
+        }
+    }
+
+    fn of_run(run: &Run) -> RowInfo {
+        RowInfo {
+            agent: Some(run.agent_title()),
+            task: Some(run.task.clone()),
+            started: Some(run.started_at.timestamp_millis()),
+            updated: Some(run.finished_at.unwrap_or(run.started_at).timestamp_millis()),
+            summary: run.summary.clone().filter(|text| !text.trim().is_empty()),
+            ..RowInfo::default()
+        }
+    }
+}
+
+fn request_row(request: Request, texts: &claudepult_core::i18n::Strings) -> RequestRow {
+    RequestRow {
+        until: ((request.created + hooks::APPROVAL_WAIT_SECONDS as f64) * 1000.0) as i64,
+        title: request.title(texts),
+        text: request.text(),
+        questions: request.questions.clone(),
+        tool: request.tool,
+        id: request.id,
+    }
 }
 
 #[derive(Serialize)]
@@ -474,6 +597,19 @@ pub struct ManageRow {
     end: bool,
     /// «Удалить переписку…»: ended, not run here, with a conversation file.
     delete: bool,
+    /// Above the others: «Открепить» instead of «Закрепить».
+    pinned: bool,
+}
+
+/// One hidden session, with «Вернуть».
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct HiddenRow {
+    id: String,
+    project: String,
+    /// Its title, or what it was asked.
+    detail: Option<String>,
+    ago: String,
 }
 
 #[derive(Serialize)]
@@ -554,6 +690,8 @@ pub struct ResumableRow {
     ago: String,
     /// The task and «Продолжить в Терминале · folder».
     hint: String,
+    title: Option<String>,
+    manage: ManageRow,
 }
 
 #[derive(Serialize)]
@@ -561,18 +699,61 @@ pub struct ResumableRow {
 pub struct SessionsView {
     /// «Недавно завершённые»: finished Claude Code sessions a click continues in a terminal.
     resumable: Vec<ResumableRow>,
-    rows: Vec<SessionRow>,
+    pub(crate) rows: Vec<SessionRow>,
     hooks: &'static str,
     /// Background tasks running now, paused ones included: «Остановить все» from two on.
     running_runs: usize,
     /// «Показать скрытые · N».
-    hidden: usize,
+    hidden: Vec<HiddenRow>,
+}
+
+/// One of this computer's sessions; what it changed is added for the ones in the list.
+fn local_row(hosted: &crate::hosted::Hosted, texts: &claudepult_core::i18n::Strings, session: &Session, state: State, request: Option<Request>) -> SessionRow {
+    let full = if state == State::Ended { None } else { context_of(session) };
+    let context = full.filter(|part| *part >= token_usage::CONTEXT_WARN_AT);
+    let conversation = claudepult_core::transcript::file_of(session).is_some();
+    let running_here = hosted.is_hosted(&session.id);
+    SessionRow {
+        manage: Some(ManageRow { end: running_here && state != State::Ended, delete: state == State::Ended && !running_here && conversation, pinned: session.pinned }),
+        title: session.title.clone(),
+        conversation,
+        context: context.map(|part| texts.format("контекст %lld %%", &[&((part * 100.0).round() as i64).to_string()])),
+        context_full: context.is_some_and(|part| part >= token_usage::CONTEXT_NOTIFY_AT),
+        quiet: claudepult_core::stuck::row_quiet_minutes(session, state, Utc::now()).map(|minutes| texts.format("тихо %lld мин", &[&minutes.to_string()])),
+        request: request.map(|r| request_row(r, texts)),
+        id: session.id.clone(),
+        project: session.display_project(),
+        worktree: session.worktree_name(),
+        state: state_key(state),
+        state_title: state.title(texts),
+        // While it waits, what it waits for; while it works, what it does now.
+        detail: match state {
+            State::Waiting => session.message.clone(),
+            State::Running => session.action_text(texts),
+            _ => None,
+        },
+        progress: session.progress.map(|(done, total)| format!("{done}/{total}")),
+        run: None,
+        changes: None,
+        info: RowInfo { resumable: can_resume(session, state, hosted), ..RowInfo::of(session, state, full, texts) },
+        remote_run: None,
+        machine: None,
+        machine_id: None,
+        machine_color: None,
+    }
+}
+
+/// «Можно продолжить» in the main window: this computer's closed sessions, each agent's newest.
+pub(crate) fn closed_rows(app: &AppHandle) -> Vec<SessionRow> {
+    let texts = strings(app);
+    let hosted = app.state::<crate::hosted::Hosted>();
+    closed().iter().map(|session| local_row(&hosted, &texts, session, State::Ended, None)).collect()
 }
 
 #[tauri::command]
 pub fn sessions_view(app: AppHandle) -> SessionsView {
     let texts = strings(&app);
-    let (shown, hidden) = marked();
+    let shown = shown();
     let mut open = open_requests(&shown);
     let hosted = app.state::<crate::hosted::Hosted>();
     let runs = app.state::<Runs>().list();
@@ -580,36 +761,9 @@ pub fn sessions_view(app: AppHandle) -> SessionsView {
     let mut rows: Vec<SessionRow> = shown
         .into_iter()
         .map(|(session, state)| {
-            let context = if state == State::Ended { None } else { context_of(&session).filter(|part| *part >= token_usage::CONTEXT_WARN_AT) };
-            let conversation = claudepult_core::transcript::file_of(&session).is_some();
-            let running_here = hosted.is_hosted(&session.id);
-            SessionRow {
-            manage: Some(ManageRow { end: running_here && state != State::Ended, delete: state == State::Ended && !running_here && conversation }),
-            title: session.title.clone(),
-            conversation,
-            context: context.map(|part| texts.format("контекст %lld %%", &[&((part * 100.0).round() as i64).to_string()])),
-            context_full: context.is_some_and(|part| part >= token_usage::CONTEXT_NOTIFY_AT),
-            quiet: claudepult_core::stuck::row_quiet_minutes(&session, state, Utc::now()).map(|minutes| texts.format("тихо %lld мин", &[&minutes.to_string()])),
-            request: open.remove(&session.id).map(|r| RequestRow { title: r.title(&texts), text: r.text(), questions: r.questions.clone(), id: r.id }),
-            id: session.id.clone(),
-            project: session.display_project(),
-            worktree: session.worktree_name(),
-            state: state_key(state),
-            state_title: state.title(&texts),
-            // While it waits, what it waits for; while it works, what it does now.
-            detail: match state {
-                State::Waiting => session.message.clone(),
-                State::Running => session.action_text(&texts),
-                _ => None,
-            },
-            progress: session.progress.map(|(done, total)| format!("{done}/{total}")),
-            run: None,
-            changes: changes.get(&app, &session.cwd, session.started_at).map(|found| crate::changes::row(&texts, &session.cwd, &found)),
-            remote_run: None,
-            machine: None,
-            machine_id: None,
-            machine_color: None,
-            }
+            let found = changes.get(&app, &session.cwd, session.started_at);
+            let row = local_row(&hosted, &texts, &session, state, open.remove(&session.id));
+            SessionRow { changes: found.map(|found| crate::changes::row(&texts, &session.cwd, &found)), ..row }
         })
         .collect();
     // Background runs: on their hook session's row (same id), or a row of their own while they run and for a while after.
@@ -635,6 +789,7 @@ pub fn sessions_view(app: AppHandle) -> SessionsView {
                 existing.state_title = state.title(&texts);
                 existing.detail = Some(runs::outcome_text(&texts, run));
             }
+            existing.info = RowInfo { todos: std::mem::take(&mut existing.info.todos), context: existing.info.context, action: existing.info.action.take(), ..RowInfo::of_run(run) };
             existing.run = Some(row);
             continue;
         }
@@ -657,6 +812,7 @@ pub fn sessions_view(app: AppHandle) -> SessionsView {
                 quiet: None,
                 request: None,
                 run: Some(row),
+                info: RowInfo::of_run(run),
                 changes: changes.get(&app, &run.folder, Some(run.started_at)).map(|found| crate::changes::row(&texts, &run.folder, &found)),
                 remote_run: None,
                 machine: None,
@@ -666,7 +822,7 @@ pub fn sessions_view(app: AppHandle) -> SessionsView {
         }
     }
     rows.extend(remote_rows(&app, &texts));
-    let resumable = sessions::load_resumable(&paths::sessions_dir(), now, process::is_alive)
+    let resumable = resumable_here()
         .into_iter()
         .map(|session| {
             let folder = texts.format("Продолжить в Терминале · %@", &[&session.cwd]);
@@ -678,11 +834,17 @@ pub fn sessions_view(app: AppHandle) -> SessionsView {
                 id: session.id.clone(),
                 project: session.display_project(),
                 ago: claudepult_core::projects::ago(&texts, session.updated_at, now),
+                manage: ManageRow { end: false, delete: claudepult_core::transcript::file_of(&session).is_some(), pinned: session.pinned },
+                title: session.title,
                 task: session.task,
             }
         })
         .collect();
-    SessionsView { resumable, rows, hooks: status_key(hook_status(&projects_root(&app))), running_runs: runs.iter().filter(|run| run.is_running()).count(), hidden: hidden.len() }
+    let hidden = hidden()
+        .into_iter()
+        .map(|(session, _)| HiddenRow { id: session.id.clone(), project: session.display_project(), ago: claudepult_core::projects::ago(&texts, session.updated_at, now), detail: session.title.or(session.task) })
+        .collect();
+    SessionsView { resumable, rows, hooks: status_key(hook_status(&projects_root(&app))), running_runs: runs.iter().filter(|run| run.is_running()).count(), hidden }
 }
 
 /// A click on a finished session: `claude --resume <id>` in a terminal window in its folder. Only sessions the list
@@ -690,7 +852,10 @@ pub fn sessions_view(app: AppHandle) -> SessionsView {
 #[tauri::command]
 pub fn resume_session(app: AppHandle, id: String) -> Result<(), String> {
     let texts = strings(&app);
-    let session = sessions::load_resumable(&paths::sessions_dir(), Utc::now(), process::is_alive).into_iter().find(|s| s.id == id).ok_or("unknown session")?;
+    let session = resumable_here().into_iter().find(|s| s.id == id).ok_or("unknown session")?;
+    if crate::hosted::is_open(&id) == Some(true) {
+        return Err(crate::hosted::Refusal::Open.text(&texts));
+    }
     let claude = claudepult_core::launch::find_claude().ok_or_else(|| texts.t("Claude Code не установлен").to_owned())?;
     eprintln!("resume session {id}");
     claudepult_core::launch::open_in_terminal(Path::new(&session.cwd), &claude, &["--resume", &session.id]).map_err(|e| texts.format("Не удалось открыть Терминал: %@", &[&e]))
@@ -792,6 +957,13 @@ fn remote_rows(app: &AppHandle, texts: &claudepult_core::i18n::Strings) -> Vec<S
                 quiet: None,
                 request: None,
                 run: None,
+                info: RowInfo {
+                    task: run.task.clone(),
+                    started: run.started.map(|at| (at * 1000.0) as i64),
+                    updated: run.finished.or(run.started).map(|at| (at * 1000.0) as i64),
+                    summary: run.summary.clone().filter(|text| !text.trim().is_empty()),
+                    ..RowInfo::default()
+                },
                 changes: None,
                 remote_run: Some({
                     let fetch = remote.fetch_state(&machine.id, &run.id);
@@ -854,7 +1026,8 @@ fn remote_session_rows(app: &AppHandle, texts: &claudepult_core::i18n::Strings) 
                     .then(|| claudepult_core::stuck::row_quiet_minutes(&session, state, Utc::now()))
                     .flatten()
                     .map(|minutes| texts.format("тихо %lld мин", &[&minutes.to_string()])),
-                request: open.remove(&(machine.id.clone(), session.id.clone())).map(|r| RequestRow { title: r.title(texts), text: r.text(), questions: None, id: r.id }),
+                request: open.remove(&(machine.id.clone(), session.id.clone())).map(|r| RequestRow { questions: None, ..request_row(r, texts) }),
+                info: RowInfo::of(&session, state, entry.context.filter(|_| state != State::Ended), texts),
                 id: session.id.clone(),
                 project: session.display_project(),
                 worktree: session.worktree_name(),

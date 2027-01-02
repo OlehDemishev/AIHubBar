@@ -8,7 +8,6 @@ use crate::i18n::Strings;
 use chrono::{DateTime, Datelike, Duration as Days, NaiveDate, TimeZone, Utc};
 use serde::Serialize;
 use serde_json::{json, Value};
-use std::collections::HashMap;
 use std::io::{BufRead, BufReader, Write};
 use std::path::{Path, PathBuf};
 use std::process::Stdio;
@@ -392,26 +391,6 @@ pub fn runs_out(first: (DateTime<Utc>, f64), latest: (DateTime<Utc>, f64), reset
     }
 }
 
-/// The first reading of each window since its reset, in memory.
-#[derive(Debug, Default)]
-pub struct History(HashMap<String, (Option<DateTime<Utc>>, DateTime<Utc>, f64)>);
-
-impl History {
-    /// Records the readings and fills each window's «runs out at».
-    pub fn apply(&mut self, limit: &mut Limit, now: DateTime<Utc>) {
-        for window in &mut limit.windows {
-            let Some(percent) = window.percent else { continue };
-            let key = format!("{}|{}", limit.source.id(), window.title);
-            let entry = self.0.entry(key).or_insert((window.resets_at, now, percent));
-            // A new reset or a drop starts the window over.
-            if entry.0 != window.resets_at || percent < entry.2 {
-                *entry = (window.resets_at, now, percent);
-            }
-            window.runs_out_at = runs_out((entry.1, entry.2), (now, percent), window.resets_at);
-        }
-    }
-}
-
 /// Each window's highest threshold crossed, once per window and reset (the Mac's `HubLimitsStore.announce`): keys of
 /// what was announced, and the (title, body) of the new ones.
 pub fn alerts(limit: &Limit, thresholds: &[u32], notified: &mut std::collections::HashSet<String>, s: &Strings, now: DateTime<Utc>) -> Vec<(String, String)> {
@@ -682,7 +661,7 @@ mod tests {
         assert_eq!(runs_out((start, 20.0), (start + Days::minutes(10), 30.0), None), None, "under 15 minutes");
         assert_eq!(runs_out((start, 20.0), (start + Days::hours(1), 60.0), None), Some(start + Days::hours(2)));
         assert_eq!(runs_out((start, 20.0), (start + Days::hours(1), 60.0), Some(start + Days::minutes(90))), None, "the reset comes first");
-        let mut history = History::default();
+        let mut history = crate::limit_history::LimitHistory::default();
         let mut limit = Limit { source: Source::Codex, windows: vec![Window::new("5 ч".into(), Some(20.0), None, None)], error: None };
         history.apply(&mut limit, start);
         limit.windows[0].percent = Some(60.0);

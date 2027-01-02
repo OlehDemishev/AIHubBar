@@ -77,7 +77,7 @@ pub fn count(lines: u32) -> String {
 
 /// A git command in `folder`; its output when it succeeded.
 pub fn git(program: &Path, folder: &Path, args: &[&str], seconds: u64) -> Option<String> {
-    let mut command = command::command(program);
+    let mut command = command::git(program);
     // Paths as they are, not `"\320\237..."`: names with other letters stay readable and openable.
     command.arg("-C").arg(folder).args(["-c", "core.quotepath=off"]).args(args);
     command.env("LC_ALL", "C").env("GIT_TERMINAL_PROMPT", "0").env("GIT_OPTIONAL_LOCKS", "0");

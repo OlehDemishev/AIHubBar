@@ -121,7 +121,66 @@ pub enum SocketRead {
     Text(String),
     /// Nothing came in the short while a read waits.
     Nothing,
-    Closed,
+    /// With the other side's close code, when it gave one.
+    Closed(Option<u16>),
+}
+
+/// Why a pairing's socket didn't open: the HTTP status its upgrade was answered with (0 — no answer) and `Retry-After`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub struct SocketRefusal {
+    pub status: u16,
+    pub retry_after: Option<Duration>,
+}
+
+impl SocketRefusal {
+    /// The relay itself is down or over its limits, not this socket wrong: Cloudflare's free plan answers 500 to
+    /// everything once the day's requests are spent.
+    fn is_down(self) -> bool {
+        self.status == 429 || (500..600).contains(&self.status)
+    }
+}
+
+/// The relay's close code for a pairing beyond the free tier without Pro (README «Relay»).
+pub const PRO_REQUIRED: u16 = 4402;
+
+/// The pause after the relay answered a socket's upgrade with 5xx or 429: `first`, doubling up to `cap` while it stays
+/// down, back to `first` once any socket opens. A socket waiting looks again every `recheck`.
+#[derive(Debug, Clone, Copy)]
+pub struct DownPause {
+    pub first: Duration,
+    pub cap: Duration,
+    pub recheck: Duration,
+}
+
+/// Whether the relay is down and until when, for every pairing's socket at once (the Mac's `RelayOutage`): one refused
+/// try pauses them all.
+#[derive(Default)]
+struct Outage(Mutex<Option<(Instant, Duration)>>);
+
+impl Outage {
+    fn paused_until(&self, now: Instant) -> Option<Instant> {
+        self.0.lock().unwrap().map(|(until, _)| until).filter(|until| *until > now)
+    }
+
+    /// A pause still running is kept; otherwise the next is twice the last, at most `cap` and no shorter than
+    /// `Retry-After` (capped too). One that ended more than `cap` ago is forgotten.
+    fn down(&self, refusal: SocketRefusal, pause: DownPause, now: Instant) {
+        let mut entry = self.0.lock().unwrap();
+        if entry.is_some_and(|(until, _)| until > now) {
+            return;
+        }
+        let last = entry.filter(|(until, _)| now.duration_since(*until) <= pause.cap);
+        let next = last.map_or(pause.first, |(_, last)| (last * 2).min(pause.cap));
+        let wait = next.max(refusal.retry_after.filter(|_| matches!(refusal.status, 429 | 503)).unwrap_or_default()).min(pause.cap);
+        *entry = Some((now + wait, next));
+        eprintln!("Mobile: the relay answers {}, next try in {} s", refusal.status, wait.as_secs());
+    }
+
+    fn up(&self) {
+        if self.0.lock().unwrap().take().is_some() {
+            eprintln!("Mobile: the relay answers again");
+        }
+    }
 }
 
 /// A pairing's socket on the relay, owned by its thread.
@@ -149,7 +208,7 @@ pub trait RelayApi: Send + Sync {
     fn send_push(&self, auth: &RelayAuth, relay: &str, kind: PushKind, collapse: &str, sealed: &SealedPush) -> (u16, PushOutcome);
     /// The pairing's WebSocket: `ws(s)://…/v1/pairings/<relay id>` with the subprotocols `aihb.v1` and
     /// `aihb.auth.<device>.<token>`.
-    fn socket(&self, auth: &RelayAuth, relay: &str) -> Option<Box<dyn RelaySocket>>;
+    fn socket(&self, auth: &RelayAuth, relay: &str) -> Result<Box<dyn RelaySocket>, SocketRefusal>;
 }
 
 /// One pairing as the relay knows it: its relay id, the pairing id its frames carry, the phone's device id.
@@ -258,12 +317,17 @@ impl TokenStore {
         TokenStore::Memory(Arc::default())
     }
 
-    /// `earlier`: the tokens of relays used before this one, kept only while they have removals to hear.
-    fn read(&self, earlier: bool) -> Option<String> {
+    /// `earlier`: the tokens of relays used before this one, kept only while they have removals to hear. An error: the
+    /// store can't be read now, which is not «no token».
+    fn read(&self, earlier: bool) -> std::io::Result<Option<String>> {
         match self {
-            TokenStore::Credentials(name) => crate::keys::read_credential(&if earlier { format!("{name} earlier") } else { name.clone() }),
-            TokenStore::File(path) => std::fs::read_to_string(if earlier { path.with_extension("earlier") } else { path.clone() }).ok().filter(|text| !text.is_empty()),
-            TokenStore::Memory(values) => values.lock().unwrap().get(&earlier).cloned(),
+            TokenStore::Credentials(name) => crate::keys::look_up_credential(&if earlier { format!("{name} earlier") } else { name.clone() }),
+            TokenStore::File(path) => match std::fs::read_to_string(if earlier { path.with_extension("earlier") } else { path.clone() }) {
+                Ok(text) => Ok(Some(text).filter(|text| !text.is_empty())),
+                Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(None),
+                Err(error) => Err(error),
+            },
+            TokenStore::Memory(values) => Ok(values.lock().unwrap().get(&earlier).cloned()),
         }
     }
 
@@ -302,8 +366,8 @@ impl TokenStore {
         }
     }
 
-    pub fn load(&self) -> Option<RelayAuth> {
-        serde_json::from_str(&self.read(false)?).ok()
+    pub fn load(&self) -> std::io::Result<Option<RelayAuth>> {
+        Ok(self.read(false)?.and_then(|text| serde_json::from_str(&text).ok()))
     }
 
     pub fn save(&self, auth: &RelayAuth) {
@@ -315,12 +379,12 @@ impl TokenStore {
     }
 
     pub fn load_earlier(&self) -> Vec<RelayAuth> {
-        self.read(true).and_then(|text| serde_json::from_str(&text).ok()).unwrap_or_default()
+        self.read(true).ok().flatten().and_then(|text| serde_json::from_str(&text).ok()).unwrap_or_default()
     }
 
     pub fn save_earlier(&self, list: &[RelayAuth]) {
         if list.is_empty() {
-            if self.read(true).is_some() {
+            if matches!(self.read(true), Ok(Some(_))) {
                 self.write(true, None);
             }
             return;
@@ -423,6 +487,10 @@ pub struct RelayOptions {
     pub reconnect_pause: Duration,
     /// How often, at most, a socket that didn't open has the device checked and the pairing registered again.
     pub repair_pause: Duration,
+    /// How long a pairing the relay closed with 4402 (Pro) is left alone: every try costs the relay, and the device and
+    /// the pairing are fine.
+    pub pro_pause: Duration,
+    pub down_pause: DownPause,
     pub problems: Problems,
     /// A new device id after 409: kept by the app (the hub's `h` in every code).
     pub new_device: NewDevice,
@@ -441,6 +509,8 @@ impl RelayOptions {
             unpair_pause: Duration::from_secs(2),
             reconnect_pause: Duration::from_secs(1),
             repair_pause: Duration::from_secs(60),
+            pro_pause: Duration::from_secs(10 * 60),
+            down_pause: DownPause { first: Duration::from_secs(2 * 60), cap: Duration::from_secs(15 * 60), recheck: Duration::from_secs(30) },
             problems,
             new_device,
         }
@@ -456,6 +526,9 @@ struct Shared {
     unpair_pause: Duration,
     reconnect_pause: Duration,
     repair_pause: Duration,
+    pro_pause: Duration,
+    down_pause: DownPause,
+    outage: Outage,
     problems: Problems,
     new_device: NewDevice,
     hub: Mutex<Weak<Mutex<Hub>>>,
@@ -486,6 +559,9 @@ impl Relay {
                 unpair_pause: options.unpair_pause,
                 reconnect_pause: options.reconnect_pause,
                 repair_pause: options.repair_pause,
+                pro_pause: options.pro_pause,
+                down_pause: options.down_pause,
+                outage: Outage::default(),
                 problems: options.problems,
                 new_device: options.new_device,
                 hub: Mutex::new(Weak::new()),
@@ -540,7 +616,15 @@ impl Relay {
             }
             state.device.clone()
         };
-        if let Some(saved) = self.shared.tokens.load() {
+        // Only «not found» registers anew: a store that can't be read now would lose every pairing made with its token.
+        let saved = match self.shared.tokens.load() {
+            Ok(saved) => saved,
+            Err(error) => {
+                eprintln!("Mobile: the relay token can't be read now: {error}");
+                return None;
+            }
+        };
+        if let Some(saved) = saved {
             if saved.url == self.shared.url && saved.device == device {
                 self.shared.state.lock().unwrap().auth = Some(saved.clone());
                 return Some(saved);
@@ -713,7 +797,7 @@ impl Relay {
             return;
         }
         if !has_auth {
-            if let Some(saved) = self.shared.tokens.load() {
+            if let Ok(Some(saved)) = self.shared.tokens.load() {
                 self.keep_earlier(&saved);
             }
         }
@@ -762,21 +846,39 @@ impl Relay {
     }
 
     /// One pairing's socket for as long as the pairing is kept: the pause doubling between tries, at most 30 times
-    /// the first one.
+    /// the first one. After the relay's 4402 the long Pro pause, and while the relay is down the outage's, both with no
+    /// repair: the device and the pairing are fine.
     fn keep_open(&self, relay: &str, generation: u64) {
         let alive = || self.line_alive(relay, generation);
         let mut pause = self.shared.reconnect_pause;
         while alive() {
+            if let Some(until) = self.shared.outage.paused_until(Instant::now()) {
+                let left = until.saturating_duration_since(Instant::now());
+                if !self.wait(left.min(self.shared.down_pause.recheck), alive) {
+                    return;
+                }
+                continue;
+            }
             let mut opened = false;
+            let mut code = None;
             let mut lasted = Duration::ZERO;
-            if let Some(socket) = self.ensure_device().and_then(|auth| self.shared.api.socket(&auth, relay)) {
+            let socket = match self.ensure_device().map(|auth| self.shared.api.socket(&auth, relay)) {
+                Some(Ok(socket)) => Some(socket),
+                Some(Err(refusal)) if refusal.is_down() => {
+                    self.shared.outage.down(refusal, self.shared.down_pause, Instant::now());
+                    pause = self.shared.reconnect_pause;
+                    continue;
+                }
+                _ => None,
+            };
+            if let Some(socket) = socket {
                 let (sender, receiver) = channel();
                 let line = Arc::new(RelayLine { id: next_connection_id(), out: Mutex::new(sender) });
                 if let Some(kept) = self.shared.state.lock().unwrap().lines.get_mut(relay).filter(|kept| kept.generation == generation) {
                     kept.connection = Some(line.clone());
                 }
                 let start = Instant::now();
-                opened = self.receive(relay, generation, socket, &line, &receiver);
+                (opened, code) = self.receive(relay, generation, socket, &line, &receiver);
                 lasted = start.elapsed();
                 if let Some(kept) = self.shared.state.lock().unwrap().lines.get_mut(relay).filter(|kept| kept.generation == generation) {
                     kept.opened = false;
@@ -786,6 +888,14 @@ impl Relay {
                 if let Some(hub) = self.hub() {
                     hub.lock().unwrap().closed(&*line);
                 }
+            }
+            if code == Some(PRO_REQUIRED) {
+                eprintln!("Mobile: the relay refused a pairing's socket (Pro), next try in {} s", self.shared.pro_pause.as_secs());
+                if !self.wait(self.shared.pro_pause, alive) {
+                    return;
+                }
+                pause = self.shared.reconnect_pause;
+                continue;
             }
             // A socket closed soon after it opened (4005: another copy of this hub opened the same pairing) keeps the
             // pause growing, so two copies don't replace each other in a tight loop.
@@ -801,19 +911,21 @@ impl Relay {
         }
     }
 
-    /// Reads one socket until it closes; whether it opened (the relay's presence notice always comes first).
-    fn receive(&self, relay: &str, generation: u64, mut socket: Box<dyn RelaySocket>, line: &Arc<RelayLine>, outgoing: &Receiver<Outgoing>) -> bool {
+    /// Reads one socket until it closes; whether it opened (the relay's presence notice always comes first) and the
+    /// relay's close code.
+    fn receive(&self, relay: &str, generation: u64, mut socket: Box<dyn RelaySocket>, line: &Arc<RelayLine>, outgoing: &Receiver<Outgoing>) -> (bool, Option<u16>) {
         let connection: Arc<dyn Connection> = line.clone();
         let mut opened = false;
         loop {
             if !self.line_alive(relay, generation) {
                 socket.close();
-                return opened;
+                return (opened, None);
             }
             match socket.read() {
                 SocketRead::Text(text) => {
                     if !opened {
                         opened = true;
+                        self.shared.outage.up();
                         if let Some(kept) = self.shared.state.lock().unwrap().lines.get_mut(relay).filter(|kept| kept.generation == generation) {
                             kept.opened = true;
                         }
@@ -841,18 +953,18 @@ impl Relay {
                     }
                 }
                 SocketRead::Nothing => {}
-                SocketRead::Closed => return opened,
+                SocketRead::Closed(code) => return (opened, code),
             }
             while let Ok(message) = outgoing.try_recv() {
                 match message {
                     Outgoing::Text(text) => {
                         if !socket.send(&text) {
-                            return opened;
+                            return (opened, None);
                         }
                     }
                     Outgoing::Close => {
                         socket.close();
-                        return opened;
+                        return (opened, None);
                     }
                 }
             }
@@ -1120,8 +1232,8 @@ impl RelayApi for HttpApi {
         (status, outcome)
     }
 
-    fn socket(&self, auth: &RelayAuth, relay: &str) -> Option<Box<dyn RelaySocket>> {
-        open_socket(auth, relay).ok().map(|socket| Box::new(socket) as Box<dyn RelaySocket>)
+    fn socket(&self, auth: &RelayAuth, relay: &str) -> Result<Box<dyn RelaySocket>, SocketRefusal> {
+        open_socket(auth, relay).map(|socket| Box::new(socket) as Box<dyn RelaySocket>)
     }
 }
 
@@ -1201,28 +1313,32 @@ pub(super) struct WebSocketLine {
 
 /// The pairing's socket, or the status the relay refused the upgrade with (401 a token it doesn't know, 404 a pairing
 /// it doesn't have); 0 when it could not be reached.
-pub(super) fn open_socket(auth: &RelayAuth, relay: &str) -> Result<WebSocketLine, u16> {
-    let (secure, host, port, path) = parts(&auth.url).ok_or(0u16)?;
+pub(super) fn open_socket(auth: &RelayAuth, relay: &str) -> Result<WebSocketLine, SocketRefusal> {
+    let nowhere = SocketRefusal::default();
+    let (secure, host, port, path) = parts(&auth.url).ok_or(nowhere)?;
     let timeout = Duration::from_secs(10);
-    let tcp = (host.as_str(), port).to_socket_addrs().map_err(|_| 0u16)?.find_map(|address| TcpStream::connect_timeout(&address, timeout).ok()).ok_or(0u16)?;
+    let tcp = (host.as_str(), port).to_socket_addrs().map_err(|_| nowhere)?.find_map(|address| TcpStream::connect_timeout(&address, timeout).ok()).ok_or(nowhere)?;
     let _ = tcp.set_nodelay(true);
     let _ = tcp.set_read_timeout(Some(timeout));
     let _ = tcp.set_write_timeout(Some(timeout));
     let stream = if secure {
-        let name = rustls::pki_types::ServerName::try_from(host.clone()).map_err(|_| 0u16)?;
-        let connection = rustls::ClientConnection::new(tls_config(), name).map_err(|_| 0u16)?;
+        let name = rustls::pki_types::ServerName::try_from(host.clone()).map_err(|_| nowhere)?;
+        let connection = rustls::ClientConnection::new(tls_config(), name).map_err(|_| nowhere)?;
         Stream::Tls(Box::new(rustls::StreamOwned::new(connection, tcp)))
     } else {
         Stream::Plain(tcp)
     };
     let address = format!("{}://{host}:{port}{path}/v1/pairings/{relay}", if secure { "wss" } else { "ws" });
-    let request = tungstenite::ClientRequestBuilder::new(address.parse().map_err(|_| 0u16)?)
+    let request = tungstenite::ClientRequestBuilder::new(address.parse().map_err(|_| nowhere)?)
         .with_sub_protocol("aihb.v1")
         .with_sub_protocol(format!("aihb.auth.{}.{}", auth.device, auth.token));
     let config = WebSocketConfig::default().max_message_size(Some(128 * 1024)).max_frame_size(Some(128 * 1024));
     let (socket, _) = tungstenite::client::client_with_config(request, stream, Some(config)).map_err(|error| match error {
-        tungstenite::HandshakeError::Failure(tungstenite::Error::Http(response)) => response.status().as_u16(),
-        _ => 0,
+        tungstenite::HandshakeError::Failure(tungstenite::Error::Http(response)) => SocketRefusal {
+            status: response.status().as_u16(),
+            retry_after: response.headers().get("retry-after").and_then(|v| v.to_str().ok()?.trim().parse().ok()).map(Duration::from_secs),
+        },
+        _ => SocketRefusal::default(),
     })?;
     let _ = socket.get_ref().tcp().set_read_timeout(Some(Duration::from_millis(50)));
     Ok(WebSocketLine { socket })
@@ -1232,14 +1348,14 @@ impl RelaySocket for WebSocketLine {
     fn read(&mut self) -> SocketRead {
         match self.socket.read() {
             Ok(Message::Text(text)) => SocketRead::Text(text.as_str().to_owned()),
-            Ok(Message::Close(_)) => {
+            Ok(Message::Close(frame)) => {
                 let _ = self.socket.flush();
-                SocketRead::Closed
+                SocketRead::Closed(frame.map(|frame| frame.code.into()))
             }
             // The relay sends text only; pings are answered by the library.
             Ok(_) => SocketRead::Nothing,
             Err(tungstenite::Error::Io(error)) if matches!(error.kind(), std::io::ErrorKind::WouldBlock | std::io::ErrorKind::TimedOut) => SocketRead::Nothing,
-            Err(_) => SocketRead::Closed,
+            Err(_) => SocketRead::Closed(None),
         }
     }
 
@@ -1255,5 +1371,35 @@ impl RelaySocket for WebSocketLine {
     fn close(&mut self) {
         let _ = self.socket.close(Some(CloseFrame { code: CloseCode::Normal, reason: "".into() }));
         let _ = self.socket.flush();
+    }
+}
+
+#[cfg(test)]
+mod outage_tests {
+    use super::*;
+
+    #[test]
+    fn the_pause_doubles_and_starts_over() {
+        let pause = DownPause { first: Duration::from_secs(120), cap: Duration::from_secs(900), recheck: Duration::from_secs(30) };
+        let (outage, now, refused) = (Outage::default(), Instant::now(), |status, after: Option<u64>| SocketRefusal { status, retry_after: after.map(Duration::from_secs) });
+        let wait = |at: Instant| outage.paused_until(at).map(|until| until.duration_since(at).as_secs());
+        outage.down(refused(500, None), pause, now);
+        assert_eq!(wait(now), Some(120));
+        outage.down(refused(500, None), pause, now + Duration::from_secs(10));
+        assert_eq!(wait(now), Some(120), "one still running is kept");
+        let later = now + Duration::from_secs(121);
+        assert_eq!(wait(later), None);
+        outage.down(refused(429, Some(600)), pause, later);
+        assert_eq!(wait(later), Some(600), "no shorter than Retry-After");
+        let later = later + Duration::from_secs(601);
+        outage.down(refused(500, Some(900)), pause, later);
+        assert_eq!(wait(later), Some(480), "twice the last; Retry-After counts with 429 and 503 only");
+        outage.up();
+        outage.down(refused(503, None), pause, later);
+        assert_eq!(wait(later), Some(120));
+        let later = later + Duration::from_secs(120 + 901);
+        outage.down(refused(500, None), pause, later);
+        assert_eq!(wait(later), Some(120), "one long ago is forgotten");
+        assert!(refused(429, None).is_down() && !refused(401, None).is_down() && !refused(0, None).is_down());
     }
 }

@@ -764,7 +764,7 @@ pub fn remote_bring_project(app: AppHandle, machine_id: String, project: String)
     let name = local.name.clone();
     let git = claudepult_core::command::find("git").ok_or("git")?;
     let git_run = |args: &[&str], timeout: u64| {
-        let mut command = claudepult_core::command::command(&git);
+        let mut command = claudepult_core::command::git(&git);
         command.arg("-C").arg(&folder).args(args);
         claudepult_core::command::run(command, Duration::from_secs(timeout))
     };
@@ -972,7 +972,7 @@ pub fn remote_send_secrets(app: AppHandle, machine_id: String, project: String, 
 pub fn project_uncommitted(app: AppHandle, project: String) -> bool {
     let Some(local) = app.state::<crate::projects::Projects>().candidates().into_iter().find(|c| c.path == project) else { return false };
     let Some(git) = claudepult_core::command::find("git") else { return false };
-    let mut command = claudepult_core::command::command(&git);
+    let mut command = claudepult_core::command::git(&git);
     command.arg("-C").arg(&local.path).args(["status", "--porcelain"]);
     claudepult_core::command::run(command, Duration::from_secs(10)).is_some_and(|o| o.ok() && !o.stdout.trim().is_empty())
 }
@@ -1084,7 +1084,7 @@ pub fn remote_fetch_branch(app: AppHandle, machine_id: String, run_id: String) -
         }
         let file = std::env::temp_dir().join(format!("aihubbar-{}.bundle", remote::new_run_id()));
         std::fs::write(&file, &bundle).map_err(|e| e.to_string())?;
-        let mut command = claudepult_core::command::command(&git);
+        let mut command = claudepult_core::command::git(&git);
         command.arg("-C").arg(&folder).args(["fetch", "-q"]).arg(&file).arg(format!("+refs/heads/{branch}:refs/heads/{branch}"));
         command.stderr(Stdio::piped());
         let fetched = command.output().map_err(|e| e.to_string());

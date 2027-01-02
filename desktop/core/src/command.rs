@@ -54,6 +54,14 @@ pub fn command(program: &Path) -> Command {
     command
 }
 
+/// Git looking at a repository: it starts nothing that repository's own config names — no file-system monitor, no hooks
+/// (the Mac's `GitScanner.quiet`). A cloned or unpacked folder may bring such a config with it.
+pub fn git(program: &Path) -> Command {
+    let mut command = command(program);
+    command.args(["-c", "core.fsmonitor=false", "-c", "core.hooksPath=/dev/null"]);
+    command
+}
+
 /// A batch file: cmd.exe reads its arguments, and a line break can't reach it.
 pub fn is_batch(program: &Path) -> bool {
     cfg!(windows) && program.extension().and_then(OsStr::to_str).is_some_and(|e| e.eq_ignore_ascii_case("cmd") || e.eq_ignore_ascii_case("bat"))
@@ -141,6 +149,39 @@ mod tests {
         assert_eq!(output.stdout.lines().count(), 1, "{}", output.stdout);
         assert!(output.stdout.contains("%PATH%") && output.stdout.contains("second line"), "{}", output.stdout);
         assert!(arguments_for(Path::new("claude.exe"), vec!["a\nb".into()]) == ["a\nb"], "a program gets its lines");
+    }
+
+    /// A repository whose config names a program for `git status` and a hook: neither runs.
+    #[test]
+    fn a_repositorys_config_starts_nothing() {
+        let dir = std::env::temp_dir().join(format!("claudepult quiet git-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(dir.join("hooks")).unwrap();
+        let program = find("git").expect("git on PATH");
+        let run_in = |mut command: Command, args: &[&str]| {
+            command.arg("-C").arg(&dir).args(args);
+            run(command, Duration::from_secs(20)).is_some_and(|o| o.ok())
+        };
+        assert!(run_in(command(&program), &["init", "-q"]));
+        let script = "#!/bin/sh\necho ran >> ran.txt\n";
+        for name in ["monitor", "hooks/post-index-change", "hooks/post-checkout"] {
+            std::fs::write(dir.join(name), script).unwrap();
+            #[cfg(unix)]
+            {
+                use std::os::unix::fs::PermissionsExt;
+                std::fs::set_permissions(dir.join(name), std::fs::Permissions::from_mode(0o755)).unwrap();
+            }
+        }
+        for (key, value) in [("core.fsmonitor", "sh ./monitor"), ("core.hooksPath", "hooks")] {
+            assert!(run_in(command(&program), &["config", key, value]));
+        }
+        std::fs::write(dir.join("a.txt"), "a").unwrap();
+        assert!(run_in(git(&program), &["add", "a.txt"]) && run_in(git(&program), &["status", "--porcelain"]));
+        assert!(!dir.join("ran.txt").exists());
+        run_in(command(&program), &["status", "--porcelain"]);
+        run_in(command(&program), &["add", "a.txt"]);
+        assert!(dir.join("ran.txt").exists(), "without it they would have run");
+        std::fs::remove_dir_all(&dir).unwrap();
     }
 
     #[test]
