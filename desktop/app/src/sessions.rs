@@ -113,9 +113,9 @@ pub(crate) fn closed() -> Vec<Session> {
     closed_marked(all_closed()).0
 }
 
-/// «Недавно завершённые»: Claude Code's, for the panel.
+/// «Недавно завершённые», for the panel: of every agent whose command line goes on with a session.
 fn resumable_here() -> Vec<Session> {
-    let mut found: Vec<Session> = closed().into_iter().filter(|s| matches!(s.agent.as_deref(), None | Some("claude"))).collect();
+    let mut found: Vec<Session> = closed().into_iter().filter(|s| matches!(s.agent.as_deref(), None | Some("claude" | "codex" | "antigravity"))).collect();
     found.truncate(sessions::RESUMABLE_COUNT);
     found
 }
@@ -581,7 +581,7 @@ impl RowInfo {
     }
 }
 
-fn request_row(request: Request, texts: &claudepult_core::i18n::Strings) -> RequestRow {
+pub(crate) fn request_row(request: Request, texts: &claudepult_core::i18n::Strings) -> RequestRow {
     RequestRow {
         until: ((request.created + hooks::APPROVAL_WAIT_SECONDS as f64) * 1000.0) as i64,
         title: request.title(texts),
@@ -699,10 +699,12 @@ pub struct ResumableRow {
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct SessionsView {
-    /// «Недавно завершённые»: finished Claude Code sessions a click continues in a terminal.
+    /// «Недавно завершённые»: finished sessions a click continues in a terminal.
     resumable: Vec<ResumableRow>,
     pub(crate) rows: Vec<SessionRow>,
-    hooks: &'static str,
+    /// None of the agents here writes its sessions down: «claude» — Claude Code is installed and its hooks are
+    /// missing, «none» — no agent's are there.
+    untracked: Option<&'static str>,
     /// Background tasks running now, paused ones included: «Остановить все» from two on.
     running_runs: usize,
     /// «Показать скрытые · N».
@@ -849,10 +851,30 @@ pub fn sessions_view(app: AppHandle) -> SessionsView {
         .into_iter()
         .map(|(session, _)| HiddenRow { id: session.id.clone(), project: session.display_project(), ago: claudepult_core::projects::ago(&texts, session.updated_at, now), detail: session.title.or(session.task) })
         .collect();
-    SessionsView { resumable, rows, hooks: status_key(hook_status(&projects_root(&app))), running_runs: runs.iter().filter(|run| run.is_running()).count(), hidden }
+    SessionsView { resumable, rows, untracked: untracked(&app), running_runs: runs.iter().filter(|run| run.is_running()).count(), hidden }
 }
 
-/// A click on a finished session: `claude --resume <id>` in a terminal window in its folder. Only sessions the list
+/// Whose sessions are missing from the list for want of hooks (`SessionsView::untracked`).
+fn untracked(app: &AppHandle) -> Option<&'static str> {
+    let root = projects_root(app);
+    untracked_of(
+        hook_status(&root) != HookStatus::NotInstalled,
+        || claudepult_core::launch::find_claude().is_some(),
+        || Agent::Codex.status(&root) != HookStatus::NotInstalled || Agent::Copilot.status(&root) != HookStatus::NotInstalled,
+    )
+}
+
+fn untracked_of(claude_hooks: bool, claude: impl Fn() -> bool, others: impl Fn() -> bool) -> Option<&'static str> {
+    if claude_hooks {
+        None
+    } else if claude() {
+        Some("claude")
+    } else {
+        (!others()).then_some("none")
+    }
+}
+
+/// A click on a finished session: the agent goes on with it in a terminal window in its folder. Only sessions the list
 /// offers.
 #[tauri::command]
 pub fn resume_session(app: AppHandle, id: String) -> Result<(), String> {
@@ -861,9 +883,19 @@ pub fn resume_session(app: AppHandle, id: String) -> Result<(), String> {
     if crate::hosted::is_open(&id) == Some(true) {
         return Err(crate::hosted::Refusal::Open.text(&texts));
     }
-    let claude = claudepult_core::launch::find_claude().ok_or_else(|| texts.t("Claude Code не установлен").to_owned())?;
+    if !approvals::is_valid_id(&id) {
+        return Err("bad session".into());
+    }
+    let (program, how) = match session.agent.as_deref() {
+        Some(agent @ ("codex" | "antigravity")) => {
+            let kind = claudepult_core::agents::kind(agent).ok_or("unknown agent")?;
+            let program = claudepult_core::agents::detect(kind).ok_or_else(|| texts.format("%@ не установлен", &[kind.title]))?;
+            (program, if agent == "codex" { "resume" } else { "--conversation" })
+        }
+        _ => (claudepult_core::launch::find_claude().ok_or_else(|| texts.t("Claude Code не установлен").to_owned())?, "--resume"),
+    };
     eprintln!("resume session {id}");
-    claudepult_core::launch::open_in_terminal(Path::new(&session.cwd), &claude, &["--resume", &session.id]).map_err(|e| texts.format("Не удалось открыть Терминал: %@", &[&e]))
+    claudepult_core::launch::open_in_terminal(Path::new(&session.cwd), &program, &[how, &session.id]).map_err(|e| texts.format("Не удалось открыть Терминал: %@", &[&e]))
 }
 
 /// «Разрешить» / «Отклонить» from the panel; `machine` — a request on another computer, answered over SSH. An error
@@ -1322,4 +1354,18 @@ pub fn uninstall_agent_hooks(app: AppHandle, agent: String) -> Result<HooksView,
         journal_hooks(&agent.path(), false);
     }
     Ok(agent_view(&app, agent, result.err().map(|e| e.to_string()), None))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Without Claude Code nobody is told to install its hooks; with it, others' hooks don't hide that its are missing.
+    #[test]
+    fn missing_hooks_are_named_by_what_is_installed() {
+        assert_eq!(untracked_of(true, || true, || false), None);
+        assert_eq!(untracked_of(false, || true, || true), Some("claude"));
+        assert_eq!(untracked_of(false, || false, || true), None);
+        assert_eq!(untracked_of(false, || false, || false), Some("none"));
+    }
 }

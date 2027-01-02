@@ -9,13 +9,25 @@ struct MobileProtocolTests {
 
     private final class Marker {}
 
-    static let vectors: [String: JSON] = {
+    static let vectors = read("mobile-protocol-v1")
+
+    /// Messages added to the protocol that the Windows app, which reads the same file, doesn't know yet. They go into it
+    /// once it does.
+    static let next = read("mobile-protocol-v1-next")
+
+    private static func read(_ name: String) -> [String: JSON] {
         let bundle = Bundle(for: Marker.self)
-        let url = bundle.url(forResource: "mobile-protocol-v1", withExtension: "json")
-            ?? URL(filePath: #filePath).deletingLastPathComponent().appending(path: "Fixtures/mobile-protocol-v1.json")
+        let url = bundle.url(forResource: name, withExtension: "json")
+            ?? URL(filePath: #filePath).deletingLastPathComponent().appending(path: "Fixtures/\(name).json")
         let data = (try? Data(contentsOf: url)) ?? Data()
         return (try? Mobile.parseJSON(Array(data)).object) ?? [:]
-    }()
+    }
+
+    private func messages(_ kind: String) throws -> [JSON] {
+        let old = try #require(Self.vectors["messages"]?.object?[kind]?.array)
+        let new = try #require(Self.next["messages"]?.object?[kind]?.array)
+        return old + new
+    }
 
     // MARK: Helpers
 
@@ -447,7 +459,7 @@ struct MobileProtocolTests {
     // MARK: Messages
 
     @Test func validMessages() throws {
-        let cases = try #require(at("messages", "valid").array)
+        let cases = try messages("valid")
         #expect(cases.count == 113)
         for item in cases {
             let fields = try #require(item.object)
@@ -474,7 +486,7 @@ struct MobileProtocolTests {
     }
 
     @Test func invalidMessages() throws {
-        let cases = try #require(at("messages", "invalid").array)
+        let cases = try messages("invalid")
         #expect(cases.count == 67)
         var checkedBodies = 0
         for item in cases {

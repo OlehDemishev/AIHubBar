@@ -279,7 +279,7 @@
       sending = false;
       answer(null);
       agent.replaceChildren(...start.agents.map((a) => new Option(a.name, a.id)));
-      agent.value = "claude-code";
+      agent.value = start.agents[0].id;
       mode = chosen().startMode;
       places = (await invoke("remote_startable").catch(() => [])).filter((p) => p.agents.includes("claude"));
       document.getElementById("where-row").hidden = places.length === 0;
