@@ -16,10 +16,10 @@ struct AskTests {
             ApprovalFiles.touchAlive(in: approvals)
         }
 
-        func send(_ tool: String, _ input: [String: Any], mode: String = "default", event: String = "PermissionRequest") async throws -> ProcessResult {
+        func send(_ tool: String, _ input: Data, mode: String = "default", event: String = "PermissionRequest") async throws -> ProcessResult {
             let data = try JSONSerialization.data(withJSONObject: [
                 "session_id": "abc-123", "hook_event_name": event, "cwd": "/Users/me/Projects/Ambo",
-                "permission_mode": mode, "tool_name": tool, "tool_input": input])
+                "permission_mode": mode, "tool_name": tool, "tool_input": try JSONSerialization.jsonObject(with: input)])
             return try await ProcessRunner.run(dir.appending(path: "aihubbar-hook.py").path,
                                                ["--projects-dir", "/Users/me/Projects", "--sessions-dir", dir.appending(path: "sessions").path],
                                                input: data, timeout: .seconds(20))
@@ -40,15 +40,18 @@ struct AskTests {
         }
     }
 
-    private let question: [String: Any] = ["questions": [
+    private static func json(_ input: [String: Any]) -> Data { try! JSONSerialization.data(withJSONObject: input) }
+    private static func object(_ input: Data) -> NSDictionary? { try? JSONSerialization.jsonObject(with: input) as? NSDictionary }
+
+    private static let question = json(["questions": [
         ["question": "Which colour?", "header": "Colour", "multiSelect": false,
          "options": [["label": "Red", "description": "Warm"], ["label": "Blue", "description": "Cold"]]],
-    ]]
+    ]])
 
     @Test func anAnswerGoesBackWithTheInputUnchanged() async throws {
         let h = try Harness()
         defer { try? FileManager.default.removeItem(at: h.dir) }
-        async let result = h.send("AskUserQuestion", question)
+        async let result = h.send("AskUserQuestion", Self.question)
         let request = try await h.request()
         #expect(request.questions?.first?.options.map(\.label) == ["Red", "Blue"] && !request.thisMac && !request.thereOnly)
         #expect(request.summary == "Which colour?")
@@ -57,29 +60,29 @@ struct AskTests {
         #expect(decision["behavior"] as? String == "allow")
         var input = try #require(decision["updatedInput"] as? [String: Any])
         #expect(input.removeValue(forKey: "answers") as? [String: String] == ["Which colour?": "Blue"])
-        #expect(input as NSDictionary == question as NSDictionary)
+        #expect(input as NSDictionary == Self.object(Self.question))
     }
 
     /// An older app's or a notification's «Разрешить» answers nothing; neither do answers that don't fit.
     @Test(arguments: [true, false]) func aPlainAllowAnswersNoQuestion(plain: Bool) async throws {
         let h = try Harness()
         defer { try? FileManager.default.removeItem(at: h.dir) }
-        async let result = h.send("AskUserQuestion", question)
+        async let result = h.send("AskUserQuestion", Self.question)
         let id = try await h.request().id
         if plain { ApprovalFiles.decide(id, allow: true, in: h.approvals) } else { ApprovalFiles.answer(id, answers: ["Blue", "Red"], in: h.approvals) }
         #expect(try h.decision(try await result) == nil)
     }
 
     @Test func aPlanIsApprovedOnlyAsAPlan() async throws {
-        let plan: [String: Any] = ["plan": "# Move the button\n\n1. Edit `View.swift`"]
+        let words = "# Move the button\n\n1. Edit `View.swift`", plan = Self.json(["plan": words])
         for (answer, behavior) in [(0, "allow"), (1, "deny"), (2, "")] {
             let h = try Harness()
             defer { try? FileManager.default.removeItem(at: h.dir) }
             // The mode before plan mode comes from the session's own record.
-            _ = try await h.send("Read", [:], mode: "default", event: "PreToolUse")
+            _ = try await h.send("Read", Self.json([:]), mode: "default", event: "PreToolUse")
             async let result = h.send("ExitPlanMode", plan, mode: "plan")
             let request = try await h.request()
-            #expect(request.plan == plan["plan"] as? String && request.summary == "Move the button" && !request.thisMac)
+            #expect(request.plan == words && request.summary == "Move the button" && !request.thisMac)
             switch answer {
             case 0: ApprovalFiles.answerPlan(request.id, change: nil, in: h.approvals)
             case 1: ApprovalFiles.answerPlan(request.id, change: "Keep the icon", in: h.approvals)
@@ -87,7 +90,7 @@ struct AskTests {
             }
             let decision = try h.decision(try await result)
             #expect(decision?["behavior"] as? String ?? "" == behavior)
-            if answer == 0 { #expect(decision?["updatedInput"] as? NSDictionary == plan as NSDictionary) }
+            if answer == 0 { #expect(decision?["updatedInput"] as? NSDictionary == Self.object(plan)) }
             if answer == 1 { #expect((decision?["message"] as? String)?.contains("Keep the icon") == true) }
         }
     }
@@ -96,7 +99,7 @@ struct AskTests {
     @Test(arguments: ["bypassPermissions", "plan"]) func aSessionThatActsWithoutAskingStaysHere(mode: String) async throws {
         let h = try Harness()
         defer { try? FileManager.default.removeItem(at: h.dir) }
-        async let result = h.send("AskUserQuestion", question, mode: mode)
+        async let result = h.send("AskUserQuestion", Self.question, mode: mode)
         let request = try await h.request()
         #expect(request.thisMac && request.questions != nil)
         let sent = request.elsewhere()
@@ -106,9 +109,9 @@ struct AskTests {
     }
 
     @Test func whatACardCantShowWholeIsAnsweredThere() async throws {
-        var preview = question
-        preview["questions"] = [["question": "Q", "options": [["label": "A", "preview": "<b>"], ["label": "B"]]]]
-        for input in [preview, ["questions": []], ["questions": [["question": String(repeating: "q", count: 600), "options": [["label": "A"], ["label": "B"]]]]]] {
+        for input in [Self.json(["questions": [["question": "Q", "options": [["label": "A", "preview": "<b>"], ["label": "B"]]]]]),
+                      Self.json(["questions": [Any]()]),
+                      Self.json(["questions": [["question": String(repeating: "q", count: 600), "options": [["label": "A"], ["label": "B"]]]]])] {
             let h = try Harness()
             defer { try? FileManager.default.removeItem(at: h.dir) }
             async let result = h.send("AskUserQuestion", input)
