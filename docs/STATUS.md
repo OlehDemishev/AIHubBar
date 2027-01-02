@@ -15,11 +15,18 @@
 **Needs Oleh:**
 - **Telegram:** the saved token of the separate bot for permission requests is refused. Настройки → «Сессии» → «Ответы из Telegram»: delete it, and see in «Telegram» that the shared bot is connected to your chat
 - **Try by hand** (0.19.0, both Macs): the Mac mini ↔ Air ↔ iPhone from the phone's hotspot; a message from the iPhone into an open Claude and an open Codex session; «Trust all and continue» once in a new `codex` window; Lumen: a question by voice, «открой лимиты», «Пока вас не было»; a second Mac added to the bot with «Добавить»
-- **Decide:** may paired phones always start tasks; does «Журнал» keep the texts of tasks and messages
+- **Decide:** may paired phones always start tasks; does «Журнал» keep the texts of tasks and messages; writing into open sessions on Windows: the hook hands the session's token to the running app, kept in memory only (way C in SPEC-session-window, «Windows: how the token gets to the app»), or leave it out of Windows
 - **Windows laptop:** run `claude auth login` there: its Claude Code sign-in has run out
 - **Accounts:** «Communication Notifications» for the App ID, APNs and Firebase keys, the stores' agreements, 2FA and alerts on Cloudflare, a deploy of the Telegram Worker, the privacy policy read
 - older checks, one by one: the journal entry «The header shortened» (2027-01-01)
 <!-- summary:end -->
+
+## 2027-01-02 — How a session's token would get to the app on Windows, a proposal (branch `docs/windows-session-token`)
+
+Done: six ways compared in SPEC-session-window, «Windows: how the token gets to the app». Proposed: the hook hands it to the running
+app over a pipe of their own, each side checks the other, and the app keeps it in memory only. Nothing is built.
+Checked: nothing run, it is a comparison on paper from the Mac's findings and Windows' documented calls. No token was read.
+Left: Oleh's decision. Before any code: that hooks on Windows get the token at all, and the shape of the message.
 
 ## 2027-01-02 — Windows: the Mac's safety and connection fixes (branch `fix/desktop-safety-leftovers`)
 
