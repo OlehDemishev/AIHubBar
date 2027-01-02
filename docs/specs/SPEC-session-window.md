@@ -458,6 +458,43 @@ Left, and not closed:
   that the Claude app can't show.
 - The model rule: Opus plans and checks the security of stages 1, 2, 4 and 7; Sonnet writes the code from this plan.
 
+### Windows: how the token gets to the app (proposal, 2027-01-02; waits for Oleh, nothing built)
+
+On Windows a session's inbox is a named pipe, and a message needs the session's token
+(`CLAUDE_CODE_MESSAGING_TOKEN`). Claude Code gives it to what it starts, so the hook has it and AI Hub Bar does not.
+Whoever holds it can write into that open session as «another session» — no more than that: it answers no permission
+(see above). It lives as long as the session's process.
+
+| Way | For | Against |
+|---|---|---|
+| A. The hook writes it into the session's record | Simplest | In the open in a file: backups, sync, any program, a log sent for help. **No** |
+| B. The hook writes it sealed with DPAPI (`dpapi.rs`), in a file of its own | Survives a restart of the app | Stays on disk after a crash; any program of the same Windows user can have it opened |
+| **C. The hook hands it to the running app over a pipe; the app keeps it in memory only** | Never on disk, gone with the app or the session | After a restart of the app a session can't be written into until its next hook (a prompt, a tool call, an end of answer) |
+| D. The app reads the environment of Claude's process | No hook | Reading another process's memory is what malware does: antivirus alarms, breaks with any update. **No** |
+| E. No token: the hook itself brings the waiting text in its answer | The token stays where it is | Works only while the agent is busy; an idle session, the usual case, never gets it |
+| F. Claude Code's own `*.key` file beside its registry of processes (seen on the laptop, never opened) | No hook | Undocumented, someone else's secret, may change any day. **No** |
+
+**Proposed: C**, with these rules:
+
+1. A pipe of its own, `\\.\pipe\AIHubBar-inbox-<user's SID>`, made with `FILE_FLAG_FIRST_PIPE_INSTANCE` (nobody can
+   have taken the name first; if somebody did, the feature is off and says so), an access list with this user only, and
+   `PIPE_REJECT_REMOTE_CLIENTS`.
+2. The hook checks who listens before it says anything: `GetNamedPipeServerProcessId` → the program's path must be the
+   `AIHubBar.exe` beside the hook. It opens the pipe with `SECURITY_IDENTIFICATION`, so the other end can't act as it.
+3. The app checks who speaks: the client is the `claudepult-hook.exe` beside it, started by the `claude_pid` it names.
+4. One line goes over: session id, process id, pipe name, token. No answer is needed; the hook waits at most 200 ms and
+   never holds Claude up.
+5. In memory only, one token for a session, wiped when its process ends. Never in a record, the log, «Журнал», a crash
+   report or the phone protocol; its type prints as `***`.
+6. Before each message: the process at the session pipe's other end is that session's `claude_pid`, as on the Mac.
+7. The rest is the Mac's: only the person's own send, never a session without permission prompts, never an automatic one.
+
+What this does not protect from: a program already running as the same Windows user can start a debugger on Claude
+itself. B would not stop it either, and it could read more there than the token.
+
+First on the laptop, before the code: that hooks on Windows get the variable at all, and the shape of the message.
+**Oleh decides:** C as above, or leave writing into open sessions out of Windows.
+
 ## Stages, each its own PR
 
 What a stage needs on the wire goes first, as a PR in the phone's repository; the phone's screens follow each stage.
@@ -477,7 +514,8 @@ What a stage needs on the wire goes first, as a PR in the phone's repository; th
 6. **Work in sight**: diffs under steps, the task strip, subagents and background commands.
 7. **Stop after a step** in open sessions.
 8. **Windows** catches up in sessions on the laptop. Its inbox is a named pipe that requires the token, so stage 1 there
-   needs a security decision of its own: how the token gets from the hook to the app without being written in the open.
+   needs a security decision of its own: how the token gets from the hook to the app without being written in the open: proposed in
+   «Windows: how the token gets to the app», not built before Oleh agrees.
 
 **Right after 0.18.0** (Oleh, 2026-12-25: later, but in the next plan), before the rest of the list:
 
