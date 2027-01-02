@@ -73,7 +73,8 @@ extension Mobile {
     // MARK: Items
 
     static func session(_ item: SessionStore.Item, computer: String, logRev: Int64? = nil, writable: Bool = false,
-                        inbox: Bool = false, resumable: Bool = false, field: Bool = false) -> JSONOut {
+                        inbox: Bool = false, resumable: Bool = false, field: Bool = false,
+                        stopsAfterStep: Bool = false, stopping: Bool = false) -> JSONOut {
         let session = item.session
         let state: String = switch item.state {
         case .running, .unknown: "running"
@@ -97,6 +98,8 @@ extension Mobile {
         if let rev = logRev { fields.append(("log_rev", .integer(rev))) }
         // `inbox`: open elsewhere on this Mac, `session.send` goes in as a message from AI Hub Bar; no «Стоп», no end.
         // `resumable`: closed, and `session.resume` goes on with it there.
+        if stopsAfterStep { fields.append(("stops_after_step", .bool(true))) }
+        if stopping { fields.append(("stopping", .bool(true))) }
         // `field`: a Claude Code session with its model, effort, mode and commands.
         if writable { fields += [("writable", .bool(true))] + (field ? [("field", .bool(true))] : []) }
         else if inbox { fields.append(("inbox", .bool(true))) }
@@ -637,7 +640,8 @@ final class MobileAppState: Mobile.HubHandler {
                                               logRev: SessionTranscript.logRev(of: $0.session),
                                               writable: runsHere && hosted.takesMessageFromDevice(hosted: $0.id),
                                               inbox: !runsHere && hosted.takesFromDevice($0, among: known),
-                                              resumable: isResumable($0), field: runsHere && $0.session.agent == .claudeCode))
+                                              resumable: isResumable($0), field: runsHere && $0.session.agent == .claudeCode,
+                                              stopsAfterStep: !runsHere && SessionStore.stopsAfterStep($0), stopping: !runsHere && sessions.stopping.contains($0.id)))
             },
             "requests": requests.map {
                 ($0.id, Mobile.request($0, agent: agents[$0.sessionID] ?? "claude", computer: $0.machineID.map(ids.computer(for:)) ?? id))
@@ -842,6 +846,11 @@ final class MobileAppState: Mobile.HubHandler {
             if let refused = unaskedAgent(id) { return (.reply, refused) }
             return (.reply, intoSession(id, from: from) { hosted.send(id, text, fromDevice: true, device: from) })
         case let .sessionInterrupt(id):
+            if !hosted.isHosted(id), let item = sessions.items.first(where: { $0.id == id }), SessionStore.stopsAfterStep(item) {
+                return (.reply, manage(id, "asked to stop after the step", from: from) {
+                    ActionJournal.$origin.withValue(.phone(from)) { sessions.stopAfterStep(id) }
+                })
+            }
             return (.reply, intoSession(id, from: from, interrupt: true) { hosted.interrupt(id) })
         case let .sessionField(id):
             guard hosted.sessions[id]?.agent == .claudeCode else {

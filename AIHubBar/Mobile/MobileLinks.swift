@@ -607,6 +607,9 @@ final class MobileLinks {
         var resumable = false
         /// `session.field` says what its field offers.
         var field = false
+        /// Open elsewhere and answering: «Стоп» there means after the step under way; `stopping` — asked already.
+        var stopsAfterStep = false
+        var stopping = false
     }
 
     /// A session there as that computer's last state gave it.
@@ -621,7 +624,8 @@ final class MobileLinks {
         guard let row = row?.object else { return nil }
         return SessionRow(writable: row["writable"]?.bool == true, running: row["state"]?.string == "running",
                           inbox: row["inbox"]?.bool == true, resumable: row["resumable"]?.bool == true,
-                          field: row["field"]?.bool == true)
+                          field: row["field"]?.bool == true,
+                          stopsAfterStep: row["stops_after_step"]?.bool == true, stopping: row["stopping"]?.bool == true)
     }
 
     /// The closed sessions there that can go on, for the main list: those that left the panel's list too.

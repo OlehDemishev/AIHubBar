@@ -180,6 +180,7 @@ final class SessionStore {
         loadedAll = all
         let loaded = marked(all, requests: requests)
         if loaded != items { items = loaded }
+        if !stopping.isEmpty, !isDemo { settleStops(loaded) }
         // A request only counts while its session still waits; answered in Claude, it is over.
         let open = requests.filter { id, _ in loaded.contains { $0.id == id && $0.state == .waiting } }
         if open != approvals {
@@ -357,6 +358,39 @@ final class SessionStore {
     func decide(requestID: String, allow: Bool) {
         answer(requestID: requestID, decision: allow ? .allow : .deny)
     }
+
+    /// Sessions asked to stop after the step under way, until it ends.
+    private(set) var stopping: Set<String> = []
+
+    /// A Claude Code session of this Mac that answers now. One AI Hub Bar runs has «Стоп» instead: the caller knows those.
+    nonisolated static func stopsAfterStep(_ item: Item) -> Bool {
+        item.session.agent == .claudeCode && item.session.machine == nil && item.state == .running
+    }
+
+    @discardableResult func stopAfterStep(_ id: String) -> Bool {
+        guard let item = items.first(where: { $0.id == id }), Self.stopsAfterStep(item), isDemo || SessionStops.ask(id, in: stopsDirectory) else { return false }
+        stopping.insert(id)
+        AppLog.info("Session \(id) asked to stop after its step")
+        return true
+    }
+
+    /// Changed their mind before the step ended.
+    func goOnAfterStep(_ id: String) {
+        SessionStops.withdraw(id, in: stopsDirectory)
+        stopping.remove(id)
+    }
+
+    /// The hook takes the note away with the step; an answer that is over needs none.
+    private func settleStops(_ items: [Item]) {
+        let left = stopping.filter { id in
+            guard SessionStops.isAsked(id, in: stopsDirectory) else { return false }
+            return items.contains { $0.id == id && ($0.state == .running || $0.state == .waiting) }
+        }
+        for id in stopping.subtracting(left) { SessionStops.withdraw(id, in: stopsDirectory) }
+        if left != stopping { stopping = left }
+    }
+
+    private var stopsDirectory: URL { directory.deletingLastPathComponent().appending(path: "stops", directoryHint: .isDirectory) }
 
     /// «Ответить» on a question with options: one text per question.
     func answer(requestID: String, answers: [String]) {

@@ -503,6 +503,10 @@ struct ConversationComposer: View {
                     if state == .hosted(answering: true) {
                         Button("Стоп", action: stop)
                             .help("Остановить ответ; сессия останется")
+                    } else if let asked = stopsAfterStep {
+                        Button(asked ? "Остановится после шага" : "Остановить после шага", action: stopAfterStep)
+                            .disabled(asked && isLinked)
+                            .help(asked && !isLinked ? "Не останавливать" : "Ответ закончится, когда агент завершит текущий шаг")
                     }
                     Button("Отправить", action: send)
                         // While a request waits and nothing is written, ⌘↩ allows it (`RequestCard`).
@@ -763,6 +767,26 @@ struct ConversationComposer: View {
         if text.trimmingCharacters(in: .whitespacesAndNewlines) == message { text = "" }
         pending.sent(message, after: after)
         pending.update(feed.entries)
+    }
+
+    private var isLinked: Bool { if case .link = target.source { true } else { false } }
+
+    /// An answer given elsewhere can be ended after its step: whether that is asked already; nil — it can't be.
+    private var stopsAfterStep: Bool? {
+        switch target.source {
+        case .file:
+            guard !hosted.isHosted(session.id), let item = sessions.items.first(where: { $0.id == session.id }),
+                  SessionStore.stopsAfterStep(item) else { return nil }
+            return sessions.stopping.contains(session.id)
+        case .link(let pairing):
+            guard let row = links.sessionRow(session.id, on: pairing), row.stopsAfterStep || row.stopping else { return nil }
+            return row.stopping
+        }
+    }
+
+    private func stopAfterStep() {
+        guard case .file = target.source else { return stop() }
+        if sessions.stopping.contains(session.id) { sessions.goOnAfterStep(session.id) } else { sessions.stopAfterStep(session.id) }
     }
 
     private func stop() {

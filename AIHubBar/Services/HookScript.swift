@@ -7,7 +7,8 @@ import Foundation
 /// Two exceptions: an answer the person gave in AI Hub Bar to a PermissionRequest (see `ApprovalFiles`; for a question or
 /// a plan with the tool's input unchanged but for the answers, SPEC-session-window «Security»), and the name the
 /// person gave a Claude Code session there, passed on as UserPromptSubmit's documented `sessionTitle` (it renames the
-/// session in Claude Code, and adds nothing to its context).
+/// session in Claude Code, and adds nothing to its context). And «Остановить после шага» pressed there ends the answer
+/// at the next finished step (`SessionStops`).
 /// Events and fields follow code.claude.com/docs/en/hooks (checked 2026-10-29, see DECISIONS.md).
 enum HookScript {
     static func write(to url: URL) throws {
@@ -23,7 +24,7 @@ enum HookScript {
 
     static let source = #"""
     #!/usr/bin/python3
-    # AI Hub Bar hook, format 10. Installed by AI Hub Bar; records Claude Code (or, with --agent copilot / codex,
+    # AI Hub Bar hook, format 11. Installed by AI Hub Bar; records Claude Code (or, with --agent copilot / codex,
     # Copilot CLI / Codex CLI) session state in
     # ~/Library/Application Support/AI Hub Bar/sessions/<session_id>.json for the menu bar app.
     # Always exits 0 and prints nothing, except on PermissionRequest when the person answered «Разрешить» or
@@ -43,6 +44,8 @@ enum HookScript {
     # A question's or a plan's text past this is answered in Claude: a card shows it whole or not at all.
     ASK_LIMIT = 60000
     ALIVE_WITHIN = 30
+    # «Остановить после шага» counts this long (`SessionStops.keeps`).
+    STOP_KEEPS = 3600
     # Claude Code's task list: TodoWrite sends the whole list, TaskCreate / TaskUpdate one task at a time.
     TODO_TOOLS = {"TodoWrite", "TaskCreate", "TaskUpdate"}
     TODO_STATUSES = {"pending", "in_progress", "completed"}
@@ -255,6 +258,26 @@ enum HookScript {
         return None if data.get("session_title") == title else title
 
 
+    def stop_asked(directory, session_id, data):
+        """Whether the person asked AI Hub Bar to stop this answer after the step that has just ended. Claude Code
+        takes that from PostToolUse of the session itself: after a failed step, or in a subagent, it goes on, so the
+        note waits for the next one. A note no step has taken is over with the answer."""
+        event = data.get("hook_event_name")
+        if agent() != "claude" or os.environ.get("AIHUBBAR_HOSTED"):
+            return False
+        if event not in ("PostToolUse", "UserPromptSubmit", "Stop", "StopFailure", "SessionStart", "SessionEnd"):
+            return False
+        if event == "PostToolUse" and data.get("agent_id"):
+            return False
+        path = os.path.join(os.path.dirname(os.path.normpath(directory)), "stops", session_id)
+        try:
+            age = time.time() - os.path.getmtime(path)
+            os.remove(path)
+        except OSError:
+            return False
+        return event == "PostToolUse" and age < STOP_KEEPS
+
+
     def approvals_alive(directory):
         try:
             return time.time() - os.path.getmtime(os.path.join(directory, "alive")) < ALIVE_WITHIN
@@ -421,6 +444,8 @@ enum HookScript {
             except Exception:
                 request_id = None
 
+        stops = stop_asked(directory, session_id, data)
+
         with open(os.path.join(directory, ".lock"), "w") as lock:
             fcntl.flock(lock, fcntl.LOCK_EX)
             try:
@@ -434,7 +459,7 @@ enum HookScript {
             # PostToolUse fires on every tool call: write when the action changes, else once a minute. The task
             # list is always written: each call changes it.
             if (data.get("hook_event_name") == "PostToolUse" and record.get("state") == "running"
-                    and data.get("tool_name") not in TODO_TOOLS):
+                    and data.get("tool_name") not in TODO_TOOLS and not stops):
                 try:
                     last = datetime.datetime.fromisoformat(record.get("updated_at", ""))
                     age = (datetime.datetime.now(last.tzinfo) - last).total_seconds()
@@ -474,12 +499,21 @@ enum HookScript {
                     if record["permission_mode"] != "plan":
                         record["work_mode"] = record["permission_mode"]
             apply(record, data)
+            if stops:
+                # No Stop event follows: the session waits for the next message, as after one.
+                record["state"] = "done"
+                for key in ("last_tool", "last_target", "last_tool_at"):
+                    record.pop(key, None)
             title = new_title(record, data, directory, session_id)
 
             tmp = path + ".tmp"
             with open(tmp, "w") as f:
                 json.dump(record, f, ensure_ascii=False, indent=1)
             os.replace(tmp, path)
+
+        if stops:
+            sys.__stdout__.write(json.dumps({"continue": False, "stopReason": "Stopped from AI Hub Bar"}))
+            sys.__stdout__.flush()
 
         if title:
             sys.__stdout__.write(json.dumps({"hookSpecificOutput": {"hookEventName": "UserPromptSubmit", "sessionTitle": title}}))

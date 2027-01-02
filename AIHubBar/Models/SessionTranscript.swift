@@ -111,6 +111,9 @@ enum SessionTranscript {
     private static func claudeParts(_ record: [String: Any]) -> [Part] {
         // A subagent's own conversation and the text Claude Code adds for itself are not the person's conversation.
         if record["isSidechain"] as? Bool == true { return [] }
+        if let attachment = record["attachment"] as? [String: Any], attachment["type"] as? String == "hook_stopped_continuation" {
+            return [Part(kind: .note, text: String(localized: "Ответ остановлен"))]
+        }
         // Except what came from elsewhere: Claude Code files it as another process's message, or as one read mid-answer.
         if let parts = elsewhere(record) { return parts }
         // Its summary of what it compacted is filed as the person's too.
