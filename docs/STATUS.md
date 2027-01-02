@@ -13,7 +13,7 @@
 **Next:**
 - the phone app's part of 1.0, in AIHubBar-mobile (its own session)
 - a release with the above, on Oleh's word; then 1.0 together with the phone app
-- Windows catches up with the Mac, in the order of SPEC-windows §12; the session window (SPEC-session-window): stages 4–7 on the Mac, stage 8 with Windows
+- the session window (SPEC-session-window): stages 4–7 on the Mac, stage 8 on Windows
 
 - Windows: the session window's stages 3–7 after the Mac's pattern; what linked computers still lack (SPEC-windows §12, line 9)
 
