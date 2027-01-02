@@ -17,10 +17,19 @@
 - **Telegram:** the saved token of the separate bot for permission requests is refused. Настройки → «Сессии» → «Ответы из Telegram»: delete it, and see in «Telegram» that the shared bot is connected to your chat
 - **Try by hand** (0.19.0, both Macs): the Mac mini ↔ Air ↔ iPhone from the phone's hotspot; a message from the iPhone into an open Claude and an open Codex session; «Trust all and continue» once in a new `codex` window; Lumen: a question by voice, «открой лимиты», «Пока вас не было»; a second Mac added to the bot with «Добавить»
 - **Decide:** may a phone or another Mac switch a session to «accepts edits» (now refused: fewer questions than today); may paired phones always start tasks; does «Журнал» keep the texts of tasks and messages
-- **Windows laptop:** run `claude auth login` (its sign-in has run out), then with a build of `main` try once: «Пульт» and its pages, «Сессия» in «Быстрый запрос», pinning and hiding, the limits' chart; linking with a Mac in both directions (shown with `"mobile_phones": true` in the settings file); Antigravity's sessions and quota, if you install `agy`; a message from «Переписка» into a Claude Code session open in Terminal, after its first prompt
+- **Windows laptop:** run `claude auth login` (its sign-in has run out), then in the build of `main` installed there since 2027-01-02 try once: «Пульт» and its pages, «Сессия» in «Быстрый запрос», pinning and hiding, the limits' chart; linking with a Mac in both directions (shown with `"mobile_phones": true` in the settings file); Antigravity's sessions and quota, if you install `agy`; a message from «Переписка» into a Claude Code session open in Terminal, after its first prompt
 - **Accounts:** «Communication Notifications» for the App ID, APNs and Firebase keys, the stores' agreements, 2FA and alerts on Cloudflare, a deploy of the Telegram Worker, the privacy policy read
 - older checks, one by one: the journal entry «The header shortened» (2027-01-01)
 <!-- summary:end -->
+
+## 2027-01-02 — The build of main on the Windows laptop (branch `docs/windows-laptop-install`)
+
+Done: on Oleh's «Да, ставь» AI Hub Bar from `main` (e7e32792, with #1244) is installed over 0.1.17 on the RedmiBook and runs in his
+desktop session. The number is still 0.1.17; no release, tag or upload, the update feed is as it was. The way back is in
+`C:\Users\demis\AIHubBar-backup-2027-01-02`: the old program, its settings and data, and the new installer.
+Checked: the installed files are this build's, the eight hooks point to the new hook, settings and Claude's `settings.json` are kept
+(only the Gemini quota switch, gone from the app, is dropped), the pipe for open sessions stands, no crash reports or errors in Windows' log.
+Left: nothing seen on the screen: the panel, the tray icon and the new windows are Oleh's to look at. The Windows app keeps no log file.
 
 ## 2027-01-02 — Stop after a step in open sessions (branch `feat/session-window-stop`)
 
