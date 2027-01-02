@@ -42,6 +42,7 @@ pub mod local_servers;
 pub mod mcp;
 pub mod mobile;
 pub mod notes;
+pub mod open_sessions;
 pub mod pair_compare;
 pub mod paths;
 pub mod process;

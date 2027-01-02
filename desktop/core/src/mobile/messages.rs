@@ -347,7 +347,7 @@ pub enum HubCommand {
     SessionInterrupt { session: String },
     /// A session the hub runs itself with its first message: `task.start`'s fields, the text up to 16000.
     SessionStart(TaskStart),
-    /// A closed session going on as one the hub runs; this hub doesn't yet (it never sends `resumable`).
+    /// A closed session going on as one the hub runs, with its first new message.
     SessionResume { session: String, text: String, when_limit: Option<String> },
     /// The person's own title for a session, at most 120 characters; empty takes it away.
     SessionRename { session: String, title: String },

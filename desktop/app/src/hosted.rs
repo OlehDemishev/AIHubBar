@@ -9,8 +9,11 @@
 //!
 //! They survive the app as on the Mac: the list (`hosted_list`) is resumed at the next launch, unless the person chose
 //! «Завершить» when quitting; a process that dies by itself is resumed in place, at most three times in ten minutes.
+//!
+//! Two processes must never write one session (`open_sessions`): one open elsewhere is not resumed here, and one that
+//! somebody opens elsewhere while it runs here is let go within seconds.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::io::{Read, Write};
 use std::path::{Path, PathBuf};
 use std::process::{Child, ChildStdin, Stdio};
@@ -21,10 +24,42 @@ use claudepult_core::hooks::APPROVAL_WAIT_SECONDS;
 use claudepult_core::approvals::{self, Question};
 use claudepult_core::hosted::{self, Event, Permission};
 use claudepult_core::journal::{self, Entry, Kind};
-use claudepult_core::{command, paths};
+use claudepult_core::i18n::Strings;
+use claudepult_core::sessions::Session;
+use claudepult_core::{command, open_sessions, paths, process};
 use serde_json::{json, Value};
 
 use crate::hosted_list::{HostedList, RESTART_DELAY};
+
+/// How often a session running here is checked for another process that opened it.
+const LET_GO_INTERVAL: Duration = Duration::from_secs(3);
+/// At launch: how many more times a session still open elsewhere (its old process ending) is tried.
+const RESTORE_TRIES: usize = 5;
+
+/// Why a closed session didn't go on here.
+#[derive(Debug, PartialEq, Eq)]
+pub enum Refusal {
+    /// Open somewhere else, or nothing is known of it.
+    Open,
+    /// Its folder is gone.
+    NoFolder,
+    Failed(String),
+}
+
+impl Refusal {
+    pub fn text(&self, texts: &Strings) -> String {
+        match self {
+            Refusal::Open => texts.t("Сессия сейчас открыта в другом месте: пишите в неё там.").to_owned(),
+            Refusal::NoFolder => texts.t("Папки этой сессии уже нет.").to_owned(),
+            Refusal::Failed(text) => text.clone(),
+        }
+    }
+}
+
+/// Whether the session is open in some process now; None — nothing is known of it.
+pub fn is_open(id: &str) -> Option<bool> {
+    open_sessions::is_open(id, &paths::sessions_dir(), &paths::claude_dir(), &paths::codex_dir(), chrono::Utc::now(), &open_sessions::is_alive)
+}
 
 struct Running {
     child: Child,
@@ -45,12 +80,14 @@ pub struct Hosted {
     running: Arc<Mutex<HashMap<String, Running>>>,
     codex: crate::hosted_codex::CodexSessions,
     list: HostedList,
+    /// Being resumed now: two devices asking at once start one process.
+    resuming: Arc<Mutex<HashSet<String>>>,
 }
 
 impl Default for Hosted {
     fn default() -> Self {
         let list = HostedList::default();
-        Self { running: Arc::default(), codex: crate::hosted_codex::CodexSessions::new(list.clone()), list }
+        Self { running: Arc::default(), codex: crate::hosted_codex::CodexSessions::new(list.clone()), list, resuming: Arc::default() }
     }
 }
 
@@ -60,13 +97,28 @@ impl Hosted {
         self.running.lock().unwrap().len() + self.codex.count()
     }
 
-    /// At launch: the sessions the app left running go on, each resumed in place; one whose folder is gone is dropped.
-    pub fn restore(&self) {
+    /// At launch: the sessions the app left running go on, each resumed in place; one whose folder is gone is dropped,
+    /// and so is one somebody went on with meanwhile (asked a few times: its old process may still be ending). Also
+    /// starts the watch for sessions opened elsewhere.
+    pub fn restore(&self, app: &tauri::AppHandle) {
+        let (this, app) = (self.clone(), app.clone());
+        std::thread::spawn(move || loop {
+            std::thread::sleep(LET_GO_INTERVAL);
+            this.let_go_of_opened(&app);
+        });
         for kept in self.list.take_kept() {
             let this = self.clone();
             std::thread::spawn(move || {
-                let agent = if kept.is_codex() { "codex" } else { "claude" };
-                if let Err(error) = this.resume(agent, Path::new(&kept.folder), &kept.project, &kept.id) {
+                let mut tries = 0;
+                while is_open(&kept.id) == Some(true) && tries < RESTORE_TRIES {
+                    tries += 1;
+                    std::thread::sleep(LET_GO_INTERVAL);
+                }
+                if this.list.quitting() || this.is_hosted(&kept.id) {
+                    return;
+                }
+                let resumed = if is_open(&kept.id) == Some(true) { Err("open elsewhere".to_owned()) } else { this.go_on(kept.is_codex(), Path::new(&kept.folder), &kept.project, None, &kept.id) };
+                if let Err(error) = resumed {
                     eprintln!("Hosted session {} not resumed: {error}", kept.id);
                     if !this.is_hosted(&kept.id) {
                         this.list.remove(&kept.id);
@@ -90,15 +142,55 @@ impl Hosted {
         self.codex.start(folder, project, text, None)
     }
 
-    /// A session that is no longer open anywhere goes on here, in place, under its own id («Продолжить здесь»).
-    pub fn resume(&self, agent: &str, folder: &Path, project: &str, id: &str) -> Result<String, String> {
-        if self.is_hosted(id) {
-            return Err("already running here".into());
+    /// A session that is no longer open anywhere goes on here, in place, under its own id («Продолжить здесь»), with
+    /// its next message when there is one. Asked right before the process starts, not when its row was drawn.
+    pub fn resume(&self, session: &Session, text: Option<&str>) -> Result<String, Refusal> {
+        let id = session.id.as_str();
+        if let Some(here) = self.take_here(id, text) {
+            return here;
         }
-        if agent == "codex" {
-            self.codex.start(folder, project, None, Some(id))
+        if !Path::new(&session.cwd).is_dir() {
+            return Err(Refusal::NoFolder);
+        }
+        if is_open(id) != Some(false) || !self.resuming.lock().unwrap().insert(id.to_owned()) {
+            return Err(Refusal::Open);
+        }
+        // Another device's resume may have ended between the two looks above.
+        let started = self.take_here(id, text).unwrap_or_else(|| {
+            self.go_on(session.agent.as_deref() == Some("codex"), Path::new(&session.cwd), &session.display_project(), text, id).map_err(Refusal::Failed)
+        });
+        self.resuming.lock().unwrap().remove(id);
+        started
+    }
+
+    /// It runs here already: the message goes in as any other.
+    fn take_here(&self, id: &str, text: Option<&str>) -> Option<Result<String, Refusal>> {
+        self.is_hosted(id).then(|| match text.filter(|t| !t.is_empty()) {
+            Some(text) if !self.send(id, text) => Err(Refusal::Failed("not taken".into())),
+            _ => Ok(id.to_owned()),
+        })
+    }
+
+    fn go_on(&self, codex: bool, folder: &Path, project: &str, text: Option<&str>, id: &str) -> Result<String, String> {
+        if codex {
+            self.codex.start(folder, project, text, Some(id))
         } else {
-            self.launch(folder, project, None, Some(id))
+            self.launch(folder, project, text, Some(id))
+        }
+    }
+
+    /// A Claude Code session running here that another process has opened (a terminal, the Claude app, a background run)
+    /// is let go at once, even mid-answer. Codex needs no watch: it keeps others off its thread itself.
+    fn let_go_of_opened(&self, app: &tauri::AppHandle) {
+        let ours: Vec<(String, u32, String)> = self.running.lock().unwrap().iter().filter(|(_, r)| !r.ending).map(|(id, r)| (id.clone(), r.child.id(), r.project.clone())).collect();
+        for (id, pid, project) in ours {
+            if !open_sessions::is_taken(&id, pid, &paths::sessions_dir(), &paths::claude_dir(), &open_sessions::is_alive, &process::is_descendant) {
+                continue;
+            }
+            if self.running.lock().unwrap().get(&id).is_some_and(|r| r.child.id() == pid && !r.ending) {
+                self.end(&id);
+                crate::sessions::record_other(&id, &project, crate::strings(app).format("Сессия «%@» открыта в другом месте: AI Hub Bar отпустил её", &[&project]));
+            }
         }
     }
 
@@ -126,6 +218,11 @@ impl Hosted {
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
             .stderr(errors);
+        // Another account's session is found only with its own folder.
+        let other = resume.and_then(|id| open_sessions::record(id, &paths::sessions_dir())).and_then(|s| open_sessions::other_config(&s, &paths::claude_dir()));
+        if let Some(config) = other {
+            command.env("CLAUDE_CONFIG_DIR", config);
+        }
         let mut child = command.spawn().map_err(|e| format!("claude: {e}"))?;
         let (Some(input), Some(output)) = (child.stdin.take(), child.stdout.take()) else {
             let _ = child.kill();
@@ -179,8 +276,15 @@ impl Hosted {
         if self.codex.contains(id) {
             return self.codex.end(id);
         }
-        if let Some(session) = self.running.lock().unwrap().get_mut(id) {
+        let Some(pid) = self.running.lock().unwrap().get_mut(id).map(|session| {
             session.ending = true;
+            session.child.id()
+        }) else {
+            return;
+        };
+        // With what it started: npm's `claude.cmd` is only a wrapper around the process that writes the session's file.
+        claudepult_core::runs::kill(pid, true);
+        if let Some(session) = self.running.lock().unwrap().get_mut(id).filter(|s| s.child.id() == pid) {
             let _ = session.child.kill();
         }
     }
@@ -295,7 +399,8 @@ impl Hosted {
                 if this.list.quitting() || this.is_hosted(&id) {
                     return;
                 }
-                if let Err(error) = this.launch(&folder, &project, None, Some(&id)) {
+                let resumed = if is_open(&id) == Some(true) { Err("open elsewhere".to_owned()) } else { this.launch(&folder, &project, None, Some(&id)) };
+                if let Err(error) = resumed {
                     eprintln!("Hosted session {id} not resumed: {error}");
                     this.list.remove(&id);
                 }

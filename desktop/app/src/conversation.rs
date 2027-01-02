@@ -4,12 +4,10 @@
 //! everywhere can go on here («Продолжить здесь», stage 2). Only this computer's sessions: another computer's is read
 //! on that computer.
 
-use std::path::Path;
 use std::sync::Mutex;
 
-use chrono::Utc;
-use claudepult_core::sessions::{self, Session, State};
-use claudepult_core::{paths, process, transcript};
+use claudepult_core::sessions::{Session, State};
+use claudepult_core::transcript;
 use serde::Serialize;
 use tauri::{AppHandle, Manager};
 
@@ -22,10 +20,7 @@ pub struct Conversations {
 
 /// The session with this id: one shown in the panel, or one finished a while ago.
 fn find(id: &str) -> Option<(Session, State)> {
-    if let Some(found) = crate::sessions::local(id) {
-        return Some(found);
-    }
-    sessions::load_resumable(&paths::sessions_dir(), Utc::now(), process::is_alive).into_iter().find(|s| s.id == id).map(|s| (s, State::Ended))
+    crate::sessions::local(id)
 }
 
 /// A window per session, its label from the id (ids are uuids or Codex's thread ids).
@@ -140,7 +135,7 @@ pub fn conversation_view(app: AppHandle, id: String, known: Option<i64>) -> Resu
         entries,
         writable: answering.is_some(),
         answering: answering == Some(true),
-        resumable: answering.is_none() && state == State::Ended && ["claude", "codex"].contains(&agent.as_str()) && Path::new(&session.cwd).is_dir(),
+        resumable: crate::sessions::can_resume(&session, state, &hosted),
         question,
     })
 }
@@ -177,11 +172,12 @@ pub fn conversation_stop(app: AppHandle, id: String) -> bool {
 #[tauri::command(async)]
 pub fn conversation_resume(app: AppHandle, id: String) -> Result<(), String> {
     let (session, state) = find(&id).ok_or("unknown session")?;
-    if state != State::Ended {
-        return Err("the session is open".into());
+    let hosted = app.state::<crate::hosted::Hosted>();
+    let refused = |refusal: crate::hosted::Refusal| refusal.text(&strings(&app));
+    if state != State::Ended || crate::sessions::runs_in_background(&app, &id) {
+        return Err(refused(crate::hosted::Refusal::Open));
     }
-    let agent = session.agent.clone().unwrap_or_else(|| "claude".into());
-    app.state::<crate::hosted::Hosted>().resume(&agent, Path::new(&session.cwd), &session.display_project(), &id).map(|_| ())
+    hosted.resume(&session, None).map(|_| ()).map_err(refused)
 }
 
 #[cfg(test)]

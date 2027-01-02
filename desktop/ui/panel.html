@@ -920,7 +920,12 @@
           error.hidden = true;
           try { await invoke("resume_session", { id: row.id }); } catch (problem) { error.hidden = false; error.textContent = String(problem); }
         };
-        return item;
+        // «Переписка»: read it, and «Продолжить здесь» goes on with it in AI Hub Bar.
+        const line = element("div", "resumable-line");
+        const open = action(t("Переписка"), () => invoke("open_conversation", { id: row.id }).catch((problem) => { item.title = String(problem); }));
+        open.classList.add("conversation-open");
+        line.append(item, open);
+        return line;
       }));
       // Runs put off for the night or until the limit resets, each with «Отменить».
       const queued = await invoke("queued_view");

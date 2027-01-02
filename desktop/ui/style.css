@@ -233,6 +233,8 @@ h2.group { margin: 4px 2px -8px; }
 #spend { margin-top: 6px; }
 #resumable { margin-top: 4px; }
 #resumable summary { cursor: pointer; font-size: 12px; }
+.resumable-line { display: flex; align-items: center; gap: 6px; }
+.resumable-line > button.resumable { flex: 1; }
 button.resumable { display: flex; align-items: center; gap: 6px; width: 100%; border: none; background: none; padding: 4px 2px; border-radius: 6px; text-align: start; min-width: 0; }
 button.resumable:hover { background: var(--line); border: none; }
 button.resumable .project { font-weight: 600; flex: none; max-width: 45%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

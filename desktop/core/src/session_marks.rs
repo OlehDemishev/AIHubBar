@@ -93,6 +93,27 @@ impl Marks {
     }
 }
 
+impl Marks {
+    /// The closed sessions that left the list (`sessions::load_closed`, newest first), with their titles: the pinned
+    /// ones above the newest `CLOSED_COUNT` others of each agent, and the hidden ones apart.
+    pub fn closed(&self, loaded: Vec<Session>) -> (Vec<Session>, Vec<Session>) {
+        let (mut pinned, mut others, mut hidden) = (Vec::new(), Vec::<Session>::new(), Vec::new());
+        for mut session in loaded {
+            session.title = self.titles.get(&session.id).cloned();
+            session.pinned = self.pinned.contains(&session.id);
+            if self.hidden.contains_key(&session.id) {
+                hidden.push(session);
+            } else if session.pinned {
+                pinned.push(session);
+            } else if others.iter().filter(|s| s.agent_name() == session.agent_name()).count() < crate::sessions::CLOSED_COUNT {
+                others.push(session);
+            }
+        }
+        pinned.extend(others);
+        (pinned, hidden)
+    }
+}
+
 /// A title as kept: one line, trimmed, at most `TITLE_LIMIT` characters; None when nothing is left (the title goes).
 pub fn title(text: &str) -> Option<String> {
     let line = text.lines().collect::<Vec<_>>().join(" ");
@@ -121,6 +142,21 @@ mod tests {
         let mut session = Session::parse(&format!(r#"{{"session_id":"{id}","cwd":"C:\\p","state":"done","updated_at":"{}"}}"#, updated.to_rfc3339())).unwrap();
         session.prompt_at = prompt;
         session
+    }
+
+    #[test]
+    fn closed_sessions_keep_their_marks() {
+        let now = Utc::now();
+        let loaded: Vec<Session> = (0..14).map(|i| session(&format!("s{i}"), now - Duration::hours(i), None)).collect();
+        let marks = Marks {
+            titles: BTreeMap::from([("s1".to_owned(), "Шапка".to_owned())]),
+            hidden: BTreeMap::from([("s0".to_owned(), 1.0)]),
+            pinned: BTreeSet::from(["s13".to_owned()]),
+        };
+        let (closed, hidden) = marks.closed(loaded);
+        assert_eq!(hidden.iter().map(|s| s.id.as_str()).collect::<Vec<_>>(), ["s0"]);
+        assert_eq!((closed.len(), closed[0].id.as_str(), closed[0].pinned), (11, "s13", true), "a pinned one is past the count");
+        assert_eq!((closed[1].id.as_str(), closed[1].title.as_deref()), ("s1", Some("Шапка")));
     }
 
     #[test]
