@@ -39,6 +39,10 @@ impl Kind {
             Kind::Note => "note",
         }
     }
+
+    pub fn parse(text: &str) -> Option<Kind> {
+        [Kind::User, Kind::Assistant, Kind::Tool, Kind::Result, Kind::Error, Kind::Note].into_iter().find(|kind| kind.as_str() == text)
+    }
 }
 
 #[derive(Debug, Clone, PartialEq)]

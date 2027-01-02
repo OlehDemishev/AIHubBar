@@ -21,6 +21,22 @@
 - older checks, one by one: the journal entry «The header shortened» (2027-01-01)
 <!-- summary:end -->
 
+## 2027-01-02 — Windows: other computers over the internet (branch `feat/desktop-links`)
+
+Done: line 9 of SPEC-windows §12. «Компьютеры» → «Связать через интернет»: paste the code copied on a Mac or another PC, compare six
+digits, and its sessions stand in the panel and «Пульт» from any network, straight in the same one or through the relay. Requests and
+questions are answered from here, a conversation is read and written into, a closed session goes on there, a new session or a
+background task starts there and a task can be stopped. The Windows app also takes another computer's request to pair, which it
+refused before. A computer connected over SSH is shown from there only. Shown where the phones are: behind `mobile_phones`.
+Checked: on the laptop (Windows 11), built and every crate's tests run: 441 core and 21 app tests pass; `keys_in_the_system_store` and
+`request_and_reply` fail over SSH on `main` too and pass in CI. The link runs against the real hub and its server on this computer and
+a stand-in relay: pairing, state, requests, a conversation by pages. These tests were run 54 times side by side, which
+found a real fault: a link removed while a message waited to be read never told the other computer. «Компьютеры» and «Переписка» seen in a browser with stand-in data,
+in Russian and German. `strings-check.py`: 0 problems.
+Left: not tried between two real computers. Missing against the Mac: pairing through the account and finding computers in the
+network, linking both ways in one step, pinning, renaming, files and «Забрать ветку» of such sessions, its month in «Экономика», what
+was there last while it is offline.
+
 ## 2027-01-02 — Windows: Antigravity's sessions (branch `feat/desktop-antigravity-sessions`)
 
 Done: line 7 of SPEC-windows §12. «Сессия» in «Быстрый запрос» starts Antigravity too: `agy acp` runs in AI Hub Bar, its permissions

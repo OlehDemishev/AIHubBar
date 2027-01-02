@@ -4,7 +4,7 @@
 use std::collections::{HashMap, VecDeque};
 use std::sync::atomic::{AtomicBool, AtomicI64, Ordering};
 use std::sync::{Arc, Mutex};
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use super::super::encoding::Out;
 use super::super::hub::{decide, next_connection_id, Connection, Hub, HubEvent};
@@ -15,7 +15,25 @@ use super::super::messages::MessageType;
 use super::super::pairing::Platform;
 use super::super::push::{PushKind, SealedPush};
 use super::super::relay::*;
-use super::{wait_for, Fixture};
+use super::Fixture;
+
+/// Longer than the hub tests' own: a refused port takes Windows two seconds, and a try begun as a server stops waits out
+/// `lan_wait` before the next one.
+#[track_caller]
+fn wait_for(condition: impl Fn() -> bool) {
+    let until = Instant::now() + Duration::from_secs(20);
+    while !condition() {
+        assert!(Instant::now() < until, "timed out");
+        std::thread::sleep(Duration::from_millis(10));
+    }
+}
+
+/// A free port the system doesn't hand out by itself (those begin at 32768): one it gave would go to the next program
+/// asking before the server here opens it.
+fn quiet_port() -> u16 {
+    let first = std::process::id() % 9000;
+    (0..9000).map(|step| 21_000 + ((first + step) % 9000) as u16).find(|port| std::net::TcpListener::bind(("127.0.0.1", *port)).is_ok()).unwrap()
+}
 
 /// A relay of queues between one hub and its controller; the real relay only moves the same text.
 #[derive(Default)]
@@ -276,13 +294,14 @@ fn links_in_this_network_and_sees_the_other_computer() {
 fn links_through_the_relay_and_goes_over_to_this_network() {
     let rig = Rig::new();
     // An address nothing answers on yet: the relay carries the pairing and the link.
-    let port = std::net::TcpListener::bind("127.0.0.1:0").unwrap().local_addr().unwrap().port();
+    let port = quiet_port();
     let link = rig.pair(&[format!("127.0.0.1:{port}")], true).unwrap();
     wait_for(|| rig.rev(&link.pairing).is_some());
     let state = rig.client.state(&link.pairing).unwrap();
     assert!(state.online && state.route == Some(Route::Relay));
     // The other computer comes into this network.
     let server = LanServer::start(rig.hub.clone(), port, true, None).unwrap();
+    assert_eq!(server.port(), port, "another program took the port");
     wait_for(|| rig.client.state(&link.pairing).is_some_and(|state| state.online && state.route == Some(Route::Lan)));
     server.stop();
     wait_for(|| rig.client.state(&link.pairing).is_some_and(|state| state.online && state.route == Some(Route::Relay)));

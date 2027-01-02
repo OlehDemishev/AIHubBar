@@ -524,7 +524,7 @@
     // A permission request under its session: what is asked and «Разрешить» / «Отклонить», as in the Mac panel.
     // Claude's own dialog is on screen too; the first answer applies. `machine` — a request on another computer.
     function request(view, machine) {
-      if (view.questions) return questionCard(view);
+      if (view.questions) return questionCard(view, machine ?? null);
       const box = document.createElement("div");
       box.className = "request";
       box.innerHTML = `<span class="secondary text"></span><button class="allow"></button><button class="deny"></button><p class="error" hidden></p>`;
@@ -554,10 +554,10 @@
     // «Ответить». «Отклонить» tells the agent the person chose not to answer. The list is drawn again every few
     // seconds, so a card is kept by its request's id with what was chosen and typed in it.
     const questionCards = new Map();
-    function questionCard(view) {
+    function questionCard(view, machine) {
       const kept = questionCards.get(view.id);
       if (kept) return kept;
-      const box = buildQuestionCard(view);
+      const box = buildQuestionCard(view, machine);
       questionCards.set(view.id, box);
       return box;
     }
@@ -921,7 +921,7 @@
         item.querySelector(".detail").textContent = row.detail ?? row.stateTitle;
         // «Переписка»: the session's whole conversation in a window of its own, and writing into it when AI Hub Bar runs it.
         if (row.conversation) {
-          const open = action(t("Переписка"), () => invoke("open_conversation", { id: row.id }).catch((problem) => { item.title = String(problem); }));
+          const open = action(t("Переписка"), () => invoke("open_conversation", { id: row.id, machine: row.machineId }).catch((problem) => { item.title = String(problem); }));
           open.classList.add("conversation-open");
           item.append(open);
         }
@@ -932,12 +932,12 @@
         const before = [];
         if (row.machineId) {
           const machine = item.querySelector(".machine");
-          machine.textContent = "🖧 " + row.machine;
-          machine.title = t("Сессия на другом компьютере, по SSH");
+          machine.textContent = (row.linked ? "🌐 " : "🖧 ") + row.machine;
+          machine.title = row.linked ? t("Сессия на другом компьютере, через интернет") : t("Сессия на другом компьютере, по SSH");
           machine.hidden = false;
           if (row.machineColor !== null) machine.classList.add(`mc-${row.machineColor}`);
           // «Терминал»: ssh into the session's folder there, in a terminal window here.
-          if (!row.remoteRun) item.append(action(t("Терминал"), () => invoke("remote_terminal", { machineId: row.machineId, sessionId: row.id }).catch((problem) => { item.title = String(problem); })));
+          if (!row.remoteRun && !row.linked) item.append(action(t("Терминал"), () => invoke("remote_terminal", { machineId: row.machineId, sessionId: row.id }).catch((problem) => { item.title = String(problem); })));
           if (row === firstRemote) {
             const title = element("button", "link remote-title", t("На других компьютерах"));
             title.title = t("Компьютеры: состояние, проекты, задачи");
@@ -978,7 +978,7 @@
         };
         // «Переписка»: read it, and «Продолжить здесь» goes on with it in AI Hub Bar.
         const line = element("div", "resumable-line");
-        const open = action(t("Переписка"), () => invoke("open_conversation", { id: row.id }).catch((problem) => { item.title = String(problem); }));
+        const open = action(t("Переписка"), () => invoke("open_conversation", { id: row.id, machine: row.machineId }).catch((problem) => { item.title = String(problem); }));
         open.classList.add("conversation-open");
         line.append(item, open, manageButton(row));
         return managing?.id === row.id ? [line, manageBox(row)] : [line];

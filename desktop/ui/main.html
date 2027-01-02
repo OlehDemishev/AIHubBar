@@ -261,7 +261,7 @@
         line.setAttribute("role", "option");
         line.setAttribute("aria-selected", String(row === chosen));
         line.onclick = () => { pick(row); box.focus({ preventScroll: true }); };
-        line.ondblclick = () => { if (row.conversation) act(row, "open_conversation", { id: row.id }); };
+        line.ondblclick = () => { if (row.conversation) act(row, "open_conversation", { id: row.id, machine: row.machineId }); };
         line.oncontextmenu = (event) => { event.preventDefault(); pick(row); if (row.manage) showMenu(row, event.clientX, event.clientY); };
         return line;
       })]);
@@ -332,7 +332,7 @@
       const content = [el("div", "part", line, head, el("div", "mono quiet-text", meta.filter(Boolean).join(" · ")))];
       if (problems.has(key)) content.push(el("p", "problem", problems.get(key)));
       if (asked) {
-        if (!cards.has(asked)) cards.set(asked, buildQuestionCard(row.request));
+        if (!cards.has(asked)) cards.set(asked, buildQuestionCard(row.request, row.machineId));
         content.push(cards.get(asked));
       } else if (row.request?.text) content.push(el("div", "command mono", row.request.text));
       if (row.info.task) content.push(row.request ? part(t("Задача сессии"), el("div", "said", row.info.task)) : el("div", "said", row.info.task));
@@ -341,7 +341,7 @@
       if (row.remoteRun?.fetchState) content.push(el("p", row.remoteRun.fetchState[0] === "failed" ? "problem" : "quiet-text", row.remoteRun.fetchState[1]));
       if (row.conversation) {
         const last = said.get(key)?.last ?? [];
-        content.push(el("div", "part", el("div", "part-head", caption(t("Переписка")), button(t("Вся переписка"), () => act(row, "open_conversation", { id: row.id }), "text-button")),
+        content.push(el("div", "part", el("div", "part-head", caption(t("Переписка")), button(t("Вся переписка"), () => act(row, "open_conversation", { id: row.id, machine: row.machineId }), "text-button")),
           ...(last.length === 0 ? [el("p", "quiet-text", said.get(key)?.problem ?? t("Пока ничего не сказано"))] : last.map((entry) => el("div", "part", caption(entry.kind === "user" ? t("Вы") : t("Агент")), el("div", `said ${entry.kind === "user" ? "mine" : ""}`, entry.text))))));
       }
       if (row.info.todos.length > 0) {
@@ -377,7 +377,7 @@
       const entry = { ...known, reading: true };
       let fresh;
       try {
-        const view = await invoke("conversation_view", { id: row.id, known: known?.rev ?? null });
+        const view = await invoke("conversation_view", { id: row.id, known: known?.rev ?? null, machine: row.machineId });
         fresh = view.entries ? { rev: view.rev, last: view.entries.filter((e) => e.kind === "user" || e.kind === "assistant").slice(-2).map(({ kind, text }) => ({ kind, text: text.slice(0, 1200) })) } : known;
       } catch (error) { fresh = { rev: entry.rev, last: entry.last, problem: String(error) }; }
       said.set(key, fresh);
@@ -419,13 +419,13 @@
         add(t("Журнал"), "Ctrl L", "ctrl+l", () => toggleLog(row), "main");
         return list;
       }
-      if (row.machineId) {
+      if (row.machineId && !row.linked) {
         add(t("Терминал"), "Ctrl T", "ctrl+t", () => act(row, "remote_terminal", { machineId: row.machineId, sessionId: row.id }), "main");
         return list;
       }
-      add(t("Открыть папку"), "Ctrl ⇧ R", "ctrl+shift+r", () => act(row, "open_session_folder", { id: row.id }));
+      if (!row.linked) add(t("Открыть папку"), "Ctrl ⇧ R", "ctrl+shift+r", () => act(row, "open_session_folder", { id: row.id }));
       if (data.view.resumable.some((closed) => closed.id === row.id)) add(t("Продолжить в Терминале"), "Ctrl T", "ctrl+t", () => act(row, "resume_session", { id: row.id }));
-      if (row.conversation) add(row.info.resumable ? t("Продолжить") : t("Переписка"), "Ctrl L", "ctrl+l", () => act(row, "open_conversation", { id: row.id }), "main");
+      if (row.conversation) add(row.info.resumable ? t("Продолжить") : t("Переписка"), "Ctrl L", "ctrl+l", () => act(row, "open_conversation", { id: row.id, machine: row.machineId }), "main");
       return list;
     }
     function buttonsOf(actions) {

@@ -544,7 +544,8 @@ impl Inner {
                     }
                     let opened = match self.lock().sessions.get_mut(pairing) {
                         Some(session) => session.open(text.as_bytes()),
-                        None => break,
+                        // Unpaired just now: `unpair` still has to go out, and the order to close comes after it.
+                        None => continue,
                     };
                     if let Ok(Envelope::Known(message)) = opened {
                         self.handle(message, pairing);
