@@ -9,6 +9,7 @@
 - Windows is level with the Mac by SPEC-windows §12, all ten lines merged 2027-01-02 (#1227–#1230, #1232–#1236, #1238), and its sessions are alike for every agent; a message goes into a Claude Code session open elsewhere on Windows too; not released
 
 **Next:**
+- a switch on the Mac, off by default, that lets a phone or another Mac put a session into «accepts edits» (Oleh, 2027-01-02)
 - the phone app's part of 1.0, in AIHubBar-mobile (its own session)
 - a release with the above, on Oleh's word; then 1.0 together with the phone app
 - Windows: the session window's stages 4–7 after the Mac's pattern; what linked computers still lack (SPEC-windows §12, line 9)
@@ -16,11 +17,20 @@
 **Needs Oleh:**
 - **Telegram:** the saved token of the separate bot for permission requests is refused. Настройки → «Сессии» → «Ответы из Telegram»: delete it, and see in «Telegram» that the shared bot is connected to your chat
 - **Try by hand** (0.19.0, both Macs): the Mac mini ↔ Air ↔ iPhone from the phone's hotspot; a message from the iPhone into an open Claude and an open Codex session; «Trust all and continue» once in a new `codex` window; Lumen: a question by voice, «открой лимиты», «Пока вас не было»; a second Mac added to the bot with «Добавить»
-- **Decide:** may a phone or another Mac switch a session to «accepts edits» (now refused: fewer questions than today); may paired phones always start tasks; does «Журнал» keep the texts of tasks and messages
 - **Windows laptop:** run `claude auth login` (its sign-in has run out), then in the build of `main` installed there since 2027-01-02 try once: «Пульт» and its pages, «Сессия» in «Быстрый запрос», pinning and hiding, the limits' chart; linking with a Mac in both directions (shown with `"mobile_phones": true` in the settings file); Antigravity's sessions and quota, if you install `agy`; a message from «Переписка» into a Claude Code session open in Terminal, after its first prompt
 - **Accounts:** «Communication Notifications» for the App ID, APNs and Firebase keys, the stores' agreements, 2FA and alerts on Cloudflare, a deploy of the Telegram Worker, the privacy policy read
 - older checks, one by one: the journal entry «The header shortened» (2027-01-01)
 <!-- summary:end -->
+
+## 2027-01-02 — Oleh's three decisions about paired devices (branch `docs/phone-decisions`)
+
+Done: recorded, no code changed.
+1. A phone or another Mac may switch a session to «accepts edits», only with a switch on the Mac that is off by default. To be built.
+2. Paired phones may always start tasks, as now; no switch.
+3. «Журнал» keeps texts as now: the start of a task, the command of a permission request, Lumen's talk with «Хранить разговоры»; not the
+messages typed into a session.
+Checked: Oleh's answers in the session.
+Left: the switch of decision 1.
 
 ## 2027-01-02 — A running session is no change of a plugin (branch `fix/skill-run-markers`)
 
