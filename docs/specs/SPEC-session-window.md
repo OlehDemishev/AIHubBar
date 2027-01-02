@@ -9,7 +9,7 @@ decision 1 of [SPEC-remote-sessions](SPEC-remote-sessions.md) (a terminal sessio
 stage below covers the phone and all connected computers, not this Mac alone. **State: stage 1 agreed
 2026-12-25 («Начинай этап 1») and merged on the Mac (#1189) and the phone (AIHubBar-mobile#98); stage 2 agreed the
 same day («Начинай 2й этап») and merged (#1194, AIHubBar-mobile#100). Writing into a Codex session open in Terminal:
-asked 2026-12-25 («Начни Codex»), built the same day, see «Codex»; stages 3–8 agreed 2027-01-02 (decision 3). Stages 3–6 are built.**
+asked 2026-12-25 («Начни Codex»), built the same day, see «Codex»; stages 3–8 agreed 2027-01-02 (decision 3). Stages 3–7 are built.**
 
 ## The answer in short
 
@@ -406,6 +406,17 @@ Left, and not closed:
   answer waits for; «Стоп» ends that.
 - On the wire: `diff` in a line of `session.log`, `session.work`, `session.stop_work` (a smaller right than
   `session.interrupt`, which devices have).
+
+### Stage 7, as built
+
+- «Остановить после шага» leaves an empty file named by the session in `stops/` (0700). The hook finds it when a step of that
+  session ends, removes it and prints `{"continue": false}`. Pressed again before that, the button takes it back.
+- **Checked on 2.1.358** (2027-01-02): no `Stop` event follows, so the hook itself writes that the session is free. After
+  a failed step Claude Code ignores `continue` (`PostToolUseFailure`), and in a subagent it ends nothing: the note waits
+  for the session's next finished step. An answer that ends by itself, a new message or an hour make it void.
+- **Security.** The note can only end an answer. Its name must be a session id, nothing in it is read, and the hook
+  prints nothing else. A session AI Hub Bar runs never looks at it.
+- On the wire: a row's `stops_after_step` and `stopping`; `session.interrupt` on such a session means this.
 
 ## Security
 
