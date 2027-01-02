@@ -68,6 +68,8 @@ pub struct Session {
     pub last_tool: Option<String>,
     pub last_target: Option<String>,
     pub claude_pid: Option<u32>,
+    /// Claude Code's permission mode at the hook's last event (`default`, `bypassPermissions`…).
+    pub permission_mode: Option<String>,
     pub wt_session: Option<String>,
     /// (done, total) of the task list.
     pub progress: Option<(usize, usize)>,
@@ -127,6 +129,7 @@ impl Session {
             last_tool: text(&value, "last_tool"),
             last_target: text(&value, "last_target"),
             claude_pid: value.get("claude_pid").and_then(Value::as_u64).map(|p| p as u32),
+            permission_mode: text(&value, "permission_mode"),
             wt_session: text(&value, "wt_session"),
             progress,
             todos,

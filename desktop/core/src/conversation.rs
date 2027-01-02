@@ -20,6 +20,8 @@ pub struct Entry {
     pub tool: Option<String>,
     /// On a result: the `n` of the tool call it belongs to.
     pub of: Option<usize>,
+    /// Written from AI Hub Bar into a session open elsewhere.
+    pub hub: bool,
 }
 
 pub fn entries(lines: &[Line]) -> Vec<Entry> {
@@ -27,7 +29,7 @@ pub fn entries(lines: &[Line]) -> Vec<Entry> {
     for line in lines {
         match entries.last_mut() {
             Some(last) if line.cont && last.kind == line.kind => last.text.push_str(&line.text),
-            _ => entries.push(Entry { n: line.n, kind: line.kind, at: line.at.map(|a| a.timestamp()), text: line.text.clone(), tool: line.tool.clone(), of: line.of }),
+            _ => entries.push(Entry { n: line.n, kind: line.kind, at: line.at.map(|a| a.timestamp()), text: line.text.clone(), tool: line.tool.clone(), of: line.of, hub: line.hub }),
         }
     }
     entries
@@ -87,7 +89,8 @@ pub struct Step {
 pub enum Block {
     /// The person's or the agent's words, or a note of what happened. `opens`: its margin says who (the text before it
     /// was somebody else's, or long ago).
-    Said { n: usize, kind: &'static str, at: Option<i64>, text: String, opens: bool },
+    /// `hub`: the person wrote it from AI Hub Bar into a session open elsewhere.
+    Said { n: usize, kind: &'static str, at: Option<i64>, text: String, opens: bool, hub: bool },
     /// `title` names a row of several; one alone is its own line.
     Steps { n: usize, title: Option<String>, failures: usize, steps: Vec<Step> },
 }
@@ -135,7 +138,7 @@ pub fn blocks(entries: Vec<Entry>, s: &Strings) -> Vec<Block> {
                     }
                     speaker = Some(entry.kind);
                 }
-                blocks.push(Block::Said { n: entry.n, kind: entry.kind.as_str(), at: entry.at, text: entry.text, opens });
+                blocks.push(Block::Said { n: entry.n, kind: entry.kind.as_str(), at: entry.at, text: entry.text, opens, hub: entry.hub });
             }
             Kind::Tool => {
                 let tool = entry.tool.unwrap_or_default();
@@ -176,7 +179,7 @@ mod tests {
     use crate::transcript::{lines_of, Labels};
 
     fn entry(n: usize, kind: Kind, text: &str, tool: Option<&str>, of: Option<usize>, at: i64) -> Entry {
-        Entry { n, kind, at: Some(1_767_300_000 + at), text: text.into(), tool: tool.map(Into::into), of }
+        Entry { n, kind, at: Some(1_767_300_000 + at), text: text.into(), tool: tool.map(Into::into), of, hub: false }
     }
     fn said(n: usize, kind: Kind, at: i64) -> Entry {
         entry(n, kind, "x", None, None, at)
@@ -201,7 +204,7 @@ mod tests {
 
     #[test]
     fn a_long_text_is_one_entry() {
-        let line = |n, kind, text: &str, cont| Line { n, kind, at: None, text: text.into(), tool: None, cont, call: None, of: None };
+        let line = |n, kind, text: &str, cont| Line { n, kind, at: None, text: text.into(), tool: None, cont, call: None, of: None, hub: false };
         let lines = [line(0, Kind::User, "hi", false), line(1, Kind::Assistant, "a", false), line(2, Kind::Assistant, "b", true), line(3, Kind::Tool, "ls", false), line(4, Kind::Result, "x", true)];
         let joined = entries(&lines);
         assert_eq!(joined.iter().map(|e| (e.n, e.kind, e.text.as_str())).collect::<Vec<_>>(), [(0, Kind::User, "hi"), (1, Kind::Assistant, "ab"), (3, Kind::Tool, "ls"), (4, Kind::Result, "x")]);
