@@ -342,6 +342,8 @@ extension Mobile {
                     default: throw .shape
                     }
                     _ = try line.optionalBool("cont")
+                    _ = try line.optional("name") { (1...64).contains($0.unicodeScalars.count) }
+                    _ = try line.optionalCount("of")
                 }
             }
             _ = try b.optionalBool("more")
