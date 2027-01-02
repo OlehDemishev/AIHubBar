@@ -5,7 +5,7 @@
 **Updated:** 2027-01-02
 
 **Now:**
-- merged after 0.19.0, not released: limit history, pinning, the archive and deleting for paired devices (#1223, on the Mac mini as build 2987); a refused Telegram token and unreadable keys (#1224); conversations in the demo (#1225); the session window, stages 3–4
+- merged after 0.19.0, not released: limit history, pinning, the archive and deleting for paired devices (#1223, on the Mac mini as build 2987); a refused Telegram token and unreadable keys (#1224); conversations in the demo (#1225); the session window, stages 3–5
 
 **Next:**
 - the phone app's part of 1.0, in AIHubBar-mobile (its own session)
@@ -15,11 +15,20 @@
 **Needs Oleh:**
 - **Telegram:** the saved token of the separate bot for permission requests is refused. Настройки → «Сессии» → «Ответы из Telegram»: delete it, and see in «Telegram» that the shared bot is connected to your chat
 - **Try by hand** (0.19.0, both Macs): the Mac mini ↔ Air ↔ iPhone from the phone's hotspot; a message from the iPhone into an open Claude and an open Codex session; «Trust all and continue» once in a new `codex` window; Lumen: a question by voice, «открой лимиты», «Пока вас не было»; a second Mac added to the bot with «Добавить»
-- **Decide:** may paired phones always start tasks; does «Журнал» keep the texts of tasks and messages
+- **Decide:** may a phone or another Mac switch a session to «accepts edits» (now refused: fewer questions than today); may paired phones always start tasks; does «Журнал» keep the texts of tasks and messages
 - **Windows laptop:** run `claude auth login` there: its Claude Code sign-in has run out
 - **Accounts:** «Communication Notifications» for the App ID, APNs and Firebase keys, the stores' agreements, 2FA and alerts on Cloudflare, a deploy of the Telegram Worker, the privacy policy read
 - older checks, one by one: the journal entry «The header shortened» (2027-01-01)
 <!-- summary:end -->
+
+## 2027-01-02 — The full field for Claude sessions run here (branch `feat/session-window-field`)
+
+Done: stage 5 of SPEC-session-window. In a Claude Code session AI Hub Bar runs: pictures and files by drop, paste and the clip,
+`@` for the project's files, `/` for the commands, menus for model, effort and mode, a visible line of waiting messages,
+the answer shown while it is written. Linked computers and phones choose model, effort and the modes that ask
+(AIHubBar-mobile#117, #118). 13 languages.
+Checked: Claude Code 2.1.358 asked live for each request used; new tests; the protocol's vectors; pictures in light and dark.
+Left: pictures and files from a device; «accepts edits» from a device waits for Oleh (Needs Oleh).
 
 ## 2027-01-02 — Questions and plans of open sessions answered here (branch `feat/session-window-questions`)
 
