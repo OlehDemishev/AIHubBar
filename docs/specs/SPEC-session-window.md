@@ -9,7 +9,7 @@ decision 1 of [SPEC-remote-sessions](SPEC-remote-sessions.md) (a terminal sessio
 stage below covers the phone and all connected computers, not this Mac alone. **State: stage 1 agreed
 2026-12-25 («Начинай этап 1») and merged on the Mac (#1189) and the phone (AIHubBar-mobile#98); stage 2 agreed the
 same day («Начинай 2й этап») and merged (#1194, AIHubBar-mobile#100). Writing into a Codex session open in Terminal:
-asked 2026-12-25 («Начни Codex»), built the same day, see «Codex»; stages 3–8 agreed 2027-01-02 (decision 3). Stages 3–5 are built.**
+asked 2026-12-25 («Начни Codex»), built the same day, see «Codex»; stages 3–8 agreed 2027-01-02 (decision 3). Stages 3–6 are built.**
 
 ## The answer in short
 
@@ -392,6 +392,20 @@ Left, and not closed:
   modes that ask (`default`, `plan`). «Accepts edits» is `not_allowed` from a device: it would let Claude act with fewer
   questions than today. Oleh decides whether it may.
 - A message from a device goes in at once, as before. Pictures and files go from this Mac only.
+
+### Stage 6, as built
+
+- **Diffs** come from what Claude Code writes beside a result (`structuredPatch`, a new file's text, `bashEditDiff` of a
+  command) and from Codex's `apply_patch`. Twelve lines, the rest on a click. A row of similar steps stays one line with
+  «+21 −9»; opened, each step has its diff.
+- **The strip** over the field: «2 из 5», the step under way, «в фоне: 2». It opens the details, where subagents and background
+  commands are listed.
+- What runs is read from the transcript: a call, its task id, and the notice of its end (`queue-operation`). What an
+  earlier process of Claude Code left is not counted.
+- **Stopping one** works where AI Hub Bar runs the session: `stop_task {task_id}`, checked on 2.1.358. Not for a subagent the
+  answer waits for; «Стоп» ends that.
+- On the wire: `diff` in a line of `session.log`, `session.work`, `session.stop_work` (a smaller right than
+  `session.interrupt`, which devices have).
 
 ## Security
 

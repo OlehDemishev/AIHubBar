@@ -5,7 +5,7 @@
 **Updated:** 2027-01-02
 
 **Now:**
-- merged after 0.19.0, not released: limit history, pinning, the archive and deleting for paired devices (#1223, on the Mac mini as build 2987); a refused Telegram token and unreadable keys (#1224); conversations in the demo (#1225); the session window, stages 3–5
+- merged after 0.19.0, not released: limit history, pinning, the archive and deleting for paired devices (#1223, on the Mac mini as build 2987); a refused Telegram token and unreadable keys (#1224); conversations in the demo (#1225); the session window, stages 3–6
 
 **Next:**
 - the phone app's part of 1.0, in AIHubBar-mobile (its own session)
@@ -20,6 +20,14 @@
 - **Accounts:** «Communication Notifications» for the App ID, APNs and Firebase keys, the stores' agreements, 2FA and alerts on Cloudflare, a deploy of the Telegram Worker, the privacy policy read
 - older checks, one by one: the journal entry «The header shortened» (2027-01-01)
 <!-- summary:end -->
+
+## 2027-01-02 — What steps change and what runs beside the conversation (branch `feat/session-window-work`)
+
+Done: stage 6 of SPEC-session-window. A diff under each step that changed files, twelve lines and the rest on a click; one line
+over the field with the task list's step and what runs in the background; subagents and background commands in the details,
+with «Остановить» where AI Hub Bar runs the session. Linked computers and phones get the same. 13 languages.
+Checked: `stop_task` tried live on Claude Code 2.1.358; new tests from real records; pictures in light and dark.
+Left: subagents of Codex are not listed.
 
 ## 2027-01-02 — The full field for Claude sessions run here (branch `feat/session-window-field`)
 
