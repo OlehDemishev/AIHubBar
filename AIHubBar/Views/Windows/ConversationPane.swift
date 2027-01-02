@@ -92,7 +92,8 @@ struct ConversationPane: View {
     private var work: [SessionWork.Item] { item.state == .ended ? [] : feed.work }
 
     private var detailsPane: some View {
-        SessionDetailsPane(item: item, todos: todos, work: work, stop: canStop ? stop : nil)
+        let stops: ((SessionWork.Item) -> Void)? = canStop ? { stop($0) } : nil
+        return SessionDetailsPane(item: item, todos: todos, work: work, stop: stops)
     }
 
     /// Only a session AI Hub Bar runs takes it (`stop_task`), here or on a linked computer.

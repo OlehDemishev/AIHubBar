@@ -87,7 +87,7 @@ import Testing
         #expect(SessionWork.started(getpid()).map { $0 < .now } == true && SessionWork.started(nil) == nil)
     }
 
-    @Test func theStripShowsTheStepUnderWay() {
+    @MainActor @Test func theStripShowsTheStepUnderWay() {
         let todos = [SessionTodo(content: "a", status: .completed), SessionTodo(content: "b", status: .pending), SessionTodo(content: "c", status: .inProgress)]
         #expect(SessionStrip.current(todos)?.content == "c" && SessionStrip.shows(todos: todos, work: []))
         #expect(!SessionStrip.shows(todos: [todos[0]], work: []) && !SessionStrip.shows(todos: [], work: []))
