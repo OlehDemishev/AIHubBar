@@ -353,6 +353,13 @@ extension Mobile {
         case .sessionInterrupt:
             return .sessionInterrupt(session: try b.required("session", isID))
         case .sessionField:
+            // The hub's answer comes under the same name: read here only to refuse a malformed one.
+            for (key, name) in [("models", "id"), ("commands", "name")] {
+                guard let value = b.value(key) else { continue }
+                guard let items = value.array, items.allSatisfy({ item in
+                    !(item.object?[name]?.string ?? "").isEmpty && (key != "models" || item.object?["efforts"]?.array != nil)
+                }) else { throw .shape }
+            }
             return .sessionField(session: try b.required("session", isID))
         case .sessionSet:
             let word = { (text: String) in (1...64).contains(text.unicodeScalars.count) }

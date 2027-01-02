@@ -141,7 +141,11 @@ import Testing
         field.models = [HostedField.Model(id: "haiku", resolved: nil, title: "Haiku 5.5", about: "", efforts: ["low", "high"])]
         field.commands = [HostedField.Command(id: "compact", about: String(repeating: "a", count: 300), hint: "")]
         let bytes = Mobile.message("session.field", body: Mobile.sessionField(session: "s-1", field), id: String(repeating: "a", count: 32), at: 1)
-        let read = MobileLinks.field(try Mobile.parseMessage(bytes))
+        guard case .known(let message) = try Mobile.parseMessage(bytes) else {
+            Issue.record("not read back")
+            return
+        }
+        let read = MobileLinks.field(message)
         #expect(read.modes == ["default", "plan"] && read.field.model == "haiku" && read.field.mode == "acceptEdits")
         #expect(read.field.models == field.models && read.field.commands.first?.about.count == 120)
     }
