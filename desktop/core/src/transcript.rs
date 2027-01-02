@@ -592,7 +592,7 @@ mod tests {
             told("From AI Hub Bar: не от приложения", "human"),
         ]
         .join("\n");
-        let lines = lines_of(file.as_bytes(), &labels);
+        let lines = lines_of(&file, &labels);
         assert_eq!(lines.iter().map(|l| (l.kind, l.text.as_str(), l.hub)).collect::<Vec<_>>(), [
             (Kind::User, "почини\n\nThis came from another Claude session", true),
             (Kind::User, "коротко", true),

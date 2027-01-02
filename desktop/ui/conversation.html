@@ -208,7 +208,8 @@
         text.append(...stepsOf(block, redraw));
         return box;
       }
-      if (block.opens) margin.append(el("strong", "", block.kind === "user" ? (block.hub ? `${t("Вы")} · AI Hub Bar` : t("Вы")) : agent));
+      if (block.opens) margin.append(el("strong", "", block.kind === "user" ? t("Вы") : agent));
+      if (block.hub) margin.append(el("span", "", "AI Hub Bar"));
       if ((block.opens || block.kind === "note") && block.at) margin.append(el("span", "", time(block.at)));
       if (block.kind === "assistant") text.innerHTML = markdown(block.text);
       else text.textContent = block.text;
