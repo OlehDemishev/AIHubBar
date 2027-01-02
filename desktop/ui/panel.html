@@ -11,6 +11,7 @@
       <h1>AI Hub Bar</h1>
       <select id="profile-switch" data-t-title="Сменить профиль" hidden></select>
       <span class="spacer"></span>
+      <button class="icon-button" id="open-main" data-t-title="Открыть пульт" aria-label="AI Hub Bar">◧</button>
       <button class="icon-button" id="refresh" data-t-title="Обновить" aria-label="Refresh">↻</button>
       <button class="icon-button" id="help" data-t-title="Открыть справку" aria-label="Help">?</button>
       <button class="icon-button" id="settings" data-t-title="Настройки…" aria-label="Settings">⚙</button>
@@ -222,6 +223,8 @@
     }
     await showVersion();
     window.__TAURI__.event.listen("updates-changed", showVersion);
+    document.getElementById("open-main").onclick = () => invoke("open_main", { section: null });
+    document.getElementById("open-main").setAttribute("aria-label", t("Открыть пульт"));
     document.getElementById("settings").onclick = () => invoke("open_settings");
     document.getElementById("help").onclick = () => invoke("open_help");
     document.getElementById("quit").onclick = () => invoke("quit");

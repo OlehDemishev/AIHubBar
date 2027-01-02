@@ -28,8 +28,9 @@ fn label(id: &str) -> Option<String> {
     claudepult_core::approvals::is_valid_id(id).then(|| format!("conversation-{id}"))
 }
 
-/// Opens the session's conversation, or brings its window forward.
-#[tauri::command]
+/// Opens the session's conversation, or brings its window forward. Off the main thread: a window built there comes up
+/// white (`off_main_thread`).
+#[tauri::command(async)]
 pub fn open_conversation(app: AppHandle, id: String) -> Result<(), String> {
     let label = label(&id).ok_or("bad session")?;
     if let Some(window) = app.get_webview_window(&label) {

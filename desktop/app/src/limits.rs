@@ -52,6 +52,12 @@ impl Limits {
     pub fn snapshot(&self) -> Option<UsageSnapshot> {
         self.state.lock().unwrap().snapshot.clone()
     }
+
+    /// The same with the session's readings since it began.
+    pub(crate) fn readings(&self) -> (Option<UsageSnapshot>, Vec<UsagePoint>) {
+        let state = self.state.lock().unwrap();
+        (state.snapshot.clone(), state.history.clone())
+    }
 }
 
 fn notified_file() -> std::path::PathBuf {
@@ -403,9 +409,9 @@ pub struct LimitsView {
     week: Option<RingView>,
     others: Vec<RingView>,
     forecast: Option<String>,
-    error: Option<String>,
+    pub(crate) error: Option<String>,
     /// «Сбой у Anthropic: …» when the limits fail and Anthropic's status page reports trouble.
-    outage: Option<String>,
+    pub(crate) outage: Option<String>,
     /// «Вид лимитов»: `bars` or `rings`.
     style: &'static str,
 }

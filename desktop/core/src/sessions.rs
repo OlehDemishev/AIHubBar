@@ -50,6 +50,13 @@ impl State {
     }
 }
 
+/// One step of the agent's own plan; `status` is `pending`, `in_progress` or `completed`.
+#[derive(Debug, Clone, PartialEq, serde::Serialize)]
+pub struct Todo {
+    pub content: String,
+    pub status: String,
+}
+
 #[derive(Debug, Clone, PartialEq)]
 pub struct Session {
     pub id: String,
@@ -64,6 +71,8 @@ pub struct Session {
     pub wt_session: Option<String>,
     /// (done, total) of the task list.
     pub progress: Option<(usize, usize)>,
+    /// The task list itself, for the main window's «План сессии».
+    pub todos: Vec<Todo>,
     /// The hook's `agent`: `claude` (also when missing), `codex`, `copilot`.
     pub agent: Option<String>,
     /// What the session was asked: its first prompt, else the latest one.
@@ -101,6 +110,13 @@ impl Session {
         let progress = value.get("todos").and_then(Value::as_array).filter(|t| !t.is_empty()).map(|todos| {
             (todos.iter().filter(|t| t.get("status").and_then(Value::as_str) == Some("completed")).count(), todos.len())
         });
+        let todos = value
+            .get("todos")
+            .and_then(Value::as_array)
+            .into_iter()
+            .flatten()
+            .filter_map(|todo| Some(Todo { content: text(todo, "content")?, status: text(todo, "status").unwrap_or_else(|| "pending".into()) }))
+            .collect();
         Some(Session {
             id,
             cwd: text(&value, "cwd").unwrap_or_default(),
@@ -113,6 +129,7 @@ impl Session {
             claude_pid: value.get("claude_pid").and_then(Value::as_u64).map(|p| p as u32),
             wt_session: text(&value, "wt_session"),
             progress,
+            todos,
             agent: text(&value, "agent"),
             task: text(&value, "first_prompt").or_else(|| text(&value, "last_prompt")),
             transcript_path: text(&value, "transcript_path"),
@@ -345,8 +362,10 @@ mod tests {
     fn words() {
         let s = Strings::default();
         let mut parsed = Session::parse(r#"{"session_id": "x", "last_tool": "Edit", "last_target": "main.rs",
-            "todos": [{"status": "completed"}, {"status": "in_progress"}, {"status": "pending"}]}"#)
+            "todos": [{"content": "Read", "status": "completed"}, {"content": "Write", "status": "in_progress"}, {"content": "Test"}]}"#)
         .unwrap();
+        let steps: Vec<_> = parsed.todos.iter().map(|todo| (todo.content.as_str(), todo.status.as_str())).collect();
+        assert_eq!(steps, [("Read", "completed"), ("Write", "in_progress"), ("Test", "pending")]);
         assert_eq!(parsed.action_text(&s).as_deref(), Some("правит main.rs"));
         assert_eq!(parsed.progress, Some((1, 3)));
         parsed.last_tool = Some("mcp__github__create_pull_request".into());
