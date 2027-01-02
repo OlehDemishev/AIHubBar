@@ -892,7 +892,7 @@ body.computers-window { margin: 0; padding: 0 0 18px; }
 /* «Телефоны» and «Привязать телефон» in «Компьютеры». */
 .phones { margin: 16px 18px 0; border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
 .phones h2 { font-size: 14px; margin: 0 0 6px; }
-.phone-row { gap: 10px; padding: 4px 0; }
+.phone-row { justify-content: flex-start; gap: 10px; padding: 4px 0; }
 .phone-icon { font-size: 18px; width: 22px; text-align: center; }
 .pairing-box { width: min(440px, 100%); align-items: stretch; text-align: center; }
 .pairing-box > .pairing-body { display: flex; flex-direction: column; gap: 10px; align-items: stretch; flex: 1 1 auto; min-height: 0; overflow-y: auto; }
@@ -915,6 +915,12 @@ body.computers-window { margin: 0; padding: 0 0 18px; }
 .computer-project { display: flex; gap: 8px; padding: 1px 0 1px 14px; }
 .computer-project .name { font-weight: 500; }
 .computer-card p { margin: 0; }
+.conversation-composer #force { align-self: flex-start; margin-bottom: 8px; }
+.link-part:empty { display: none; }
+.link-part, .link-start { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.link-start textarea, .link-code { font: inherit; color: inherit; background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; width: 100%; box-sizing: border-box; resize: vertical; user-select: text; }
+.link-start .computer-actions:empty { display: none; }
+.link-code { font: 12px ui-monospace, "Cascadia Mono", Consolas, monospace; resize: none; word-break: break-all; }
 .computer-reason { user-select: text; }
 @media (prefers-color-scheme: dark) { .computer-link.connected { color: #30d158; } .computer-link.offline, .computer-link.needsSetup { color: #ff9f0a; } }
 .computer-card-head > * { white-space: nowrap; flex: none; }

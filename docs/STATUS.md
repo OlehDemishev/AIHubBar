@@ -7,16 +7,24 @@
 **Now:**
 - merged after 0.19.0, not released: limit history, pinning, the archive and deleting for paired devices (#1223, on the Mac mini as build 2987); a refused Telegram token and unreadable keys (#1224); conversations in the demo (#1225); the session window, stages 3–7
 
+- merged after 0.19.0, not released: limit history, pinning, the archive and deleting for paired devices (#1223, on the Mac mini as build 2987); a refused Telegram token and unreadable keys (#1224); conversations in the demo (#1225)
+- Windows is level with the Mac by SPEC-windows §12, all ten lines merged 2027-01-02 (#1227–#1230, #1232–#1236, #1238), not released
+
 **Next:**
 - the phone app's part of 1.0, in AIHubBar-mobile (its own session)
 - a release with the above, on Oleh's word; then 1.0 together with the phone app
 - Windows catches up with the Mac, in the order of SPEC-windows §12; stage 8 of SPEC-session-window with it
+
+- Windows: the session window's stages 3–7 after the Mac's pattern; what linked computers still lack (SPEC-windows §12, line 9)
 
 **Needs Oleh:**
 - **Telegram:** the saved token of the separate bot for permission requests is refused. Настройки → «Сессии» → «Ответы из Telegram»: delete it, and see in «Telegram» that the shared bot is connected to your chat
 - **Try by hand** (0.19.0, both Macs): the Mac mini ↔ Air ↔ iPhone from the phone's hotspot; a message from the iPhone into an open Claude and an open Codex session; «Trust all and continue» once in a new `codex` window; Lumen: a question by voice, «открой лимиты», «Пока вас не было»; a second Mac added to the bot with «Добавить»
 - **Decide:** may a phone or another Mac switch a session to «accepts edits» (now refused: fewer questions than today); may paired phones always start tasks; does «Журнал» keep the texts of tasks and messages
 - **Windows laptop:** run `claude auth login` there: its Claude Code sign-in has run out
+
+- **Decide:** may paired phones always start tasks; does «Журнал» keep the texts of tasks and messages; writing into open sessions on Windows: the hook hands the session's token to the running app, kept in memory only (way C in SPEC-session-window, «Windows: how the token gets to the app»), or leave it out of Windows
+- **Windows laptop:** run `claude auth login` (its sign-in has run out), then with a build of `main` try once: «Пульт» and its pages, «Сессия» in «Быстрый запрос», pinning and hiding, the limits' chart; linking with a Mac in both directions (shown with `"mobile_phones": true` in the settings file); Antigravity's sessions and quota, if you install `agy`
 - **Accounts:** «Communication Notifications» for the App ID, APNs and Firebase keys, the stores' agreements, 2FA and alerts on Cloudflare, a deploy of the Telegram Worker, the privacy policy read
 - older checks, one by one: the journal entry «The header shortened» (2027-01-01)
 <!-- summary:end -->
@@ -67,6 +75,29 @@ sent to a phone say the same (`via`, `name`, `of`; AIHubBar-mobile#114). Texts i
 Checked: the new tests and those of the transcript, the inbox and the wire on the Mac mini; 40 real conversations read,
 their messages all with a place; the window drawn off screen in light and dark, wide and narrow. The whole suite: CI.
 Left: not opened on screen in a running copy; ⌘L was not pressed by hand.
+
+## 2027-01-02 — How a session's token would get to the app on Windows, a proposal (branch `docs/windows-session-token`)
+
+Done: six ways compared in SPEC-session-window, «Windows: how the token gets to the app». Proposed: the hook hands it to the running
+app over a pipe of their own, each side checks the other, and the app keeps it in memory only. Nothing is built.
+Checked: nothing run, it is a comparison on paper from the Mac's findings and Windows' documented calls. No token was read.
+Left: Oleh's decision. Before any code: that hooks on Windows get the token at all, and the shape of the message.
+
+## 2027-01-02 — Windows: other computers over the internet (branch `feat/desktop-links`)
+
+Done: line 9 of SPEC-windows §12. «Компьютеры» → «Связать через интернет»: paste the code copied on a Mac or another PC, compare six
+digits, and its sessions stand in the panel and «Пульт» from any network, straight in the same one or through the relay. Requests and
+questions are answered from here, a conversation is read and written into, a closed session goes on there, a new session or a
+background task starts there and a task can be stopped. The Windows app also takes another computer's request to pair, which it
+refused before. A computer connected over SSH is shown from there only. Shown where the phones are: behind `mobile_phones`.
+Checked: on the laptop (Windows 11), built and every crate's tests run: 441 core and 21 app tests pass; `keys_in_the_system_store` and
+`request_and_reply` fail over SSH on `main` too and pass in CI. The link runs against the real hub and its server on this computer and
+a stand-in relay: pairing, state, requests, a conversation by pages. These tests were run 54 times side by side, which
+found a real fault: a link removed while a message waited to be read never told the other computer. «Компьютеры» and «Переписка» seen in a browser with stand-in data,
+in Russian and German. `strings-check.py`: 0 problems.
+Left: not tried between two real computers. Missing against the Mac: pairing through the account and finding computers in the
+network, linking both ways in one step, pinning, renaming, files and «Забрать ветку» of such sessions, its month in «Экономика», what
+was there last while it is offline.
 
 ## 2027-01-02 — Windows: Antigravity's sessions (branch `feat/desktop-antigravity-sessions`)
 

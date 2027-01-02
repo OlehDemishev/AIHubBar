@@ -334,8 +334,9 @@ private struct StepCounts: View {
 
     var body: some View {
         if added + removed > 0 {
-            (Text(verbatim: "+\(added)").foregroundColor(Design.State.done.tint.color)
-                + Text(verbatim: " −\(removed)").foregroundColor(Design.State.error.tint.color))
+            (Text(verbatim: added > 0 ? "+\(added)" : "").foregroundColor(Design.State.done.tint.color)
+                + Text(verbatim: added > 0 && removed > 0 ? " " : "")
+                + Text(verbatim: removed > 0 ? "−\(removed)" : "").foregroundColor(Design.State.error.tint.color))
                 .monospacedDigit().lineLimit(1).fixedSize()
         }
     }

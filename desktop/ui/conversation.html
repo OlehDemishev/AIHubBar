@@ -22,6 +22,7 @@
   <section class="conversation-question" id="question" hidden></section>
   <footer class="conversation-composer" id="composer" hidden>
     <p class="error" id="problem" hidden></p>
+    <button id="force" hidden data-t="Всё равно"></button>
     <div class="composer-row">
       <textarea id="text" rows="1" data-t-placeholder="Написать в сессию" spellcheck="true"></textarea>
       <button id="stop" hidden data-t="Стоп" data-t-title="Остановить ответ; сессия останется"></button>
@@ -42,6 +43,8 @@
     const ui = await loadTexts();
     const lang = ui.lang || "ru";
     const id = new URLSearchParams(location.search).get("session") ?? "";
+    // A linked computer's session: `link:<computer>`.
+    const machine = new URLSearchParams(location.search).get("machine");
     const $ = (name) => document.getElementById(name);
     const el = (tag, className, text) => {
       const node = document.createElement(tag);
@@ -178,11 +181,13 @@
       }
       if (question.id === questionId) return;
       questionId = question.id;
-      box.replaceChildren(buildQuestionCard(question));
+      box.replaceChildren(buildQuestionCard(question, machine));
       box.hidden = false;
     }
 
     let sending = false;
+    let resumesWithText = false;
+    let force = false;
     const field = $("text");
     function grow() {
       if (!$("composer").hidden) {
@@ -198,18 +203,32 @@
       sending = true;
       grow();
       try {
-        await invoke("conversation_send", { id, text });
+        if (resumesWithText) {
+          const answer = await invoke("conversation_resume_there", { id, machine, text, force });
+          force = false;
+          if (answer.question) {
+            // Near the limit that computer asks first.
+            $("problem").textContent = answer.question[1];
+            $("problem").hidden = $("force").hidden = false;
+            sending = false;
+            return grow();
+          }
+          if (answer.error) throw answer.error;
+        } else await invoke("conversation_send", { id, text, machine });
         field.value = "";
-        $("problem").hidden = true;
+        $("problem").hidden = $("force").hidden = true;
       } catch (problem) {
+        force = false;
         $("problem").textContent = String(problem);
         $("problem").hidden = false;
+        $("force").hidden = true;
       }
       sending = false;
       grow();
       refresh();
     }
     $("send").onclick = send;
+    $("force").onclick = () => { force = true; send(); };
     // Enter sends, Shift+Enter starts a new line; Ctrl+Enter sends too.
     field.onkeydown = (event) => {
       if (event.key === "Enter" && !event.shiftKey && !event.isComposing) {
@@ -217,7 +236,7 @@
         send();
       }
     };
-    $("stop").onclick = () => invoke("conversation_stop", { id }).finally(refresh);
+    $("stop").onclick = () => invoke("conversation_stop", { id, machine }).finally(refresh);
     $("resume-button").onclick = async () => {
       $("resume-button").disabled = true;
       try {
@@ -237,7 +256,7 @@
       if (busy) return;
       busy = true;
       try {
-        const view = await invoke("conversation_view", { id, known: rev });
+        const view = await invoke("conversation_view", { id, known: rev, machine });
         // Opened at its end, and kept there while it is scrolled there: the latest is what one comes for.
         const follow = atEnd() || !loaded;
         $("project").textContent = view.project;
@@ -247,6 +266,7 @@
         rev = view.rev;
         loaded = true;
         showQuestion(view.question);
+        resumesWithText = view.resumesWithText;
         const composerWas = $("composer").hidden;
         $("composer").hidden = !view.writable;
         if (composerWas && view.writable) grow();
