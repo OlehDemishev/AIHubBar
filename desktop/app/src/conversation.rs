@@ -52,6 +52,23 @@ pub fn open_conversation(app: AppHandle, id: String) -> Result<(), String> {
         .map_err(|e| e.to_string())
 }
 
+/// The conversation of a session just started here, once its row is written (Claude's hook does that as it starts).
+pub fn open_when_known(app: &AppHandle, id: String) {
+    let app = app.clone();
+    std::thread::spawn(move || {
+        for _ in 0..60 {
+            if find(&id).is_some() {
+                if let Err(error) = open_conversation(app, id) {
+                    eprintln!("conversation not opened: {error}");
+                }
+                return;
+            }
+            std::thread::sleep(std::time::Duration::from_millis(500));
+        }
+        eprintln!("session {id} started, its row didn't come");
+    });
+}
+
 /// One text of the conversation: the wire's lines with a long text's `cont` lines joined (the Mac's `entries`).
 #[derive(Serialize, Debug, PartialEq)]
 pub struct Entry {
@@ -99,7 +116,7 @@ pub struct ConversationView {
     writable: bool,
     /// It answers now: «Стоп».
     answering: bool,
-    /// Closed everywhere, by Claude Code or Codex: «Продолжить здесь».
+    /// Closed everywhere, by Claude Code, Codex or Antigravity: «Продолжить здесь».
     resumable: bool,
     /// A question with options it waits on, answered above the field.
     question: Option<QuestionView>,
@@ -112,7 +129,12 @@ pub fn conversation_view(app: AppHandle, id: String, known: Option<i64>) -> Resu
     let texts = strings(&app);
     let hosted = app.state::<crate::hosted::Hosted>();
     let agent = session.agent.clone().unwrap_or_else(|| "claude".into());
-    let agent_title = if agent == "codex" { "Codex" } else if agent == "claude" { "Claude Code" } else { agent.as_str() };
+    let agent_title = match agent.as_str() {
+        "claude" => "Claude Code",
+        "codex" => "Codex",
+        "antigravity" => "Antigravity",
+        other => other,
+    };
     let detail = [session.worktree_name().map(|w| format!("⎇ {w}")), Some(agent_title.to_owned())].into_iter().flatten().collect::<Vec<_>>().join(" · ");
     let (rev, entries) = match transcript::file_of(&session) {
         Some((_, size)) if Some(size as i64) == known => (Some(size as i64), None),

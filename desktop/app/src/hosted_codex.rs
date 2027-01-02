@@ -4,11 +4,8 @@
 //! and questions become the hook's cards in `approvals/`, answered from the panel, the phone or Telegram.
 
 use std::collections::{HashMap, VecDeque};
-use std::io::{BufRead, BufReader, Write};
 use std::path::{Path, PathBuf};
-use std::process::{Child, ChildStdin, Stdio};
-use std::sync::atomic::{AtomicI64, Ordering};
-use std::sync::{mpsc, Arc, Mutex};
+use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 use claudepult_core::approvals::{self, Decision, Question};
@@ -19,110 +16,31 @@ use claudepult_core::journal::{self, Entry, Kind};
 use claudepult_core::{command, paths};
 use serde_json::{json, Value};
 
+use crate::agent_connection::{Failure, Incoming, Wire};
 use crate::hosted_list::{HostedList, RESTART_DELAY};
 
-type Handler = Box<dyn Fn(Event) + Send>;
-type OnExit = Box<dyn FnOnce() + Send>;
+struct Codex;
 
-/// One `codex app-server` process: requests out with their answers awaited, Codex's own requests and notifications
-/// handed to the session.
-pub struct Connection {
-    child: Mutex<Child>,
-    input: Mutex<ChildStdin>,
-    pub pid: u32,
-    next: AtomicI64,
-    pending: Mutex<HashMap<i64, mpsc::Sender<Result<Value, String>>>>,
-    handler: Mutex<Option<Handler>>,
-    on_exit: Mutex<Option<OnExit>>,
+impl Wire for Codex {
+    type Event = Event;
+    const NAME: &'static str = "codex";
+
+    fn incoming(line: &str) -> Incoming<Event> {
+        match server::event(line) {
+            Event::Response { id, result } => Incoming::Answer { id, result: result.map_err(|message| Failure { message, code: None }) },
+            event => Incoming::Event(event),
+        }
+    }
+
+    fn not_ready(event: &Event) -> Option<Vec<u8>> {
+        match event {
+            Event::Unsupported { id, .. } | Event::Approval(server::Approval { id, .. }) | Event::Questions(server::Questions { id, .. }) => Some(server::error(id, "AI Hub Bar is not ready yet")),
+            _ => None,
+        }
+    }
 }
 
-impl Connection {
-    fn spawn(program: &Path, folder: &Path, errors: &Path) -> Result<Arc<Connection>, String> {
-        let errors = std::fs::File::create(errors).map(Stdio::from).unwrap_or_else(|_| Stdio::null());
-        let mut process = command::command(program);
-        process
-            .args(server::ARGUMENTS)
-            .current_dir(folder)
-            .env(claudepult_core::hosted::ENVIRONMENT_KEY, "1")
-            .stdin(Stdio::piped())
-            .stdout(Stdio::piped())
-            .stderr(errors);
-        let mut child = process.spawn().map_err(|e| format!("codex: {e}"))?;
-        let (Some(input), Some(output)) = (child.stdin.take(), child.stdout.take()) else {
-            let _ = child.kill();
-            return Err("codex: no pipes".into());
-        };
-        let connection = Arc::new(Connection {
-            pid: child.id(),
-            child: Mutex::new(child),
-            input: Mutex::new(input),
-            next: AtomicI64::new(1),
-            pending: Mutex::new(HashMap::new()),
-            handler: Mutex::new(None),
-            on_exit: Mutex::new(None),
-        });
-        let reader = connection.clone();
-        std::thread::spawn(move || reader.read(output));
-        Ok(connection)
-    }
-
-    fn read(&self, output: impl std::io::Read) {
-        for line in BufReader::new(output).split(b'\n').map_while(Result::ok) {
-            let Ok(text) = String::from_utf8(line) else { continue };
-            match server::event(text.trim_end_matches('\r')) {
-                Event::Response { id, result } => {
-                    if let Some(waiting) = self.pending.lock().unwrap().remove(&id) {
-                        let _ = waiting.send(result);
-                    }
-                }
-                event => match self.handler.lock().unwrap().as_ref() {
-                    Some(handle) => handle(event),
-                    // Before the session took over: nobody could answer it.
-                    None => {
-                        if let Event::Unsupported { id, .. } | Event::Approval(server::Approval { id, .. }) | Event::Questions(server::Questions { id, .. }) = event {
-                            self.send(&server::error(&id, "AI Hub Bar is not ready yet"));
-                        }
-                    }
-                },
-            }
-        }
-        let _ = self.child.lock().unwrap().wait();
-        self.pending.lock().unwrap().clear();
-        if let Some(exit) = self.on_exit.lock().unwrap().take() {
-            exit();
-        }
-    }
-
-    pub fn send(&self, bytes: &[u8]) -> bool {
-        let mut input = self.input.lock().unwrap();
-        input.write_all(bytes).and_then(|_| input.flush()).is_ok()
-    }
-
-    /// Sends a request and waits for its answer.
-    pub fn call(&self, make: impl FnOnce(i64) -> Vec<u8>, timeout: Duration) -> Result<Value, String> {
-        let id = self.next.fetch_add(1, Ordering::Relaxed);
-        let (sender, receiver) = mpsc::channel();
-        self.pending.lock().unwrap().insert(id, sender);
-        if !self.send(&make(id)) {
-            self.pending.lock().unwrap().remove(&id);
-            return Err("codex: not running".into());
-        }
-        match receiver.recv_timeout(timeout) {
-            Ok(result) => result,
-            Err(mpsc::RecvTimeoutError::Timeout) => {
-                self.pending.lock().unwrap().remove(&id);
-                Err("codex: no answer".into())
-            }
-            Err(mpsc::RecvTimeoutError::Disconnected) => Err("codex: ended".into()),
-        }
-    }
-
-    /// Ends the process and what it started (npm's `codex.cmd` starts node, which starts Codex itself).
-    pub fn close(&self) {
-        claudepult_core::runs::kill(self.pid, true);
-        let _ = self.child.lock().unwrap().kill();
-    }
-}
+type Connection = crate::agent_connection::Connection<Codex>;
 
 enum Ask {
     Approval(Value),
@@ -155,7 +73,7 @@ pub struct CodexSessions {
 }
 
 fn row(id: &str, change: Change) {
-    hosted_row::write(&paths::sessions_dir(), id, &change);
+    hosted_row::write(&paths::sessions_dir(), id, "codex", &change);
 }
 
 impl CodexSessions {
@@ -187,7 +105,9 @@ impl CodexSessions {
         let dir = paths::data_dir().join("hosted");
         std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
         let errors = dir.join(format!("codex-{}.stderr.log", claudepult_core::runs::new_id()));
-        let connection = Connection::spawn(&program, folder, &errors)?;
+        let mut process = command::command(&program);
+        process.args(server::ARGUMENTS);
+        let connection = Connection::spawn(process, folder, &errors)?;
         let folder_text = folder.to_string_lossy().into_owned();
         let opened = (|| {
             connection.call(|id| server::initialize(id, env!("CARGO_PKG_VERSION")), Duration::from_secs(60))?;
@@ -208,16 +128,14 @@ impl CodexSessions {
         };
         let this = self.clone();
         let session = id.clone();
-        *connection.handler.lock().unwrap() = Some(Box::new(move |event| this.handle(&session, event)));
-        let this = self.clone();
-        let session = id.clone();
-        *connection.on_exit.lock().unwrap() = Some(Box::new(move || this.ended(&session)));
+        let (that, closed) = (self.clone(), id.clone());
+        connection.attach(move |event| this.handle(&session, event), move || that.ended(&closed));
         let pid = connection.pid;
         self.runs.lock().unwrap().insert(
             id.clone(),
             CodexRun { connection, folder: folder.to_owned(), project: project.to_owned(), busy: false, turn: None, stop_asked: false, queue: VecDeque::new(), asked: HashMap::new(), files: HashMap::new(), ending: false },
         );
-        self.list.add(&id, folder, project, true);
+        self.list.add(&id, folder, project, Some("codex"));
         row(&id, Change::Started { folder: folder_text.clone(), project: project.to_owned(), transcript, pid });
         eprintln!("Hosted Codex session {id} started in {folder_text}");
         journal::record(Kind::SessionStarted, Entry::new().key(journal::session_key(&id)).project(project).detail(if resume.is_some() { "AI Hub Bar, Codex, resumed" } else { "AI Hub Bar, Codex" }));
@@ -258,7 +176,7 @@ impl CodexSessions {
                 }
             }
             Err(error) => {
-                eprintln!("Hosted Codex session {id}: message not taken: {error}");
+                eprintln!("Hosted Codex session {id}: message not taken: {}", error.message);
                 this.turn_ended(&id, true);
             }
         });
@@ -372,7 +290,7 @@ impl CodexSessions {
     fn open(&self, id: &str, tool: &str, summary: &str, questions: Option<Vec<Question>>, ask: Ask) {
         let mut runs = self.runs.lock().unwrap();
         let Some(run) = runs.get_mut(id) else { return };
-        match open_request(&paths::approvals_dir(), id, &run.project, tool, summary, questions, run.connection.pid) {
+        match open_request(&paths::approvals_dir(), "codex", id, &run.project, tool, summary, questions, run.connection.pid) {
             Ok(approval) => {
                 run.asked.insert(approval.clone(), ask);
                 drop(runs);
@@ -478,14 +396,14 @@ fn reply(ask: &Ask, decision: Option<&Decision>) -> Vec<u8> {
     }
 }
 
-/// The card as the hook writes it, by Codex (`agent: codex`); its pid is the server's, alive while the session is.
-fn open_request(dir: &Path, session: &str, project: &str, tool: &str, summary: &str, questions: Option<Vec<Question>>, pid: u32) -> std::io::Result<String> {
+/// The card as the hook writes it, by `agent`; its pid is the agent's own process, alive while the session is.
+pub fn open_request(dir: &Path, agent: &str, session: &str, project: &str, tool: &str, summary: &str, questions: Option<Vec<Question>>, pid: u32) -> std::io::Result<String> {
     std::fs::create_dir_all(dir)?;
     let id = claudepult_core::runs::new_id().replace('-', "");
     let created = SystemTime::now().duration_since(UNIX_EPOCH).map(|d| d.as_secs_f64()).unwrap_or(0.0);
     let mut request = json!({
         "id": id, "session_id": session, "project": project, "tool": tool,
-        "summary": summary, "created": created, "pid": pid, "agent": "codex",
+        "summary": summary, "created": created, "pid": pid, "agent": agent,
     });
     if let Some(questions) = questions {
         request["questions"] = json!(questions);
@@ -496,7 +414,7 @@ fn open_request(dir: &Path, session: &str, project: &str, tool: &str, summary: &
     Ok(id)
 }
 
-fn close_request(dir: &Path, id: &str) {
+pub fn close_request(dir: &Path, id: &str) {
     let _ = std::fs::remove_file(dir.join(format!("{id}.request.json")));
     let _ = std::fs::remove_file(dir.join(format!("{id}.decision")));
 }
@@ -509,7 +427,7 @@ mod tests {
     fn a_codex_card_is_read_back_as_codexs() {
         let dir = std::env::temp_dir().join(format!("hosted-codex-request-{}", std::process::id()));
         let questions = vec![Question { question: "Which?".into(), header: None, multi: false, options: vec![approvals::QuestionOption { label: "A".into(), description: None }, approvals::QuestionOption { label: "B".into(), description: None }] }];
-        let id = open_request(&dir, "t-1", "shop", server::QUESTION_TOOL, "Which?", Some(questions), std::process::id()).unwrap();
+        let id = open_request(&dir, "codex", "t-1", "shop", server::QUESTION_TOOL, "Which?", Some(questions), std::process::id()).unwrap();
         let found = approvals::requests(&dir, SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_secs_f64(), |_| Some(true));
         assert_eq!((found[0].agent.as_deref(), found[0].tool.as_str(), found[0].questions.as_ref().map(Vec::len)), (Some("codex"), server::QUESTION_TOOL, Some(1)));
         assert_eq!(found[0].title(&claudepult_core::i18n::Strings::default()), "Codex спрашивает");

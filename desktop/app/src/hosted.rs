@@ -5,7 +5,8 @@
 //! (`approvals/`), so «Разрешить» / «Отклонить» work from the panel, the phone and another computer as they do now; a
 //! question with options (`AskUserQuestion`) is a card of its own with the options as buttons.
 //!
-//! Codex sessions (`codex app-server`) are in `hosted_codex`; this one answers for both.
+//! Codex sessions (`codex app-server`) are in `hosted_codex`, Antigravity's (`agy acp`) in `hosted_antigravity`; this one
+//! answers for all.
 //!
 //! They survive the app as on the Mac: the list (`hosted_list`) is resumed at the next launch, unless the person chose
 //! «Завершить» when quitting; a process that dies by itself is resumed in place, at most three times in ten minutes.
@@ -21,6 +22,7 @@ use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 use claudepult_core::hooks::APPROVAL_WAIT_SECONDS;
+use claudepult_core::agy_home::AgyHome;
 use claudepult_core::approvals::{self, Question};
 use claudepult_core::hosted::{self, Event, Permission};
 use claudepult_core::journal::{self, Entry, Kind};
@@ -29,6 +31,7 @@ use claudepult_core::sessions::Session;
 use claudepult_core::{command, open_sessions, paths, process};
 use serde_json::{json, Value};
 
+use crate::hosted_antigravity::AGENT as ANTIGRAVITY;
 use crate::hosted_list::{HostedList, RESTART_DELAY};
 
 /// How often a session running here is checked for another process that opened it.
@@ -51,13 +54,27 @@ impl Refusal {
         match self {
             Refusal::Open => texts.t("Сессия сейчас открыта в другом месте: пишите в неё там.").to_owned(),
             Refusal::NoFolder => texts.t("Папки этой сессии уже нет.").to_owned(),
-            Refusal::Failed(text) => text.clone(),
+            Refusal::Failed(text) => explained(text, texts),
         }
+    }
+}
+
+/// A failure's text as it is shown: what the person can do about it in the app's language, anything else as it is.
+pub fn explained(text: &str, texts: &Strings) -> String {
+    match text {
+        crate::hosted_antigravity::SIGNED_OUT => texts.t("Antigravity не выполнил вход: откройте agy в Терминале и войдите.").to_owned(),
+        crate::hosted_antigravity::NOT_FOUND => texts.t("Antigravity не найден").to_owned(),
+        crate::hosted_antigravity::OPEN => Refusal::Open.text(texts),
+        other => other.to_owned(),
     }
 }
 
 /// Whether the session is open in some process now; None — nothing is known of it.
 pub fn is_open(id: &str) -> Option<bool> {
+    // agy keeps no lock another process would meet: who has its files open is asked.
+    if open_sessions::record(id, &paths::sessions_dir()).is_some_and(|s| s.agent.as_deref() == Some(ANTIGRAVITY)) {
+        return AgyHome::live().is_open(id);
+    }
     open_sessions::is_open(id, &paths::sessions_dir(), &paths::claude_dir(), &paths::codex_dir(), chrono::Utc::now(), &open_sessions::is_alive)
 }
 
@@ -79,6 +96,7 @@ struct Running {
 pub struct Hosted {
     running: Arc<Mutex<HashMap<String, Running>>>,
     codex: crate::hosted_codex::CodexSessions,
+    antigravity: crate::hosted_antigravity::AntigravitySessions,
     list: HostedList,
     /// Being resumed now: two devices asking at once start one process.
     resuming: Arc<Mutex<HashSet<String>>>,
@@ -87,14 +105,14 @@ pub struct Hosted {
 impl Default for Hosted {
     fn default() -> Self {
         let list = HostedList::default();
-        Self { running: Arc::default(), codex: crate::hosted_codex::CodexSessions::new(list.clone()), list, resuming: Arc::default() }
+        Self { running: Arc::default(), codex: crate::hosted_codex::CodexSessions::new(list.clone()), antigravity: crate::hosted_antigravity::AntigravitySessions::new(list.clone()), list, resuming: Arc::default() }
     }
 }
 
 impl Hosted {
     /// How many sessions run here.
     pub fn count(&self) -> usize {
-        self.running.lock().unwrap().len() + self.codex.count()
+        self.running.lock().unwrap().len() + self.codex.count() + self.antigravity.count()
     }
 
     /// At launch: the sessions the app left running go on, each resumed in place; one whose folder is gone is dropped,
@@ -117,7 +135,7 @@ impl Hosted {
                 if this.list.quitting() || this.is_hosted(&kept.id) {
                     return;
                 }
-                let resumed = if is_open(&kept.id) == Some(true) { Err("open elsewhere".to_owned()) } else { this.go_on(kept.is_codex(), Path::new(&kept.folder), &kept.project, None, &kept.id) };
+                let resumed = if is_open(&kept.id) == Some(true) { Err("open elsewhere".to_owned()) } else { this.go_on(kept.agent.as_deref(), Path::new(&kept.folder), &kept.project, None, &kept.id) };
                 if let Err(error) = resumed {
                     eprintln!("Hosted session {} not resumed: {error}", kept.id);
                     if !this.is_hosted(&kept.id) {
@@ -129,17 +147,33 @@ impl Hosted {
     }
 
     pub fn is_hosted(&self, id: &str) -> bool {
-        self.running.lock().unwrap().contains_key(id) || self.codex.contains(id)
+        self.running.lock().unwrap().contains_key(id) || self.codex.contains(id) || self.antigravity.contains(id)
     }
 
     /// The project's name of a running session.
     pub fn project(&self, id: &str) -> Option<String> {
-        self.running.lock().unwrap().get(id).map(|r| r.project.clone()).or_else(|| self.codex.project(id))
+        self.running.lock().unwrap().get(id).map(|r| r.project.clone()).or_else(|| self.codex.project(id)).or_else(|| self.antigravity.project(id))
     }
 
     /// Starts a new Codex session in `folder` with its first message; returns its thread's id once Codex opened it.
     pub fn start_codex(&self, folder: &Path, project: &str, text: Option<&str>) -> Result<String, String> {
         self.codex.start(folder, project, text, None)
+    }
+
+    /// Starts a new Antigravity session in `folder` with its first message; returns its conversation's id.
+    pub fn start_antigravity(&self, folder: &Path, project: &str, text: Option<&str>) -> Result<String, String> {
+        self.antigravity.start(folder, project, text, None)
+    }
+
+    /// Whether a paired device may write into a session run here: any, but Antigravity's only while agy asks before it
+    /// runs a command or writes a file.
+    pub fn takes_message_from_device(&self, id: &str) -> bool {
+        self.antigravity.takes_message_from_device(id).unwrap_or(true)
+    }
+
+    /// As `send`, for a paired device.
+    pub fn send_from_device(&self, id: &str, text: &str) -> bool {
+        if self.antigravity.contains(id) { self.antigravity.send(id, text, true) } else { self.send(id, text) }
     }
 
     /// A session that is no longer open anywhere goes on here, in place, under its own id («Продолжить здесь»), with
@@ -157,7 +191,7 @@ impl Hosted {
         }
         // Another device's resume may have ended between the two looks above.
         let started = self.take_here(id, text).unwrap_or_else(|| {
-            self.go_on(session.agent.as_deref() == Some("codex"), Path::new(&session.cwd), &session.display_project(), text, id).map_err(Refusal::Failed)
+            self.go_on(session.agent.as_deref(), Path::new(&session.cwd), &session.display_project(), text, id).map_err(Refusal::Failed)
         });
         self.resuming.lock().unwrap().remove(id);
         started
@@ -171,17 +205,21 @@ impl Hosted {
         })
     }
 
-    fn go_on(&self, codex: bool, folder: &Path, project: &str, text: Option<&str>, id: &str) -> Result<String, String> {
-        if codex {
-            self.codex.start(folder, project, text, Some(id))
-        } else {
-            self.launch(folder, project, text, Some(id))
+    fn go_on(&self, agent: Option<&str>, folder: &Path, project: &str, text: Option<&str>, id: &str) -> Result<String, String> {
+        match agent {
+            Some("codex") => self.codex.start(folder, project, text, Some(id)),
+            Some(ANTIGRAVITY) => self.antigravity.start(folder, project, text, Some(id)),
+            _ => self.launch(folder, project, text, Some(id)),
         }
     }
 
     /// A Claude Code session running here that another process has opened (a terminal, the Claude app, a background run)
     /// is let go at once, even mid-answer. Codex needs no watch: it keeps others off its thread itself.
     fn let_go_of_opened(&self, app: &tauri::AppHandle) {
+        let told = |id: &str, project: &str| crate::sessions::record_other(id, project, crate::strings(app).format("Сессия «%@» открыта в другом месте: AI Hub Bar отпустил её", &[project]));
+        for (id, project) in self.antigravity.let_go_of_opened() {
+            told(&id, &project);
+        }
         let ours: Vec<(String, u32, String)> = self.running.lock().unwrap().iter().filter(|(_, r)| !r.ending).map(|(id, r)| (id.clone(), r.child.id(), r.project.clone())).collect();
         for (id, pid, project) in ours {
             if !open_sessions::is_taken(&id, pid, &paths::sessions_dir(), &paths::claude_dir(), &open_sessions::is_alive, &process::is_descendant) {
@@ -189,14 +227,14 @@ impl Hosted {
             }
             if self.running.lock().unwrap().get(&id).is_some_and(|r| r.child.id() == pid && !r.ending) {
                 self.end(&id);
-                crate::sessions::record_other(&id, &project, crate::strings(app).format("Сессия «%@» открыта в другом месте: AI Hub Bar отпустил её", &[&project]));
+                told(&id, &project);
             }
         }
     }
 
     /// Whether a session running here answers now: None — not running here.
     pub fn answering(&self, id: &str) -> Option<bool> {
-        self.running.lock().unwrap().get(id).map(|r| r.answering).or_else(|| self.codex.answering(id))
+        self.running.lock().unwrap().get(id).map(|r| r.answering).or_else(|| self.codex.answering(id)).or_else(|| self.antigravity.answering(id))
     }
 
     /// Starts a new session in `folder` with its first message; returns its id.
@@ -232,7 +270,7 @@ impl Hosted {
             id.clone(),
             Running { child, input, folder: folder.to_owned(), project: project.to_owned(), answering: false, asked: HashMap::new(), interrupts: 0, ending: false },
         );
-        self.list.add(&id, folder, project, false);
+        self.list.add(&id, folder, project, None);
         eprintln!("Hosted session {id} started in {}", folder.display());
         journal::record(Kind::SessionStarted, Entry::new().key(journal::session_key(&id)).project(project).detail(if resume.is_some() { "AI Hub Bar, resumed" } else { "AI Hub Bar" }));
         let this = self.clone();
@@ -249,6 +287,9 @@ impl Hosted {
         if self.codex.contains(id) {
             return self.codex.send(id, text);
         }
+        if self.antigravity.contains(id) {
+            return self.antigravity.send(id, text, false);
+        }
         let mut running = self.running.lock().unwrap();
         let Some(session) = running.get_mut(id) else { return false };
         if write(&mut session.input, &hosted::user_message(text)) {
@@ -264,6 +305,9 @@ impl Hosted {
         if self.codex.contains(id) {
             return self.codex.interrupt(id);
         }
+        if self.antigravity.contains(id) {
+            return self.antigravity.interrupt(id);
+        }
         let mut running = self.running.lock().unwrap();
         let Some(session) = running.get_mut(id) else { return false };
         session.interrupts += 1;
@@ -275,6 +319,9 @@ impl Hosted {
     pub fn end(&self, id: &str) {
         if self.codex.contains(id) {
             return self.codex.end(id);
+        }
+        if self.antigravity.contains(id) {
+            return self.antigravity.end(id);
         }
         let Some(pid) = self.running.lock().unwrap().get_mut(id).map(|session| {
             session.ending = true;
@@ -301,6 +348,7 @@ impl Hosted {
             self.end(&id);
         }
         self.codex.end_all();
+        self.antigravity.end_all();
     }
 
     fn read(&self, id: &str, mut output: impl Read) {
