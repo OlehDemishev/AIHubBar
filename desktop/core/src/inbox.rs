@@ -600,7 +600,7 @@ mod pipe {
                     std::thread::spawn(move || hand_over_to(&name, &me, &handover(&format!("t{i}"))))
                 })
                 .collect();
-            let given = threads.into_iter().filter(|_| true).map(|t| t.join().unwrap()).filter(|ok| *ok).count();
+            let given = threads.into_iter().map(|t| t.join().unwrap()).filter(|ok| *ok).count();
             let mut tokens: Vec<String> = (0..given).map(|_| taken.recv_timeout(Duration::from_secs(5)).unwrap().token.text().to_owned()).collect();
             tokens.sort();
             assert_eq!(tokens, ["t0", "t1", "t2", "t3", "t4", "t5"]);
@@ -674,7 +674,7 @@ mod pipe {
 
         #[test]
         fn a_token_goes_with_its_process() {
-            let mut child = crate::command::command("ping").args(["-n", "30", "127.0.0.1"]).stdout(std::process::Stdio::null()).spawn().unwrap();
+            let mut child = crate::command::command(Path::new("ping")).args(["-n", "30", "127.0.0.1"]).stdout(std::process::Stdio::null()).spawn().unwrap();
             let tokens = Tokens::default();
             tokens.keep(Handover::new(SESSION, child.id(), r"\\.\pipe\x", "t".into()).unwrap());
             assert!(tokens.has(SESSION, child.id()) && !tokens.has(SESSION, child.id() + 1));

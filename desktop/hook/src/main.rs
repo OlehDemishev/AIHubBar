@@ -285,9 +285,6 @@ fn run() -> Option<()> {
     let projects_dir = arg(&args, "--projects-dir");
 
     let hosted = std::env::var_os(claudepult_core::hosted::ENVIRONMENT_KEY).is_some();
-    if cfg!(windows) && agent == "claude" && !hosted && data.get("hook_event_name").and_then(Value::as_str) != Some("SessionEnd") {
-        hand_over(&session_id);
-    }
 
     // The request goes first, so the app sees it together with the «waiting» state.
     let approvals_dir = directory.parent().map(|p| p.join("approvals")).unwrap_or_else(|| directory.join("approvals"));
@@ -307,6 +304,11 @@ fn run() -> Option<()> {
     .flatten();
 
     write_record(&directory, &path, &session_id, &data, projects_dir.as_deref(), &agent)?;
+
+    // After the record: the app reads the permission mode there before it writes into a session.
+    if cfg!(windows) && agent == "claude" && !hosted && data.get("hook_event_name").and_then(Value::as_str) != Some("SessionEnd") {
+        hand_over(&session_id);
+    }
 
     if let Some(id) = request {
         let behavior = approvals::wait(&approvals_dir, &id, &path)?;
@@ -351,8 +353,17 @@ fn write_record(directory: &Path, path: &Path, session_id: &str, data: &Value, p
         record.insert("entrypoint".into(), entrypoint.map(Value::from).unwrap_or(Value::Null));
     }
     record.insert("agent".into(), json!(agent));
-    if let Some(mode) = mode_of(data) {
-        record.insert("permission_mode".into(), json!(mode));
+    let event = data.get("hook_event_name").and_then(Value::as_str);
+    match mode_of(data) {
+        Some(mode) => {
+            record.insert("permission_mode".into(), json!(mode));
+        }
+        // SessionStart doesn't name the mode, and the one before may be another: a session that skips prompts must not
+        // pass for one that asks.
+        None if event == Some("SessionStart") && data.get("source").and_then(Value::as_str) != Some("compact") => {
+            record.remove("permission_mode");
+        }
+        None => {}
     }
     apply(&mut record, data);
 

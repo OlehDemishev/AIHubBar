@@ -1024,6 +1024,8 @@ button.destructive { color: #ff453a; }
 .conversation-request .request > .text { font-family: "Cascadia Mono", Consolas, ui-monospace, monospace; color: var(--text); white-space: pre-wrap; }
 .conversation-composer, .conversation-resume { border-top: 1px solid var(--line); padding: 10px 20px; }
 .conversation-composer .error { margin-bottom: 6px; }
+.composer-note { margin: 0 0 8px; font-size: 12px; }
+.composer-sent p { margin: 0 0 6px; font-size: 12px; }
 .composer-row { display: flex; align-items: flex-end; gap: 10px; }
 .composer-row textarea { flex: 1; min-height: 34px; box-sizing: border-box; font: inherit; font-size: 13.5px; resize: none; border: 1px solid var(--line); border-radius: 8px; padding: 7px 10px; background: var(--card); color: var(--text); max-height: 180px; }
 .composer-row .primary { background: var(--accent); border-color: var(--accent); color: #fff; }

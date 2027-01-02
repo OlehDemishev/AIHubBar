@@ -602,6 +602,7 @@ fn main() {
         .manage(journal::JournalCache::default())
         .manage(hosted::Hosted::default())
         .manage(conversation::Conversations::default())
+        .manage(claudepult_core::inbox::Tokens::default())
         .manage(agent_tasks::AgentTasks::default())
         .manage(remote_setup::RemoteSetup::default())
         .manage(remote::Remote::default())
@@ -703,6 +704,13 @@ fn main() {
             build_tray(&handle)?;
             handle.state::<Limits>().start(handle.clone());
             handle.state::<Sessions>().start(handle.clone());
+            #[cfg(windows)]
+            {
+                let for_inbox = handle.clone();
+                if let Err(error) = claudepult_core::inbox::listen(move |handover| for_inbox.state::<claudepult_core::inbox::Tokens>().keep(handover)) {
+                    eprintln!("writing into open sessions is off: the pipe for it could not be made ({error})");
+                }
+            }
             handle.state::<hosted::Hosted>().restore(&handle);
             handle.state::<agent_tasks::AgentTasks>().start(handle.clone());
             handle.state::<remote::Remote>().start(handle.clone());

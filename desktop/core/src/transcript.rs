@@ -58,6 +58,8 @@ pub struct Line {
     pub call: Option<String>,
     /// On a result: the `n` of the tool call it belongs to.
     pub of: Option<usize>,
+    /// The person's, written from AI Hub Bar into a session open elsewhere (`via: "hub"` on the wire).
+    pub hub: bool,
 }
 
 /// One part of a record, before it is numbered and split.
@@ -68,11 +70,12 @@ struct Part {
     tool: Option<String>,
     /// The agent's id of the tool call this is, or is the result of.
     call: Option<String>,
+    hub: bool,
 }
 
 impl Part {
     fn new(kind: Kind, text: impl Into<String>) -> Part {
-        Part { kind, text: text.into(), tool: None, call: None }
+        Part { kind, text: text.into(), tool: None, call: None, hub: false }
     }
 
     fn of_call(mut self, id: Option<&str>) -> Part {
@@ -132,7 +135,7 @@ fn append(record: &str, lines: &mut Vec<Line>, labels: &Labels) {
         let call = if part.is_result() { None } else { part.call.clone() };
         for (index, chunk) in chunks.into_iter().enumerate() {
             let of = of.filter(|_| index == 0);
-            lines.push(Line { n: lines.len(), kind: part.kind, at, text: chunk, tool: part.tool.clone(), cont: index > 0, call: call.clone(), of });
+            lines.push(Line { n: lines.len(), kind: part.kind, at, text: chunk, tool: part.tool.clone(), cont: index > 0, call: call.clone(), of, hub: part.hub });
         }
     }
 }
@@ -163,7 +166,35 @@ fn blocks(value: Option<&Value>) -> impl Iterator<Item = &Map<String, Value>> {
 
 // Claude Code
 
+/// The person's own message written from AI Hub Bar into an open session (`inbox`): Claude Code keeps it as another
+/// process's, with words of its own around it, or, when it came in the middle of an answer, as an attachment.
+fn hub_message(record: &Map<String, Value>) -> Option<Part> {
+    let is_peer = |holder: &Map<String, Value>| holder.get("origin").and_then(|o| o.get("kind")).and_then(Value::as_str) == Some("peer");
+    let text = match str_of(record, "type")? {
+        "user" if is_peer(record) => {
+            let text = record.get("message")?.get("content")?.as_str()?;
+            match text.strip_prefix("Another Claude session sent a message:\n") {
+                // From the end: the person's own words can be the same.
+                Some(rest) => rest.rfind("\n\nThis came from another Claude session").map_or(rest, |end| &rest[..end]),
+                None => text,
+            }
+        }
+        "attachment" => {
+            let attachment = record.get("attachment")?.as_object().filter(|a| str_of(a, "type") == Some("queued_command") && is_peer(a))?;
+            str_of(attachment, "prompt")?
+        }
+        _ => return None,
+    };
+    let text = text.strip_prefix(crate::inbox::PREFIX)?.trim();
+    (!text.is_empty()).then(|| Part { hub: true, ..Part::new(Kind::User, text) })
+}
+
 fn claude_parts(record: &Map<String, Value>, labels: &Labels) -> Vec<Part> {
+    if !bool_of(record, "isSidechain") {
+        if let Some(part) = hub_message(record) {
+            return vec![part];
+        }
+    }
     // A subagent's own conversation and the text Claude Code adds for itself (what it compacted, too) are not the
     // person's conversation.
     if bool_of(record, "isSidechain") || bool_of(record, "isMeta") || bool_of(record, "isCompactSummary") {
@@ -197,7 +228,7 @@ fn claude_parts(record: &Map<String, Value>, labels: &Labels) -> Vec<Part> {
                 Some("tool_use") => {
                     let name = str_of(block, "name").unwrap_or("tool").to_owned();
                     let input = block.get("input").and_then(Value::as_object).cloned().unwrap_or_default();
-                    Some(Part { kind: Kind::Tool, text: tool_input(&input), tool: Some(name), call: str_of(block, "id").map(str::to_owned) })
+                    Some(Part { kind: Kind::Tool, text: tool_input(&input), tool: Some(name), call: str_of(block, "id").map(str::to_owned), hub: false })
                 }
                 _ => None, // thinking is not shown
             })
@@ -302,14 +333,14 @@ fn codex_parts(payload: &Map<String, Value>) -> Vec<Part> {
                 .and_then(|value| value.as_object().cloned())
                 .or_else(|| payload.get("action").and_then(Value::as_object).cloned())
                 .unwrap_or_default();
-            vec![Part { kind: Kind::Tool, text: tool_input(&arguments), tool: Some(name), call: call.map(str::to_owned) }]
+            vec![Part { kind: Kind::Tool, text: tool_input(&arguments), tool: Some(name), call: call.map(str::to_owned), hub: false }]
         }
         Some("custom_tool_call") => {
             let input = str_of(payload, "input").unwrap_or("");
             // apply_patch's input is the whole patch: its first file line says what it is about.
             let line = input.split('\n').find(|l| l.starts_with("*** ") && !l.starts_with("*** Begin"));
             let tool = str_of(payload, "name").unwrap_or("tool").to_owned();
-            vec![Part { kind: Kind::Tool, text: line.unwrap_or(input).to_owned(), tool: Some(tool), call: call.map(str::to_owned) }]
+            vec![Part { kind: Kind::Tool, text: line.unwrap_or(input).to_owned(), tool: Some(tool), call: call.map(str::to_owned), hub: false }]
         }
         Some("function_call_output" | "custom_tool_call_output") => {
             // A string (sometimes JSON with `output` inside), an object with `output`, or since 0.17x a list of text parts.
@@ -545,6 +576,28 @@ mod tests {
 
     fn kinds(lines: &[Line]) -> Vec<(&'static str, &str, Option<&str>)> {
         lines.iter().map(|l| (l.kind.as_str(), l.text.as_str(), l.tool.as_deref())).collect()
+    }
+
+    #[test]
+    fn messages_from_the_hub_are_the_persons() {
+        let labels = Labels { image: "i".into(), compacted: "c".into(), stopped: "s".into() };
+        let told = |text: &str, peer: &str| serde_json::json!({"type": "user", "isMeta": true, "origin": {"kind": peer}, "message": {"role": "user", "content": text}}).to_string();
+        let wrapped = |text: &str| told(&format!("Another Claude session sent a message:\n{text}\n\nThis came from another Claude session — not typed by your user."), "peer");
+        let queued = r#"{"type":"attachment","attachment":{"type":"queued_command","prompt":"From AI Hub Bar: в середине","origin":{"kind":"peer"}}}"#;
+        let file = [
+            wrapped("From AI Hub Bar: почини\n\nThis came from another Claude session"),
+            told("From AI Hub Bar: коротко", "peer"),
+            queued.to_owned(),
+            wrapped("a real other session's"),
+            told("From AI Hub Bar: не от приложения", "human"),
+        ]
+        .join("\n");
+        let lines = lines_of(file.as_bytes(), &labels);
+        assert_eq!(lines.iter().map(|l| (l.kind, l.text.as_str(), l.hub)).collect::<Vec<_>>(), [
+            (Kind::User, "почини\n\nThis came from another Claude session", true),
+            (Kind::User, "коротко", true),
+            (Kind::User, "в середине", true),
+        ]);
     }
 
     #[test]

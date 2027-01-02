@@ -30,6 +30,8 @@
   <div class="conversation-latest"><button id="latest" hidden><span aria-hidden="true">↓</span> <span data-t="К последнему"></span></button></div>
   <section class="conversation-request" id="request" hidden></section>
   <footer class="conversation-composer" id="composer" hidden>
+    <div class="composer-sent" id="sent" role="status" hidden></div>
+    <p class="secondary composer-note" id="inbox-note" hidden></p>
     <p class="error" id="problem" hidden></p>
     <button id="force" hidden data-t="Всё равно"></button>
     <div class="composer-row">
@@ -206,7 +208,7 @@
         text.append(...stepsOf(block, redraw));
         return box;
       }
-      if (block.opens) margin.append(el("strong", "", block.kind === "user" ? t("Вы") : agent));
+      if (block.opens) margin.append(el("strong", "", block.kind === "user" ? (block.hub ? `${t("Вы")} · AI Hub Bar` : t("Вы")) : agent));
       if ((block.opens || block.kind === "note") && block.at) margin.append(el("span", "", time(block.at)));
       if (block.kind === "assistant") text.innerHTML = markdown(block.text);
       else text.textContent = block.text;
@@ -359,6 +361,30 @@
       $("send").disabled = sending || field.value.trim() === "";
     }
     field.oninput = grow;
+    // Sent into a session open elsewhere and not in its conversation yet: shown over the field until it is there.
+    const PATIENCE = 30000;
+    let inbox = false;
+    let waiting = [];
+    const taken = new Set();
+    const same = (text) => text.replace(/\s+/g, " ").trim();
+    function showWaiting(running) {
+      waiting = waiting.filter((message) => {
+        const block = blocks.find((b) => b.hub && b.n > message.after && !taken.has(b.n) && same(b.text) === same(message.text));
+        if (block) taken.add(block.n);
+        return !block;
+      });
+      $("sent").hidden = waiting.length === 0;
+      const lines = waiting.map((message) => {
+        const unseen = !running && Date.now() - message.at >= PATIENCE;
+        return [unseen ? "error" : "secondary", unseen ? t("Не видно, что агент это прочёл. Проверьте там, где сессия открыта.")
+          : running ? t("Отправлено: агент прочтёт после текущего шага") : t("Отправлено")];
+      });
+      // Said anew only when it changed: a screen reader reads every change.
+      const key = JSON.stringify(lines);
+      if ($("sent").dataset.key === key) return;
+      $("sent").dataset.key = key;
+      $("sent").replaceChildren(...lines.map(([kind, text]) => el("p", kind, text)));
+    }
     async function send() {
       const text = field.value.trim();
       if (!text || sending) return;
@@ -376,7 +402,12 @@
             return grow();
           }
           if (answer.error) throw answer.error;
-        } else await invoke("conversation_send", { id, text, machine });
+        } else {
+          const after = blocks.at(-1)?.n ?? -1;
+          const waits = inbox;
+          await invoke("conversation_send", { id, text, machine });
+          if (waits) waiting.push({ text, after, at: Date.now() });
+        }
         field.value = "";
         $("problem").hidden = $("force").hidden = true;
       } catch (problem) {
@@ -432,6 +463,10 @@
         $("closed").hidden = !view.closed;
         $("closed-text").textContent = view.closed ?? "";
         resumesWithText = view.resumesWithText;
+        inbox = Boolean(view.inbox);
+        $("inbox-note").textContent = view.inbox ?? "";
+        $("inbox-note").hidden = !view.inbox;
+        showWaiting(view.running);
         const composerWas = $("composer").hidden;
         $("composer").hidden = !view.writable;
         if (composerWas && view.writable) grow();
