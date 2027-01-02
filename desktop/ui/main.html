@@ -503,17 +503,19 @@
     }
     const showLimits = readLimits;
 
-    /// Claude's session at the foot of the sidebar; a click opens «Лимиты».
+    /// The leading service's nearest limit at the foot of the sidebar, Claude's session first; a click opens «Лимиты».
     function sideLimits() {
       const box = $("side-limits");
-      const windows = limits.services.find((item) => item.id === "claude")?.windows ?? [];
-      const session = windows[0];
-      box.hidden = !limits.curve || !session;
+      const limited = limits.services.filter((item) => item.windows.some((window) => window.percent !== null));
+      const service = limited.find((item) => item.id === "claude") ?? limited[0];
+      const windows = service?.windows.filter((window) => window.percent !== null) ?? [];
+      const [session, week] = windows;
+      box.hidden = !session;
       if (box.hidden) return;
-      const week = windows[1];
+      const claude = service.id === "claude";
       box.onclick = () => open("limits");
-      box.replaceChildren(el("span", "line", caption(t("Сессия Claude")), el("span", `figure ${level(session.percent)}`, session.value)), bar(session.percent),
-        el("span", "quiet-text cut", [session.reset, week ? t("неделя %lld %%", Math.round(week.percent)) : null].filter(Boolean).join(" · ")));
+      box.replaceChildren(el("span", "line", caption(claude ? t("Сессия Claude") : `${service.title} · ${session.title}`), el("span", `figure ${level(session.percent)}`, session.value)), bar(session.percent),
+        el("span", "quiet-text cut", [session.reset, week ? (claude ? t("неделя %lld %%", Math.round(week.percent)) : `${week.title}: ${week.value}`) : null].filter(Boolean).join(" · ")));
     }
 
     function drawLimits() {
