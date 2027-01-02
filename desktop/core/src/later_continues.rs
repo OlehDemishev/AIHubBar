@@ -60,10 +60,19 @@ fn save(file: &Path, items: &[LaterContinue]) {
     }
 }
 
-pub fn add(file: &Path, item: LaterContinue) {
+/// The most that may wait for one device.
+pub const PER_DEVICE: usize = 20;
+
+/// False when the device already has `PER_DEVICE` waiting.
+#[must_use]
+pub fn add(file: &Path, item: LaterContinue) -> bool {
     let mut items: Vec<LaterContinue> = load(file).into_iter().filter(|i| i.id != item.id).collect();
+    if items.iter().filter(|i| i.from == item.from).count() >= PER_DEVICE {
+        return false;
+    }
     items.push(item);
     save(file, &items);
+    true
 }
 
 /// Takes the item out; false when it was already gone (sent, or taken by another copy of the scheduler).
@@ -95,8 +104,7 @@ mod tests {
         let file = dir.join("later-continues.json");
         assert!(load(&file).is_empty());
         let item = LaterContinue { id: "A".into(), at: at("2026-12-08T10:02:00Z"), session: "s1".into(), text: "Дальше".into(), if_open: Some("fork".into()), from: "iPhone".into() };
-        add(&file, item.clone());
-        add(&file, LaterContinue { id: "B".into(), if_open: None, ..item.clone() });
+        assert!(add(&file, item.clone()) && add(&file, LaterContinue { id: "B".into(), if_open: None, ..item.clone() }));
         let text = std::fs::read_to_string(&file).unwrap();
         assert!(text.contains(r#""at":"2026-12-08T10:02:00Z""#) && text.contains(r#""ifOpen":"fork""#), "{text}");
         // The Mac's own line reads back.
@@ -116,5 +124,16 @@ mod tests {
         let now = at("2026-12-08T10:00:00Z");
         assert_eq!(delay(at("2026-12-08T10:05:00Z"), now, Duration::ZERO), Duration::from_secs(300));
         assert_eq!(delay(at("2026-12-08T09:00:00Z"), now, Duration::from_secs(60)), Duration::from_secs(60));
+    }
+
+    #[test]
+    fn a_device_fills_only_its_own_share() {
+        let file = std::env::temp_dir().join(format!("later-share-{}.json", std::process::id()));
+        let item = |id: usize, from: &str| LaterContinue { id: id.to_string(), at: at("2027-01-02T10:00:00Z"), session: "s".into(), text: "t".into(), if_open: None, from: from.into() };
+        assert!((0..PER_DEVICE).all(|id| add(&file, item(id, "iPhone"))));
+        assert!(!add(&file, item(99, "iPhone")));
+        assert!(add(&file, item(3, "iPhone")) && add(&file, item(100, "iPad")), "one already there is replaced, another device has its own");
+        assert_eq!(load(&file).len(), PER_DEVICE + 1);
+        std::fs::remove_file(&file).unwrap();
     }
 }

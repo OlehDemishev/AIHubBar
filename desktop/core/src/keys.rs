@@ -16,7 +16,7 @@ pub fn available() -> bool {
 }
 
 pub fn read(provider: &str) -> Option<String> {
-    imp::read(&target(provider)).filter(|key| !key.is_empty())
+    imp::look_up(&target(provider)).ok().flatten().filter(|key| !key.is_empty())
 }
 
 pub fn save(provider: &str, key: &str) -> io::Result<()> {
@@ -43,7 +43,13 @@ fn journal_key(provider: &str, on: bool) {
 
 /// Another secret of the app under its own credential name (the phones' hub key, `mobile::identity`).
 pub fn read_credential(name: &str) -> Option<String> {
-    imp::read(name).filter(|value| !value.is_empty())
+    look_up_credential(name).ok().flatten()
+}
+
+/// The same, telling «nothing kept» (`Ok(None)`) from «can't be read now»: what would be made anew in its place must not
+/// be, a new one loses every pairing made with the old.
+pub fn look_up_credential(name: &str) -> io::Result<Option<String>> {
+    Ok(imp::look_up(name)?.filter(|value| !value.is_empty()))
 }
 
 pub fn save_credential(name: &str, value: &str) -> io::Result<()> {
@@ -58,6 +64,8 @@ pub fn delete_credential(name: &str) -> io::Result<()> {
 mod imp {
     use std::io;
     use windows_sys::Win32::Security::Credentials::{CredDeleteW, CredFree, CredReadW, CredWriteW, CREDENTIALW, CRED_PERSIST_LOCAL_MACHINE, CRED_TYPE_GENERIC};
+
+    const NOT_FOUND: i32 = windows_sys::Win32::Foundation::ERROR_NOT_FOUND as i32;
 
     fn wide(text: &str) -> Vec<u16> {
         text.encode_utf16().chain(std::iter::once(0)).collect()
@@ -83,19 +91,20 @@ mod imp {
         Ok(())
     }
 
-    pub fn read(target: &str) -> Option<String> {
+    pub fn look_up(target: &str) -> io::Result<Option<String>> {
         let name = wide(target);
         let mut found: *mut CREDENTIALW = std::ptr::null_mut();
         // SAFETY: `found` is set by Windows and freed with CredFree; the blob is read before that.
         unsafe {
             if CredReadW(name.as_ptr(), CRED_TYPE_GENERIC, 0, &mut found) == 0 || found.is_null() {
-                return None;
+                let error = io::Error::last_os_error();
+                return if error.raw_os_error() == Some(NOT_FOUND) { Ok(None) } else { Err(error) };
             }
             let credential = &*found;
             let bytes = std::slice::from_raw_parts(credential.CredentialBlob, credential.CredentialBlobSize as usize);
-            let key = String::from_utf8(bytes.to_vec()).ok();
+            let key = String::from_utf8(bytes.to_vec()).map_err(io::Error::other);
             CredFree(found.cast());
-            key
+            key.map(Some)
         }
     }
 
@@ -104,8 +113,8 @@ mod imp {
         // SAFETY: a live, NUL-ended name.
         if unsafe { CredDeleteW(name.as_ptr(), CRED_TYPE_GENERIC, 0) } == 0 {
             let error = io::Error::last_os_error();
-            // ERROR_NOT_FOUND: nothing to delete is fine.
-            if error.raw_os_error() != Some(1168) {
+            // Nothing to delete is fine.
+            if error.raw_os_error() != Some(NOT_FOUND) {
                 return Err(error);
             }
         }
@@ -121,8 +130,8 @@ mod imp {
         Err(io::Error::new(io::ErrorKind::Unsupported, "no key store on this system yet"))
     }
 
-    pub fn read(_target: &str) -> Option<String> {
-        None
+    pub fn look_up(_target: &str) -> io::Result<Option<String>> {
+        Ok(None)
     }
 
     pub fn delete(_target: &str) -> io::Result<()> {
@@ -146,6 +155,7 @@ mod tests {
             assert_eq!(read(&provider).as_deref(), Some("sk-new"), "saving again replaces");
             delete(&provider).unwrap();
             assert_eq!(read(&provider), None);
+            assert_eq!(look_up_credential(&target(&provider)).unwrap(), None, "gone is not unreadable");
             delete(&provider).unwrap();
         } else {
             assert!(save(&provider, "k").is_err());

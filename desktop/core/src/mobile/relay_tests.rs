@@ -22,6 +22,7 @@ struct SocketEnd {
     to_hub: Mutex<VecDeque<String>>,
     from_hub: Mutex<Vec<String>>,
     closed: AtomicBool,
+    close_code: Mutex<Option<u16>>,
 }
 
 impl SocketEnd {
@@ -39,7 +40,7 @@ struct FakeSocket(Arc<SocketEnd>);
 impl RelaySocket for FakeSocket {
     fn read(&mut self) -> SocketRead {
         if self.0.closed.load(Ordering::Relaxed) {
-            return SocketRead::Closed;
+            return SocketRead::Closed(*self.0.close_code.lock().unwrap());
         }
         match self.0.to_hub.lock().unwrap().pop_front() {
             Some(text) => SocketRead::Text(text),
@@ -79,6 +80,10 @@ struct FakeRelay {
     remove_status: Mutex<Option<u16>>,
     pushes: Mutex<Vec<(String, PushKind, String, SealedPush)>>,
     sockets: Mutex<HashMap<String, Arc<SocketEnd>>>,
+    /// What every socket's upgrade is answered with instead.
+    socket_status: Mutex<Option<SocketRefusal>>,
+    /// A close code every new socket gets at once.
+    close_new: Mutex<Option<u16>>,
 }
 
 impl FakeRelay {
@@ -182,14 +187,22 @@ impl RelayApi for FakeRelay {
         (202, PushOutcome::Sent)
     }
 
-    fn socket(&self, auth: &RelayAuth, relay: &str) -> Option<Box<dyn RelaySocket>> {
+    fn socket(&self, auth: &RelayAuth, relay: &str) -> Result<Box<dyn RelaySocket>, SocketRefusal> {
+        self.note(format!("socket {relay}"));
+        if let Some(refusal) = *self.socket_status.lock().unwrap() {
+            return Err(refusal);
+        }
         if self.is_down() || !self.known(auth) || self.pairings.lock().unwrap().get(relay) != Some(&auth.device) {
-            return None;
+            return Err(SocketRefusal::default());
         }
         let end = Arc::new(SocketEnd::default());
+        if let Some(code) = *self.close_new.lock().unwrap() {
+            *end.close_code.lock().unwrap() = Some(code);
+            end.closed.store(true, Ordering::Relaxed);
+        }
         end.send_to_hub(r#"{"relay":"presence","side":"phone","online":false}"#);
         self.sockets.lock().unwrap().insert(relay.to_owned(), end.clone());
-        Some(Box::new(FakeSocket(end)))
+        Ok(Box::new(FakeSocket(end)))
     }
 }
 
@@ -221,6 +234,8 @@ impl Rig {
             unpair_pause: Duration::from_millis(30),
             reconnect_pause: Duration::from_millis(20),
             repair_pause: Duration::from_millis(40),
+            pro_pause: Duration::from_millis(600),
+            down_pause: DownPause { first: Duration::from_millis(400), cap: Duration::from_secs(3), recheck: Duration::from_millis(50) },
             problems: Box::new(move |problem| noted.lock().unwrap().push(problem)),
             new_device: Box::new(move |device| taken.lock().unwrap().push(device.to_owned())),
         });
@@ -579,7 +594,7 @@ fn the_real_client_talks_to_a_relay() {
     // Nobody listens there.
     let nowhere = RelayAuth { url: "http://127.0.0.1:1".into(), ..auth.clone() };
     assert_eq!(api.remove_pairing(&nowhere, &target.relay), 0);
-    assert!(api.socket(&nowhere, &target.relay).is_none());
+    assert!(api.socket(&nowhere, &target.relay).is_err());
 
     let requests = seen.lock().unwrap().clone();
     assert_eq!(requests[0], format!(r#"POST /v1/devices HTTP/1.1 |  | {{"device":"0123456789abcdef","platform":"{}"}}"#, if cfg!(windows) { "windows" } else { "linux" }));
@@ -590,12 +605,12 @@ fn the_real_client_talks_to_a_relay() {
     );
 
     // The pairing's socket: the subprotocols go out, the notice and what the other side sends come in.
-    let mut socket = api.socket(&auth, &target.relay).expect("a socket");
+    let mut socket = api.socket(&auth, &target.relay).ok().expect("a socket");
     let mut read = || loop {
         match socket.read() {
             SocketRead::Text(text) => break text,
             SocketRead::Nothing => {}
-            SocketRead::Closed => panic!("closed"),
+            SocketRead::Closed(_) => panic!("closed"),
         }
     };
     assert_eq!(read(), r#"{"relay":"presence","side":"phone","online":true}"#);
@@ -604,7 +619,7 @@ fn the_real_client_talks_to_a_relay() {
         match socket.read() {
             SocketRead::Text(text) => break text,
             SocketRead::Nothing => {}
-            SocketRead::Closed => panic!("closed"),
+            SocketRead::Closed(_) => panic!("closed"),
         }
     };
     assert_eq!(read(), "echo привет");
@@ -622,6 +637,52 @@ fn a_closed_socket_is_opened_again() {
     wait_for(|| rig.fake.end(&relay).is_some_and(|end| !Arc::ptr_eq(&end, &first)) && rig.relay.is_open(&relay));
 }
 
+/// A pairing the relay closes for Pro (4402) is left alone for the long pause, and nothing is repaired: the device and
+/// the pairing are fine.
+#[test]
+fn a_pairing_refused_for_pro_waits() {
+    let rig = Rig::new();
+    let (_phone, _socket, relay) = rig.paired();
+    *rig.fake.close_new.lock().unwrap() = Some(PRO_REQUIRED);
+    let first = rig.fake.end(&relay).unwrap();
+    first.closed.store(true, Ordering::Relaxed);
+    wait_for(|| !Arc::ptr_eq(&rig.fake.end(&relay).unwrap(), &first));
+    let (sockets, pairings) = (rig.fake.count("socket"), rig.fake.count("pairing"));
+    std::thread::sleep(Duration::from_millis(250));
+    assert_eq!((rig.fake.count("socket"), rig.fake.count("pairing")), (sockets, pairings), "no try and no repair");
+    *rig.fake.close_new.lock().unwrap() = None;
+    wait_for(|| rig.relay.is_open(&relay));
+}
+
+/// A relay that answers 500 to the upgrade is left out for the pause, without repairs, and found again after it.
+#[test]
+fn a_relay_that_is_down_is_left_out() {
+    let rig = Rig::new();
+    let (_phone, _socket, relay) = rig.paired();
+    *rig.fake.socket_status.lock().unwrap() = Some(SocketRefusal { status: 500, retry_after: None });
+    let (sockets, pairings) = (rig.fake.count("socket"), rig.fake.count("pairing"));
+    rig.fake.end(&relay).unwrap().closed.store(true, Ordering::Relaxed);
+    wait_for(|| rig.fake.count("socket") == sockets + 1);
+    std::thread::sleep(Duration::from_millis(200));
+    assert_eq!((rig.fake.count("socket"), rig.fake.count("pairing")), (sockets + 1, pairings));
+    *rig.fake.socket_status.lock().unwrap() = None;
+    wait_for(|| rig.relay.is_open(&relay));
+}
+
+/// A token that can't be read now is not a missing one: nothing is registered anew.
+#[test]
+fn an_unreadable_token_registers_nothing() {
+    let fake = Arc::new(FakeRelay::default());
+    // A folder where the token's file should be: there, and not readable as one.
+    let folder = std::env::temp_dir().join(format!("relay-token-{}", std::process::id()));
+    std::fs::create_dir_all(&folder).unwrap();
+    let options = |tokens| RelayOptions { api: fake.clone(), tokens, removals: RelayRemovals { file: None }, ..RelayOptions::standard("https://relay.example", "0123456789abcdef", Box::new(|_| {}), Box::new(|_| {})) };
+    assert_eq!(Relay::new(options(TokenStore::File(folder.clone()))).ensure_device(), None);
+    assert_eq!(fake.count("device"), 0);
+    assert!(Relay::new(options(TokenStore::File(folder.join("none")))).ensure_device().is_some(), "a missing one registers");
+    std::fs::remove_dir_all(folder).unwrap();
+}
+
 /// Off unless `AIHB_RELAY_LIVE` names a relay (`https://…`): the real client over TLS, as a device the relay doesn't
 /// know — every call is refused, and nothing is made there.
 #[test]
@@ -633,6 +694,6 @@ fn a_real_relay_refuses_a_stranger() {
     assert_eq!(api.read_rendezvous(&stranger, &"0".repeat(32)).0, 401);
     assert_eq!(api.remove_pairing(&stranger, &"0".repeat(32)), 401);
     // The WebSocket got through TLS to the relay, which refused the upgrade itself.
-    let refused = super::super::relay::open_socket(&stranger, &"0".repeat(32)).err();
+    let refused = super::super::relay::open_socket(&stranger, &"0".repeat(32)).err().map(|refusal| refusal.status);
     assert!(matches!(refused, Some(401 | 403 | 404)), "{refused:?}");
 }

@@ -5,20 +5,86 @@
 **Updated:** 2027-01-02
 
 **Now:**
-- merged after 0.19.0, not released: limit history, pinning, the archive and deleting for paired devices (#1223, on the Mac mini as build 2987); a refused Telegram token and unreadable keys (#1224); conversations in the demo (#1225)
+- merged after 0.19.0, not released: limit history, pinning, the archive and deleting for paired devices (#1223, on the Mac mini as build 2987); a refused Telegram token and unreadable keys (#1224); conversations in the demo (#1225); the session window, stage 3 (#1237)
 
 **Next:**
 - the phone app's part of 1.0, in AIHubBar-mobile (its own session)
 - a release with the above, on Oleh's word; then 1.0 together with the phone app
-- Windows catches up on the laptop; stages 3–8 of SPEC-session-window wait for Oleh's yes
+- Windows catches up with the Mac, in the order of SPEC-windows §12; the session window (SPEC-session-window): stages 4–7 on the Mac, stage 8 with Windows
 
 **Needs Oleh:**
 - **Telegram:** the saved token of the separate bot for permission requests is refused. Настройки → «Сессии» → «Ответы из Telegram»: delete it, and see in «Telegram» that the shared bot is connected to your chat
 - **Try by hand** (0.19.0, both Macs): the Mac mini ↔ Air ↔ iPhone from the phone's hotspot; a message from the iPhone into an open Claude and an open Codex session; «Trust all and continue» once in a new `codex` window; Lumen: a question by voice, «открой лимиты», «Пока вас не было»; a second Mac added to the bot with «Добавить»
 - **Decide:** may paired phones always start tasks; does «Журнал» keep the texts of tasks and messages
+- **Windows laptop:** run `claude auth login` there: its Claude Code sign-in has run out
 - **Accounts:** «Communication Notifications» for the App ID, APNs and Firebase keys, the stores' agreements, 2FA and alerts on Cloudflare, a deploy of the Telegram Worker, the privacy policy read
 - older checks, one by one: the journal entry «The header shortened» (2027-01-01)
 <!-- summary:end -->
+
+## 2027-01-02 — A session's conversation in the main part of the window (branch `feat/session-window-reading`)
+
+Done: stage 3 of SPEC-session-window; Oleh agreed to stages 3–8 on 2027-01-02 (recorded there). «Сессии и задачи» shows the
+list and the chosen session's whole conversation beside it: who wrote, from where and when in the margin, similar steps in
+one line, «К последнему», ⌘F over all of it with marks beside the scroller, the details (plan, context, changes) on a
+button. A permission or a question stands under the conversation with its keys. The sheet «Переписка» is gone. The lines
+sent to a phone say the same (`via`, `name`, `of`; AIHubBar-mobile#114). Texts in 13 languages.
+Checked: the new tests and those of the transcript, the inbox and the wire on the Mac mini; 40 real conversations read,
+their messages all with a place; the window drawn off screen in light and dark, wide and narrow. The whole suite: CI.
+Left: not opened on screen in a running copy; ⌘L was not pressed by hand.
+
+## 2027-01-02 — Windows: the 1.0 main window «Пульт» (branch `feat/desktop-main-window`)
+
+Done: line 5 of SPEC-windows §12, in design D. «Сессии и задачи»: waiting, working, done and «Можно продолжить» with search, the
+chosen one on the right (request or question, task, what it does now, the end of its conversation, plan, context, changes, log) and its
+actions with keys at the bottom. «Лимиты»: every service, Claude's session as a curve with where the pace takes it. «Компьютеры»,
+«Экономика», «Скиллы» and «Журнал» are the existing pages, shown inside. Opens from the panel's header, the tray menu and
+`--app-command main`. Colours come from `docs/design/tokens.json` through `desktop/scripts/tokens.py`, which CI checks. The
+session's readings are kept for its five hours instead of two. «Переписка» is no longer built on the main thread, where a window comes up white.
+Checked: on the laptop (Windows 11) `cargo test --workspace` on the head that holds this and the two entries around it: 427 core tests and the other crates passed; `keys_in_the_system_store` and `ipc_roundtrip` fail over SSH on `main` too and pass in CI. In a browser with stand-in data: sessions, limits with the curve, «Компьютеры» and «Журнал» inside, keys, dark and light, Arabic, German at 860×560.
+Left: not opened in the running app: that the embedded pages reach the app's commands is seen only with stand-in data.
+No key of its own and no drag of the divider, unlike the Mac; «Новая» opens the quick prompt.
+
+## 2027-01-02 — Windows: limit history of the other services (branch `feat/desktop-limit-history`)
+
+Done: line 4 of SPEC-windows §12. The other services' readings are kept for 8 days in `limit-history.json`, in the Mac's format
+(`limit_history.rs`), so a forecast survives a restart; before, it was counted anew from each start. A service has «Подробнее»
+with its week by day, and a paired device gets real points for `limits.history`.
+Checked: on the laptop `cargo test --workspace`, all but the two tests that can't run over SSH there; tests for the Mac's file, the
+week after a reset and the answer's size. The panel's page was opened in a browser with stand-in data, not inside the app.
+Left: Codex's notes (plan, credits) and tokens per project are not read on Windows, so those two lists stay empty.
+
+## 2027-01-02 — Windows: pin a session, bring back one hidden (branch `feat/desktop-pin-hidden`)
+
+Done: line 3 of SPEC-windows §12. «⋯» on a session of this computer has «Закрепить» / «Открепить», and a pinned one carries a pin;
+«Недавно завершённые» has the same «⋯». «Показать скрытые» opens the list of hidden sessions, each with «Вернуть», and «Вернуть все».
+Checked: on the laptop `cargo test --workspace`, all but the two tests that can't run over SSH there. The panel's page was opened
+in a browser with stand-in data (not inside the app): the rows, the marks, both lists.
+Left: not pressed in the running app.
+
+## 2027-01-02 — Windows: the Mac's safety and connection fixes (branch `fix/desktop-safety-leftovers`)
+
+Done: line 2 of SPEC-windows §12. The app's git calls start no file-system monitor and no hooks a repository's config names;
+background tasks may not edit `.git`. Keys are cut out of every text for Telegram (`without_keys`). One device may have at most
+20 later continues waiting. A refused Telegram token pauses the bot for 30 minutes and is said once in a notification; a request
+that didn't go out is tried again after 30 s, not every 3 s. A relay token or hub key that can't be read is no longer taken
+for a missing one, so the computer doesn't register anew and lose its pairings. A relay that is down (5xx, 429) is left out for
+2 to 15 minutes, a pairing it closed for Pro (4402) for 10. «Скопировать код» asks clipboard histories not to keep the pairing code.
+Checked: on the laptop (Windows 11) `cargo test --workspace`: all but `keys_in_the_system_store` and `ipc_roundtrip`, which fail over
+SSH on `main` too and pass in CI. New tests: a repository's own monitor and hook don't run, the relay's pauses, an unreadable token.
+Left: the notification and the clipboard marks were not seen in the running app.
+
+## 2027-01-02 — Windows: closed sessions go on, safely (branch `feat/desktop-session-resume`)
+
+Done: what Windows lacks against the Mac, by code, is the table in SPEC-windows §12; this is its first line.
+`open_sessions` asks Claude Code's registry of live processes, the hook's record and Codex's thread lock before a
+session goes on in AI Hub Bar: one open elsewhere is refused with the Mac's words, at launch and after a crash too, and
+one that somebody opens elsewhere while it runs here is let go within seconds. Another account's session gets its own
+`CLAUDE_CONFIG_DIR`. Phones and other computers get the sessions closed in the last week (ten of each agent, the pinned
+ones above) with `resumable`, and `session.resume` works. «Недавно завершённые» has «Переписка». Titles and pins of closed
+sessions are no longer dropped, and a pinned session's file is not deleted after a week.
+Checked: on the laptop (Windows 11) `cargo test --workspace`: all but `keys_in_the_system_store` and `ipc_roundtrip`, which fail
+on `main` there too (no Credential Manager over SSH; the installed app holds the pipe) and pass in CI.
+Left: not tried with a live Claude session: the laptop's Claude Code needs a new sign-in.
 
 ## 2027-01-02 — The tests leave no preferences files behind (branch `fix/test-preferences-leftovers`)
 

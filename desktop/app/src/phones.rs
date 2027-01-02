@@ -91,7 +91,7 @@ pub fn is_on(app: &AppHandle) -> bool {
     cfg!(debug_assertions) || app.state::<AppState>().settings.lock().unwrap().mobile_phones
 }
 
-fn name() -> String {
+pub(crate) fn name() -> String {
     std::env::var("COMPUTERNAME").or_else(|_| std::env::var("HOSTNAME")).ok().map(|n| n.trim().to_owned()).filter(|n| !n.is_empty()).unwrap_or_else(|| "PC".into())
 }
 
@@ -434,6 +434,15 @@ pub fn phones_view(app: AppHandle) -> PhonesView {
 #[tauri::command]
 pub fn phones_pair(app: AppHandle) {
     app.state::<Phones>().pair(&app);
+}
+
+/// «Скопировать код»: the code pairs a device, so clipboard histories are asked not to keep it. False — not copied here
+/// (another system): the page copies it itself.
+#[tauri::command]
+pub fn phones_copy_code(app: AppHandle) -> bool {
+    let phones = app.state::<Phones>();
+    let inner = phones.inner.lock().unwrap();
+    matches!(&inner.step, Step::Showing { url, .. } if claudepult_core::clipboard::write_secret(url))
 }
 
 #[tauri::command]

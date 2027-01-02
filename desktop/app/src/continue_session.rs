@@ -35,11 +35,58 @@ fn failed(code: &str, text: Option<&str>) -> Out {
     state::reply(false, Some(code), text, None)
 }
 
+/// Claude's session window past the launcher's warning, and the question about it (the Mac's `limitHold`).
+fn limit_hold(app: &AppHandle) -> Option<(claudepult_core::usage::UsageWindow, String)> {
+    let texts = strings(app);
+    let window = app.state::<crate::limits::Limits>().snapshot().and_then(|s| s.session().cloned()).filter(|w| w.utilization > claudepult_core::queue::LAUNCH_WARNING)?;
+    let reset = window.resets_at.map(|at| texts.format(", сброс в %@", &[&at.with_timezone(&chrono::Local).format("%H:%M").to_string()])).unwrap_or_default();
+    let text = texts.format("Сессия использована на %@%@. Фоновая задача может упереться в лимит.", &[&claudepult_core::texts::percent(window.utilization), &reset]);
+    Some((window, text))
+}
+
+/// `session.resume` (the Mac's `resumeSession`): a closed session of this computer goes on as one AI Hub Bar runs, with
+/// its next message. One already running here takes the message.
+pub fn resume_session(app: &AppHandle, id: &str, text: &str, when_limit: Option<&str>, from: &str) -> Out {
+    use crate::hosted::{Hosted, Refusal};
+    let texts = strings(app);
+    let hosted = app.state::<Hosted>();
+    let Some((session, session_state)) = crate::sessions::local(id) else { return failed("not_found", None) };
+    if !hosted.is_hosted(id) {
+        if session_state != State::Ended || crate::sessions::runs_in_background(app, id) {
+            return failed("busy", Some(&Refusal::Open.text(&texts)));
+        }
+        if !Path::new(&session.cwd).is_dir() {
+            return failed("not_found", Some(&Refusal::NoFolder.text(&texts)));
+        }
+        if !crate::sessions::can_resume(&session, session_state, &hosted) {
+            return failed("not_allowed", None);
+        }
+        if session.agent.as_deref() != Some("codex") && when_limit != Some("force") {
+            if let Some((_, question)) = limit_hold(app) {
+                return state::question("limit", &question);
+            }
+        }
+    }
+    match hosted.resume(&session, Some(text)) {
+        Ok(id) => {
+            eprintln!("Mobile: session {id} goes on in AI Hub Bar, asked from {from}");
+            state::reply(true, None, None, Some(&id))
+        }
+        Err(refusal) => {
+            let code = match refusal {
+                Refusal::Open => "busy",
+                Refusal::NoFolder => "not_found",
+                Refusal::Failed(_) => "failed",
+            };
+            failed(code, Some(&refusal.text(&texts)))
+        }
+    }
+}
+
 /// `computer` — this computer's name, for the question about an open session.
 pub fn continue_session(app: &AppHandle, computer: &str, request: &SessionContinue, from: &str) -> Out {
     let texts = strings(app);
-    let shown = crate::sessions::shown();
-    let Some((session, session_state)) = shown.into_iter().find(|(s, _)| s.id == request.session) else {
+    let Some((session, session_state)) = crate::sessions::local(&request.session) else {
         return failed("not_found", None);
     };
     let codex = match session.agent.as_deref().unwrap_or("claude") {
@@ -48,11 +95,11 @@ pub fn continue_session(app: &AppHandle, computer: &str, request: &SessionContin
         _ => return failed("not_allowed", None),
     };
     let project = session.display_project();
-    let runs_now = app.state::<Runs>().list();
-    if runs_now.iter().any(|r| r.is_running() && (r.continues() == Some(request.session.as_str()) || r.id == request.session)) {
+    if crate::sessions::runs_in_background(app, &request.session) {
         return failed("busy", None);
     }
-    let open = matches!(session_state, State::Running | State::Waiting | State::Unknown);
+    // Whatever its row says: one that ended in one process may still be open in another.
+    let open = matches!(session_state, State::Running | State::Waiting | State::Unknown) || crate::hosted::is_open(&request.session) == Some(true);
     if open && request.if_open.as_deref() != Some("fork") {
         return state::question("session_open", &texts.format("Сессия открыта на %@. Продолжить копией?", &[computer]));
     }
@@ -81,12 +128,8 @@ pub fn continue_session(app: &AppHandle, computer: &str, request: &SessionContin
     };
     // The launcher's limit guard (Claude's session window), as for any background task.
     if request.when_limit.as_deref() != Some("force") && !codex {
-        let session_window = app.state::<crate::limits::Limits>().snapshot().and_then(|s| s.session().cloned());
-        if let Some(window) = session_window.filter(|w| w.utilization > claudepult_core::queue::LAUNCH_WARNING) {
-            let reset_local = window.resets_at.map(|at| at.with_timezone(&chrono::Local).format("%H:%M").to_string());
+        if let Some((window, text)) = limit_hold(app) {
             if request.when_limit.as_deref() != Some("after_reset") {
-                let reset = reset_local.map(|at| texts.format(", сброс в %@", &[&at])).unwrap_or_default();
-                let text = texts.format("Сессия использована на %@%@. Фоновая задача может упереться в лимит.", &[&claudepult_core::texts::percent(window.utilization), &reset]);
                 return state::question("limit", &text);
             }
             // After the reset: the same request again then, with the limit no longer in the way (kept on disk).
@@ -99,7 +142,9 @@ pub fn continue_session(app: &AppHandle, computer: &str, request: &SessionContin
                 if_open: request.if_open.clone(),
                 from: from.to_owned(),
             };
-            later_continues::add(&later_continues::file(), item.clone());
+            if !later_continues::add(&later_continues::file(), item.clone()) {
+                return failed("busy", None);
+            }
             schedule(app.clone(), computer.to_owned(), item, Duration::ZERO);
             let when = at.with_timezone(&chrono::Local).format("%H:%M").to_string();
             return noted(true, None, &texts.format("Продолжу после сброса лимита, в %@", &[&when]));
@@ -157,7 +202,7 @@ fn worktree_branch(folder: &Path) -> Option<String> {
         return None;
     }
     let git = command::find("git")?;
-    let mut call = command::command(&git);
+    let mut call = command::git(&git);
     call.args(["rev-parse", "--abbrev-ref", "HEAD"]).current_dir(folder);
     let output = command::run(call, Duration::from_secs(10)).filter(|o| o.ok())?;
     Some(output.stdout.trim().to_owned()).filter(|b| !b.is_empty() && b != "HEAD")

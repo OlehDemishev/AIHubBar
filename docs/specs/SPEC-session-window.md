@@ -9,7 +9,7 @@ decision 1 of [SPEC-remote-sessions](SPEC-remote-sessions.md) (a terminal sessio
 stage below covers the phone and all connected computers, not this Mac alone. **State: stage 1 agreed
 2026-12-25 («Начинай этап 1») and merged on the Mac (#1189) and the phone (AIHubBar-mobile#98); stage 2 agreed the
 same day («Начинай 2й этап») and merged (#1194, AIHubBar-mobile#100). Writing into a Codex session open in Terminal:
-asked 2026-12-25 («Начни Codex»), built the same day, see «Codex»; the later stages are proposed.**
+asked 2026-12-25 («Начни Codex»), built the same day, see «Codex»; stages 3–8 agreed 2027-01-02 (decision 3). Stage 3 is built.**
 
 ## The answer in short
 
@@ -359,6 +359,17 @@ Left, and not closed:
   a task of their own.
 - Not tried live: a row put there by a trusted hook, `/new` in the middle of an answer, `/resume` inside a window.
 
+### Stage 3, as built
+
+- The sheet «Переписка» is gone: a click on a session shows its conversation in the main part, and the chosen one stays
+  while its row turns into a request and back. A draft is kept for each session while the app runs.
+- **Who and from where.** Claude Code writes down how each message came (`entrypoint`, `origin`). AI Hub Bar keeps the
+  hash, the time and the device of what it sent (`sent.json`, 0600, never the text). A message with its mark and no such
+  record is shown as another session's.
+- A task's schedule, a background command's end and a shortened conversation's summary are quiet notes, not the person's words.
+- On the wire: a line of `session.log` also says `via: "app" | "terminal" | "session"`, `name` and `of` (the call a
+  result belongs to).
+
 ## Security
 
 - **Codex takes a queued message as the person's own**, under the permissions of that session. So a paired device (the
@@ -461,3 +472,5 @@ Each stage: unit tests with fixtures from real lines, a look at the Debug copy i
 1. **The way for sessions open elsewhere**: messages through the inbox, answers through the hook, with the limits above.
    **Oleh, 2026-12-25: yes, stage 1.**
 2. **One throwaway session in the Claude app** for the check: done 2026-12-25 as stage 1's first step.
+3. **Stages 3–8**: agreed by Oleh on 2027-01-02, by voice: all the code that is left, in parallel sessions; the session
+   window was named to him as part of it. The Mac's stages 3–7 are one session's, stage 8 (Windows) another's.

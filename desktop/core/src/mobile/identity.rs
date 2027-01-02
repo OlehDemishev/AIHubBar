@@ -38,7 +38,7 @@ pub fn load() -> Result<HubIdentity, Failure> {
 /// `use_credentials` false: the key is a file in `folder` (no key store on this system; the tests).
 pub fn load_in(folder: &Path, use_credentials: bool) -> Result<HubIdentity, Failure> {
     let keys = if use_credentials {
-        match crate::keys::read_credential(credential_name()) {
+        match crate::keys::look_up_credential(credential_name()).map_err(|_| Failure::KeyUnreadable)? {
             Some(text) => pair_of(&text)?,
             None => {
                 let keys = KeyPair::generate();

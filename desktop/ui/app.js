@@ -2,6 +2,15 @@
 // Texts are keyed by the Mac app's Russian source text (docs/specs/SPEC-windows.md §2); `data-t` marks an element whose
 // text is one such key, `data-t-title` its hover hint, `data-t-placeholder` an input's placeholder.
 
+// A page shown inside «Пульт» (`main.html`) is a frame: Tauri puts its bridge into the window's own page only, so the
+// frame uses that one, and the main window's colours.
+const framed = window.parent !== window;
+if (framed) {
+  window.__TAURI__ ??= window.parent.__TAURI__;
+  document.head.append(Object.assign(document.createElement("link"), { rel: "stylesheet", href: "tokens.css" }));
+  document.documentElement.classList.add("framed");
+}
+
 const invoke = window.__TAURI__.core.invoke;
 
 let strings = {};
@@ -23,7 +32,8 @@ export async function loadTexts() {
   document.documentElement.lang = ui.lang;
   document.documentElement.dir = ui.rtl ? "rtl" : "ltr";
   // «Размер текста»: the whole page, as the Mac scales its panel's fonts.
-  document.documentElement.style.zoom = ui.textScale ?? 1;
+  // A frame is scaled with the page around it.
+  if (!framed) document.documentElement.style.zoom = ui.textScale ?? 1;
   // «Плотность строк»: the panel's own spacing reads it; other windows have none of those rules.
   document.documentElement.style.setProperty("--density", ui.density ?? 1);
   for (const element of document.querySelectorAll("[data-t]")) element.textContent = t(element.dataset.t);
