@@ -152,19 +152,25 @@ impl Request {
         if self.questions.is_none() {
             return self.asks_title(s);
         }
-        if self.agent.as_deref() == Some("codex") {
-            s.t("%@ спрашивает").replacen("%@", "Codex", 1)
-        } else {
-            s.t("Claude спрашивает").to_owned()
+        match self.other_agent() {
+            Some(name) => s.t("%@ спрашивает").replacen("%@", name, 1),
+            None => s.t("Claude спрашивает").to_owned(),
         }
     }
 
     /// «Claude просит разрешение» / «Codex просит разрешение».
     pub fn asks_title(&self, s: &Strings) -> String {
-        if self.agent.as_deref() == Some("codex") {
-            s.t("%@ просит разрешение").replacen("%@", "Codex", 1)
-        } else {
-            s.t("Claude просит разрешение").to_owned()
+        match self.other_agent() {
+            Some(name) => s.t("%@ просит разрешение").replacen("%@", name, 1),
+            None => s.t("Claude просит разрешение").to_owned(),
+        }
+    }
+
+    fn other_agent(&self) -> Option<&'static str> {
+        match self.agent.as_deref() {
+            Some("codex") => Some("Codex"),
+            Some("antigravity") => Some("Antigravity"),
+            _ => None,
         }
     }
 }
@@ -270,8 +276,8 @@ pub fn journal_answered(request: &Request, computer: Option<&str>, allow: bool) 
 }
 
 /// «Журнал»: a question answered by choosing (never the answers themselves).
-pub fn journal_chosen(request: &Request) {
-    journal_result(request, None, crate::journal::Outcome::Answered);
+pub fn journal_chosen(request: &Request, computer: Option<&str>) {
+    journal_result(request, computer, crate::journal::Outcome::Answered);
 }
 
 fn journal_result(request: &Request, computer: Option<&str>, outcome: crate::journal::Outcome) {

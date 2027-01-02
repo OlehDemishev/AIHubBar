@@ -6,17 +6,18 @@
 
 **Now:**
 - merged after 0.19.0, not released: limit history, pinning, the archive and deleting for paired devices (#1223, on the Mac mini as build 2987); a refused Telegram token and unreadable keys (#1224); conversations in the demo (#1225)
+- Windows is level with the Mac by SPEC-windows §12, all ten lines merged 2027-01-02 (#1227–#1230, #1232–#1236, #1238), not released
 
 **Next:**
 - the phone app's part of 1.0, in AIHubBar-mobile (its own session)
 - a release with the above, on Oleh's word; then 1.0 together with the phone app
-- Windows catches up with the Mac, in the order of SPEC-windows §12; stages 3–8 of SPEC-session-window wait for Oleh's yes
+- Windows: the session window's stages 3–7 after the Mac's pattern; what linked computers still lack (SPEC-windows §12, line 9)
 
 **Needs Oleh:**
 - **Telegram:** the saved token of the separate bot for permission requests is refused. Настройки → «Сессии» → «Ответы из Telegram»: delete it, and see in «Telegram» that the shared bot is connected to your chat
 - **Try by hand** (0.19.0, both Macs): the Mac mini ↔ Air ↔ iPhone from the phone's hotspot; a message from the iPhone into an open Claude and an open Codex session; «Trust all and continue» once in a new `codex` window; Lumen: a question by voice, «открой лимиты», «Пока вас не было»; a second Mac added to the bot with «Добавить»
 - **Decide:** may paired phones always start tasks; does «Журнал» keep the texts of tasks and messages; writing into open sessions on Windows: the hook hands the session's token to the running app, kept in memory only (way C in SPEC-session-window, «Windows: how the token gets to the app»), or leave it out of Windows
-- **Windows laptop:** run `claude auth login` there: its Claude Code sign-in has run out
+- **Windows laptop:** run `claude auth login` (its sign-in has run out), then with a build of `main` try once: «Пульт» and its pages, «Сессия» in «Быстрый запрос», pinning and hiding, the limits' chart; linking with a Mac in both directions (shown with `"mobile_phones": true` in the settings file); Antigravity's sessions and quota, if you install `agy`
 - **Accounts:** «Communication Notifications» for the App ID, APNs and Firebase keys, the stores' agreements, 2FA and alerts on Cloudflare, a deploy of the Telegram Worker, the privacy policy read
 - older checks, one by one: the journal entry «The header shortened» (2027-01-01)
 <!-- summary:end -->
@@ -27,6 +28,92 @@ Done: six ways compared in SPEC-session-window, «Windows: how the token gets to
 app over a pipe of their own, each side checks the other, and the app keeps it in memory only. Nothing is built.
 Checked: nothing run, it is a comparison on paper from the Mac's findings and Windows' documented calls. No token was read.
 Left: Oleh's decision. Before any code: that hooks on Windows get the token at all, and the shape of the message.
+
+## 2027-01-02 — Windows: other computers over the internet (branch `feat/desktop-links`)
+
+Done: line 9 of SPEC-windows §12. «Компьютеры» → «Связать через интернет»: paste the code copied on a Mac or another PC, compare six
+digits, and its sessions stand in the panel and «Пульт» from any network, straight in the same one or through the relay. Requests and
+questions are answered from here, a conversation is read and written into, a closed session goes on there, a new session or a
+background task starts there and a task can be stopped. The Windows app also takes another computer's request to pair, which it
+refused before. A computer connected over SSH is shown from there only. Shown where the phones are: behind `mobile_phones`.
+Checked: on the laptop (Windows 11), built and every crate's tests run: 441 core and 21 app tests pass; `keys_in_the_system_store` and
+`request_and_reply` fail over SSH on `main` too and pass in CI. The link runs against the real hub and its server on this computer and
+a stand-in relay: pairing, state, requests, a conversation by pages. These tests were run 54 times side by side, which
+found a real fault: a link removed while a message waited to be read never told the other computer. «Компьютеры» and «Переписка» seen in a browser with stand-in data,
+in Russian and German. `strings-check.py`: 0 problems.
+Left: not tried between two real computers. Missing against the Mac: pairing through the account and finding computers in the
+network, linking both ways in one step, pinning, renaming, files and «Забрать ветку» of such sessions, its month in «Экономика», what
+was there last while it is offline.
+
+## 2027-01-02 — Windows: Antigravity's sessions (branch `feat/desktop-antigravity-sessions`)
+
+Done: line 7 of SPEC-windows §12. «Сессия» in «Быстрый запрос» starts Antigravity too: `agy acp` runs in AI Hub Bar, its permissions
+and questions come as cards, its conversation is read from its own transcript, a closed one goes on under its id. agy lets two
+processes write one conversation, so who has its files open is asked of Windows' Restart Manager before each message and every three
+seconds; one opened elsewhere is let go. Each session is put into the mode that asks, no flag that skips permissions is given, and a
+paired device writes only while agy's own settings let nothing run unasked. Codex and Antigravity now share one connection
+(`agent_connection`).
+Checked: on the laptop (Windows 11), built and every crate's tests run: all pass but `keys_in_the_system_store` and
+`request_and_reply`, which fail over SSH on `main` too and pass in CI. The sessions run against a stand-in `agy`: cards and answers,
+a prompt that ends early, a conversation opened elsewhere, no sign-in, a paired device. `strings-check.py`: 0 problems. Not seen in
+the running app.
+Left: not tried with a real `agy` (none on the laptop), so where it keeps its files on Windows is taken from the Mac. Conversations
+held only in agy's own list are not offered. A message held behind a card is lost if the session ends first; the Mac gives it back.
+
+## 2027-01-02 — Windows: a new session inside the app (branch `feat/desktop-session-here`)
+
+Done: line 10 of SPEC-windows §12, found on the way. «Быстрый запрос», also behind «Новая сессия» of «Пульт», offers «Сессия» beside
+«Фон» and «Терминал» for Claude Code and Codex, as the Mac does: the agent runs in AI Hub Bar and its conversation opens to go on
+writing. Until now only a phone could start one. Without Claude's hooks it says so instead of running out of sight.
+Checked: built and tested on the laptop: all passed but the two that fail over SSH on `main` as well (the system key
+store, the pipe). The window seen in a browser with stand-in data, in German at its real size.
+Left: a session was not started in the running app: Claude Code on the laptop is signed out.
+
+## 2027-01-02 — Windows: only what is about AI (branch `feat/desktop-ai-only`)
+
+Done: line 8 of SPEC-windows §12. «Ресурсы компьютера», «Не спать», «Быстрые команды», «Быстрые переключатели», «История буфера» and
+«Заметки» are taken out of the Windows app as they are on the Mac: no rows, pages, blocks, keys, help topic or background work. What was
+chosen and written in them is kept; `settings::TOOLS_RELEASED` brings them back. «Пока работает Claude» stays as one switch in «Что
+показывать», on only for whoever had it on, and the rule for phones stays in «Компьютеры».
+Checked: on the laptop (Windows 11) `cargo test --workspace` on the head that holds this and the two entries around it: 427 core tests and the other crates passed; `keys_in_the_system_store` and `ipc_roundtrip` fail over SSH on `main` too and pass in CI. New test: what works with everything switched on. «Что показывать» seen in a browser with stand-in data.
+Left: not seen in the running app.
+
+## 2027-01-02 — Windows: Antigravity's quota (branch `feat/desktop-antigravity-quota`)
+
+Done: line 6 of SPEC-windows §12. «Другие AI» asks Antigravity itself, `agy usage --json`, as the Mac does: only agy 1.5.28 or later
+and only signed in, so no sign-in page opens by itself. An answer missed leaves the last one, with its time once it is over ten minutes
+old. The Mac's status line, its fallback for an older agy, is not carried over: it is a shell script and a change in Antigravity's settings.
+Checked: on the laptop (Windows 11) `cargo test --workspace` on the head that holds this and the two entries around it: 427 core tests and the other crates passed; `keys_in_the_system_store` and `ipc_roundtrip` fail over SSH on `main` too and pass in CI. New test: agy's answer of 2026-12-25, a missed answer, old versions.
+Left: not tried with a real agy on Windows: there is none on the laptop.
+
+## 2027-01-02 — Windows: the 1.0 main window «Пульт» (branch `feat/desktop-main-window`)
+
+Done: line 5 of SPEC-windows §12, in design D. «Сессии и задачи»: waiting, working, done and «Можно продолжить» with search, the
+chosen one on the right (request or question, task, what it does now, the end of its conversation, plan, context, changes, log) and its
+actions with keys at the bottom. «Лимиты»: every service, Claude's session as a curve with where the pace takes it. «Компьютеры»,
+«Экономика», «Скиллы» and «Журнал» are the existing pages, shown inside. Opens from the panel's header, the tray menu and
+`--app-command main`. Colours come from `docs/design/tokens.json` through `desktop/scripts/tokens.py`, which CI checks. The
+session's readings are kept for its five hours instead of two. «Переписка» is no longer built on the main thread, where a window comes up white.
+Checked: on the laptop (Windows 11) `cargo test --workspace` on the head that holds this and the two entries around it: 427 core tests and the other crates passed; `keys_in_the_system_store` and `ipc_roundtrip` fail over SSH on `main` too and pass in CI. In a browser with stand-in data: sessions, limits with the curve, «Компьютеры» and «Журнал» inside, keys, dark and light, Arabic, German at 860×560.
+Left: not opened in the running app: that the embedded pages reach the app's commands is seen only with stand-in data.
+No key of its own and no drag of the divider, unlike the Mac; «Новая» opens the quick prompt.
+
+## 2027-01-02 — Windows: limit history of the other services (branch `feat/desktop-limit-history`)
+
+Done: line 4 of SPEC-windows §12. The other services' readings are kept for 8 days in `limit-history.json`, in the Mac's format
+(`limit_history.rs`), so a forecast survives a restart; before, it was counted anew from each start. A service has «Подробнее»
+with its week by day, and a paired device gets real points for `limits.history`.
+Checked: on the laptop `cargo test --workspace`, all but the two tests that can't run over SSH there; tests for the Mac's file, the
+week after a reset and the answer's size. The panel's page was opened in a browser with stand-in data, not inside the app.
+Left: Codex's notes (plan, credits) and tokens per project are not read on Windows, so those two lists stay empty.
+
+## 2027-01-02 — Windows: pin a session, bring back one hidden (branch `feat/desktop-pin-hidden`)
+
+Done: line 3 of SPEC-windows §12. «⋯» on a session of this computer has «Закрепить» / «Открепить», and a pinned one carries a pin;
+«Недавно завершённые» has the same «⋯». «Показать скрытые» opens the list of hidden sessions, each with «Вернуть», and «Вернуть все».
+Checked: on the laptop `cargo test --workspace`, all but the two tests that can't run over SSH there. The panel's page was opened
+in a browser with stand-in data (not inside the app): the rows, the marks, both lists.
+Left: not pressed in the running app.
 
 ## 2027-01-02 — Windows: the Mac's safety and connection fixes (branch `fix/desktop-safety-leftovers`)
 

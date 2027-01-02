@@ -238,7 +238,7 @@ impl Platform {
         }
     }
 
-    fn parse(text: &str) -> Option<Platform> {
+    pub fn parse(text: &str) -> Option<Platform> {
         Some(match text {
             "ios" => Platform::Ios,
             "android" => Platform::Android,

@@ -143,13 +143,13 @@ impl PhoneState {
             .iter()
             .map(|(session, s)| {
                 let context = if *s == claudepult_core::sessions::State::Ended { None } else { crate::sessions::context_of(session) };
-                (session.id.clone(), state::session(session, *s, context, id, transcript::log_rev(session), hosted.is_hosted(&session.id), crate::sessions::can_resume(session, *s, &hosted)))
+                (session.id.clone(), state::session(session, *s, context, id, transcript::log_rev(session), hosted.is_hosted(&session.id), crate::continue_session::device_can_resume(session, *s, &hosted)))
             })
             .collect();
         // Those closed a while ago stay within reach there (the Mac's `closedItems`).
         let ended = claudepult_core::sessions::State::Ended;
         sessions.extend(crate::sessions::closed().iter().map(|session| {
-            (session.id.clone(), state::session(session, ended, None, id, transcript::log_rev(session), hosted.is_hosted(&session.id), crate::sessions::can_resume(session, ended, &hosted)))
+            (session.id.clone(), state::session(session, ended, None, id, transcript::log_rev(session), hosted.is_hosted(&session.id), crate::continue_session::device_can_resume(session, ended, &hosted)))
         }));
         sessions.extend(remote_shown.iter().map(|(machine, session, s, entry)| (session.id.clone(), state::session(session, *s, entry.context, &ids.computer(&machine.id), None, false, false))));
         let agent_of = |session_id: &str| {
@@ -418,11 +418,15 @@ impl PhoneState {
 impl PhoneState {
     /// `session.send` / `session.interrupt` / `session.end`, as the Mac's `intoSession`: only a session this computer runs
     /// itself; a terminal session (or another computer's) is not typed into (`not_allowed`).
-    fn into_session(&self, id: &str, from: &str, interrupt: bool, act: impl FnOnce(&crate::hosted::Hosted) -> bool) -> (MessageType, Out) {
+    fn into_session(&self, id: &str, from: &str, interrupt: bool, typing: bool, act: impl FnOnce(&crate::hosted::Hosted) -> bool) -> (MessageType, Out) {
         let hosted = self.app.state::<crate::hosted::Hosted>();
         if !hosted.is_hosted(id) {
             let known = crate::sessions::local(id).is_some();
             return (MessageType::Reply, state::reply(false, Some(if known { "not_allowed" } else { "not_found" }), None, None));
+        }
+        if typing && !hosted.takes_message_from_device(id) {
+            let text = strings(&self.app).t("Antigravity может действовать в этой сессии без вопросов: писать в неё можно только на компьютере, где она идёт.").to_owned();
+            return (MessageType::Reply, state::reply(false, Some("not_allowed"), Some(&text), None));
         }
         let project = hosted.project(id).unwrap_or_else(|| "?".into());
         if !act(&hosted) {
@@ -550,7 +554,7 @@ impl PhoneState {
                     if !*allow || request.questions.as_ref().map(Vec::len) != Some(answers.len()) {
                         return reply(false, Some("invalid"));
                     }
-                    return match crate::sessions::answer_request(app.clone(), id.clone(), answers.clone()) {
+                    return match crate::sessions::answer_request(app.clone(), id.clone(), answers.clone(), None) {
                         Ok(()) => {
                             eprintln!("Mobile: question answered from {from}");
                             reply(true, None)
@@ -620,7 +624,7 @@ impl PhoneState {
             }
             HubCommand::RunFetchBranch { id } => Some((MessageType::Reply, self.fetch_branch(id, from))),
             HubCommand::EconomicsGet { size } => Some((MessageType::Economics, self.economics(size))),
-            HubCommand::LimitsHistory { service } => Some((MessageType::LimitsHistory, state::limits_history(service))),
+            HubCommand::LimitsHistory { service } => Some((MessageType::LimitsHistory, self.app.state::<crate::hub::Hub>().history_for(service))),
             // `push.prefs` is kept by the hub itself.
             HubCommand::SessionContinue(request) => {
                 // Another computer's session goes on there; that is not done through this computer yet.
@@ -632,8 +636,8 @@ impl PhoneState {
                 Some((MessageType::Reply, crate::continue_session::continue_session(app, &self.name, request, from)))
             }
             HubCommand::SessionLog { session, before, after } => Some(self.session_log(session, *before, *after)),
-            HubCommand::SessionSend { session, text } => Some(self.into_session(session, from, false, |h| h.send(session, text))),
-            HubCommand::SessionInterrupt { session } => Some(self.into_session(session, from, true, |h| h.interrupt(session))),
+            HubCommand::SessionSend { session, text } => Some(self.into_session(session, from, false, true, |h| h.send_from_device(session, text))),
+            HubCommand::SessionInterrupt { session } => Some(self.into_session(session, from, true, false, |h| h.interrupt(session))),
             HubCommand::SessionStart(task) => Some((MessageType::Reply, self.start_session(task, from))),
             HubCommand::SessionResume { session, text, when_limit } => {
                 let there = crate::sessions::local(session).is_none() && app.state::<Remote>().shown(&self.workers()).iter().any(|(_, s, _, _)| &s.id == session);
@@ -642,7 +646,7 @@ impl PhoneState {
                 }
                 Some((MessageType::Reply, crate::continue_session::resume_session(app, session, text, when_limit.as_deref(), from)))
             }
-            HubCommand::SessionEnd { session } => Some(self.into_session(session, from, false, |h| {
+            HubCommand::SessionEnd { session } => Some(self.into_session(session, from, false, false, |h| {
                 h.end(session);
                 true
             })),

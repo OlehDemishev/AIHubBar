@@ -39,6 +39,10 @@ impl Kind {
             Kind::Note => "note",
         }
     }
+
+    pub fn parse(text: &str) -> Option<Kind> {
+        [Kind::User, Kind::Assistant, Kind::Tool, Kind::Result, Kind::Error, Kind::Note].into_iter().find(|kind| kind.as_str() == text)
+    }
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -97,7 +101,7 @@ fn append(record: &str, lines: &mut Vec<Line>, labels: &Labels) {
         return;
     }
     let Ok(Value::Object(object)) = serde_json::from_str::<Value>(record) else { return };
-    let at = object.get("timestamp").and_then(Value::as_str).and_then(date);
+    let at = object.get("timestamp").or_else(|| object.get("created_at")).and_then(Value::as_str).and_then(date);
     for part in parts(&object, labels) {
         let mut chunks = chunked(&part.text);
         if chunks.is_empty() {
@@ -113,6 +117,10 @@ fn append(record: &str, lines: &mut Vec<Line>, labels: &Labels) {
 fn parts(record: &Map<String, Value>, labels: &Labels) -> Vec<Part> {
     if let Some(Value::Object(payload)) = record.get("payload") {
         return if str_of(record, "type") == Some("response_item") { codex_parts(payload) } else { Vec::new() };
+    }
+    // Only agy numbers its steps.
+    if record.contains_key("step_index") {
+        return antigravity_parts(record);
     }
     claude_parts(record, labels)
 }
@@ -323,6 +331,49 @@ pub fn chunked(text: &str) -> Vec<String> {
     chunks
 }
 
+// Antigravity (`brain/<id>/.system_generated/logs/transcript_full.jsonl`, agy 1.6.4)
+
+fn antigravity_parts(record: &Map<String, Value>) -> Vec<Part> {
+    let content = str_of(record, "content").unwrap_or("").trim();
+    match str_of(record, "type") {
+        Some("USER_INPUT") => {
+            // Around the person's text agy writes the time and what was changed in its settings.
+            let text = between(content, "<USER_REQUEST>", "</USER_REQUEST>").unwrap_or(content);
+            if text.is_empty() { Vec::new() } else { vec![Part::new(Kind::User, text)] }
+        }
+        Some("PLANNER_RESPONSE") => {
+            // Its thinking is not shown.
+            let mut parts = if content.is_empty() { Vec::new() } else { vec![Part::new(Kind::Assistant, content)] };
+            parts.extend(blocks(record.get("tool_calls")).map(|call| Part {
+                kind: Kind::Tool,
+                text: call.get("args").and_then(Value::as_object).map(antigravity_input).unwrap_or_default(),
+                tool: Some(str_of(call, "name").unwrap_or("tool").to_owned()),
+            }));
+            parts
+        }
+        Some("GENERIC") => {
+            // Every result starts with when it ran.
+            let text = content.split('\n').skip_while(|line| line.starts_with("Created At: ") || line.starts_with("Completed At: ")).collect::<Vec<_>>().join("\n");
+            let text = text.trim();
+            let failed = matches!(str_of(record, "status"), Some("ERROR" | "CANCELED"));
+            if text.is_empty() { Vec::new() } else { vec![Part::new(if failed { Kind::Error } else { Kind::Result }, text)] }
+        }
+        _ => Vec::new(), // messages agy writes to itself
+    }
+}
+
+/// agy's tools name their inputs with capitals: the command, the file, else what `tool_input` makes of the rest.
+fn antigravity_input(args: &Map<String, Value>) -> String {
+    for key in ["CommandLine", "Path", "TargetFile", "AbsolutePath", "DirectoryPath", "Query", "Url"] {
+        if let Some(text) = str_of(args, key).filter(|text| !text.is_empty()) {
+            return text.to_owned();
+        }
+    }
+    let mut rest = args.clone();
+    rest.remove("toolSummary");
+    tool_input(&rest)
+}
+
 fn between<'a>(text: &'a str, start: &str, end: &str) -> Option<&'a str> {
     let from = text.find(start)? + start.len();
     let to = text[from..].find(end)? + from;
@@ -421,7 +472,7 @@ impl Cache {
 /// wire).
 pub fn file_of(session: &Session) -> Option<(PathBuf, u64)> {
     let agent = session.agent.as_deref().unwrap_or("claude");
-    if !["claude", "codex"].contains(&agent) {
+    if !["claude", "codex", "antigravity"].contains(&agent) {
         return None;
     }
     let path = Path::new(session.transcript_path.as_deref()?);
@@ -545,5 +596,20 @@ mod tests {
         reader.read(&labels());
         assert_eq!(kinds(reader.lines()), vec![("user", "two", None)]);
         std::fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
+    fn antigravity_s_transcript_reads_as_a_conversation() {
+        let text = [
+            r#"{"step_index":0,"source":"USER_EXPLICIT","type":"USER_INPUT","status":"DONE","created_at":"2026-12-26T18:55:22Z","content":"<USER_REQUEST>\nсделай тест\n</USER_REQUEST>\n<ADDITIONAL_METADATA>\nx\n</ADDITIONAL_METADATA>"}"#,
+            r#"{"step_index":1,"source":"MODEL","type":"PLANNER_RESPONSE","status":"DONE","created_at":"2026-12-26T18:55:23Z","content":"Запускаю","tool_calls":[{"name":"run_command","args":{"CommandLine":"npm test","toolSummary":"t"}}]}"#,
+            r#"{"step_index":2,"source":"MODEL","type":"GENERIC","status":"DONE","content":"Created At: x\nCompleted At: y\nok"}"#,
+            r#"{"step_index":3,"source":"MODEL","type":"GENERIC","status":"CANCELED","content":"Step was canceled"}"#,
+            r#"{"step_index":4,"source":"SYSTEM","type":"SYSTEM_MESSAGE","status":"DONE","content":"inner"}"#,
+        ]
+        .join("\n");
+        let lines = lines_of(&text, &labels());
+        assert_eq!(lines.iter().map(|l| (l.kind, l.text.as_str())).collect::<Vec<_>>(), [(Kind::User, "сделай тест"), (Kind::Assistant, "Запускаю"), (Kind::Tool, "npm test"), (Kind::Result, "ok"), (Kind::Error, "Step was canceled")]);
+        assert!(lines[0].at.is_some());
     }
 }

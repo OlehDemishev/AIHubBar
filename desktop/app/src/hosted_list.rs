@@ -23,15 +23,9 @@ pub struct Kept {
     pub id: String,
     pub folder: String,
     pub project: String,
-    /// `codex`; none — Claude Code.
+    /// `codex` or `antigravity`; none — Claude Code.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub agent: Option<String>,
-}
-
-impl Kept {
-    pub fn is_codex(&self) -> bool {
-        self.agent.as_deref() == Some("codex")
-    }
 }
 
 struct Inner {
@@ -57,8 +51,8 @@ impl HostedList {
     }
 
     /// A session started or resumed here.
-    pub fn add(&self, id: &str, folder: &Path, project: &str, codex: bool) {
-        let kept = Kept { id: id.to_owned(), folder: folder.to_string_lossy().into_owned(), project: project.to_owned(), agent: codex.then(|| "codex".to_owned()) };
+    pub fn add(&self, id: &str, folder: &Path, project: &str, agent: Option<&str>) {
+        let kept = Kept { id: id.to_owned(), folder: folder.to_string_lossy().into_owned(), project: project.to_owned(), agent: agent.map(str::to_owned) };
         self.0.sessions.lock().unwrap().insert(id.to_owned(), kept);
         self.save();
     }
@@ -145,8 +139,8 @@ mod tests {
     fn the_list_is_the_macs_and_survives_the_app() {
         let (hosted, dir) = list("survives");
         let folder = std::env::temp_dir();
-        hosted.add("a", &folder, "Alpha", false);
-        hosted.add("t", &folder, "Tango", true);
+        hosted.add("a", &folder, "Alpha", None);
+        hosted.add("t", &folder, "Tango", Some("codex"));
         let text = std::fs::read_to_string(dir.join("sessions.json")).unwrap();
         assert!(text.contains(r#""agent":"codex""#), "{text}");
         assert_eq!(text.matches("agent").count(), 1, "Claude's has no agent, as the Mac writes it: {text}");
@@ -154,15 +148,15 @@ mod tests {
         hosted.remove("a");
         let again = HostedList::at(dir.join("sessions.json"));
         let kept = again.take_kept();
-        assert_eq!(kept.iter().map(|k| (k.id.as_str(), k.is_codex())).collect::<Vec<_>>(), [("a", false), ("t", true)]);
+        assert_eq!(kept.iter().map(|k| (k.id.as_str(), k.agent.as_deref())).collect::<Vec<_>>(), [("a", None), ("t", Some("codex"))]);
         let _ = std::fs::remove_dir_all(dir);
     }
 
     #[test]
     fn a_quit_that_ends_them_empties_it_and_a_gone_folder_is_dropped() {
         let (hosted, dir) = list("ends");
-        hosted.add("a", &std::env::temp_dir(), "Alpha", false);
-        hosted.add("gone", &dir.join("no-such-folder"), "Gone", false);
+        hosted.add("a", &std::env::temp_dir(), "Alpha", None);
+        hosted.add("gone", &dir.join("no-such-folder"), "Gone", None);
         let kept = HostedList::at(dir.join("sessions.json")).take_kept();
         assert_eq!(kept.iter().map(|k| k.id.as_str()).collect::<Vec<_>>(), ["a"]);
         hosted.quit(false);

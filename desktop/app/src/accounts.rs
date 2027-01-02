@@ -83,7 +83,7 @@ impl Accounts {
             .filter_map(|account| {
                 let reading = readings.get(&account.id)?;
                 let windows = reading.snapshot.iter().flat_map(claude_accounts::shown_windows).map(|window| WindowView::of_claude(s, window, now)).collect();
-                Some(ServiceView { id: format!("claudeAccount.{}", account.id), title: account.name, windows, error: reading.error.as_ref().map(|e| texts::error_text(s, e)) })
+                Some(ServiceView { id: format!("claudeAccount.{}", account.id), title: account.name, windows, week: None, error: reading.error.as_ref().map(|e| texts::error_text(s, e)) })
             })
             .collect()
     }

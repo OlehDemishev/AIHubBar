@@ -5,6 +5,8 @@
 pub mod agent_hooks;
 pub mod agent_tasks;
 pub mod agents;
+pub mod agy_acp;
+pub mod agy_home;
 pub mod ai;
 pub mod assistant;
 pub mod batch;
@@ -38,6 +40,7 @@ pub mod keep_awake;
 pub mod keys;
 pub mod later_continues;
 pub mod launch;
+pub mod limit_history;
 pub mod local_servers;
 pub mod mcp;
 pub mod mobile;

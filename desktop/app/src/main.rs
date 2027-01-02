@@ -6,6 +6,7 @@
 // No console window behind the app in a release build on Windows.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod agent_connection;
 mod agent_tasks;
 mod remote_setup;
 mod assistant;
@@ -27,9 +28,11 @@ mod history;
 mod continue_session;
 mod conversation;
 mod hosted;
+mod hosted_antigravity;
 mod hosted_codex;
 mod hosted_list;
 mod journal;
+mod links;
 mod skills;
 mod versions;
 mod local_servers;
@@ -38,6 +41,7 @@ mod keep_awake;
 mod notes;
 mod search;
 mod limits;
+mod main_window;
 mod profiles;
 mod resources;
 mod projects;
@@ -252,6 +256,7 @@ fn build_panel(app: &AppHandle) -> tauri::Result<()> {
 fn tray_menu(app: &AppHandle) -> tauri::Result<Menu<tauri::Wry>> {
     let texts = strings(app);
     Menu::with_items(app, &[
+        &MenuItem::with_id(app, "main", texts.t("Пульт"), true, None::<&str>)?,
         &MenuItem::with_id(app, "panel", texts.t("Открыть панель"), true, None::<&str>)?,
         &MenuItem::with_id(app, "settings", texts.t("Настройки…"), true, None::<&str>)?,
         &MenuItem::with_id(app, "skills", skills::menu_title(app), true, None::<&str>)?,
@@ -288,6 +293,7 @@ fn build_tray(app: &AppHandle) -> tauri::Result<()> {
 fn run_command(app: &AppHandle, name: &str) -> bool {
     match name {
         "panel" => show_panel(app),
+        "main" => main_window::show(app, None),
         "settings" => open_settings_window(app),
         "quit" => quit_app(app, true),
         "quick-prompt" => quick_prompt::show(app),
@@ -600,6 +606,7 @@ fn main() {
         .manage(remote_setup::RemoteSetup::default())
         .manage(remote::Remote::default())
         .manage(phones::Phones::default())
+        .manage(links::Links::default())
         .manage(Projects::default())
         .manage(Runs::default())
         .manage(commands::Jobs::default())
@@ -632,7 +639,7 @@ fn main() {
             batch::batch_dismiss,
             ui_texts, set_language, dismiss_tray_hint, autostart_enabled, set_autostart, open_settings, take_settings_page, hide_panel, quit,
             limits::limits_view, limits::spend_view, limits::limit_thresholds, limits::set_limit_thresholds, limits::renew_claude_login, limits::set_renew_claude_login, limits::open_status_page, limits::refresh_limits,
-            sessions::sessions_view, sessions::decide_request, conversation::open_conversation, conversation::conversation_view, conversation::conversation_send, conversation::conversation_stop, conversation::conversation_resume, conversation::close_conversation, sessions::answer_request, sessions::resume_session, sessions::session_rename, sessions::session_hide, sessions::session_end, sessions::sessions_show_hidden, sessions::session_delete, sessions::hooks_state, sessions::install_hooks,
+            sessions::sessions_view, sessions::decide_request, conversation::open_conversation, conversation::conversation_view, conversation::conversation_send, conversation::conversation_stop, conversation::conversation_resume, conversation::conversation_resume_there, conversation::close_conversation, sessions::answer_request, sessions::resume_session, sessions::session_rename, sessions::session_hide, sessions::session_pin, sessions::session_restore, sessions::session_end, sessions::sessions_show_hidden, sessions::session_delete, sessions::hooks_state, sessions::install_hooks,
             sessions::uninstall_hooks, sessions::agent_hooks_state, sessions::install_agent_hooks, sessions::uninstall_agent_hooks,
             projects::projects_view, projects::refresh_projects, projects::projects_panel_opened, projects::open_project,
             projects::open_link, projects::launch_claude, projects::set_project_stage, projects::create_project_card,
@@ -644,6 +651,7 @@ fn main() {
             calendar::open_calendar, calendar::calendar_view, calendar::export_calendar, local_servers::project_servers, local_servers::open_local_server, local_servers::stop_local_server, calendar::reread_calendar, calendar::move_calendar_entry,
             calendar::add_calendar_date, assistant::open_assistant, assistant::assistant_start, assistant::assistant_look,
             assistant::assistant_choose_folder, assistant::assistant_apply_folder, assistant::assistant_finish,
+            main_window::open_main, main_window::take_main_section, main_window::main_sessions, main_window::main_limits, main_window::open_session_folder,
             runs::stop_run, runs::stop_all_runs, runs::run_log, projects::worktree_removal, launch_settings, set_launch_settings,
             telegram::telegram_view, telegram::telegram_save_token, telegram::telegram_remove_token, telegram::telegram_bind,
             telegram::telegram_cancel_binding, telegram::telegram_set_chat, telegram::telegram_test, telegram::set_telegram_event,
@@ -660,7 +668,7 @@ fn main() {
             profiles::reset_projects_folder, profiles::profiles_view, profiles::select_profile, profiles::add_profile, profiles::profile_templates,
             profiles::rename_profile, profiles::delete_profile, profiles::profile_details, profiles::set_profile_field,
             profiles::export_settings, profiles::export_profile,
-            keep_awake::keep_awake_view, keep_awake::keep_seen_awake_view, keep_awake::set_keep_seen_awake, keep_awake::keep_awake_hold, keep_awake::keep_awake_release, keep_awake::modules_view,
+            keep_awake::keep_awake_view, keep_awake::keep_seen_awake_view, keep_awake::set_keep_seen_awake, keep_awake::keep_awake_hold, keep_awake::keep_awake_release, keep_awake::modules_view, keep_awake::set_awake_while_claude_works,
             keep_awake::set_module, keep_awake::set_keep_awake_rules, keep_awake::choose_keep_awake_apps,
             resources::resources_view, resources::open_task_manager, resources::resource_settings, resources::set_resource_alerts,
             quick_commands::quick_commands_view, quick_commands::run_quick_command, quick_commands::quick_commands_library,
@@ -674,6 +682,7 @@ fn main() {
             quick_prompt::quick_prompt_settings, quick_prompt::set_quick_prompt_hot_key, quick_prompt::open_quick_prompt,
             quick_prompt::close_quick_prompt, command_hot_keys::hot_key_from_press, command_hot_keys::set_hot_key_recording,
             profiles::choose_import, profiles::import_view, profiles::apply_import, profiles::cancel_import,
+            links::links_view, links::links_pair, links::links_cancel, links::links_unpair, links::links_start, links::links_stop_run,
             phones::phones_view, phones::phones_pair, phones::phones_copy_code, phones::phones_decide, phones::phones_cancel, phones::phones_unpair,
             remote::remote_view, remote::remote_discover, remote::remote_update, remote::remote_remove, remote::remote_install,
             remote::remote_reconnect, remote::remote_terminal, remote::remote_startable, remote::remote_start,
@@ -699,6 +708,7 @@ fn main() {
             handle.state::<remote::Remote>().start(handle.clone());
             remote::schedule_new_computer_hint(handle.clone());
             handle.state::<phones::Phones>().start(&handle);
+            handle.state::<links::Links>().start(&handle);
             handle.state::<Projects>().start(handle.clone());
             handle.state::<Runs>().start(handle.clone());
             handle.state::<queue::Queue>().start(handle.clone());
@@ -768,6 +778,7 @@ fn main() {
                 agent_tasks::stop();
                 app.state::<remote::Remote>().stop_all();
                 app.state::<phones::Phones>().stop();
+                app.state::<links::Links>().stop();
                 app.state::<keep_awake::KeepAwake>().release();
             }
             _ => {}

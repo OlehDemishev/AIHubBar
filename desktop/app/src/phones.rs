@@ -14,7 +14,7 @@ use claudepult_core::mobile::relay::{self, Relay, RelayOptions, RelayProblem, Re
 use claudepult_core::mobile::messages::MessageType;
 use claudepult_core::mobile::identity::{self, Failure};
 use claudepult_core::mobile::lan::{lan_addresses, LanServer, LAN_PORT};
-use claudepult_core::mobile::pairing::CODE_LIFETIME;
+use claudepult_core::mobile::pairing::{Platform, CODE_LIFETIME};
 use claudepult_core::mobile::store::{PairingRecord, PairingStore};
 use serde::Serialize;
 use tauri::{AppHandle, Emitter, Manager};
@@ -29,10 +29,10 @@ pub enum Step {
     /// The QR code to show; `expires` in milliseconds since 1970.
     Showing { url: String, qr: String, expires: i64 },
     /// A phone asked: its six digits to compare.
-    Waiting { name: String, digits: String },
+    Waiting { name: String, digits: String, computer: bool },
     Expired,
     Conflict,
-    Paired { name: String },
+    Paired { name: String, computer: bool },
     Failed { text: String },
 }
 
@@ -42,6 +42,8 @@ pub struct PhoneRow {
     pairing: String,
     name: String,
     platform: String,
+    /// Another computer that sees this one (`links.rs` there).
+    computer: bool,
     /// Milliseconds since 1970.
     paired: i64,
     /// Why this phone reaches the computer on the LAN only, when the relay won't keep its pairing.
@@ -50,7 +52,7 @@ pub struct PhoneRow {
 
 impl PhoneRow {
     fn of(record: &PairingRecord) -> PhoneRow {
-        PhoneRow { pairing: record.pairing.clone(), name: record.phone.name.clone(), platform: record.phone.platform.clone(), paired: record.paired * 1000, note: None }
+        PhoneRow { pairing: record.pairing.clone(), name: record.phone.name.clone(), platform: record.phone.platform.clone(), computer: is_computer(record), paired: record.paired * 1000, note: None }
     }
 }
 
@@ -87,11 +89,15 @@ impl Default for Phones {
     }
 }
 
+fn is_computer(record: &PairingRecord) -> bool {
+    Platform::parse(&record.phone.platform).is_some_and(Platform::is_computer)
+}
+
 pub fn is_on(app: &AppHandle) -> bool {
     cfg!(debug_assertions) || app.state::<AppState>().settings.lock().unwrap().mobile_phones
 }
 
-fn name() -> String {
+pub(crate) fn name() -> String {
     std::env::var("COMPUTERNAME").or_else(|_| std::env::var("HOSTNAME")).ok().map(|n| n.trim().to_owned()).filter(|n| !n.is_empty()).unwrap_or_else(|| "PC".into())
 }
 
@@ -140,6 +146,13 @@ impl Phones {
                 this.made_relay(&app, &url, &identity.device).retry_removals();
             });
         }
+    }
+
+    /// This computer's registration at the relay, for its links to other computers. Waits for the relay.
+    pub fn relay_auth(&self, app: &AppHandle) -> Option<relay::RelayAuth> {
+        let url = relay_url(app)?;
+        let identity = identity::load().ok()?;
+        self.made_relay(app, &url, &identity.device).ensure_device()
     }
 
     /// The relay client, made once.
@@ -389,7 +402,7 @@ fn handle(inner: &Mutex<Inner>, app: &AppHandle, event: HubEvent) {
     {
         let mut inner = inner.lock().unwrap();
         match event {
-            HubEvent::Pending(Some(request)) => inner.step = Step::Waiting { name: request.name, digits: request.digits },
+            HubEvent::Pending(Some(request)) => inner.step = Step::Waiting { name: request.name, digits: request.digits, computer: request.platform.is_computer() },
             HubEvent::Pending(None) => {
                 if matches!(inner.step, Step::Waiting { .. }) {
                     inner.step = Step::Idle;
@@ -399,7 +412,7 @@ fn handle(inner: &Mutex<Inner>, app: &AppHandle, event: HubEvent) {
             HubEvent::Paired(record) => {
                 use claudepult_core::journal::{self, Entry, Kind, Origin};
                 journal::record(Kind::PhonePaired, Entry::new().by(Origin::HERE).title(record.phone.name.clone()).detail(record.phone.platform.clone()));
-                inner.step = Step::Paired { name: record.phone.name.clone() };
+                inner.step = Step::Paired { name: record.phone.name.clone(), computer: is_computer(&record) };
                 inner.phones.push(PhoneRow::of(&record));
             }
             HubEvent::Failed(reason) => inner.step = Step::Failed { text: failure_text(&strings(app), reason) },

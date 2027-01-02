@@ -1,0 +1,676 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <title>AI Hub Bar</title>
+  <link rel="stylesheet" href="tokens.css">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="main.css">
+</head>
+<body class="main-window">
+  <aside class="main-side">
+    <nav class="main-nav" id="nav"></nav>
+    <button class="side-limits" id="side-limits" hidden></button>
+  </aside>
+  <main class="main-section" id="sessions-section" hidden>
+    <header class="bar-top">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5 14 14"/></svg>
+      <input type="search" id="find-session" data-t-placeholder="Найти сессию, проект или задачу…" autocomplete="off" spellcheck="false">
+      <span class="bar-stat" id="stat-waiting"></span>
+      <span class="bar-stat" id="stat-working"></span>
+      <span class="bar-stat" id="stat-done"></span>
+      <button class="primary" id="new-session"><span data-t="Новая"></span> <kbd>Ctrl N</kbd></button>
+    </header>
+    <div class="panes">
+      <div class="rows" id="session-list" role="listbox" tabindex="0" aria-label="AI Hub Bar"></div>
+      <section class="inspector" id="session-detail"></section>
+    </div>
+    <footer class="bar-actions"><span class="quiet-text cut grow" id="session-note"></span><span class="bar-actions-buttons" id="session-actions" style="display:flex;gap:10px"></span></footer>
+  </main>
+  <main class="main-section limits-section" id="limits-section" hidden>
+    <header class="bar-top">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5 14 14"/></svg>
+      <input type="search" id="find-service" data-t-placeholder="Найти сервис или лимит…" autocomplete="off" spellcheck="false">
+      <span class="bar-stat error" id="stat-full"></span>
+      <span class="bar-stat" id="stat-updated"></span>
+    </header>
+    <div class="panes">
+      <div class="rows" id="service-list" role="listbox" tabindex="0" aria-label="AI Hub Bar"></div>
+      <section class="inspector" id="service-detail"></section>
+    </div>
+    <footer class="bar-actions"><span class="quiet-text cut grow" data-t="Цвет полосы: зелёный до 50 %, оранжевый до 80 %, красный выше — как в строке меню."></span><span id="limit-actions" style="display:flex;gap:10px"></span></footer>
+  </main>
+  <main class="main-section" id="page-section" hidden></main>
+  <div class="menu" id="menu" role="menu" hidden></div>
+  <dialog id="rename"><form method="dialog">
+    <strong data-t="Название сессии"></strong>
+    <input type="text" id="rename-field" maxlength="120" data-t-placeholder="Название">
+    <p class="quiet-text" id="rename-note"></p>
+    <p class="problem" id="rename-problem" hidden></p>
+    <div class="buttons"><button type="button" id="rename-clear" data-t="Убрать название"></button><button type="button" id="rename-cancel" data-t="Отмена"></button><button type="submit" class="primary" data-t="Сохранить"></button></div>
+  </form></dialog>
+
+  <script type="module">
+    // «Пульт» (`app/src/main_window.rs`), the Mac's MainWindow: the sections on the left, the chosen one on the right.
+    // Texts of sessions are the agents' and the person's: shown through `textContent` only.
+    import { loadTexts, invoke, t, buildQuestionCard } from "./app.js";
+    const ui = await loadTexts();
+    const lang = ui.lang || undefined;
+    const $ = (id) => document.getElementById(id);
+    const el = (tag, className, ...content) => {
+      const node = document.createElement(tag);
+      if (className) node.className = className;
+      node.append(...content.filter((part) => part !== null && part !== undefined && part !== ""));
+      return node;
+    };
+    const button = (title, onclick, className = "") => Object.assign(el("button", className, title), { type: "button", onclick });
+    const listen = (name, handler) => window.__TAURI__.event.listen(name, handler);
+    // Drawn here, one stroke width for all: the system's emoji would look different on every Windows.
+    const paths = {
+      sessions: "M2.5 4h11M2.5 8h11M2.5 12h7", computers: "M2.5 3h11v7.5h-11zM6 13.5h4M8 10.5v3", limits: "M2.5 11.5a5.5 5.5 0 1 1 11 0M8 11.5l2.6-3.6",
+      economics: "M3 13V8.5M6.4 13V5M9.8 13V9.5M13.2 13V3", skills: "M8 2l1.6 4.4L14 8l-4.4 1.6L8 14l-1.6-4.4L2 8l4.4-1.6z", journal: "M4 2.5h8.5v11H4zM6.5 5.5h3.5M6.5 8h3.5",
+      running: "M5.5 3.5l7 4.5-7 4.5z", waiting: "M8 3v6M8 12.4v.2", done: "M3.5 8.5l3 3 6-7", ended: "M4.5 4.5h7v7h-7z", error: "M4.5 4.5l7 7M11.5 4.5l-7 7", stuck: "M4.5 2.5h7l-7 11h7z",
+      background: "M12.5 9.8A5.3 5.3 0 0 1 6.2 3.5a5.3 5.3 0 1 0 6.3 6.3z", pin: "M6 2.5h4l-.5 4 2 2.5h-7l2-2.5zM8 9v4.5",
+    };
+    const icon = (name, className) => {
+      const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      svg.setAttribute("viewBox", "0 0 16 16");
+      svg.setAttribute("aria-hidden", "true");
+      if (className) svg.setAttribute("class", className);
+      const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      for (const [key, value] of Object.entries({ d: paths[name], fill: ["running", "ended"].includes(name) ? "currentColor" : "none", stroke: "currentColor", "stroke-width": ["waiting", "done", "error"].includes(name) ? 2 : 1.5, "stroke-linecap": "round", "stroke-linejoin": "round" })) path.setAttribute(key, value);
+      svg.append(path);
+      return svg;
+    };
+    const ago = (at) => {
+      const seconds = Math.max(0, (Date.now() - at) / 1000);
+      if (seconds < 60) return t("только что");
+      if (seconds < 3600) return t("%lld мин назад", Math.floor(seconds / 60));
+      if (seconds < 86400) return t("%lld ч назад", Math.floor(seconds / 3600));
+      return t("%lld дн назад", Math.floor(seconds / 86400));
+    };
+    const clock = (at) => new Intl.DateTimeFormat(lang, { hour: "2-digit", minute: "2-digit" }).format(at);
+    const level = (percent) => (percent > 80 ? "limit-high" : percent >= 50 ? "limit-middle" : "");
+    const bar = (percent) => {
+      const fill = el("span");
+      fill.style.width = `${Math.min(100, Math.max(0, percent))}%`;
+      const track = el("div", `thin-bar ${level(percent)}`, fill);
+      track.setAttribute("aria-hidden", "true");
+      return track;
+    };
+    const caption = (text) => el("div", "caption", text);
+    const part = (title, ...content) => el("div", "part", caption(title), ...content);
+    /// Every word of the search somewhere in the texts.
+    const matches = (search, texts) => {
+      const all = texts.filter(Boolean).join("\n").toLocaleLowerCase(lang);
+      return search.toLocaleLowerCase(lang).split(/\s+/).every((word) => all.includes(word));
+    };
+    /// Redraws a pane only when it would look different, so a selection or a scroll in it stays.
+    const drawn = new Map();
+    const changed = (name, value) => {
+      const text = JSON.stringify(value);
+      if (drawn.get(name) === text) return false;
+      drawn.set(name, text);
+      return true;
+    };
+
+    // MARK: The sections
+
+    const pages = { computers: "computers.html", economics: "economics.html", skills: "skills.html", journal: "journal.html" };
+    const sections = [["sessions", t("Сессии и задачи")], ["computers", t("Компьютеры")], ["limits", t("Лимиты")], ["economics", t("Экономика")], ["skills", t("Скиллы")], ["journal", t("Журнал")]];
+    const sectionOf = (name) => (sections.some(([id]) => id === name) ? name : name.startsWith("computer:") ? "computers" : "sessions");
+    let current = localStorage.getItem("main-section") || "sessions";
+    let computers = [];
+    let computerName = "";
+    let waitingCount = 0;
+    const frames = new Map();
+
+    function open(name) {
+      current = name;
+      localStorage.setItem("main-section", name);
+      const section = sectionOf(name);
+      $("sessions-section").hidden = section !== "sessions";
+      $("limits-section").hidden = section !== "limits";
+      $("page-section").hidden = !(section in pages);
+      if (section in pages && !frames.has(section)) {
+        // Kept once loaded: what was searched or chosen in it is there when the person comes back.
+        const frame = el("iframe");
+        frame.title = sections.find(([id]) => id === section)[1];
+        frame.src = pages[section];
+        frame.onload = () => frame.contentWindow.addEventListener("keydown", sectionKeys);
+        frames.set(section, frame);
+        $("page-section").append(frame);
+      }
+      for (const [id, frame] of frames) frame.hidden = id !== section;
+      if (section === "sessions") showSessions();
+      if (section === "limits") showLimits();
+      showNav();
+    }
+
+    function showNav() {
+      const focused = document.activeElement?.dataset?.section;
+      const row = (name, mark, title, note) => {
+        const item = button("", () => open(name), "side-row");
+        item.dataset.section = name;
+        item.append(mark, el("span", "grow cut", title), note);
+        if (name === current) item.setAttribute("aria-current", "page");
+        return item;
+      };
+      const chip = () => {
+        const count = el("span", "count-chip", String(waitingCount));
+        count.setAttribute("aria-label", t("ждут вас: %lld", waitingCount));
+        return count;
+      };
+      const mark = (computer) => el("span", `computer-mark ${computer ? `mc-${computer.color}` : ""} ${computer && computer.link !== "connected" ? "away" : ""}`);
+      $("nav").replaceChildren(
+        ...sections.map(([id, title], index) => row(id, icon(id), title, id === "sessions" && waitingCount > 0 ? chip() : el("kbd", "", `Ctrl ${index + 1}`))),
+        el("h2", "", t("Компьютеры")),
+        row("computer:self", mark(null), computerName, el("span", "quiet-text", t("этот"))),
+        ...computers.map((computer) => row(`computer:${computer.id}`, mark(computer), computer.title, el("span"))));
+      if (focused) document.querySelector(`[data-section="${CSS.escape(focused)}"]`)?.focus();
+    }
+    async function readComputers() {
+      computers = (await invoke("computers_view")).filter((computer) => computer.isOn);
+      showNav();
+    }
+
+    // MARK: «Сессии и задачи»
+
+    const stateTitle = { running: t("работает"), waiting: t("ждёт вас"), done: t("готово"), ended: t("завершена"), error: t("ошибка"), stuck: t("застряла?") };
+    const stateOf = (row) => (row.request ? "waiting" : row.state === "running" && row.quiet ? "stuck" : row.state === "unknown" ? "running" : row.state);
+    const keyOf = (row) => `${row.machineId ?? ""}/${row.id}`;
+    const isRun = (row) => Boolean(row.run || row.remoteRun);
+    let data = null;
+    let picked = null;
+    let shownRows = [];
+    let hiddenOpen = false;
+    const problems = new Map();
+    const logs = new Map();
+    const said = new Map();
+    const cards = new Map();
+    let stopAsked = null;
+
+    function parts() {
+      const search = $("find-session").value.trim();
+      const found = (row) => matches(search, [row.project, row.title, row.info.task, row.detail, row.worktree, row.machine]);
+      const list = { waiting: [], working: [], done: [], closed: data.closed.filter(found) };
+      for (const row of data.view.rows.filter(found)) {
+        const state = stateOf(row);
+        list[state === "waiting" ? "waiting" : state === "running" || state === "stuck" ? "working" : "done"].push(row);
+      }
+      const order = (a, b) => (b.manage?.pinned ? 1 : 0) - (a.manage?.pinned ? 1 : 0) || (b.info.updated ?? 0) - (a.info.updated ?? 0);
+      list.waiting.sort((a, b) => (a.request?.until ?? Infinity) - (b.request?.until ?? Infinity));
+      for (const name of ["working", "done", "closed"]) list[name].sort(order);
+      return list;
+    }
+
+    async function showSessions() {
+      const fresh = await invoke("main_sessions");
+      data = fresh;
+      computerName = fresh.computer;
+      const waiting = fresh.view.rows.filter((row) => stateOf(row) === "waiting").length;
+      if (waiting !== waitingCount || !$("nav").childElementCount) { waitingCount = waiting; }
+      showNav();
+      draw();
+    }
+
+    function lineOf(row) {
+      const state = stateOf(row);
+      const tile = el("span", isRun(row) ? "tile" : `tile state st-${state}`, icon(isRun(row) ? "background" : state));
+      if (isRun(row)) tile.style.setProperty("--tile", "#3c3c42");
+      const text = el("span", "grow cut", el("b", "", row.project));
+      if (row.worktree) text.append(el("span", "quiet-text branch", ` / ${row.worktree}`));
+      if (row.request) text.append(el("span", "mono quiet-text", `  ${row.request.text || row.request.tool}`));
+      else {
+        const rest = isRun(row) ? [t("в фоне"), row.info.task] : [row.title, ["running", "stuck"].includes(state) ? row.info.action ?? row.info.task : ["waiting", "error"].includes(state) ? row.detail ?? row.info.task : row.title ? null : row.info.task];
+        text.append(el("span", "quiet-text", `  ${rest.filter(Boolean).join(" · ")}`));
+      }
+      const line = el("div", "row", tile, row.manage?.pinned ? icon("pin", "pin") : null, text);
+      if (row.machine) {
+        const tag = el("span", `computer-tag cut mc-${row.machineColor ?? 0}`, row.machine);
+        tag.title = row.machine;
+        line.append(tag);
+      }
+      if (!row.request) {
+        const metric = isRun(row) ? el("span", `metric cut state st-${state}`, row.run?.paused ? t("на паузе") : stateTitle[state]) : el("span", "metric", row.info.context === null ? "" : `${Math.round(row.info.context * 100)} %`);
+        if (!isRun(row) && row.info.context !== null) metric.title = t("Контекст");
+        line.append(metric);
+      }
+      line.append(el("span", "when", row.request ? t("%lld мин", minutesLeft(row.request)) : row.info.updated ? ago(row.info.updated) : ""));
+      // A state is never told by its colour alone.
+      const said = [row.manage?.pinned ? t("Закреплено") : null, row.project, row.title, stateTitle[state], row.machine, line.lastChild.textContent];
+      line.setAttribute("aria-label", said.filter(Boolean).join(", "));
+      return line;
+    }
+    const minutesLeft = (request) => Math.max(0, Math.floor((request.until - Date.now()) / 60000));
+
+    function draw() {
+      if (!data) return;
+      const list = parts();
+      shownRows = [...list.waiting, ...list.working, ...list.done, ...list.closed];
+      const chosen = shownRows.find((row) => keyOf(row) === picked) ?? shownRows[0] ?? null;
+      const stat = (id, title, value, on) => { $(id).replaceChildren(title, el("b", "", String(value))); $(id).classList.toggle("waiting", Boolean(on)); };
+      stat("stat-waiting", t("Ждут вас"), list.waiting.length, list.waiting.length > 0);
+      stat("stat-working", t("Работают"), list.working.length);
+      stat("stat-done", t("Готово сегодня"), list.done.filter((row) => (row.info.updated ?? 0) > Date.now() - 86_400_000).length);
+      const box = $("session-list");
+      const top = box.scrollTop;
+      const group = (title, rows) => (rows.length === 0 ? [] : [el("h2", "", title), ...rows.map((row) => {
+        const line = lineOf(row);
+        line.id = `row-${keyOf(row)}`;
+        line.setAttribute("role", "option");
+        line.setAttribute("aria-selected", String(row === chosen));
+        line.onclick = () => { pick(row); box.focus({ preventScroll: true }); };
+        line.ondblclick = () => { if (row.conversation) act(row, "open_conversation", { id: row.id, machine: row.machineId }); };
+        line.oncontextmenu = (event) => { event.preventDefault(); pick(row); if (row.manage) showMenu(row, event.clientX, event.clientY); };
+        return line;
+      })]);
+      box.replaceChildren(
+        ...group(t("Ждут вас"), list.waiting), ...group(t("Работают · %lld", list.working.length), list.working),
+        ...group(t("Готово · %lld", list.done.length), list.done), ...group(t("Можно продолжить · %lld", list.closed.length), list.closed),
+        ...(shownRows.length === 0 ? [el("p", "empty", $("find-session").value.trim() ? t("Ничего не нашлось") : t("Сессий пока нет"))] : []), ...hiddenRows());
+      box.scrollTop = top;
+      if (chosen) box.setAttribute("aria-activedescendant", `row-${keyOf(chosen)}`); else box.removeAttribute("aria-activedescendant");
+      detail(chosen);
+      actionBar(chosen);
+    }
+
+    function hiddenRows() {
+      const hidden = data.view.hidden;
+      if (hidden.length === 0) return [];
+      const toggle = button(t("Показать скрытые · %lld", hidden.length), () => { hiddenOpen = !hiddenOpen; draw(); }, "hidden-toggle");
+      toggle.setAttribute("aria-expanded", String(hiddenOpen));
+      if (!hiddenOpen) return [toggle];
+      const back = (command, args) => () => invoke(command, args).then(showSessions, (error) => { toggle.title = String(error); });
+      return [toggle, ...hidden.map((row) => el("div", "row", el("span", "grow cut", el("b", "", row.project), el("span", "quiet-text", `  ${row.detail ?? ""}`)), el("span", "when", row.ago), button(t("Вернуть"), back("session_restore", { id: row.id }), "text-button"))),
+        ...(hidden.length > 1 ? [button(t("Вернуть все"), back("sessions_show_hidden"), "hidden-toggle text-button")] : [])];
+    }
+
+    function pick(row) {
+      picked = keyOf(row);
+      stopAsked = null;
+      draw();
+      document.getElementById(`row-${picked}`)?.scrollIntoView({ block: "nearest" });
+    }
+    const chosenRow = () => shownRows.find((row) => keyOf(row) === picked) ?? shownRows[0] ?? null;
+
+    async function act(row, command, args) {
+      problems.delete(keyOf(row));
+      try { await invoke(command, args); } catch (error) { problems.set(keyOf(row), String(error)); }
+      await showSessions();
+    }
+
+    function timeOf(row, state) {
+      const { started, updated } = row.info;
+      if (!["running", "waiting"].includes(state)) return updated ?? started ? ago(updated ?? started) : null;
+      const seconds = started ? (Date.now() - started) / 1000 : 0;
+      return seconds < 60 ? null : seconds < 3600 ? t("%lld мин", Math.floor(seconds / 60)) : seconds < 86400 ? t("%lld ч", Math.floor(seconds / 3600)) : t("%lld дн", Math.floor(seconds / 86400));
+    }
+
+    function detail(row) {
+      const box = $("session-detail");
+      const key = row && keyOf(row);
+      const state = row && stateOf(row);
+      // The card keeps what was chosen and typed in it.
+      const asked = row?.request?.questions ? row.request.id : null;
+      const time = row && (row.request ? t("Ждёт вашего ответа · осталось %lld мин", minutesLeft(row.request)) : [stateTitle[state], timeOf(row, state)].filter(Boolean).join(" · "));
+      if (!changed("session", [row, time, problems.get(key), logs.get(key), said.get(key)])) return;
+      if (!row) return box.replaceChildren(el("p", "empty", t("Выберите сессию")));
+      const typing = box.contains(document.activeElement) && document.activeElement.closest(".question-card") ? document.activeElement : null;
+      const top = drawn.get("session-key") === key ? box.scrollTop : 0;
+      drawn.set("session-key", key);
+      const line = el("div", `state-line st-${state} ${state === "running" || state === "waiting" ? "live" : ""}`, el("i"), time);
+      const head = el("div", "title-line", el("h1", "grow", row.request ? `${row.project} — ${row.request.title}` : row.title ?? row.project));
+      if (row.manage) {
+        const more = button("⋯", () => { const at = more.getBoundingClientRect(); showMenu(row, at.left, at.bottom + 4); }, "icon");
+        more.title = t("Действия с сессией");
+        more.setAttribute("aria-label", t("Действия с сессией"));
+        more.setAttribute("aria-haspopup", "menu");
+        head.append(more);
+      }
+      const meta = [isRun(row) ? t("фоновая задача") : null, row.title && !row.request ? row.project : null, row.worktree, row.request?.tool, row.info.agent, row.machine ?? data.computer];
+      const content = [el("div", "part", line, head, el("div", "mono quiet-text", meta.filter(Boolean).join(" · ")))];
+      if (problems.has(key)) content.push(el("p", "problem", problems.get(key)));
+      if (asked) {
+        if (!cards.has(asked)) cards.set(asked, buildQuestionCard(row.request, row.machineId));
+        content.push(cards.get(asked));
+      } else if (row.request?.text) content.push(el("div", "command mono", row.request.text));
+      if (row.info.task) content.push(row.request ? part(t("Задача сессии"), el("div", "said", row.info.task)) : el("div", "said", row.info.task));
+      if (["running", "stuck"].includes(state) && !isRun(row) && row.info.action) content.push(part(t("Сейчас"), el("div", "command mono", row.info.action)));
+      if (row.info.summary) content.push(part(t("Итог"), el("div", "said mine", row.info.summary)));
+      if (row.remoteRun?.fetchState) content.push(el("p", row.remoteRun.fetchState[0] === "failed" ? "problem" : "quiet-text", row.remoteRun.fetchState[1]));
+      if (row.conversation) {
+        const last = said.get(key)?.last ?? [];
+        content.push(el("div", "part", el("div", "part-head", caption(t("Переписка")), button(t("Вся переписка"), () => act(row, "open_conversation", { id: row.id, machine: row.machineId }), "text-button")),
+          ...(last.length === 0 ? [el("p", "quiet-text", said.get(key)?.problem ?? t("Пока ничего не сказано"))] : last.map((entry) => el("div", "part", caption(entry.kind === "user" ? t("Вы") : t("Агент")), el("div", `said ${entry.kind === "user" ? "mine" : ""}`, entry.text))))));
+      }
+      if (row.info.todos.length > 0) {
+        content.push(part(t("План сессии"), el("ul", "plan", ...row.info.todos.slice(0, 8).map((todo) => el("li", ["completed", "in_progress"].includes(todo.status) ? todo.status : "", todo.content)))));
+      }
+      if (!row.request && (row.info.context !== null || row.changes)) {
+        const tiles = el("div", "tiles");
+        if (row.info.context !== null) tiles.append(el("div", "figure-tile", caption(t("Контекст")), el("span", "figure", `${Math.round(row.info.context * 100)} %`), bar(row.info.context * 100)));
+        if (row.changes) tiles.append(el("div", "figure-tile", caption(t("Изменения")), el("span", "", row.changes.summary)));
+        content.push(tiles);
+      }
+      if (row.changes) {
+        const more = row.changes.files.length - 8 + row.changes.more;
+        content.push(el("div", "files mono", ...row.changes.files.slice(0, 8).map((file) => {
+          const name = el("span", "grow cut", file.path.split("/").pop());
+          name.title = file.path;
+          return el("div", "", name, file.note ? el("span", file.isNew ? "plus" : "quiet-text", file.note) : null, file.added ? el("span", "plus", file.added) : null, file.removed ? el("span", "minus", file.removed) : null);
+        }), more > 0 ? el("span", "quiet-text", t("и ещё %lld", more)) : null));
+      }
+      if (logs.has(key)) content.push(part(t("Журнал"), el("div", "main-log", ...logs.get(key).map((entry) => el("div", entry.kind, entry.text)))));
+      box.replaceChildren(...content);
+      box.scrollTop = top;
+      if (typing?.isConnected) typing.focus();
+      for (const log of box.querySelectorAll(".main-log")) log.scrollTop = log.scrollHeight;
+      if (row.conversation) readSaid(row);
+    }
+
+    // The end of the chosen session's conversation: the last two things said, read again only when the file grew.
+    async function readSaid(row) {
+      const key = keyOf(row);
+      const known = said.get(key);
+      if (known?.reading) return;
+      const entry = { ...known, reading: true };
+      let fresh;
+      try {
+        const view = await invoke("conversation_view", { id: row.id, known: known?.rev ?? null, machine: row.machineId });
+        fresh = view.entries ? { rev: view.rev, last: view.entries.filter((e) => e.kind === "user" || e.kind === "assistant").slice(-2).map(({ kind, text }) => ({ kind, text: text.slice(0, 1200) })) } : known;
+      } catch (error) { fresh = { rev: entry.rev, last: entry.last, problem: String(error) }; }
+      said.set(key, fresh);
+      if (JSON.stringify(fresh) !== JSON.stringify(known) && chosenRow() && keyOf(chosenRow()) === key) detail(chosenRow());
+    }
+
+    async function toggleLog(row) {
+      const key = keyOf(row);
+      if (logs.has(key)) { logs.delete(key); return draw(); }
+      await readLog(row);
+    }
+    async function readLog(row) {
+      try { logs.set(keyOf(row), await (row.run ? invoke("run_log", { id: row.run.id }) : invoke("remote_run_log", { machineId: row.machineId, runId: row.remoteRun.id }))); } catch (error) { problems.set(keyOf(row), String(error)); }
+      draw();
+    }
+
+    function actionsOf(row) {
+      if (!row) return [];
+      const list = [];
+      const add = (title, keys, combo, run, kind = "") => list.push({ title, keys, combo, run, kind });
+      if (row.request) {
+        const decide = (allow) => () => act(row, "decide_request", { id: row.request.id, allow, machine: row.machineId });
+        add(t("Отклонить"), "Ctrl ⌫", "ctrl+backspace", decide(false), "danger");
+        // A question is answered on its card.
+        if (!row.request.questions) add(t("Разрешить"), "Ctrl ↵", "ctrl+enter", decide(true), "main");
+        return list;
+      }
+      const run = row.run ?? row.remoteRun;
+      if (run?.running) {
+        const asking = stopAsked === keyOf(row);
+        add(asking ? t("Остановить?") : t("Остановить"), "Ctrl .", "ctrl+.", () => {
+          if (!asking) { stopAsked = keyOf(row); setTimeout(() => { if (stopAsked === keyOf(row)) { stopAsked = null; draw(); } }, 4000); return draw(); }
+          stopAsked = null;
+          return row.run ? act(row, "stop_run", { id: run.id }) : act(row, "remote_stop_run", { machineId: row.machineId, runId: run.id });
+        }, "danger");
+      }
+      if (row.remoteRun?.fetchInto) add(t("Забрать ветку"), "Ctrl B", "ctrl+b", () => act(row, "remote_fetch_branch", { machineId: row.machineId, runId: run.id }));
+      if (run) {
+        add(t("Журнал"), "Ctrl L", "ctrl+l", () => toggleLog(row), "main");
+        return list;
+      }
+      if (row.machineId && !row.linked) {
+        add(t("Терминал"), "Ctrl T", "ctrl+t", () => act(row, "remote_terminal", { machineId: row.machineId, sessionId: row.id }), "main");
+        return list;
+      }
+      if (!row.linked) add(t("Открыть папку"), "Ctrl ⇧ R", "ctrl+shift+r", () => act(row, "open_session_folder", { id: row.id }));
+      if (data.view.resumable.some((closed) => closed.id === row.id)) add(t("Продолжить в Терминале"), "Ctrl T", "ctrl+t", () => act(row, "resume_session", { id: row.id }));
+      if (row.conversation) add(row.info.resumable ? t("Продолжить") : t("Переписка"), "Ctrl L", "ctrl+l", () => act(row, "open_conversation", { id: row.id, machine: row.machineId }), "main");
+      return list;
+    }
+    function buttonsOf(actions) {
+      return actions.map((action) => {
+        const item = button("", action.run, action.kind);
+        item.append(action.title, el("kbd", "", action.keys));
+        return item;
+      });
+    }
+    function actionBar(row) {
+      $("session-note").textContent = row ? t("Выбрано: %@", row.project) : "";
+      const actions = actionsOf(row);
+      if (changed("actions", [row && keyOf(row), actions.map((action) => [action.title, action.kind]), row?.request?.id, row?.info.resumable])) $("session-actions").replaceChildren(...buttonsOf(actions));
+    }
+
+    // «Закрепить», «Переименовать…», «Завершить», «Скрыть», «Удалить переписку…»
+    let menuFrom = null;
+    function showMenu(row, x, y) {
+      const menu = $("menu");
+      const item = (title, run, className = "") => {
+        const entry = button(title, () => { closeMenu(); run(); }, className);
+        entry.setAttribute("role", "menuitem");
+        return entry;
+      };
+      const run = (command, args) => () => act(row, command, { id: row.id, ...args });
+      menu.replaceChildren(item(row.manage.pinned ? t("Открепить") : t("Закрепить"), run("session_pin", { pinned: !row.manage.pinned })), item(t("Переименовать…"), () => rename(row)),
+        ...(row.manage.end ? [item(t("Завершить"), run("session_end"))] : []), item(t("Скрыть"), run("session_hide")), ...(row.manage.delete ? [item(t("Удалить переписку…"), run("session_delete"), "danger")] : []));
+      menuFrom = document.activeElement;
+      menu.hidden = false;
+      menu.style.left = `${Math.min(x, innerWidth - menu.offsetWidth - 8)}px`;
+      menu.style.top = `${Math.min(y, innerHeight - menu.offsetHeight - 8)}px`;
+      menu.firstChild.focus();
+    }
+    function closeMenu() {
+      if ($("menu").hidden) return;
+      $("menu").hidden = true;
+      if (menuFrom?.isConnected) menuFrom.focus();
+    }
+    addEventListener("pointerdown", (event) => { if (!$("menu").contains(event.target)) closeMenu(); });
+    addEventListener("blur", closeMenu);
+    $("menu").onkeydown = (event) => {
+      const items = [...$("menu").children];
+      const step = { ArrowDown: 1, ArrowUp: -1 }[event.key];
+      if (step) { event.preventDefault(); items[(items.indexOf(document.activeElement) + step + items.length) % items.length].focus(); }
+      if (event.key === "Escape") closeMenu();
+      event.stopPropagation();
+    };
+    function rename(row) {
+      const field = $("rename-field");
+      field.value = row.title ?? "";
+      $("rename-note").textContent = t("Видно в AI Hub Bar на всех устройствах; сам агент его не знает. Сессия: %@", row.project);
+      $("rename-clear").hidden = !row.title;
+      $("rename-problem").hidden = true;
+      const save = (title) => invoke("session_rename", { id: row.id, title }).then(() => { $("rename").close(); showSessions(); }, (error) => { $("rename-problem").textContent = String(error); $("rename-problem").hidden = false; });
+      $("rename").querySelector("form").onsubmit = (event) => { event.preventDefault(); save(field.value); };
+      $("rename-clear").onclick = () => save("");
+      $("rename-cancel").onclick = () => $("rename").close();
+      $("rename").showModal();
+      field.select();
+    }
+
+    // MARK: «Лимиты»
+
+    const tints = { claude: "#c2573b", anthropicCosts: "#c2573b", codex: "#3a3a40", openAICosts: "#3a3a40", copilot: "#1f7a3a", gemini: "#4a4ac9", antigravity: "#4a4ac9", openRouter: "#3b4fc9" };
+    let limits = null;
+    let service = null;
+    let shownServices = [];
+    let refreshing = false;
+    const fullest = (item) => (item.windows.some((window) => window.percent !== null) ? Math.max(...item.windows.map((window) => window.percent ?? 0)) : null);
+
+    async function readLimits() {
+      limits = await invoke("main_limits");
+      sideLimits();
+      if (sectionOf(current) === "limits") drawLimits();
+    }
+    const showLimits = readLimits;
+
+    /// Claude's session at the foot of the sidebar; a click opens «Лимиты».
+    function sideLimits() {
+      const box = $("side-limits");
+      const windows = limits.services.find((item) => item.id === "claude")?.windows ?? [];
+      const session = windows[0];
+      box.hidden = !limits.curve || !session;
+      if (box.hidden) return;
+      const week = windows[1];
+      box.onclick = () => open("limits");
+      box.replaceChildren(el("span", "line", caption(t("Сессия Claude")), el("span", `figure ${level(session.percent)}`, session.value)), bar(session.percent),
+        el("span", "quiet-text cut", [session.reset, week ? t("неделя %lld %%", Math.round(week.percent)) : null].filter(Boolean).join(" · ")));
+    }
+
+    function drawLimits() {
+      const search = $("find-service").value.trim();
+      shownServices = limits.services.filter((item) => matches(search, [item.title, ...item.windows.map((window) => window.title)]));
+      const spends = (item) => item.windows.length > 0 && fullest(item) === null;
+      shownServices.sort((a, b) => Number(spends(a)) - Number(spends(b)));
+      const chosen = shownServices.find((item) => item.id === service) ?? shownServices[0] ?? null;
+      const full = limits.services.flatMap((item) => item.windows).filter((window) => (window.percent ?? 0) >= 90).length;
+      $("stat-full").hidden = full === 0;
+      $("stat-full").replaceChildren(t("Почти исчерпано"), el("b", "", String(full)));
+      $("stat-updated").hidden = !limits.updated;
+      $("stat-updated").replaceChildren(t("Обновлено"), el("b", "", limits.updated ?? ""));
+      const row = (item) => {
+        const percent = fullest(item);
+        const tile = el("span", "tile big", item.title.slice(0, 1));
+        tile.style.setProperty("--tile", tints[item.id] ?? (item.id.startsWith("claudeAccount") ? tints.claude : "#3a3a40"));
+        tile.setAttribute("aria-hidden", "true");
+        const under = percent !== null ? bar(percent) : item.windows[0]?.detail ? el("div", "quiet-text cut", item.windows[0].detail) : item.error ? el("div", "quiet-text cut", t("нет данных")) : null;
+        const line = el("div", "row", tile, el("div", "grow part", el("b", "cut", item.title), under), percent === null ? null : el("span", `figure ${level(percent)}`, `${Math.round(percent)} %`));
+        line.setAttribute("role", "option");
+        line.id = `service-${item.id}`;
+        line.setAttribute("aria-selected", String(item === chosen));
+        line.onclick = () => { service = item.id; drawLimits(); $("service-list").focus({ preventScroll: true }); };
+        return line;
+      };
+      const quotas = shownServices.filter((item) => !spends(item)), spend = shownServices.filter(spends);
+      $("service-list").replaceChildren(...(quotas.length ? [el("h2", "", t("Подписки и квоты")), ...quotas.map(row)] : []), ...(spend.length ? [el("h2", "", t("Расход по API")), ...spend.map(row)] : []));
+      if (chosen) $("service-list").setAttribute("aria-activedescendant", `service-${chosen.id}`);
+      const box = $("service-detail");
+      if (!chosen) return box.replaceChildren(el("p", "empty", search ? t("Ничего не нашлось") : t("Лимитов пока нет")));
+      const ends = chosen.windows.map((window) => window.runsOut).filter((at) => at && at > Date.now()).sort((a, b) => a - b)[0];
+      const near = chosen.windows.some((window) => (window.percent ?? 0) >= 90);
+      // A limit that runs out on another day is named with its day.
+      const moment = (at) => (at - Date.now() < 20 * 3600_000 ? clock(at) : new Intl.DateTimeFormat(lang, { weekday: "short", hour: "2-digit", minute: "2-digit" }).format(at));
+      const headline = ends ? t("Кончится в %@ при таком темпе", moment(ends)) : near ? t("Лимит почти исчерпан") : fullest(chosen) !== null && !chosen.error ? t("Хватит до сброса при таком темпе") : chosen.title;
+      box.replaceChildren(
+        el("div", "part", caption(chosen.title), el("h1", ends || near ? "bad" : "", headline)),
+        ...(chosen.error ? [el("p", "problem", chosen.error)] : []),
+        ...(chosen.id === "claude" && limits.outage ? [el("p", "problem", limits.outage)] : []),
+        el("div", "tiles", ...chosen.windows.map((window) => el("div", "figure-tile", caption(window.title), el("span", `figure ${window.percent === null ? "" : level(window.percent)}`, window.value ?? window.detail ?? "—"), window.percent === null ? null : bar(window.percent), el("span", "quiet-text", [window.percent === null ? null : window.detail, window.reset].filter(Boolean).join(" · "))))),
+        ...(chosen.id === "claude" && limits.curve ? [curve(limits.curve)] : []));
+    }
+
+    /// Claude's session over its five hours, and dashed where the pace takes it by the reset.
+    function curve({ points, resetsAt, projected }) {
+      const [now, percent] = points.at(-1);
+      const end = resetsAt && resetsAt > now ? resetsAt : now;
+      const start = end === now ? points[0][0] : end - 5 * 3600_000;
+      const width = 760, height = 170, left = 40, right = 12, top = 8, bottom = 22;
+      const x = (at) => left + ((at - start) / Math.max(1, end - start)) * (width - left - right);
+      const y = (value) => top + (1 - value / 100) * (height - top - bottom);
+      const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
+      svg.setAttribute("role", "img");
+      svg.setAttribute("aria-label", t("Сессия Claude: %lld %%", Math.round(percent)));
+      const add = (tag, attributes, text) => {
+        const node = document.createElementNS("http://www.w3.org/2000/svg", tag);
+        for (const [key, value] of Object.entries(attributes)) node.setAttribute(key, value);
+        if (text) node.textContent = text;
+        svg.append(node);
+      };
+      const color = percent > 80 ? "var(--limit-high)" : percent >= 50 ? "var(--limit-middle)" : "var(--limit-low)";
+      for (const value of [0, 50, 100]) {
+        add("line", { x1: left, x2: width - right, y1: y(value), y2: y(value), stroke: "var(--d-text)", "stroke-opacity": value === 100 ? 0.16 : 0.07, ...(value === 100 ? { "stroke-dasharray": "3 5" } : {}) });
+        add("text", { x: left - 8, y: y(value) + 3.5, "text-anchor": "end" }, `${value} %`);
+      }
+      for (let at = Math.ceil(start / 3600_000) * 3600_000; at <= end; at += 3600_000) if (x(at) > left + 14 && x(at) < width - right - 14) add("text", { x: x(at), y: height - 6, "text-anchor": "middle" }, clock(at));
+      const line = points.map(([at, value]) => `${x(at).toFixed(1)},${y(value).toFixed(1)}`).join(" L");
+      add("path", { d: `M${line} L${x(now).toFixed(1)},${y(0)} L${x(points[0][0]).toFixed(1)},${y(0)} Z`, fill: color, "fill-opacity": 0.14 });
+      add("path", { d: `M${line}`, fill: "none", stroke: color, "stroke-width": 2.4, "stroke-linecap": "round", "stroke-linejoin": "round" });
+      if (projected !== null && end > now) add("path", { d: `M${x(now)},${y(percent)} L${x(end)},${y(projected)}`, fill: "none", stroke: color, "stroke-opacity": 0.55, "stroke-width": 2, "stroke-dasharray": "5 6" });
+      add("circle", { cx: x(now), cy: y(percent), r: 4, fill: color });
+      return el("div", "curve", el("div", "part-head", caption(t("Сессия за 5 часов")), projected !== null && end > now ? el("span", "quiet-text", t("к сбросу в %@ ≈ %lld %%", clock(end), Math.round(projected))) : null), svg);
+    }
+
+    async function refresh() {
+      if (refreshing) return;
+      refreshing = true;
+      limitActions();
+      try { await invoke("refresh_limits"); await invoke("refresh_hub"); } catch {}
+      // Both only ask for a reading; its event brings the figures.
+      setTimeout(() => { refreshing = false; limitActions(); readLimits(); }, 3000);
+    }
+    const limitKeys = () => [{ title: t("История"), keys: "Ctrl Y", combo: "ctrl+y", run: () => invoke("open_history"), kind: "" }, { title: refreshing ? t("Обновляю…") : t("Обновить"), keys: "Ctrl R", combo: "ctrl+r", run: refresh, kind: "main" }];
+    const limitActions = () => $("limit-actions").replaceChildren(...buttonsOf(limitKeys()));
+
+    // MARK: The keyboard
+
+    function sectionKeys(event) {
+      const index = Number(event.key) - 1;
+      if (!event.ctrlKey || event.altKey || event.shiftKey || !(index in sections)) return false;
+      event.preventDefault();
+      open(sections[index][0]);
+      if (event.view !== window) window.focus();
+      return true;
+    }
+    addEventListener("keydown", (event) => {
+      if ($("rename").open || sectionKeys(event)) return;
+      const section = sectionOf(current);
+      if (section in pages) return;
+      const find = section === "sessions" ? $("find-session") : $("find-service");
+      // By the key's place: the shortcuts work in a Russian layout too.
+      const key = event.code.startsWith("Key") ? event.code.slice(3).toLowerCase() : event.code === "Period" ? "." : event.key.toLowerCase();
+      const combo = [event.ctrlKey ? "ctrl" : "", event.altKey ? "alt" : "", event.shiftKey ? "shift" : "", key].filter(Boolean).join("+");
+      const typing = event.target.matches?.("input, textarea") && event.target.value !== "";
+      if (combo === "ctrl+k") { event.preventDefault(); find.focus(); find.select(); return; }
+      if (combo === "ctrl+n" && section === "sessions") { event.preventDefault(); $("new-session").click(); return; }
+      if (combo === "escape" && event.target === find) { find.value = ""; find.dispatchEvent(new Event("input")); return; }
+      const actions = section === "sessions" ? actionsOf(chosenRow()) : limitKeys();
+      const action = actions.find((one) => one.combo === combo);
+      // Ctrl+Backspace and Ctrl+Enter belong to a field being written in.
+      if (action && !(typing && ["ctrl+backspace", "ctrl+enter"].includes(combo))) { event.preventDefault(); if (!event.repeat) action.run(); return; }
+      // Nothing here may reload the page.
+      if (["ctrl+r", "ctrl+shift+r", "f5"].includes(combo)) event.preventDefault();
+      const list = section === "sessions" ? $("session-list") : $("service-list");
+      const step = { ArrowDown: 1, ArrowUp: -1 }[event.key];
+      if (step && !event.ctrlKey && (event.target === list || event.target === find || event.target === document.body)) {
+        event.preventDefault();
+        if (section === "sessions") {
+          const next = shownRows[shownRows.indexOf(chosenRow()) + step];
+          if (next) pick(next);
+        } else {
+          const at = shownServices.findIndex((item) => item.id === service);
+          const next = shownServices[Math.max(0, at) + step];
+          if (next) { service = next.id; drawLimits(); document.getElementById(`service-${service}`)?.scrollIntoView({ block: "nearest" }); }
+        }
+      }
+    });
+
+    document.title = `AI Hub Bar — ${t("Пульт")}`;
+    $("nav").setAttribute("aria-label", t("Пульт"));
+    $("session-list").setAttribute("aria-label", t("Сессии и задачи"));
+    $("service-list").setAttribute("aria-label", t("Лимиты"));
+    $("find-session").oninput = draw;
+    $("find-service").oninput = drawLimits;
+    $("new-session").onclick = () => invoke("open_quick_prompt");
+    limitActions();
+    await showSessions();
+    open((await invoke("take_main_section")) || current);
+    readLimits();
+    readComputers();
+    listen("sessions-changed", showSessions);
+    listen("remote-changed", readComputers);
+    listen("limits-changed", readLimits);
+    listen("hub-changed", readLimits);
+    listen("main-section", (event) => open(String(event.payload)));
+    // «2 мин назад» moves on, an open log of a working task too; nothing is read while nobody looks.
+    setInterval(() => {
+      if (document.hidden) return;
+      if (sectionOf(current) === "sessions") {
+        const row = chosenRow();
+        showSessions();
+        if (row && logs.has(keyOf(row)) && (row.run ?? row.remoteRun)?.running) readLog(row);
+      } else if (sectionOf(current) === "limits") readLimits();
+    }, 15_000);
+    addEventListener("focus", showSessions);
+  </script>
+</body>
+</html>

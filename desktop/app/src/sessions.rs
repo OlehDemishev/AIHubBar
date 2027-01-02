@@ -126,7 +126,7 @@ fn resumable_here() -> Vec<Session> {
 pub(crate) fn can_resume(session: &Session, state: State, hosted: &crate::hosted::Hosted) -> bool {
     let folder = Path::new(&session.cwd);
     state == State::Ended
-        && matches!(session.agent.as_deref(), None | Some("claude" | "codex"))
+        && matches!(session.agent.as_deref(), None | Some("claude" | "codex" | "antigravity"))
         && !session.cwd.is_empty()
         && !hosted.is_hosted(&session.id)
         && paths::is_session_folder(folder, &dirs::home_dir().unwrap_or_default())
@@ -205,13 +205,25 @@ pub fn session_hide(app: AppHandle, id: String) -> Result<(), String> {
     hide(&app, &id).then_some(()).ok_or_else(|| strings(&app).t("Не получилось").to_owned())
 }
 
+/// «Закрепить» / «Открепить».
+#[tauri::command]
+pub fn session_pin(app: AppHandle, id: String, pinned: bool) -> Result<(), String> {
+    pin(&app, &id, pinned).then_some(()).ok_or_else(|| strings(&app).t("Не получилось").to_owned())
+}
+
+/// «Вернуть»: one hidden session back in the lists.
+#[tauri::command]
+pub fn session_restore(app: AppHandle, id: String) -> Result<(), String> {
+    restore(&app, &id).then_some(()).ok_or_else(|| strings(&app).t("Не получилось").to_owned())
+}
+
 /// «Завершить»: a session AI Hub Bar runs ends; its conversation stays.
 #[tauri::command]
 pub fn session_end(app: AppHandle, id: String) {
     app.state::<crate::hosted::Hosted>().end(&id);
 }
 
-/// «Показать скрытые»: every hidden session back in the lists.
+/// «Вернуть все»: every hidden session back in the lists.
 #[tauri::command]
 pub fn sessions_show_hidden(app: AppHandle) -> Result<(), String> {
     change_marks(|marks| marks.hidden.clear())?;
@@ -290,7 +302,7 @@ pub(crate) fn pin(app: &AppHandle, id: &str, pinned: bool) -> bool {
 /// One hidden session back in the lists.
 pub(crate) fn restore(app: &AppHandle, id: &str) -> bool {
     let Some((session, _)) = local(id) else { return false };
-    if change_marks(|marks| drop(marks.hidden.remove(id))).is_err() {
+    if change_marks(|marks| { marks.hidden.remove(id); }).is_err() {
         return false;
     }
     let project = session.display_project();
@@ -362,7 +374,7 @@ impl Sessions {
 
     /// The tray icon's dot: a session here or on another computer waits for an answer.
     pub fn update_attention(&self, app: &AppHandle) {
-        let waiting = self.states().contains(&State::Waiting) || app.state::<crate::remote::Remote>().any_waiting(app);
+        let waiting = self.states().contains(&State::Waiting) || app.state::<crate::remote::Remote>().any_waiting(app) || app.state::<crate::links::Links>().any_waiting(app);
         if self.attention.swap(waiting, Ordering::Relaxed) != waiting {
             app.state::<Limits>().update_tray(app);
         }
@@ -474,6 +486,9 @@ pub(crate) fn context_of(session: &Session) -> Option<f64> {
 #[serde(rename_all = "camelCase")]
 pub struct RequestRow {
     id: String,
+    /// Nobody waits for the answer after this (milliseconds since 1970).
+    until: i64,
+    tool: String,
     title: String,
     text: String,
     /// A question with options asked on this computer: answered by choosing (`answer_request`).
@@ -483,7 +498,7 @@ pub struct RequestRow {
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct SessionRow {
-    id: String,
+    pub(crate) id: String,
     project: String,
     /// The worktree's name when the session or run works in one of the project's worktrees.
     worktree: Option<String>,
@@ -508,12 +523,73 @@ pub struct SessionRow {
     machine: Option<String>,
     machine_id: Option<String>,
     machine_color: Option<usize>,
+    /// That computer is linked over the internet (`links.rs`), not reached over SSH: no terminal there.
+    linked: bool,
     /// «Переписка»: this computer's session with a conversation file to read.
     conversation: bool,
     /// The person's own name for this computer's session (`session_marks`).
     title: Option<String>,
     /// «Переименовать…», «Скрыть» and the rest: only this computer's sessions.
     manage: Option<ManageRow>,
+    info: RowInfo,
+}
+
+/// What the main window says about the chosen row beyond the panel's line. Times are milliseconds since 1970.
+#[derive(Serialize, Default)]
+#[serde(rename_all = "camelCase")]
+pub struct RowInfo {
+    agent: Option<&'static str>,
+    /// What the session was asked; a run's task.
+    task: Option<String>,
+    /// What the agent does now.
+    action: Option<String>,
+    started: Option<i64>,
+    updated: Option<i64>,
+    /// How full the context is, from 0 to 1, however little.
+    context: Option<f64>,
+    todos: Vec<sessions::Todo>,
+    /// A finished run's answer.
+    summary: Option<String>,
+    /// Closed, and goes on from «Переписка».
+    resumable: bool,
+}
+
+impl RowInfo {
+    fn of(session: &Session, state: State, context: Option<f64>, texts: &claudepult_core::i18n::Strings) -> RowInfo {
+        RowInfo {
+            agent: Some(session.agent_name()),
+            task: session.task.clone(),
+            action: matches!(state, State::Running | State::Unknown).then(|| session.action_text(texts)).flatten(),
+            started: session.started_at.map(|at| at.timestamp_millis()),
+            updated: (session.updated_at > chrono::DateTime::<Utc>::MIN_UTC).then(|| session.updated_at.timestamp_millis()),
+            context,
+            todos: session.todos.clone(),
+            summary: None,
+            resumable: false,
+        }
+    }
+
+    fn of_run(run: &Run) -> RowInfo {
+        RowInfo {
+            agent: Some(run.agent_title()),
+            task: Some(run.task.clone()),
+            started: Some(run.started_at.timestamp_millis()),
+            updated: Some(run.finished_at.unwrap_or(run.started_at).timestamp_millis()),
+            summary: run.summary.clone().filter(|text| !text.trim().is_empty()),
+            ..RowInfo::default()
+        }
+    }
+}
+
+fn request_row(request: Request, texts: &claudepult_core::i18n::Strings) -> RequestRow {
+    RequestRow {
+        until: ((request.created + hooks::APPROVAL_WAIT_SECONDS as f64) * 1000.0) as i64,
+        title: request.title(texts),
+        text: request.text(),
+        questions: request.questions.clone(),
+        tool: request.tool,
+        id: request.id,
+    }
 }
 
 #[derive(Serialize)]
@@ -523,6 +599,19 @@ pub struct ManageRow {
     end: bool,
     /// «Удалить переписку…»: ended, not run here, with a conversation file.
     delete: bool,
+    /// Above the others: «Открепить» instead of «Закрепить».
+    pinned: bool,
+}
+
+/// One hidden session, with «Вернуть».
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct HiddenRow {
+    id: String,
+    project: String,
+    /// Its title, or what it was asked.
+    detail: Option<String>,
+    ago: String,
 }
 
 #[derive(Serialize)]
@@ -603,6 +692,8 @@ pub struct ResumableRow {
     ago: String,
     /// The task and «Продолжить в Терминале · folder».
     hint: String,
+    title: Option<String>,
+    manage: ManageRow,
 }
 
 #[derive(Serialize)]
@@ -610,19 +701,62 @@ pub struct ResumableRow {
 pub struct SessionsView {
     /// «Недавно завершённые»: finished Claude Code sessions a click continues in a terminal.
     resumable: Vec<ResumableRow>,
-    rows: Vec<SessionRow>,
+    pub(crate) rows: Vec<SessionRow>,
     hooks: &'static str,
     /// Background tasks running now, paused ones included: «Остановить все» from two on.
     running_runs: usize,
     /// «Показать скрытые · N».
-    hidden: usize,
+    hidden: Vec<HiddenRow>,
+}
+
+/// One of this computer's sessions; what it changed is added for the ones in the list.
+fn local_row(hosted: &crate::hosted::Hosted, texts: &claudepult_core::i18n::Strings, session: &Session, state: State, request: Option<Request>) -> SessionRow {
+    let full = if state == State::Ended { None } else { context_of(session) };
+    let context = full.filter(|part| *part >= token_usage::CONTEXT_WARN_AT);
+    let conversation = claudepult_core::transcript::file_of(session).is_some();
+    let running_here = hosted.is_hosted(&session.id);
+    SessionRow {
+        manage: Some(ManageRow { end: running_here && state != State::Ended, delete: state == State::Ended && !running_here && conversation, pinned: session.pinned }),
+        title: session.title.clone(),
+        conversation,
+        context: context.map(|part| texts.format("контекст %lld %%", &[&((part * 100.0).round() as i64).to_string()])),
+        context_full: context.is_some_and(|part| part >= token_usage::CONTEXT_NOTIFY_AT),
+        quiet: claudepult_core::stuck::row_quiet_minutes(session, state, Utc::now()).map(|minutes| texts.format("тихо %lld мин", &[&minutes.to_string()])),
+        request: request.map(|r| request_row(r, texts)),
+        id: session.id.clone(),
+        project: session.display_project(),
+        worktree: session.worktree_name(),
+        state: state_key(state),
+        state_title: state.title(texts),
+        // While it waits, what it waits for; while it works, what it does now.
+        detail: match state {
+            State::Waiting => session.message.clone(),
+            State::Running => session.action_text(texts),
+            _ => None,
+        },
+        progress: session.progress.map(|(done, total)| format!("{done}/{total}")),
+        run: None,
+        changes: None,
+        info: RowInfo { resumable: can_resume(session, state, hosted), ..RowInfo::of(session, state, full, texts) },
+        linked: false,
+                remote_run: None,
+        machine: None,
+        machine_id: None,
+        machine_color: None,
+    }
+}
+
+/// «Можно продолжить» in the main window: this computer's closed sessions, each agent's newest.
+pub(crate) fn closed_rows(app: &AppHandle) -> Vec<SessionRow> {
+    let texts = strings(app);
+    let hosted = app.state::<crate::hosted::Hosted>();
+    closed().iter().map(|session| local_row(&hosted, &texts, session, State::Ended, None)).collect()
 }
 
 #[tauri::command]
 pub fn sessions_view(app: AppHandle) -> SessionsView {
     let texts = strings(&app);
     let shown = shown();
-    let hidden = hidden().len();
     let mut open = open_requests(&shown);
     let hosted = app.state::<crate::hosted::Hosted>();
     let runs = app.state::<Runs>().list();
@@ -630,36 +764,9 @@ pub fn sessions_view(app: AppHandle) -> SessionsView {
     let mut rows: Vec<SessionRow> = shown
         .into_iter()
         .map(|(session, state)| {
-            let context = if state == State::Ended { None } else { context_of(&session).filter(|part| *part >= token_usage::CONTEXT_WARN_AT) };
-            let conversation = claudepult_core::transcript::file_of(&session).is_some();
-            let running_here = hosted.is_hosted(&session.id);
-            SessionRow {
-            manage: Some(ManageRow { end: running_here && state != State::Ended, delete: state == State::Ended && !running_here && conversation }),
-            title: session.title.clone(),
-            conversation,
-            context: context.map(|part| texts.format("контекст %lld %%", &[&((part * 100.0).round() as i64).to_string()])),
-            context_full: context.is_some_and(|part| part >= token_usage::CONTEXT_NOTIFY_AT),
-            quiet: claudepult_core::stuck::row_quiet_minutes(&session, state, Utc::now()).map(|minutes| texts.format("тихо %lld мин", &[&minutes.to_string()])),
-            request: open.remove(&session.id).map(|r| RequestRow { title: r.title(&texts), text: r.text(), questions: r.questions.clone(), id: r.id }),
-            id: session.id.clone(),
-            project: session.display_project(),
-            worktree: session.worktree_name(),
-            state: state_key(state),
-            state_title: state.title(&texts),
-            // While it waits, what it waits for; while it works, what it does now.
-            detail: match state {
-                State::Waiting => session.message.clone(),
-                State::Running => session.action_text(&texts),
-                _ => None,
-            },
-            progress: session.progress.map(|(done, total)| format!("{done}/{total}")),
-            run: None,
-            changes: changes.get(&app, &session.cwd, session.started_at).map(|found| crate::changes::row(&texts, &session.cwd, &found)),
-            remote_run: None,
-            machine: None,
-            machine_id: None,
-            machine_color: None,
-            }
+            let found = changes.get(&app, &session.cwd, session.started_at);
+            let row = local_row(&hosted, &texts, &session, state, open.remove(&session.id));
+            SessionRow { changes: found.map(|found| crate::changes::row(&texts, &session.cwd, &found)), ..row }
         })
         .collect();
     // Background runs: on their hook session's row (same id), or a row of their own while they run and for a while after.
@@ -685,6 +792,7 @@ pub fn sessions_view(app: AppHandle) -> SessionsView {
                 existing.state_title = state.title(&texts);
                 existing.detail = Some(runs::outcome_text(&texts, run));
             }
+            existing.info = RowInfo { todos: std::mem::take(&mut existing.info.todos), context: existing.info.context, action: existing.info.action.take(), ..RowInfo::of_run(run) };
             existing.run = Some(row);
             continue;
         }
@@ -707,7 +815,9 @@ pub fn sessions_view(app: AppHandle) -> SessionsView {
                 quiet: None,
                 request: None,
                 run: Some(row),
+                info: RowInfo::of_run(run),
                 changes: changes.get(&app, &run.folder, Some(run.started_at)).map(|found| crate::changes::row(&texts, &run.folder, &found)),
+                linked: false,
                 remote_run: None,
                 machine: None,
                 machine_id: None,
@@ -716,6 +826,7 @@ pub fn sessions_view(app: AppHandle) -> SessionsView {
         }
     }
     rows.extend(remote_rows(&app, &texts));
+    rows.extend(linked_rows(&app, &texts, |row| crate::links::is_shown(row)));
     let resumable = resumable_here()
         .into_iter()
         .map(|session| {
@@ -728,9 +839,15 @@ pub fn sessions_view(app: AppHandle) -> SessionsView {
                 id: session.id.clone(),
                 project: session.display_project(),
                 ago: claudepult_core::projects::ago(&texts, session.updated_at, now),
+                manage: ManageRow { end: false, delete: claudepult_core::transcript::file_of(&session).is_some(), pinned: session.pinned },
+                title: session.title,
                 task: session.task,
             }
         })
+        .collect();
+    let hidden = hidden()
+        .into_iter()
+        .map(|(session, _)| HiddenRow { id: session.id.clone(), project: session.display_project(), ago: claudepult_core::projects::ago(&texts, session.updated_at, now), detail: session.title.or(session.task) })
         .collect();
     SessionsView { resumable, rows, hooks: status_key(hook_status(&projects_root(&app))), running_runs: runs.iter().filter(|run| run.is_running()).count(), hidden }
 }
@@ -755,6 +872,7 @@ pub fn resume_session(app: AppHandle, id: String) -> Result<(), String> {
 pub fn decide_request(app: AppHandle, id: String, allow: bool, machine: Option<String>) -> Result<(), String> {
     let asked = asked_request(&app, &id, machine.as_deref());
     match &machine {
+        Some(machine) if machine.starts_with(crate::links::PREFIX) => app.state::<crate::links::Links>().decide(&app, machine, &id, allow, None)?,
         Some(machine) => app.state::<crate::remote::Remote>().decide(&app, machine, &id, allow)?,
         None => approvals::decide(&paths::approvals_dir(), &id, allow).map_err(|e| e.to_string())?,
     }
@@ -765,18 +883,21 @@ pub fn decide_request(app: AppHandle, id: String, allow: bool, machine: Option<S
     Ok(())
 }
 
-/// The choices for a question with options, one text per question (a hosted session's card, asked on this computer
-/// only). An error leaves the question open.
+/// The choices for a question with options, one text per question: a hosted session's card, here or on a linked
+/// computer. An error leaves the question open.
 #[tauri::command(async)]
-pub fn answer_request(app: AppHandle, id: String, answers: Vec<String>) -> Result<(), String> {
-    let (request, _) = asked_request(&app, &id, None).ok_or("unknown request")?;
+pub fn answer_request(app: AppHandle, id: String, answers: Vec<String>, machine: Option<String>) -> Result<(), String> {
+    let (request, computer) = asked_request(&app, &id, machine.as_deref()).ok_or("unknown request")?;
     let count = request.questions.as_ref().map_or(0, Vec::len);
     let answers: Vec<String> = answers.into_iter().map(|a| a.trim().chars().take(approvals::Question::ANSWER_LIMIT).collect()).collect();
     if count == 0 || answers.len() != count || answers.iter().any(String::is_empty) {
         return Err("invalid answers".into());
     }
-    approvals::answer(&paths::approvals_dir(), &id, &answers).map_err(|e| e.to_string())?;
-    approvals::journal_chosen(&request);
+    match &machine {
+        Some(machine) => app.state::<crate::links::Links>().decide(&app, machine, &id, true, Some(&answers))?,
+        None => approvals::answer(&paths::approvals_dir(), &id, &answers).map_err(|e| e.to_string())?,
+    }
+    approvals::journal_chosen(&request, computer.as_deref());
     let _ = app.emit("sessions-changed", ());
     Ok(())
 }
@@ -785,6 +906,7 @@ pub fn answer_request(app: AppHandle, id: String, answers: Vec<String>) -> Resul
 pub(crate) fn asked_request(app: &AppHandle, id: &str, machine: Option<&str>) -> Option<(Request, Option<String>)> {
     match machine {
         None => open_requests(&shown()).into_values().find(|r| r.id == id).map(|r| (r, None)),
+        Some(machine) if machine.starts_with(crate::links::PREFIX) => app.state::<crate::links::Links>().request(machine, id).map(|(r, name)| (r, Some(name))),
         Some(machine) => {
             let list = crate::remote::machines(app);
             let computer = list.iter().find(|m| m.id == machine).map(|m| m.title());
@@ -845,7 +967,15 @@ fn remote_rows(app: &AppHandle, texts: &claudepult_core::i18n::Strings) -> Vec<S
                 quiet: None,
                 request: None,
                 run: None,
+                info: RowInfo {
+                    task: run.task.clone(),
+                    started: run.started.map(|at| (at * 1000.0) as i64),
+                    updated: run.finished.or(run.started).map(|at| (at * 1000.0) as i64),
+                    summary: run.summary.clone().filter(|text| !text.trim().is_empty()),
+                    ..RowInfo::default()
+                },
                 changes: None,
+                linked: false,
                 remote_run: Some({
                     let fetch = remote.fetch_state(&machine.id, &run.id);
                     let fetched = matches!(fetch, Some(crate::remote::FetchState::Done(..)));
@@ -886,6 +1016,50 @@ fn remote_rows(app: &AppHandle, texts: &claudepult_core::i18n::Strings) -> Vec<S
     rows
 }
 
+/// The sessions of the computers linked over the internet, after the others (`links.rs`).
+fn linked_rows(app: &AppHandle, texts: &claudepult_core::i18n::Strings, takes: impl Fn(&crate::links::LinkedSession) -> bool) -> Vec<SessionRow> {
+    let links = app.state::<crate::links::Links>();
+    links
+        .sessions(app)
+        .into_iter()
+        .filter(takes)
+        .map(|row| {
+            let (session, state) = (&row.session, row.state);
+            let full = row.context.filter(|_| state != State::Ended);
+            let context = full.filter(|part| *part >= token_usage::CONTEXT_WARN_AT);
+            SessionRow {
+                conversation: row.log_rev.is_some(),
+                title: session.title.clone(),
+                manage: None,
+                context: context.map(|part| texts.format("контекст %lld %%", &[&((part * 100.0).round() as i64).to_string()])),
+                context_full: context.is_some_and(|part| part >= token_usage::CONTEXT_NOTIFY_AT),
+                quiet: None,
+                request: row.request.map(|r| request_row(r, texts)),
+                info: RowInfo { resumable: row.resumable, ..RowInfo::of(session, state, full, texts) },
+                id: session.id.clone(),
+                project: session.display_project(),
+                worktree: None,
+                state: state_key(state),
+                state_title: state.title(texts),
+                detail: (state == State::Running).then(|| session.action_text(texts)).flatten(),
+                progress: None,
+                run: None,
+                changes: None,
+                linked: true,
+                remote_run: None,
+                machine_color: Some(links.color(app, &row.machine)),
+                machine: Some(row.computer),
+                machine_id: Some(row.machine),
+            }
+        })
+        .collect()
+}
+
+/// «Можно продолжить» of the linked computers: what the panel no longer shows.
+pub(crate) fn linked_closed_rows(app: &AppHandle) -> Vec<SessionRow> {
+    linked_rows(app, &strings(app), |row| row.resumable && !crate::links::is_shown(row))
+}
+
 fn remote_session_rows(app: &AppHandle, texts: &claudepult_core::i18n::Strings) -> Vec<SessionRow> {
     let list = app.state::<crate::AppState>().settings.lock().unwrap().remote_machines.clone();
     let remote = app.state::<crate::remote::Remote>();
@@ -907,7 +1081,8 @@ fn remote_session_rows(app: &AppHandle, texts: &claudepult_core::i18n::Strings) 
                     .then(|| claudepult_core::stuck::row_quiet_minutes(&session, state, Utc::now()))
                     .flatten()
                     .map(|minutes| texts.format("тихо %lld мин", &[&minutes.to_string()])),
-                request: open.remove(&(machine.id.clone(), session.id.clone())).map(|r| RequestRow { title: r.title(texts), text: r.text(), questions: None, id: r.id }),
+                request: open.remove(&(machine.id.clone(), session.id.clone())).map(|r| RequestRow { questions: None, ..request_row(r, texts) }),
+                info: RowInfo::of(&session, state, entry.context.filter(|_| state != State::Ended), texts),
                 id: session.id.clone(),
                 project: session.display_project(),
                 worktree: session.worktree_name(),
@@ -922,6 +1097,7 @@ fn remote_session_rows(app: &AppHandle, texts: &claudepult_core::i18n::Strings) 
                 run: None,
                 // Read there by its helper; its files are there, so the list is to read, not to open.
                 changes: entry.changes.as_ref().filter(|changes| !changes.files.is_empty() && state != State::Ended).map(|changes| crate::changes::row(texts, "", changes)),
+                linked: false,
                 remote_run: None,
                 machine_color: list.iter().position(|m| m.id == machine.id).map(|place| crate::remote::color_index(&machine, place)),
                 machine: Some(machine.title()),
@@ -960,6 +1136,11 @@ fn hook_status(root: &Path) -> HookStatus {
         Ok(Some(settings)) => hooks::status(&settings, &command),
         _ => HookStatus::NotInstalled,
     }
+}
+
+/// Claude Code's hooks are there, be it of an earlier version.
+pub(crate) fn hooks_installed(app: &AppHandle) -> bool {
+    hook_status(&projects_root(app)) != HookStatus::NotInstalled
 }
 
 fn status_key(status: HookStatus) -> &'static str {
