@@ -554,7 +554,7 @@ impl PhoneState {
                     if !*allow || request.questions.as_ref().map(Vec::len) != Some(answers.len()) {
                         return reply(false, Some("invalid"));
                     }
-                    return match crate::sessions::answer_request(app.clone(), id.clone(), answers.clone()) {
+                    return match crate::sessions::answer_request(app.clone(), id.clone(), answers.clone(), None) {
                         Ok(()) => {
                             eprintln!("Mobile: question answered from {from}");
                             reply(true, None)

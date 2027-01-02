@@ -54,7 +54,7 @@ function element(tag, className, text) {
 // A question with options the agent asks (`AskUserQuestion` / Codex's `requestUserInput` in a session AI Hub Bar runs),
 // as the Mac's QuestionCard: an option per question, several where the question allows it, or the person's own words —
 // then «Ответить». «Отклонить» tells the agent the person chose not to answer. Shown in the panel and in «Переписка».
-export function buildQuestionCard(view) {
+export function buildQuestionCard(view, machine = null) {
   const box = element("div", "request question-card");
   box.title = view.title;
   const chosen = view.questions.map(() => new Set());
@@ -130,8 +130,8 @@ export function buildQuestionCard(view) {
       update();
     }
   };
-  send.onclick = () => { const list = answers(); if (list) act(() => invoke("answer_request", { id: view.id, answers: list })); };
-  decline.onclick = () => act(() => invoke("decide_request", { id: view.id, allow: false, machine: null }));
+  send.onclick = () => { const list = answers(); if (list) act(() => invoke("answer_request", { id: view.id, answers: list, machine })); };
+  decline.onclick = () => act(() => invoke("decide_request", { id: view.id, allow: false, machine }));
   update();
   return box;
 }
