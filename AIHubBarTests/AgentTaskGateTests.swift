@@ -90,7 +90,7 @@ struct AgentTaskGateTests {
         #expect(NotificationAction.resolve(window, action: NotificationAction.cancel) == .decideAgentTask(id: "a1b2", allow: false))
         #expect(NotificationAction.resolve(window, action: "com.apple.UNNotificationDefaultActionIdentifier") == .nothing, "a click on the banner is not an answer")
         #expect(NotificationTarget(userInfo: ["target": "agent-task", "id": "../x", "asks": "1"]) == .none)
-        #expect(AgentTaskCheck.saved(in: UserDefaults(suiteName: "agent-task-\(UUID().uuidString)")!) == .cancelWindow, "the default")
+        #expect(AgentTaskCheck.saved(in: TestDefaults()) == .cancelWindow, "the default")
         #expect(NotificationKind(id: AgentTaskWatch.notificationID("a1b2")) == nil, "never throttled or muted")
     }
 }

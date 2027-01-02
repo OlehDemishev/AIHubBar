@@ -1113,9 +1113,7 @@ extension RemoteScriptTests {
     }
 
     @Test func oneBadValueDoesNotEmptyTheSavedComputers() throws {
-        let suite = "remote-machines-\(UUID().uuidString)"
-        let defaults = try #require(UserDefaults(suiteName: suite))
-        defer { defaults.removePersistentDomain(forName: suite) }
+        let defaults = TestDefaults()
         let saved = #"[{"id":"a","name":"Air","host":"air.local","color":"3","isOn":"yes"},7,{"id":"b","name":"Mini","host":"mini.local","color":2,"isOn":false}]"#
         defaults.set(Data(saved.utf8), forKey: "remoteMachines")
         let machines = RemoteMachine.saved(in: defaults, forKey: "remoteMachines")

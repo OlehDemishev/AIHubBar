@@ -18,7 +18,7 @@ struct LegacyNamesTests {
             let tag = UUID().uuidString
             newID = "com.demishev.aihubbar.legacy-test-\(tag)"
             oldID = "com.demishev.claudepult.legacy-test-\(tag)"
-            defaults = try #require(UserDefaults(suiteName: newID))
+            defaults = TestDefaults(name: newID)
         }
 
         func folder(_ path: String) throws -> URL {
@@ -28,8 +28,6 @@ struct LegacyNamesTests {
         }
 
         func clean() {
-            defaults.removePersistentDomain(forName: newID)
-            defaults.removePersistentDomain(forName: oldID)
             try? FileManager.default.removeItem(at: home)
         }
     }

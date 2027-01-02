@@ -167,7 +167,7 @@ struct CompanionTests {
     }
 
     @Test func allowWaitsForTheGuard() {
-        let settings = AppSettings(defaults: UserDefaults(suiteName: "companion-\(UUID().uuidString)")!)
+        let settings = AppSettings(defaults: TestDefaults())
         let companion = CompanionController(settings: settings)
         let decisions = Decisions()
         companion.perform = { decisions.all.append($0) }
@@ -225,7 +225,7 @@ struct CompanionTests {
     }
 
     @Test func aLeftOutRequestKeepsTheMoodButNotTheBubble() {
-        let settings = AppSettings(defaults: UserDefaults(suiteName: "companion-\(UUID().uuidString)")!)
+        let settings = AppSettings(defaults: TestDefaults())
         settings.companion.events = [.waiting]
         #expect(!settings.companion.shows(.request, islandOn: true))
         #expect(mood { $0.requests = 1 } == .calling)
@@ -234,7 +234,7 @@ struct CompanionTests {
     // MARK: - Stage 2, part 2: a dropped file, the toggle, the assistant
 
     @Test func aDroppedFileOpensItsCommandsUntilOneStarts() {
-        let settings = AppSettings(defaults: UserDefaults(suiteName: "companion-\(UUID().uuidString)")!)
+        let settings = AppSettings(defaults: TestDefaults())
         let companion = CompanionController(settings: settings)
         let file = URL(fileURLWithPath: "/tmp/notes.md")
         #expect(!companion.drop([URL(string: "https://example.com")!]), "only files")

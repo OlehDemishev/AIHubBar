@@ -19,7 +19,7 @@ struct NotificationSettingsTests {
     }
 
     @Test func throttle() {
-        let throttle = NotificationThrottle(defaults: UserDefaults(suiteName: "throttle-\(UUID())")!)
+        let throttle = NotificationThrottle(defaults: TestDefaults())
         let now = Date(timeIntervalSince1970: 1_800_000_000)
         #expect(throttle.allows(id: "resources-memory", frequency: .hourly, now: now))
         throttle.record(id: "resources-memory", now: now)
@@ -32,7 +32,7 @@ struct NotificationSettingsTests {
     }
 
     @MainActor @Test func choicesPersist() {
-        let defaults = UserDefaults(suiteName: "freq-\(UUID())")!
+        let defaults = TestDefaults()
         let settings = AppSettings(defaults: defaults)
         #expect(settings.frequency(.resources) == .hourly)
         #expect(settings.frequency(.waiting) == .always)

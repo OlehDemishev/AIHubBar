@@ -99,8 +99,7 @@ struct ProfileTemplateTests {
 
     @Test func addsAModeFromATemplate() throws {
         let name = "aihubbar-templates-\(UUID().uuidString)"
-        let defaults = try #require(UserDefaults(suiteName: name))
-        defer { defaults.removePersistentDomain(forName: name) }
+        let defaults = TestDefaults()
         let settings = AppSettings(defaults: defaults)
         let dir = FileManager.default.temporaryDirectory.appending(path: name)
         defer { try? FileManager.default.removeItem(at: dir) }

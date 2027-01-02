@@ -257,9 +257,7 @@ struct LayoutAccessTests {
     }
 
     @Test func havingAskedOutlivesALaunch() throws {
-        let name = "aihubbar-layout-access-\(UUID().uuidString)"
-        let defaults = try #require(UserDefaults(suiteName: name))
-        defer { defaults.removePersistentDomain(forName: name) }
+        let defaults = TestDefaults()
         let settings = AppSettings(defaults: defaults)
         #expect(!settings.layoutAccessAsked)
         settings.layoutAccessAsked = true

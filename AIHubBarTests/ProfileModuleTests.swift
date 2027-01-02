@@ -7,8 +7,7 @@ import Testing
 struct ProfileModuleTests {
     private func environment() -> (AppSettings, URL) {
         let name = "aihubbar-profiles-\(UUID().uuidString)"
-        let defaults = UserDefaults(suiteName: name)!
-        defaults.removePersistentDomain(forName: name)
+        let defaults = TestDefaults()
         let settings = AppSettings(defaults: defaults)
         settings.projectsDirectory = NSHomeDirectory() + "/Projects"
         let dir = FileManager.default.temporaryDirectory.appending(path: name)

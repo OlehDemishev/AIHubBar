@@ -119,7 +119,7 @@ struct CompanionSightTests {
     }
 
     @MainActor private func companion(_ calls: Calls, pictures: Bool = true, sees: Bool = true) -> CompanionController {
-        let settings = AppSettings(defaults: UserDefaults(suiteName: "companion-sight-\(UUID().uuidString)")!)
+        let settings = AppSettings(defaults: TestDefaults())
         settings.companion.seesScreen = sees
         let companion = CompanionController(settings: settings)
         companion.readKnown = { CompanionAction.Known() }

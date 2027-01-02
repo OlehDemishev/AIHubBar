@@ -181,9 +181,7 @@ struct MobileAccountTests {
         let url = "http://127.0.0.1:\(try await server.start())"
         let folder = FileManager.default.temporaryDirectory.appending(path: "account-\(UUID().uuidString)")
         defer { try? FileManager.default.removeItem(at: folder) }
-        let suite = "account-\(UUID().uuidString)"
-        let defaults = try #require(UserDefaults(suiteName: suite))
-        defer { defaults.removePersistentDomain(forName: suite) }
+        let defaults = TestDefaults()
         let account = String(repeating: "a", count: 22)
         let saved = MobileAccount.Saved(relay: try #require(Mobile.RelaySetting.url), account: account, email: nil)
         defaults.set(Mobile.RelayKeychain.encoded(saved), forKey: MobileAccount.key)

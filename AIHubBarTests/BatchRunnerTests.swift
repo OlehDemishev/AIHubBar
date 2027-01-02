@@ -26,7 +26,7 @@ struct BatchRunnerTests {
         init() throws {
             let name = "batch-\(UUID().uuidString)"
             base = FileManager.default.temporaryDirectory.appending(path: name)
-            let defaults = try #require(UserDefaults(suiteName: name))
+            let defaults = TestDefaults()
             let settings = AppSettings(defaults: defaults)
             try FileManager.default.createDirectory(at: base, withIntermediateDirectories: true)
             engine = CommandEngine(settings: settings, runs: RunStore(settings: settings), spendURL: base.appending(path: "spend.json"), defaults: defaults)

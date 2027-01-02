@@ -57,7 +57,7 @@ struct CompanionTalkTests {
     }
 
     @Test func anAnswerOnlyOffersItsTask() async {
-        let settings = AppSettings(defaults: UserDefaults(suiteName: "companion-talk-\(UUID().uuidString)")!)
+        let settings = AppSettings(defaults: TestDefaults())
         let companion = CompanionController(settings: settings)
         let calls = Calls()
         companion.perform = { calls.performed.append($0) }
@@ -83,7 +83,7 @@ struct CompanionTalkTests {
     }
 
     @Test func noAnswerSaysWhy() async {
-        let settings = AppSettings(defaults: UserDefaults(suiteName: "companion-talk-\(UUID().uuidString)")!)
+        let settings = AppSettings(defaults: TestDefaults())
         let companion = CompanionController(settings: settings)
         companion.askModel = { _, _ in .failure(CompanionTalk.Refusal(code: "nobody")) }
         companion.ask("привет")

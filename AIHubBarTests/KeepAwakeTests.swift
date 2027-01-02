@@ -87,9 +87,7 @@ struct KeepAwakeTests {
 @MainActor
 struct KeepAwakeControllerTests {
     @Test func nothingWithoutTheModule() {
-        let name = "aihubbar-keepawake-\(UUID().uuidString)"
-        let defaults = UserDefaults(suiteName: name)!
-        defer { defaults.removePersistentDomain(forName: name) }
+        let defaults = TestDefaults()
         let controller = KeepAwakeController(settings: AppSettings(defaults: defaults), defaults: defaults)
         controller.claudeWorking = { true }
         controller.holdManually(for: nil)
@@ -97,9 +95,7 @@ struct KeepAwakeControllerTests {
     }
 
     @Test func theDisplayIsHeldOnlyWithItsSwitch() {
-        let name = "aihubbar-keepawake-\(UUID().uuidString)"
-        let defaults = UserDefaults(suiteName: name)!
-        defer { defaults.removePersistentDomain(forName: name) }
+        let defaults = TestDefaults()
         let settings = AppSettings(defaults: defaults)
         let controller = KeepAwakeController(settings: settings, defaults: defaults)
         controller.isActive = { true }
@@ -170,9 +166,7 @@ struct LidSleepTests {
         #expect(KeepAwakeManualHold.manual(1_000_600, now: now) == .some(now.addingTimeInterval(600)))
         #expect(KeepAwakeManualHold.manual(999_000, now: now) == nil, "a hold that ran out while the app was closed is gone")
 
-        let name = "keep-awake-\(UUID())"
-        let defaults = UserDefaults(suiteName: name)!
-        defer { defaults.removePersistentDomain(forName: name) }
+        let defaults = TestDefaults()
         KeepAwakeManualHold.save(.some(nil), to: defaults)
         #expect(KeepAwakeManualHold.load(from: defaults, now: now) == .some(nil))
         KeepAwakeManualHold.save(nil, to: defaults)

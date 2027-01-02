@@ -17,7 +17,7 @@ struct TelegramApprovalLoopTests {
 
         init() {
             let name = "telegram-approvals-\(UUID().uuidString)"
-            settings = AppSettings(defaults: UserDefaults(suiteName: name)!)
+            settings = AppSettings(defaults: TestDefaults())
             settings.telegramApprovals = true
             settings.telegramChatID = "42"
             let folder = FileManager.default.temporaryDirectory.appending(path: name)

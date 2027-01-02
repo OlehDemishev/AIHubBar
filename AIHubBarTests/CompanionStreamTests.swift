@@ -82,7 +82,7 @@ struct CompanionStreamTests {
     }
 
     @MainActor @Test func theBubbleShowsTheAnswerAsItIsWritten() async {
-        let settings = AppSettings(defaults: UserDefaults(suiteName: "companion-stream-\(UUID().uuidString)")!)
+        let settings = AppSettings(defaults: TestDefaults())
         let companion = CompanionController(settings: settings)
         let seen = Lines()
         companion.askModel = { _, partial in

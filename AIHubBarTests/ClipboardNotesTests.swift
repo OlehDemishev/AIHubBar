@@ -38,8 +38,7 @@ struct ClipboardNotesTests {
 struct NotesStoreTests {
     @Test func writeReadAndTrash() async throws {
         let name = "aihubbar-notes-\(UUID().uuidString)"
-        let defaults = UserDefaults(suiteName: name)!
-        defer { defaults.removePersistentDomain(forName: name) }
+        let defaults = TestDefaults()
         let settings = AppSettings(defaults: defaults)
         let dir = FileManager.default.temporaryDirectory.appending(path: name)
         defer { try? FileManager.default.removeItem(at: dir) }

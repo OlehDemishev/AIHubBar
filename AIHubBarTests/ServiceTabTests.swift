@@ -3,13 +3,6 @@ import Testing
 @testable import AIHubBar
 
 struct ServiceTabTests {
-    private func freshDefaults() -> UserDefaults {
-        let name = "aihubbar-tests-\(UUID().uuidString)"
-        let defaults = UserDefaults(suiteName: name)!
-        defaults.removePersistentDomain(forName: name)
-        return defaults
-    }
-
     @Test func everyServiceHasOneTab() {
         #expect(ServiceTab.allCases.flatMap(\.agents).sorted { $0.rawValue < $1.rawValue } == AgentKind.allCases.sorted { $0.rawValue < $1.rawValue })
         #expect(Set(ServiceTab.allCases.flatMap(\.providers)) == Set(APIProvider.allCases))
@@ -22,7 +15,7 @@ struct ServiceTabTests {
 
     /// A page saved in the new key is left alone by the migration; opening a service writes its page.
     @Test func newPageKeyIsLeftAlone() {
-        let defaults = freshDefaults()
+        let defaults = TestDefaults()
         defaults.set("module.notes", forKey: StorageKey.settingsPage)
         defaults.set("services", forKey: "settingsTab")
         SettingsRoute.migrate(defaults)
@@ -60,9 +53,7 @@ struct SettingsPaneTests {
 
     /// A sidebar dragged shut must not stay shut: the remembered split goes, a normal one stays.
     @Test func collapsedSidebarIsForgotten() throws {
-        let name = "aihubbar-sidebar-\(UUID().uuidString)"
-        let defaults = try #require(UserDefaults(suiteName: name))
-        defer { defaults.removePersistentDomain(forName: name) }
+        let defaults = TestDefaults()
         let shut = ["0.000000, 0.000000, 234.000000, 700.000000, YES, YES", "0.000000, 0.000000, 940.000000, 700.000000, NO, NO"]
         let open = ["0.000000, 0.000000, 230.000000, 700.000000, NO, NO", "0.000000, 0.000000, 710.000000, 700.000000, NO, NO"]
         #expect(SettingsSidebar.isCollapsed(shut) && !SettingsSidebar.isCollapsed(open) && !SettingsSidebar.isCollapsed([]))
@@ -93,9 +84,7 @@ struct SettingsPaneTests {
             (["settingsTab": "menuBar"], .menuBar),
         ]
         for (old, pane) in cases {
-            let name = "aihubbar-route-\(UUID().uuidString)"
-            let defaults = try #require(UserDefaults(suiteName: name))
-            defer { defaults.removePersistentDomain(forName: name) }
+            let defaults = TestDefaults()
             for (key, value) in old { defaults.set(value, forKey: key) }
             SettingsRoute.migrate(defaults)
             #expect(defaults.string(forKey: StorageKey.settingsPage) == pane.rawValue)

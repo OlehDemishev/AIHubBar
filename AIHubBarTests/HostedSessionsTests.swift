@@ -290,7 +290,7 @@ struct LinkedSessionWriteTests {
     @Test func aViewThatReadsARowIsRedrawnWhenAStateComes() throws {
         let folder = FileManager.default.temporaryDirectory.appending(path: "links-\(UUID().uuidString)")
         defer { try? FileManager.default.removeItem(at: folder) }
-        let settings = AppSettings(defaults: UserDefaults(suiteName: "links-\(UUID().uuidString)")!)
+        let settings = AppSettings(defaults: TestDefaults())
         let sessions = SessionStore(directory: folder.appending(path: "sessions"), approvalsDirectory: folder.appending(path: "approvals"))
         let links = MobileLinks(
             phones: MobilePhones(store: Mobile.PairingStore(folder: folder.appending(path: "pairings"), machine: "MAC-A")),

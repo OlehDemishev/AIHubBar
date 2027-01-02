@@ -144,9 +144,7 @@ struct VersionKeeperTests {
         let project = base.appending(path: "Тексты/Статья")
         try FileManager.default.createDirectory(at: project, withIntermediateDirectories: true)
         try "первый".write(to: project.appending(path: "статья.md"), atomically: true, encoding: .utf8)
-        let name = "versions-\(UUID().uuidString)"
-        let settings = AppSettings(defaults: try #require(UserDefaults(suiteName: name)))
-        defer { UserDefaults.standard.removePersistentDomain(forName: name) }
+        let settings = AppSettings(defaults: TestDefaults())
         settings.activeSource = .folders(base.appending(path: "Тексты").path)
         let folders = FolderProjectStore(settings: settings)
         await folders.refresh()
