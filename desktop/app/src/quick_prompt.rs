@@ -187,6 +187,9 @@ fn send(app: &AppHandle, text: String, project: String, agent: String, mode: Str
         settings.quick_prompt_last_project = Some(project.clone());
         settings.quick_prompt_last_mode = Some(mode.clone());
     });
+    if mode == "session" {
+        return start_session(app, &text, &project, agent == "codex");
+    }
     let codex_background = agent == "codex" && mode == "background";
     if agent == "claude-code" || codex_background {
         eprintln!("quick prompt → {agent} ({mode}) in {project}");
@@ -209,6 +212,26 @@ fn send(app: &AppHandle, text: String, project: String, agent: String, mode: Str
     match launch::open_in_terminal(Path::new(&project), &found.path, &[]) {
         Ok(()) => SendReply { message: texts.format("%@ открыт в Терминале — задача скопирована, вставьте Ctrl+V", &[title]), close: true, linger: true, ..SendReply::default() },
         Err(error) => SendReply { message: texts.format("Не удалось открыть Терминал: %@", &[&error]), error: true, ..SendReply::default() },
+    }
+}
+
+/// «Сессия»: the agent runs in AI Hub Bar itself and its conversation opens, to go on writing there.
+fn start_session(app: &AppHandle, text: &str, project: &str, codex: bool) -> SendReply {
+    // Claude's row and conversation are known from its hooks only: without them it would run out of sight.
+    if !codex && !crate::sessions::hooks_installed(app) {
+        return SendReply { message: strings(app).t("Для сессии нужны hooks: Настройки → «Сервисы AI» → Claude Code").to_owned(), error: true, ..SendReply::default() };
+    }
+    let name = app.state::<Projects>().candidates().into_iter().find(|p| p.path == project).map_or_else(|| project.to_owned(), |p| p.name);
+    let hosted = app.state::<crate::hosted::Hosted>();
+    let folder = Path::new(project);
+    eprintln!("quick prompt → a session of {} in {project}", if codex { "codex" } else { "claude-code" });
+    let started = if codex { hosted.start_codex(folder, &name, Some(text)) } else { hosted.start(folder, &name, Some(text)) };
+    match started {
+        Ok(id) => {
+            crate::conversation::open_when_known(app, id);
+            SendReply { close: true, ..SendReply::default() }
+        }
+        Err(error) => SendReply { message: error, error: true, ..SendReply::default() },
     }
 }
 

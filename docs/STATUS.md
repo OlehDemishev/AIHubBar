@@ -21,6 +21,15 @@
 - older checks, one by one: the journal entry «The header shortened» (2027-01-01)
 <!-- summary:end -->
 
+## 2027-01-02 — Windows: a new session inside the app (branch `feat/desktop-session-here`)
+
+Done: line 10 of SPEC-windows §12, found on the way. «Быстрый запрос», also behind «Новая сессия» of «Пульт», offers «Сессия» beside
+«Фон» and «Терминал» for Claude Code and Codex, as the Mac does: the agent runs in AI Hub Bar and its conversation opens to go on
+writing. Until now only a phone could start one. Without Claude's hooks it says so instead of running out of sight.
+Checked: built and tested on the laptop: all passed but the two that fail over SSH on `main` as well (the system key
+store, the pipe). The window seen in a browser with stand-in data, in German at its real size.
+Left: a session was not started in the running app: Claude Code on the laptop is signed out.
+
 ## 2027-01-02 — Windows: only what is about AI (branch `feat/desktop-ai-only`)
 
 Done: line 8 of SPEC-windows §12. «Ресурсы компьютера», «Не спать», «Быстрые команды», «Быстрые переключатели», «История буфера» and

@@ -52,6 +52,23 @@ pub fn open_conversation(app: AppHandle, id: String) -> Result<(), String> {
         .map_err(|e| e.to_string())
 }
 
+/// The conversation of a session just started here, once its row is written (Claude's hook does that as it starts).
+pub fn open_when_known(app: &AppHandle, id: String) {
+    let app = app.clone();
+    std::thread::spawn(move || {
+        for _ in 0..60 {
+            if find(&id).is_some() {
+                if let Err(error) = open_conversation(app, id) {
+                    eprintln!("conversation not opened: {error}");
+                }
+                return;
+            }
+            std::thread::sleep(std::time::Duration::from_millis(500));
+        }
+        eprintln!("session {id} started, its row didn't come");
+    });
+}
+
 /// One text of the conversation: the wire's lines with a long text's `cont` lines joined (the Mac's `entries`).
 #[derive(Serialize, Debug, PartialEq)]
 pub struct Entry {
