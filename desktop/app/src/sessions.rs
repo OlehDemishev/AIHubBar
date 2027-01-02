@@ -302,7 +302,7 @@ pub(crate) fn pin(app: &AppHandle, id: &str, pinned: bool) -> bool {
 /// One hidden session back in the lists.
 pub(crate) fn restore(app: &AppHandle, id: &str) -> bool {
     let Some((session, _)) = local(id) else { return false };
-    if change_marks(|marks| drop(marks.hidden.remove(id))).is_err() {
+    if change_marks(|marks| { marks.hidden.remove(id); }).is_err() {
         return false;
     }
     let project = session.display_project();

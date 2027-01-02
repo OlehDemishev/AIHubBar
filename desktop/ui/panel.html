@@ -230,6 +230,48 @@
       invoke("refresh_projects");
       invoke("refresh_hub");
     };
+    // The week by day: a column a day, today's in the accent colour; a week that resets in the middle of a day touches
+    // eight days, and then its first and last columns say the date too.
+    function weekColumns(week) {
+      const lang = document.documentElement.lang || undefined;
+      const highest = Math.max(...week.days.map((day) => day.percent), 1);
+      return week.days.map((day, index) => {
+        const date = new Date(day.day + "T12:00:00");
+        const column = document.createElement("div");
+        column.className = "week-day" + (day.today ? " today" : "");
+        const rounded = Math.round(day.percent);
+        column.title = t("%@: %lld %% недельного лимита", new Intl.DateTimeFormat(lang, { weekday: "long", day: "numeric", month: "long" }).format(date), rounded);
+        const value = document.createElement("span");
+        value.className = "secondary";
+        value.textContent = day.percent >= 0.5 ? rounded : "";
+        const bar = document.createElement("div");
+        bar.className = "bar";
+        bar.style.height = `${Math.max(2, 22 * day.percent / highest)}px`;
+        const label = document.createElement("span");
+        let weekday = new Intl.DateTimeFormat(lang, { weekday: "short" }).format(date);
+        weekday = weekday.charAt(0).toUpperCase() + weekday.slice(1);
+        const edge = week.days.length > 7 && (index === 0 || index === week.days.length - 1);
+        label.textContent = edge ? `${weekday} ${date.getDate()}` : weekday;
+        column.append(value, bar, label);
+        return column;
+      });
+    }
+    // «Подробнее» under a service: its week by day, folded until asked for; the panel's redraws keep it open.
+    const openWeeks = new Set();
+    function weekDetails(service) {
+      const box = document.createElement("details");
+      box.className = "service-week";
+      box.open = openWeeks.has(service.id);
+      box.ontoggle = () => { if (box.open) openWeeks.add(service.id); else openWeeks.delete(service.id); };
+      const days = Object.assign(document.createElement("div"), { className: "week-days" });
+      days.append(...weekColumns(service.week));
+      box.append(
+        Object.assign(document.createElement("summary"), { className: "secondary", textContent: t("Подробнее") }),
+        Object.assign(document.createElement("div"), { className: "secondary spend-title", textContent: t("Расход недели по дням, в процентах") }),
+        days);
+      if (service.week.forecast) box.append(Object.assign(document.createElement("p"), { className: "warning", textContent: service.week.forecast }));
+      return box;
+    }
     // Other AI services' limits under the main ones: a bar per window that has a percent, else the spend as text.
     function serviceRow(service) {
       const box = document.createElement("div");
@@ -254,6 +296,7 @@
         const notes = [window.reset, window.forecast].filter(Boolean).join(" · ");
         if (notes) box.append(Object.assign(document.createElement("p"), { className: "secondary note", textContent: notes }));
       }
+      if (service.week) box.append(weekDetails(service));
       return box;
     }
     // «Главный сервис»: its limits as the rings on top; when it isn't Claude, Claude joins «Другие AI».
@@ -281,7 +324,7 @@
       ringsBox.classList.toggle("bars", claudeView.style === "bars");
       ringsBox.replaceChildren(...rings.map(claudeView.style === "bars" ? bar : ring));
       const others = document.getElementById("others");
-      others.replaceChildren(...(main ? [] : claudeView.others).map((other) => {
+      others.replaceChildren(...(main?.week ? [weekDetails(main)] : []), ...(main ? [] : claudeView.others).map((other) => {
         const row = document.createElement("p");
         row.className = "secondary";
         row.textContent = `${other.title}: ${other.percent}`;
@@ -428,33 +471,10 @@
           top.hidden = true;
           return;
         }
-        // The week by day: a column a day, today's in the accent colour; a week that resets in the middle of a day
-        // touches eight days, and then its first and last columns say the date too.
         const week = view.week;
         document.getElementById("week-strip").hidden = !week || week.days.length === 0;
         if (week) {
-            const lang = document.documentElement.lang || undefined;
-            const highest = Math.max(...week.days.map((day) => day.percent), 1);
-            document.getElementById("week-days").replaceChildren(...week.days.map((day, index) => {
-              const date = new Date(day.day + "T12:00:00");
-              const column = document.createElement("div");
-              column.className = "week-day" + (day.today ? " today" : "");
-              const rounded = Math.round(day.percent);
-              column.title = t("%@: %lld %% недельного лимита", new Intl.DateTimeFormat(lang, { weekday: "long", day: "numeric", month: "long" }).format(date), rounded);
-              const value = document.createElement("span");
-              value.className = "secondary";
-              value.textContent = day.percent >= 0.5 ? rounded : "";
-              const bar = document.createElement("div");
-              bar.className = "bar";
-              bar.style.height = `${Math.max(2, 22 * day.percent / highest)}px`;
-              const label = document.createElement("span");
-              let weekday = new Intl.DateTimeFormat(lang, { weekday: "short" }).format(date);
-              weekday = weekday.charAt(0).toUpperCase() + weekday.slice(1);
-              const edge = week.days.length > 7 && (index === 0 || index === week.days.length - 1);
-              label.textContent = edge ? `${weekday} ${date.getDate()}` : weekday;
-              column.append(value, bar, label);
-              return column;
-            }));
+            document.getElementById("week-days").replaceChildren(...weekColumns(week));
             const forecast = document.getElementById("week-forecast");
             forecast.hidden = !week.forecast;
             forecast.textContent = week.forecast ?? "";
