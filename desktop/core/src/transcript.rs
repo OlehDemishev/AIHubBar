@@ -426,6 +426,7 @@ fn antigravity_parts(record: &Map<String, Value>) -> Vec<Part> {
                 text: call.get("args").and_then(Value::as_object).map(antigravity_input).unwrap_or_default(),
                 tool: Some(str_of(call, "name").unwrap_or("tool").to_owned()),
                 call: None,
+                hub: false,
             }));
             parts
         }
