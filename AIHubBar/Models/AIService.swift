@@ -87,6 +87,21 @@ enum AgentKind: String, CaseIterable, Codable, Sendable {
         }
     }
 
+    /// Those whose conversations AI Hub Bar runs itself, on equal terms (`HostedSessions`).
+    static let conversational: [AgentKind] = [.claudeCode, .codex, .antigravity]
+
+    /// The agent in a sentence: «Codex думает над ответом».
+    var assistant: String {
+        switch self {
+        case .claudeCode: "Claude"
+        case .codex: "Codex"
+        case .gemini: "Gemini"
+        case .antigravity: "Antigravity"
+        case .copilot: "Copilot"
+        case .cursor: "Cursor"
+        }
+    }
+
     var binary: String {
         switch self {
         case .claudeCode: "claude"

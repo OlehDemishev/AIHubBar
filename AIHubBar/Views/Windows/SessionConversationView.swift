@@ -65,6 +65,8 @@ final class ConversationFeed {
     private(set) var work: [SessionWork.Item] = []
     /// A linked computer's task list; nil for this Mac's sessions, whose rows have it.
     private(set) var todos: [SessionTodo]?
+    /// The task list of a session whose row has none: Codex's and Antigravity's, from the transcript.
+    private(set) var listed: [SessionTodo] = []
     @ObservationIgnored private var lines: [SessionTranscript.Line] = []
     @ObservationIgnored private var count = 0
 
@@ -78,7 +80,9 @@ final class ConversationFeed {
                     count = read.count
                     entries = read.entries
                 }
-                let running = await SessionTranscriptCache.shared.work(of: url).running(since: SessionWork.started(target.session.claudePID))
+                let beside = await SessionTranscriptCache.shared.work(of: url)
+                let running = beside.running(since: SessionWork.started(target.session.claudePID))
+                if beside.todos != listed { listed = beside.todos }
                 if running != work { work = running }
                 loaded = true
                 try? await Task.sleep(for: every)
@@ -254,9 +258,9 @@ struct ConversationComposer: View {
 
     private var session: Session { target.session }
 
-    /// A Claude Code session this Mac runs has the full field: pictures, «@», «/», the line, the model and the mode.
+    /// A session this Mac runs has the full field, whichever agent it is: pictures, «@», «/», the line, the model and the mode.
     private var full: Bool {
-        guard case .file = target.source, session.agent == .claudeCode else { return false }
+        guard case .file = target.source else { return false }
         return hosted.isHosted(session.id)
     }
 
@@ -317,7 +321,7 @@ struct ConversationComposer: View {
             if !held.isEmpty, !sending { heldLines }
             if !returned.isEmpty { returnedLines }
             if let line = hosted.queued[session.id] {
-                ComposerQueue(messages: line, answering: hosted.sessions[session.id]?.answering == true,
+                ComposerQueue(messages: line, answering: hosted.sessions[session.id]?.answering == true, agent: session.agent.assistant,
                               send: { hosted.sendNow($0.id, in: session.id) }, edit: takeBack,
                               remove: { hosted.unqueue($0.id, in: session.id) })
             }
@@ -525,7 +529,7 @@ struct ConversationComposer: View {
                                 .buttonStyle(.borderless)
                                 .help("Добавить картинку или файл")
                         }
-                        ComposerChoices(field: field.field, modes: field.modes, choose: choose)
+                        ComposerChoices(field: field.field, modes: field.modes, agent: session.agent.assistant, choose: choose)
                         Spacer(minLength: 0)
                     }
                     .padding(.horizontal, 20)
@@ -676,7 +680,7 @@ struct ConversationComposer: View {
         }
         Task {
             problem = await links.choose(choice, session: session.id, on: pairing)
-            // Claude Code there says what came of it a moment later.
+            // The agent there says what came of it a moment later.
             try? await Task.sleep(for: .milliseconds(600))
             linked = await links.field(session.id, on: pairing) ?? linked
         }
@@ -703,11 +707,11 @@ struct ConversationComposer: View {
     }
 
     private var menuRows: [ComposerMenu.Row] {
-        guard let field, focused, menuClosed != text, let typing = HostedField.typing(text) else { return [] }
+        guard let field, focused, menuClosed != text, let typing = HostedField.typing(text, sign: field.field.sign) else { return [] }
         switch typing {
         case .command(let query):
             return HostedField.commands(field.field.commands, for: query).map {
-                ComposerMenu.Row(id: $0.id, title: "/" + $0.id, about: [$0.hint, $0.about].filter { !$0.isEmpty }.joined(separator: " · "))
+                ComposerMenu.Row(id: $0.id, title: field.field.sign + $0.id, about: [$0.hint, $0.about].filter { !$0.isEmpty }.joined(separator: " · "))
             }
         case .file(let query):
             return HostedField.files(files ?? [], for: query).map { ComposerMenu.Row(id: $0, title: $0, about: "") }
@@ -715,7 +719,7 @@ struct ConversationComposer: View {
     }
 
     private func pick(_ row: ComposerMenu.Row) {
-        if case .command? = HostedField.typing(text) { text = row.title + " " } else { text = HostedField.finished(text, file: row.id) }
+        if case .command? = HostedField.typing(text, sign: field?.field.sign ?? "/") { text = row.title + " " } else { text = HostedField.finished(text, file: row.id) }
         focused = true
     }
 

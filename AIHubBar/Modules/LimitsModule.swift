@@ -9,7 +9,7 @@ extension ModuleDefinition {
         group: .ai,
         symbol: "gauge.with.dots.needle.33percent",
         title: String(localized: "Лимиты AI"),
-        summary: String(localized: "Сессия и неделя подписки Claude, прогноз, расход по проектам и по API."),
+        summary: String(localized: "Сколько осталось от лимитов подписок AI, прогноз, расход по проектам и по API."),
         tagline: String(localized: "Сессия, неделя, прогноз, другие AI"),
         isBuiltIn: true,
         places: ModulePlace.allCases,

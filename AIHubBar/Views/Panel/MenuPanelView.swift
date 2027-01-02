@@ -683,6 +683,10 @@ struct MenuPanelView: View {
                 hooksHint
                     .panelSection()
                     .revealed(isShown, step: 1, reduceMotion: calm)
+            } else if AgentKind.conversational.contains(where: { services.agents[$0] != nil }) {
+                noSessions
+                    .panelSection()
+                    .revealed(isShown, step: 1, reduceMotion: calm)
             }
         case .upcoming:
             if calendar.isActive {

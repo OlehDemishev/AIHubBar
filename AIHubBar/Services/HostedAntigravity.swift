@@ -14,6 +14,10 @@ extension HostedSessions {
         var asked: [String: AntigravityAsk] = [:]
         /// «Стоп» presses, to tell a message refused before one from a message it took back.
         var stops = 0
+        /// The turn was stopped: what waits in the line stays there until the person sends it.
+        var stopped = false
+        /// The plan this turn ends with.
+        var plan: String?
     }
 
     enum AntigravityAsk {
@@ -53,7 +57,8 @@ extension HostedSessions {
     /// runs a command or writes a file.
     func takesMessageFromDevice(hosted id: String) -> Bool {
         guard let info = sessions[id] else { return false }
-        return info.agent != .antigravity || antigravityAccess(id, folder: info.folder) == .limited
+        guard info.agent == .antigravity else { return true }
+        return ["default", "plan"].contains(fields[id]?.mode ?? "default") && antigravityAccess(id, folder: info.folder) == .limited
     }
 
     /// Opened somewhere else: agy would let both write, so AI Hub Bar's process goes.
@@ -77,7 +82,7 @@ extension HostedSessions {
     /// its id) going on here. Returns the conversation's id, which is the session's. The caller makes sure no other
     /// process has it open; it is looked at once more when agy has loaded it.
     @discardableResult
-    func startAntigravity(folder: String, project: String, text: String?, resume: String? = nil) async throws -> String {
+    func startAntigravity(folder: String, project: String, text: String?, resume: String? = nil, as kept: Kept? = nil) async throws -> String {
         if let resume, sessions[resume] != nil { throw ProcessError.launchFailed("agy", underlying: "already running here") }
         guard let executable = antigravityPath() else {
             throw ProcessError.launchFailed("agy", underlying: String(localized: "Antigravity не найден"))
@@ -91,16 +96,20 @@ extension HostedSessions {
             .antigravity, executable: executable, folder: folder, environment: environment,
             errorURL: directory.appending(path: "agy-\(resume ?? UUID().uuidString.lowercased()).stderr.log"))
         let id: String
+        var options: AntigravityACP.Options?, commands: [HostedField.Command] = []
+        // It lists its commands before anyone here waits for what it says.
+        connection.onEvent = { if case .commands(let listed) = $0 { commands = listed } }
         do {
             let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "0"
             _ = try await connection.call { AntigravityACP.initialize($0, version: version) }
             if let resume {
-                _ = try await connection.call { AntigravityACP.loadSession($0, session: resume, folder: folder) }
+                options = AntigravityACP.options(try await connection.call { AntigravityACP.loadSession($0, session: resume, folder: folder) })
                 id = resume
             } else {
                 let result = try await connection.call { AntigravityACP.newSession($0, folder: folder) }
                 guard let named = AntigravityACP.session(result) else { throw AgentFailure(message: "Antigravity named no conversation") }
                 id = named
+                options = AntigravityACP.options(result)
             }
             // Ask before commands and edits, whatever the conversation had: a session without that is not run.
             _ = try await connection.call { AntigravityACP.setMode($0, session: id) }
@@ -109,6 +118,16 @@ extension HostedSessions {
                     _ = try await connection.call { AntigravityACP.setModel($0, session: id, model: model) }
                 } catch {
                     AppLog.info("Hosted Antigravity session \(id): its model is not offered any more, the default stays")
+                }
+            }
+            // What was chosen for it here, the model first: it sets the thinking anew.
+            for (config, value) in [("model", kept?.model), ("thought_level", kept?.effort), ("mode", kept?.mode.map(AntigravityACP.modeValue))] {
+                guard let value, config != "mode" || HostedField.modes.contains(AntigravityACP.mode(value)) else { continue }
+                do {
+                    let result = try await connection.call { AntigravityACP.setOption($0, session: id, config: config, value: value) }
+                    options = AntigravityACP.options(result) ?? options
+                } catch {
+                    AppLog.info("Hosted Antigravity session \(id): \(config) not set again: \(error.localizedDescription)")
                 }
             }
             guard sessions[id] == nil, !quitting else { throw ProcessError.launchFailed("agy", underlying: "already running here") }
@@ -123,7 +142,10 @@ extension HostedSessions {
         connection.onEvent = { [weak self] event in self?.handle(antigravity: id, event) }
         connection.onExit = { [weak self] status in self?.ended(antigravity: id, status: status) }
         antigravity[id] = AntigravityRun(connection: connection)
-        sessions[id] = Info(id: id, folder: folder, project: project, answering: false, agent: .antigravity)
+        sessions[id] = Info(id: id, folder: folder, project: project, answering: false, agent: .antigravity,
+                            model: kept?.model, effort: kept?.effort, mode: kept?.mode)
+        fields[id] = HostedField(commands: commands, mode: AntigravityACP.mode)
+        if let options { show(options, antigravity: id, mode: kept?.mode != nil) }
         row(id, .antigravity).apply(.started(folder: folder, project: project, transcript: antigravityHome.transcript(id).path,
                                              pid: connection.process.processIdentifier))
         saveList()
@@ -135,10 +157,55 @@ extension HostedSessions {
         return id
     }
 
+    // MARK: The field
+
+    /// `mode` false: what the conversation had is not it — every session starts in the one that asks.
+    private func show(_ options: AntigravityACP.Options, antigravity id: String, mode: Bool = true) {
+        let commands = fields[id]?.commands ?? []
+        fields[id]?.apply(.listed(models: options.models, commands: commands, mode: mode ? options.mode : nil))
+        fields[id]?.apply(.applied(model: options.model, effort: options.effort))
+    }
+
+    func choose(antigravity id: String, _ choice: FieldChoice) -> Bool {
+        guard antigravity[id] != nil else { return false }
+        Task { @MainActor [weak self] in _ = await self?.set(antigravity: id, choice) }
+        return true
+    }
+
+    /// True — agy took it.
+    func set(antigravity id: String, _ choice: FieldChoice) async -> Bool {
+        guard let connection = antigravity[id]?.connection else { return false }
+        fieldProblems[id] = nil
+        let (config, value) = switch choice {
+        case .model(let model): ("model", model)
+        case .effort(let effort): ("thought_level", effort)
+        case .mode(let mode): ("mode", AntigravityACP.modeValue(mode))
+        }
+        do {
+            let result = try await connection.call { AntigravityACP.setOption($0, session: id, config: config, value: value) }
+            guard antigravity[id] != nil else { return false }
+            switch choice {
+            case .model(let model):
+                sessions[id]?.model = model
+                sessions[id]?.effort = nil
+            case .effort(let effort): sessions[id]?.effort = effort
+            case .mode(let mode):
+                sessions[id]?.mode = mode
+                fields[id]?.mode = mode
+            }
+            if let options = AntigravityACP.options(result) { show(options, antigravity: id) }
+            saveList()
+            return true
+        } catch {
+            if antigravity[id] != nil { fieldProblems[id] = String(error.localizedDescription.prefix(300)) }
+            return false
+        }
+    }
+
     // MARK: Messages
 
     /// False — not running here, or the conversation is open elsewhere (then it is let go).
-    func sendAntigravity(_ id: String, _ text: String, fromDevice: Bool) -> Bool {
+    func sendAntigravity(_ id: String, _ text: String, pictures: [(type: String, data: Data)] = [], fromDevice: Bool) -> Bool {
         guard let run = antigravity[id] else { return false }
         let open = antigravityOpen(id)
         guard open == false else {
@@ -147,10 +214,12 @@ extension HostedSessions {
         }
         // agy takes none while a card waits: it is held, in sight in the session's window, until the answer.
         if !run.asked.isEmpty {
+            // With pictures it stays in the line it was written into.
+            guard pictures.isEmpty else { return false }
             keepHeld(text, for: id, fromDevice: fromDevice)
             return true
         }
-        prompt(antigravity: id, text, fromDevice: fromDevice)
+        prompt(antigravity: id, text, pictures: pictures, fromDevice: fromDevice)
         return true
     }
 
@@ -159,16 +228,18 @@ extension HostedSessions {
         for message in takeHeld(id) { returnUnsent(message.text, to: id, fromDevice: message.fromDevice, reason: reason, why: why) }
     }
 
-    private func prompt(antigravity id: String, _ text: String, fromDevice: Bool) {
+    private func prompt(antigravity id: String, _ text: String, pictures: [(type: String, data: Data)] = [], fromDevice: Bool) {
         guard var run = antigravity[id] else { return }
         run.turns += 1
+        (run.stopped, run.plan) = (false, nil)
         antigravity[id] = run
         sessions[id]?.answering = true
+        closePlan(id)
         row(id, .antigravity).apply(.prompt(text))
         let connection = run.connection, stops = run.stops
         Task { @MainActor [weak self] in
             do {
-                _ = try await connection.call(timeout: nil) { AntigravityACP.prompt($0, session: id, text: text) }
+                _ = try await connection.call(timeout: nil) { AntigravityACP.prompt($0, session: id, text: text, pictures: pictures) }
                 self?.answered(antigravity: id, failed: false)
             } catch let failure as AgentFailure where failure.code == AntigravityACP.notTaken
                 && self?.antigravity[id]?.stops == stops && self?.antigravity[id]?.asked.isEmpty == false {
@@ -197,9 +268,13 @@ extension HostedSessions {
         // Whatever it still asked belonged to the turn that ended.
         for approval in run.asked.keys { ApprovalFiles.close(approval, in: approvalsDirectory) }
         antigravity[id]?.asked.removeAll()
+        antigravity[id]?.plan = nil
         sessions[id]?.answering = false
         row(id, .antigravity).apply(.turnEnded(failed: failed))
         sendWaiting(antigravity: id)
+        // After a stop or a failure what waits stays in its line until the person sends it.
+        guard antigravity[id]?.turns == 0, !run.stopped, !failed else { return }
+        if !sendNext(in: id), let plan = run.plan { offerPlan(id, plan, pid: run.connection.process.processIdentifier) }
     }
 
     private func sendWaiting(antigravity id: String) {
@@ -228,6 +303,7 @@ extension HostedSessions {
         // «Стоп» stops what waited too.
         _ = takeHeld(id)
         run.stops += 1
+        run.stopped = run.turns > 0
         for (approval, ask) in run.asked {
             ApprovalFiles.close(approval, in: approvalsDirectory)
             run.connection.send(ask.cancelled)
@@ -257,6 +333,11 @@ extension HostedSessions {
             run.connection.send(CodexAppServer.error(requestID, message: "AI Hub Bar doesn't answer \(method)"))
         case let .action(tool, target):
             if run.turns > 0, run.asked.isEmpty { row(id, .antigravity).apply(.action(tool: tool, target: target)) }
+        case .options(let options): show(options, antigravity: id)
+        case .mode(let mode): fields[id]?.mode = mode
+        case .commands(let commands): fields[id]?.commands = commands
+        case let .text(item, text): wrote(id, text, item: item)
+        case .plan(let text): antigravity[id]?.plan = text
         case .response, .other:
             break
         }
@@ -297,6 +378,7 @@ extension HostedSessions {
         stopWatchingHoldersIfNone()
         let wanted = ending.remove(id) != nil
         let info = sessions.removeValue(forKey: id)
+        forgetField(id)
         AppLog.info("Hosted Antigravity session \(id) ended (status \(status))")
         if !wanted, !quitting, let info, restartAllowed(id) {
             AppLog.info("Hosted Antigravity session \(id): resumed after it stopped")
@@ -305,13 +387,15 @@ extension HostedSessions {
                 try? await Task.sleep(for: restartDelay)
                 guard !quitting, sessions[id] == nil else { return }
                 guard antigravityOpen(id) == false else {
+                    returnQueued(id)
                     row(id, .antigravity).apply(.ended)
                     saveList()
                     return
                 }
                 do {
-                    try await startAntigravity(folder: info.folder, project: info.project, text: nil, resume: id)
+                    try await startAntigravity(folder: info.folder, project: info.project, text: nil, resume: id, as: Self.kept(info))
                 } catch {
+                    returnQueued(id)
                     AppLog.error("Hosted Antigravity session \(id) not resumed: \(error.localizedDescription)")
                     row(id, .antigravity).apply(.ended)
                     saveList()
@@ -319,6 +403,7 @@ extension HostedSessions {
             }
             return
         }
+        returnQueued(id)
         if !quitting { row(id, .antigravity).apply(.ended) }
         saveList()
         ActionJournal.record(.sessionEnded, keys: [ActionJournal.sessionKey(id)], project: info?.project, detail: "AI Hub Bar, Antigravity")

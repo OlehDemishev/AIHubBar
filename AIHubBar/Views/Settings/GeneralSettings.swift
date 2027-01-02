@@ -42,7 +42,7 @@ struct GeneralSettings: View {
                 }
             }
 
-            DesignGroup(footer: String(localized: "Нужны для «Claude ждёт ответа», итогов фоновых задач, порогов лимитов и результатов команд. Клик по уведомлению ведёт к сессии, PR, журналу или отчёту.")) {
+            DesignGroup(footer: String(localized: "Нужны для «Агент ждёт ответа», итогов фоновых задач, порогов лимитов и результатов команд. Клик по уведомлению ведёт к сессии, PR, журналу или отчёту.")) {
                 DesignRow("Уведомления") {
                     DesignStatus(text: notificationsText, state: notifications.state == .allowed ? .done : .waiting)
                     if notifications.state == .notAsked {

@@ -27,15 +27,19 @@ final class HostedSessions {
     }
 
     var sessions: [String: Info] = [:]
-    /// What each Claude session's field offers, and its model, effort and mode (`HostedField`).
-    private(set) var fields: [String: HostedField] = [:]
-    /// Why Claude Code refused the last change of them.
-    private(set) var fieldProblems: [String: String] = [:]
-    /// Messages written while Claude answers, in order; each goes in when the answer before it ends.
+    /// What each session's field offers, and its model, effort and mode (`HostedField`).
+    var fields: [String: HostedField] = [:]
+    /// Why the agent refused the last change of them.
+    var fieldProblems: [String: String] = [:]
+    /// Messages written while the agent answers, in order; each goes in when the answer before it ends.
     private(set) var queued: [String: [HostedQueued]] = [:]
-    /// What Claude is writing now, before its transcript has it.
+    /// What the agent is writing now, before its transcript has it.
     private(set) var writing: [String: String] = [:]
     @ObservationIgnored private var unshown: [String: String] = [:]
+    /// Which text of Codex's or Antigravity's the last piece belonged to.
+    @ObservationIgnored private var writes: [String: String] = [:]
+    /// The card of a plan Codex or Antigravity ended its turn with, by session.
+    @ObservationIgnored private var plans: [String: String] = [:]
     /// Sessions `resume` is going on with right now.
     private(set) var resuming: Set<String> = []
 
@@ -157,6 +161,16 @@ final class HostedSessions {
         var asked: [String: CodexAsk] = [:]
         /// A file change's item → its files, for the card that may ask about it.
         var files: [String: [String]] = [:]
+        /// «Стоп»: what waits in the line stays there until the person sends it.
+        var stopped = false
+        /// The plan this turn ends with.
+        var plan: String?
+        /// The person's own policy asks more than «on-request» does.
+        var strict = false
+        /// The effort each model works with when none is chosen.
+        var efforts: [String: String] = [:]
+        /// The pictures of the turn, as files Codex reads; gone when it ends.
+        var pictures: [URL] = []
     }
 
     private enum CodexAsk {
@@ -321,19 +335,29 @@ final class HostedSessions {
         return true
     }
 
-    /// The person's own message from this Mac, with its pictures (encoded already). While Claude answers it waits in
-    /// `queued`; a device's goes in at once and is read after the step, as before.
+    /// The person's own message from this Mac, with its pictures (encoded already). While the agent answers it waits in
+    /// `queued`; a device's goes in as before (`send`).
     @discardableResult
     func say(_ id: String, _ message: HostedQueued) -> Bool {
-        guard running[id] != nil, sessions[id]?.answering == true else { return deliver(id, message) }
+        guard sessions[id]?.answering == true else { return deliver(id, message) }
         queued[id, default: []].append(message)
         return true
     }
 
-    /// «Отправить сейчас»: Claude reads it after the step it is on.
+    /// «Отправить сейчас»: the agent reads it after the step it is on.
     func sendNow(_ message: UUID, in id: String) {
         guard let entry = unqueue(message, in: id), !deliver(id, entry) else { return }
-        queued[id, default: []].insert(entry, at: 0)
+        queueFirst(entry, in: id)
+    }
+
+    private func queueFirst(_ entry: HostedQueued, in id: String) { queued[id, default: []].insert(entry, at: 0) }
+
+    /// The next of the line, once an answer ended; false — nothing waits.
+    @discardableResult
+    func sendNext(in id: String) -> Bool {
+        guard let next = queued[id]?.first else { return false }
+        sendNow(next.id, in: id)
+        return true
     }
 
     /// Taken out of the line: «Изменить» puts it back into the field, «Убрать» forgets it.
@@ -345,9 +369,16 @@ final class HostedSessions {
     }
 
     private func deliver(_ id: String, _ message: HostedQueued) -> Bool {
+        if codex[id] != nil { return deliver(codex: id, message) }
         guard !message.pictures.isEmpty else { return send(id, message.text) }
         let pictures = message.pictures.compactMap { $0.encoded() }
-        guard pictures.count == message.pictures.count, let session = running[id] else { return false }
+        guard pictures.count == message.pictures.count else { return false }
+        if antigravity[id] != nil {
+            guard sendAntigravity(id, message.text, pictures: pictures, fromDevice: false) else { return false }
+            sent.record(message.text, into: id, device: nil)
+            return true
+        }
+        guard let session = running[id] else { return false }
         sent.record(message.text, into: id, device: nil)
         guard write(HostedStream.userMessage(message.text, pictures: pictures), to: session.input) else { return false }
         sessions[id]?.answering = true
@@ -355,7 +386,7 @@ final class HostedSessions {
     }
 
     /// What never went, once its session is over.
-    private func returnQueued(_ id: String) {
+    func returnQueued(_ id: String) {
         for entry in queued.removeValue(forKey: id) ?? [] {
             returnUnsent(entry.text, to: id, fromDevice: false, reason: quitting ? .appQuit : .failed,
                          why: quitting ? nil : String(localized: "Не отправлено: сессия закрылась раньше."))
@@ -364,10 +395,12 @@ final class HostedSessions {
 
     enum FieldChoice: Equatable { case model(String), effort(String), mode(String) }
 
-    /// Changes this session only: no settings file is written. False — not a Claude session run here, or a mode
-    /// AI Hub Bar doesn't turn on.
+    /// Changes this session only: no settings file is written. False — not run here, or a mode AI Hub Bar doesn't turn on.
     @discardableResult
     func choose(_ choice: FieldChoice, in id: String) -> Bool {
+        if case .mode(let mode) = choice, !HostedField.modes.contains(mode) { return false }
+        if codex[id] != nil { return choose(codex: id, choice) }
+        if antigravity[id] != nil { return choose(antigravity: id, choice) }
         guard let session = running[id] else { return false }
         fieldProblems[id] = nil
         switch choice {
@@ -403,6 +436,72 @@ final class HostedSessions {
         }
     }
 
+    /// A piece of one of the agent's texts: another text starts the line afresh.
+    func wrote(_ id: String, _ text: String, item: String) {
+        if writes[id] != item {
+            writes[id] = item
+            (writing[id], unshown[id]) = (nil, nil)
+        }
+        wrote(id, text)
+    }
+
+    /// The session is over: nothing of its field stays.
+    func forgetField(_ id: String) {
+        (fields[id], fieldProblems[id], writing[id], unshown[id], writes[id]) = (nil, nil, nil, nil, nil)
+        closePlan(id)
+    }
+
+    // MARK: A plan Codex or Antigravity ended its turn with
+
+    static let goAhead = "The plan is approved. Implement it."
+
+    /// The card Claude's plan has: approved, the work starts in the mode that asks; given back, what to change goes in as
+    /// the next message. Nothing waits for the answer, so a message written meanwhile takes the card away.
+    func offerPlan(_ id: String, _ text: String, pid: Int32) {
+        guard let plan = HostedStream.readable(plan: text), let agent = sessions[id]?.agent else { return }
+        closePlan(id)
+        let approval = UUID().uuidString.lowercased()
+        let request = ApprovalRequest(id: approval, sessionID: id, project: sessions[id]?.project, tool: ApprovalRequest.planTool,
+                                      summary: HostedStream.planTitle(plan), created: Date.now.timeIntervalSince1970, pid: pid,
+                                      agent: agent.rawValue, plan: plan)
+        do {
+            try ApprovalFiles.open(request, in: approvalsDirectory)
+        } catch {
+            AppLog.error("Hosted session \(id): plan not written: \(error.localizedDescription)")
+            return
+        }
+        plans[id] = approval
+        row(id, agent).apply(.waiting(tool: ApprovalRequest.planTool))
+        watch(approval, asked: { [weak self] in self?.plans[id] == approval }) { [weak self] decision in
+            guard let self else { return }
+            closePlan(id)
+            switch decision {
+            case .approvePlan, .allow: goAhead(id, agent)
+            case .returnPlan(let change): _ = send(id, change)
+            case .deny, .answers, nil: break
+            }
+        }
+    }
+
+    func closePlan(_ id: String) {
+        guard let approval = plans.removeValue(forKey: id) else { return }
+        ApprovalFiles.close(approval, in: approvalsDirectory)
+        if let info = sessions[id], !info.answering { row(id, info.agent).apply(.turnEnded(failed: false)) }
+    }
+
+    private func goAhead(_ id: String, _ agent: AgentKind) {
+        guard fields[id]?.mode == "plan" else { _ = send(id, Self.goAhead); return }
+        if agent == .antigravity {
+            Task { @MainActor [weak self] in
+                // Still planning, it would only plan again.
+                guard let self, await set(antigravity: id, .mode("default")) else { return }
+                _ = send(id, Self.goAhead)
+            }
+        } else if choose(.mode("default"), in: id) {
+            _ = send(id, Self.goAhead)
+        }
+    }
+
     /// The text comes in pieces of a word: shown a few times a second.
     private func wrote(_ id: String, _ text: String) {
         let first = unshown[id] == nil
@@ -410,7 +509,7 @@ final class HostedSessions {
         guard first else { return }
         Task { @MainActor [weak self] in
             try? await Task.sleep(for: .milliseconds(120))
-            guard let self, let text = unshown.removeValue(forKey: id), running[id] != nil else { return }
+            guard let self, let text = unshown.removeValue(forKey: id), sessions[id] != nil else { return }
             writing[id, default: ""] += text
         }
     }
@@ -422,6 +521,7 @@ final class HostedSessions {
         if var run = codex[id] {
             // «Стоп» stops what was queued too.
             run.queue.removeAll()
+            run.stopped = run.busy
             codex[id] = run
             guard run.busy else { return false }
             guard let turn = run.turn else {
@@ -453,6 +553,7 @@ final class HostedSessions {
             } else {
                 returnWaiting(antigravity: id, why: String(localized: "Не отправлено: сессия закрылась раньше."))
             }
+            returnQueued(id)
             ending.insert(id)
             row(id, .antigravity).apply(.ended)
             run.connection.close()
@@ -460,6 +561,7 @@ final class HostedSessions {
         }
         if let run = codex[id] {
             ending.insert(id)
+            returnQueued(id)
             row(id).apply(.ended)
             run.connection.close()
             return
@@ -506,7 +608,7 @@ final class HostedSessions {
                 waiting = true
                 Task { @MainActor [weak self] in
                     do {
-                        _ = try await self?.start(agent, folder: session.folder, project: session.project, text: nil, resume: session.id)
+                        _ = try await self?.start(agent, folder: session.folder, project: session.project, text: nil, resume: session.id, as: session)
                     } catch {
                         AppLog.error("Hosted \(agent.rawValue) session \(session.id) not resumed: \(error.localizedDescription)")
                         self?.saveList()
@@ -543,7 +645,7 @@ final class HostedSessions {
         }
     }
 
-    private static func kept(_ info: Info) -> Kept {
+    static func kept(_ info: Info) -> Kept {
         Kept(id: info.id, folder: info.folder, project: info.project, agent: info.agent == .claudeCode ? nil : info.agent.rawValue,
              model: info.model, effort: info.effort, mode: info.mode)
     }
@@ -604,8 +706,8 @@ final class HostedSessions {
                 running[id] = session
                 // «Стоп» is about everything: what waits stays in its line until the person sends it.
                 row(id).answerStopped(prompt: prompt)
-            } else if let next = queued[id]?.first {
-                sendNow(next.id, in: id)
+            } else {
+                sendNext(in: id)
             }
         case .field(let change): field(id, change)
         case .textBegan:
@@ -723,7 +825,7 @@ final class HostedSessions {
         for asked in session.asked.values { ApprovalFiles.close(asked.approval, in: approvalsDirectory) }
         let wanted = ending.remove(id) != nil
         let info = sessions.removeValue(forKey: id)
-        (fields[id], fieldProblems[id], writing[id], unshown[id]) = (nil, nil, nil, nil)
+        forgetField(id)
         AppLog.info("Hosted session \(id) ended (status \(status))")
         // A process that died by itself goes on, in place (the spec's «Sessions in AI Hub Bar survive the app»).
         if !wanted, !quitting, status != 0, let info, restartAllowed(id) {
@@ -757,7 +859,7 @@ final class HostedSessions {
     /// Starts a Codex session in `folder`: a new thread with its first message, or an existing one (`resume`, a thread id)
     /// going on here. Returns the thread's id, which is the session's. The caller makes sure no other process has it open.
     @discardableResult
-    func startCodex(folder: String, project: String, text: String?, resume: String? = nil) async throws -> String {
+    func startCodex(folder: String, project: String, text: String?, resume: String? = nil, as kept: Kept? = nil) async throws -> String {
         if let resume, sessions[resume] != nil { throw ProcessError.launchFailed("codex", underlying: "already running here") }
         guard let executable = codexPath() else {
             throw ProcessError.launchFailed("codex", underlying: String(localized: "Codex не найден"))
@@ -766,10 +868,10 @@ final class HostedSessions {
         environment[HostedStream.environmentKey] = "1"
         let connection = try CodexConnection(executable: executable, folder: folder, environment: environment,
                                              errorURL: directory.appending(path: "codex-\(resume ?? UUID().uuidString.lowercased()).stderr.log"))
-        let thread: CodexAppServer.Thread
+        let thread: CodexAppServer.Thread, settings: CodexAppServer.Settings?
         do {
             let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "0"
-            _ = try await connection.call { CodexAppServer.initialize($0, version: version) }
+            _ = try await connection.call { CodexAppServer.initialize($0, version: version, experimental: true) }
             connection.send(CodexAppServer.notification("initialized"))
             let result = try await connection.call { id in
                 resume.map { CodexAppServer.threadResume(id, thread: $0, folder: folder) } ?? CodexAppServer.threadStart(id, folder: folder)
@@ -777,6 +879,7 @@ final class HostedSessions {
             guard let named = CodexAppServer.thread(result) else { throw CodexConnection.Failure(message: "Codex named no thread") }
             guard sessions[named.id] == nil, !quitting else { throw ProcessError.launchFailed("codex", underlying: "already running here") }
             thread = named
+            settings = CodexAppServer.settings(result)
         } catch {
             connection.close()
             throw error
@@ -784,8 +887,13 @@ final class HostedSessions {
         let id = thread.id
         connection.onEvent = { [weak self] event in self?.handle(codex: id, event) }
         connection.onExit = { [weak self] status in self?.ended(codex: id, status: status) }
-        codex[id] = CodexRun(connection: connection)
-        sessions[id] = Info(id: id, folder: folder, project: project, answering: false, agent: .codex)
+        codex[id] = CodexRun(connection: connection, strict: settings?.strict ?? false)
+        sessions[id] = Info(id: id, folder: folder, project: project, answering: false, agent: .codex,
+                            model: kept?.model, effort: kept?.effort, mode: kept?.mode)
+        // What was chosen here goes with the next message.
+        fields[id] = HostedField(model: kept?.model ?? settings?.model, effort: kept?.effort ?? settings?.effort,
+                                 mode: kept?.mode ?? settings?.mode, sign: "$")
+        listField(codex: id, connection, folder: folder)
         row(id).apply(.started(folder: folder, project: project, transcript: thread.path, pid: connection.process.processIdentifier))
         saveList()
         AppLog.info("Hosted Codex session \(id) started in \(folder)\(resume == nil ? "" : " (resumed)")")
@@ -797,12 +905,94 @@ final class HostedSessions {
 
     /// Starts a session of any of the three; Claude's id is there at once, the others' when their conversation opened.
     @discardableResult
-    func start(_ agent: AgentKind, folder: String, project: String, text: String?, resume: String? = nil) async throws -> String {
+    func start(_ agent: AgentKind, folder: String, project: String, text: String?, resume: String? = nil, as kept: Kept? = nil) async throws -> String {
         switch agent {
-        case .codex: try await startCodex(folder: folder, project: project, text: text, resume: resume)
-        case .antigravity: try await startAntigravity(folder: folder, project: project, text: text, resume: resume)
-        default: try start(folder: folder, project: project, text: text, resume: resume)
+        case .codex: try await startCodex(folder: folder, project: project, text: text, resume: resume, as: kept)
+        case .antigravity: try await startAntigravity(folder: folder, project: project, text: text, resume: resume, as: kept)
+        default: try start(folder: folder, project: project, text: text, resume: resume, as: kept)
         }
+    }
+
+    /// What its field offers: the models, and the skills as commands.
+    private func listField(codex id: String, _ connection: CodexConnection, folder: String) {
+        Task { @MainActor [weak self] in
+            guard let result = try? await connection.call(CodexAppServer.modelList) else { return }
+            let (models, defaults) = CodexAppServer.models(result)
+            guard let self, codex[id] != nil else { return }
+            codex[id]?.efforts = defaults
+            fields[id]?.models = models
+            if let model = fields[id]?.model, fields[id]?.effort == nil { fields[id]?.effort = defaults[model] }
+        }
+        Task { @MainActor [weak self] in
+            guard let result = try? await connection.call({ CodexAppServer.skillsList($0, folder: folder) }) else { return }
+            self?.fields[id]?.commands = CodexAppServer.skills(result)
+        }
+    }
+
+    /// Goes with the next message (`turn/start`) and stays for the thread.
+    private func choose(codex id: String, _ choice: FieldChoice) -> Bool {
+        guard var field = fields[id] else { return false }
+        switch choice {
+        case .model(let model):
+            field.model = model
+            // Not every model knows the effort.
+            if let efforts = field.current?.efforts, !efforts.contains(field.effort ?? "") {
+                field.effort = codex[id]?.efforts[model] ?? efforts.first
+                sessions[id]?.effort = nil
+            }
+            sessions[id]?.model = model
+        case .effort(let effort):
+            field.effort = effort
+            sessions[id]?.effort = effort
+        case .mode(let mode):
+            field.mode = mode
+            sessions[id]?.mode = mode
+        }
+        fieldProblems[id] = nil
+        fields[id] = field
+        saveList()
+        return true
+    }
+
+    private func codexSettings(_ id: String) -> [String: Any] {
+        guard let info = sessions[id], info.model != nil || info.effort != nil || info.mode != nil else { return [:] }
+        return CodexAppServer.settings(model: info.model ?? fields[id]?.model, effort: info.effort ?? fields[id]?.effort, mode: info.mode,
+                                       strict: codex[id]?.strict ?? false)
+    }
+
+    /// The person's own message: a new turn, or into the one in progress («Отправить сейчас»).
+    private func deliver(codex id: String, _ message: HostedQueued) -> Bool {
+        guard let run = codex[id] else { return false }
+        if run.busy, run.turn == nil { return false }
+        var pictures: [URL] = []
+        for picture in message.pictures {
+            guard let encoded = picture.encoded() else { return false }
+            let url = directory.appending(path: "pictures/\(UUID().uuidString.lowercased()).\(encoded.type.split(separator: "/").last ?? "png")")
+            do {
+                try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+                try encoded.data.write(to: url, options: .atomic)
+            } catch {
+                AppLog.error("Hosted Codex session \(id): picture not written: \(error.localizedDescription)")
+                return false
+            }
+            pictures.append(url)
+        }
+        sent.record(message.text, into: id, device: nil)
+        codex[id]?.pictures += pictures
+        guard run.busy, let turn = run.turn else { return startTurn(id, message.text, pictures: pictures) }
+        row(id).apply(.prompt(message.text))
+        let connection = run.connection, text = message.text
+        Task { @MainActor [weak self] in
+            do {
+                _ = try await connection.call { CodexAppServer.turnSteer($0, thread: id, turn: turn, text: text, pictures: pictures) }
+            } catch {
+                // The turn ended just before: it goes as the next one.
+                guard let self, let run = codex[id] else { return }
+                queueFirst(message, in: id)
+                if !run.busy { sendNext(in: id) }
+            }
+        }
+        return true
     }
 
     func row(_ id: String, _ agent: AgentKind = .codex) -> HostedRow { HostedRow(directory: sessionsDirectory, id: id, agent: agent) }
@@ -820,21 +1010,26 @@ final class HostedSessions {
         if codex[id]?.stopAsked == true { stop(codex: id, turn: turn) }
     }
 
-    private func startTurn(_ id: String, _ text: String) -> Bool {
+    private func startTurn(_ id: String, _ text: String, pictures: [URL] = []) -> Bool {
         guard var run = codex[id] else { return false }
         run.busy = true
+        run.stopped = false
+        run.plan = nil
         run.turn = nil
         run.stopAsked = false
         codex[id] = run
         sessions[id]?.answering = true
+        closePlan(id)
         row(id).apply(.prompt(text))
         let connection = run.connection
         Task { @MainActor [weak self] in
             do {
-                let result = try await connection.call { CodexAppServer.turnStart($0, thread: id, text: text) }
+                let settings = self?.codexSettings(id) ?? [:]
+                let result = try await connection.call { CodexAppServer.turnStart($0, thread: id, text: text, pictures: pictures, settings: settings) }
                 if let turn = CodexAppServer.turn(result) { self?.named(codex: id, turn: turn) }
             } catch {
                 AppLog.error("Hosted Codex session \(id): message not taken: \(error.localizedDescription)")
+                if self?.codex[id] != nil { self?.fieldProblems[id] = String(error.localizedDescription.prefix(300)) }
                 self?.turnEnded(codex: id, failed: true)
             }
         }
@@ -868,6 +1063,16 @@ final class HostedSessions {
         case let .files(item, paths):
             run.files[item] = paths
             codex[id] = run
+        case .settings(let settings):
+            codex[id]?.strict = settings.strict
+            if let model = settings.model { fields[id]?.model = model }
+            if let effort = settings.effort ?? settings.model.flatMap({ run.efforts[$0] }) { fields[id]?.effort = effort }
+            // One chosen here since goes with the next message.
+            if sessions[id]?.mode == nil { fields[id]?.mode = settings.mode }
+        case let .text(item, text):
+            wrote(id, text, item: item)
+        case .plan(let text):
+            codex[id]?.plan = text
         case .response, .other:
             break
         }
@@ -916,10 +1121,17 @@ final class HostedSessions {
         run.busy = false
         run.turn = nil
         run.stopAsked = false
+        for picture in run.pictures { try? FileManager.default.removeItem(at: picture) }
+        run.pictures = []
+        let plan = run.plan
+        run.plan = nil
         if run.queue.isEmpty {
             codex[id] = run
             sessions[id]?.answering = false
             row(id).apply(.turnEnded(failed: failed))
+            // After a stop or a failure what waits stays in its line until the person sends it.
+            guard !run.stopped, !failed else { return }
+            if !sendNext(in: id), let plan { offerPlan(id, plan, pid: run.connection.process.processIdentifier) }
         } else {
             let next = run.queue.removeFirst()
             codex[id] = run
@@ -930,8 +1142,10 @@ final class HostedSessions {
     private func ended(codex id: String, status: Int32) {
         guard let run = codex.removeValue(forKey: id) else { return }
         for approval in run.asked.keys { ApprovalFiles.close(approval, in: approvalsDirectory) }
+        for picture in run.pictures { try? FileManager.default.removeItem(at: picture) }
         let wanted = ending.remove(id) != nil
         let info = sessions.removeValue(forKey: id)
+        forgetField(id)
         AppLog.info("Hosted Codex session \(id) ended (status \(status))")
         if !wanted, !quitting, let info, restartAllowed(id) {
             AppLog.info("Hosted Codex session \(id): resumed after it stopped")
@@ -940,13 +1154,15 @@ final class HostedSessions {
                 try? await Task.sleep(for: restartDelay)
                 guard !quitting, sessions[id] == nil else { return }
                 guard await !openElsewhereNow(id), !quitting, sessions[id] == nil else {
+                    returnQueued(id)
                     row(id).apply(.ended)
                     saveList()
                     return
                 }
                 do {
-                    try await startCodex(folder: info.folder, project: info.project, text: nil, resume: id)
+                    try await startCodex(folder: info.folder, project: info.project, text: nil, resume: id, as: Self.kept(info))
                 } catch {
+                    returnQueued(id)
                     AppLog.error("Hosted Codex session \(id) not resumed: \(error.localizedDescription)")
                     row(id).apply(.ended)
                     saveList()
@@ -954,6 +1170,7 @@ final class HostedSessions {
             }
             return
         }
+        returnQueued(id)
         if !quitting { row(id).apply(.ended) }
         saveList()
         ActionJournal.record(.sessionEnded, keys: [ActionJournal.sessionKey(id)], project: info?.project, detail: "AI Hub Bar, Codex")

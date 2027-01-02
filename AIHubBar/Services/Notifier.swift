@@ -340,7 +340,7 @@ enum NotificationKind: String, CaseIterable, Identifiable, Sendable {
 
     var title: String {
         switch self {
-        case .waiting: String(localized: "Claude ждёт ответа или разрешения")
+        case .waiting: String(localized: "Агент ждёт ответа или разрешения")
         case .context: String(localized: "Контекст сессии почти заполнен")
         case .stuck: String(localized: "Агент мог застрять: молчит или ходит по кругу")
         case .background: String(localized: "Фоновые задачи: итог, пауза, ночная сводка")

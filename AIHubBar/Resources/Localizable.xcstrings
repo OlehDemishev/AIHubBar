@@ -7914,78 +7914,78 @@
         }
       }
     },
-    "AI Hub Bar живёт в строке меню (✦): проекты, лимиты подписки Claude, сессии и команды для AI — в одной панели. Сначала проверим, что всё готово, потом настроим первый профиль.": {
+    "AI Hub Bar живёт в строке меню (✦): проекты, лимиты AI, сессии агентов и команды — в одной панели. Сначала проверим, что всё готово, потом настроим первый профиль.": {
       "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "يعيش AI Hub Bar في شريط القائمة (✦): المشاريع، وحدود اشتراك Claude، والجلسات، وأوامر الذكاء الاصطناعي في لوحة واحدة. لنتحقق أولًا من أن كل شيء جاهز، ثم نُعدّ ملف تعريفك الأول."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "AI Hub Bar wohnt in der Menüleiste (✦): Projekte, Claude-Abo-Limits, Sitzungen und KI-Befehle in einem Panel. Zuerst prüfen wir, ob alles bereit ist, dann richten wir Ihr erstes Profil ein."
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "AI Hub Bar lives in the menu bar (✦): projects, Claude subscription limits, sessions and AI commands in one panel. First let’s check that everything is ready, then set up your first profile."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "AI Hub Bar vive en la barra de menús (✦): proyectos, límites de la suscripción de Claude, sesiones y comandos de IA en un solo panel. Primero comprobamos que todo esté listo y luego configuramos tu primer perfil."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "AI Hub Bar vit dans la barre des menus (✦) : projets, limites de l’abonnement Claude, sessions et commandes d’IA dans un seul panneau. Vérifions d’abord que tout est prêt, puis configurons votre premier profil."
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "AI Hub Bar ada di bar menu (✦): proyek, batas langganan Claude, sesi, dan perintah AI dalam satu panel. Pertama kita periksa apakah semuanya siap, lalu atur profil pertama Anda."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "AI Hub Bar vive nella barra dei menu (✦): progetti, limiti dell’abbonamento Claude, sessioni e comandi IA in un unico pannello. Prima controlliamo che sia tutto pronto, poi configuriamo il tuo primo profilo."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "AI Hub Bar はメニューバー（✦）にあります。プロジェクト、Claude サブスクリプションの上限、セッション、AI コマンドをひとつのパネルにまとめます。まず準備ができているか確認し、そのあと最初のプロファイルを設定します。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "AI Hub Bar는 메뉴 막대(✦)에 있습니다. 프로젝트, Claude 구독 한도, 세션, AI 명령을 한 패널에서 다룹니다. 먼저 모든 준비가 되었는지 확인한 다음 첫 번째 프로필을 설정합니다."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "AI Hub Bar mieszka na pasku menu (✦): projekty, limity subskrypcji Claude, sesje i polecenia AI w jednym panelu. Najpierw sprawdzimy, czy wszystko jest gotowe, potem skonfigurujemy pierwszy profil."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "O AI Hub Bar fica na barra de menus (✦): projetos, limites da assinatura do Claude, sessões e comandos de IA em um só painel. Primeiro vamos verificar se está tudo pronto e depois configurar seu primeiro perfil."
+            "value": "AI Hub Bar lives in the menu bar (✦): projects, AI limits, agent sessions and commands in one panel. First we check that everything is ready, then set up the first profile."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "AI Hub Bar живе в рядку меню (✦): проєкти, ліміти підписки Claude, сесії й команди для AI — в одній панелі. Спершу перевіримо, що все готово, потім налаштуємо перший профіль."
+            "value": "AI Hub Bar живе в рядку меню (✦): проєкти, ліміти AI, сесії агентів і команди — в одній панелі. Спершу перевіримо, що все готово, потім налаштуємо перший профіль."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI Hub Bar sitzt in der Menüleiste (✦): Projekte, KI-Limits, Agentensitzungen und Befehle in einem Fenster. Zuerst prüfen wir, ob alles bereit ist, dann richten wir das erste Profil ein."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI Hub Bar se trouve dans la barre des menus (✦) : projets, limites IA, sessions d’agents et commandes dans un seul panneau. Vérifions d’abord que tout est prêt, puis configurons le premier profil."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI Hub Bar está en la barra de menús (✦): proyectos, límites de IA, sesiones de agentes y comandos en un solo panel. Primero comprobamos que todo esté listo y después configuramos el primer perfil."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI Hub Bar è nella barra dei menu (✦): progetti, limiti AI, sessioni degli agenti e comandi in un solo pannello. Prima controlliamo che sia tutto pronto, poi configuriamo il primo profilo."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O AI Hub Bar fica na barra de menus (✦): projetos, limites de IA, sessões de agentes e comandos em um só painel. Primeiro verificamos se está tudo pronto, depois configuramos o primeiro perfil."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI Hub Bar mieszka na pasku menu (✦): projekty, limity AI, sesje agentów i polecenia w jednym panelu. Najpierw sprawdzimy, czy wszystko gotowe, potem ustawimy pierwszy profil."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI Hub Bar はメニューバー（✦）にあります。プロジェクト、AI の上限、エージェントのセッション、コマンドが 1 つのパネルに。まず準備を確認し、次に最初のプロファイルを設定します。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI Hub Bar는 메뉴 막대(✦)에 있습니다. 프로젝트, AI 한도, 에이전트 세션, 명령이 한 패널에 있습니다. 먼저 준비 상태를 확인하고 첫 프로필을 설정합니다."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يوجد AI Hub Bar في شريط القوائم (✦): المشاريع وحدود الذكاء الاصطناعي وجلسات الوكلاء والأوامر في لوحة واحدة. نتحقق أولًا من أن كل شيء جاهز، ثم نعدّ الملف الشخصي الأول."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI Hub Bar ada di bilah menu (✦): proyek, batas AI, sesi agen, dan perintah dalam satu panel. Pertama kita periksa kesiapannya, lalu menyiapkan profil pertama."
           }
         }
       }
@@ -10195,6 +10195,82 @@
         }
       }
     },
+    "Antigravity на том компьютере может действовать без вопросов: начать или продолжить его сессию можно только там.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Antigravity on that computer may act without asking: its sessions can be started or continued only there."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Antigravity на тому комп’ютері може діяти без запитань: почати або продовжити його сесію можна лише там."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Antigravity darf auf jenem Computer ohne Rückfrage handeln: Seine Sitzungen lassen sich nur dort starten oder fortsetzen."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Antigravity peut agir sans demander sur cet ordinateur : ses sessions ne se lancent ou ne se poursuivent que là-bas."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Antigravity puede actuar sin preguntar en ese ordenador: sus sesiones solo se pueden iniciar o continuar allí."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Su quel computer Antigravity può agire senza chiedere: le sue sessioni si possono avviare o continuare solo lì."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Antigravity pode agir sem perguntar naquele computador: as sessões dele só podem ser iniciadas ou continuadas lá."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Antigravity na tamtym komputerze może działać bez pytania: jego sesje można rozpocząć lub kontynuować tylko tam."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "そのコンピュータの Antigravity は確認なしで動作できます。セッションの開始と続行はそのコンピュータでのみ可能です。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "그 컴퓨터의 Antigravity는 묻지 않고 동작할 수 있습니다. 세션 시작과 계속은 그 컴퓨터에서만 가능합니다."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يمكن لـ Antigravity على ذلك الحاسوب أن يعمل دون سؤال: لا يمكن بدء جلساته أو متابعتها إلا هناك."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Antigravity di komputer itu boleh bertindak tanpa bertanya: sesinya hanya bisa dimulai atau dilanjutkan di sana."
+          }
+        }
+      }
+    },
     "Antigravity может действовать в этой сессии без вопросов: писать в неё можно только на компьютере, где она идёт.": {
       "localizations": {
         "ar": {
@@ -11488,78 +11564,78 @@
         }
       }
     },
-    "Claude Code, фоновые задачи, очередь": {
+    "Claude Code, Codex, Antigravity, фоновые задачи": {
       "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Claude Code، المهام في الخلفية، قائمة الانتظار"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Claude Code, Hintergrundaufgaben, Warteschlange"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Claude Code, background tasks, queue"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Claude Code, tareas en segundo plano, cola"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Claude Code, tâches en arrière-plan, file d’attente"
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Claude Code, tugas latar belakang, antrean"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Claude Code, attività in background, coda"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Claude Code、バックグラウンドタスク、キュー"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Claude Code, 백그라운드 작업, 대기열"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Claude Code, zadania w tle, kolejka"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Claude Code, tarefas em segundo plano, fila"
+            "value": "Claude Code, Codex, Antigravity, background tasks"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Claude Code, фонові завдання, черга"
+            "value": "Claude Code, Codex, Antigravity, фонові завдання"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude Code, Codex, Antigravity, Hintergrundaufgaben"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude Code, Codex, Antigravity, tâches en arrière-plan"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude Code, Codex, Antigravity, tareas en segundo plano"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude Code, Codex, Antigravity, attività in background"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude Code, Codex, Antigravity, tarefas em segundo plano"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude Code, Codex, Antigravity, zadania w tle"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude Code、Codex、Antigravity、バックグラウンドタスク"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude Code, Codex, Antigravity, 백그라운드 작업"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude Code وCodex وAntigravity والمهام في الخلفية"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude Code, Codex, Antigravity, tugas latar belakang"
           }
         }
       }
@@ -12020,78 +12096,78 @@
         }
       }
     },
-    "Claude давно ничего не делал: возможно, сессия зависла или ждёт чего-то вне AI Hub Bar": {
+    "Агент давно ничего не делал: возможно, сессия зависла или ждёт чего-то вне AI Hub Bar": {
       "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "لم يفعل Claude شيئًا منذ مدة: ربما علقت الجلسة أو تنتظر شيئًا خارج AI Hub Bar"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Claude tut seit einer Weile nichts: Die Sitzung hängt vielleicht oder wartet auf etwas außerhalb von AI Hub Bar"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Claude hasn’t done anything for a while: the session may be stuck or waiting for something outside AI Hub Bar"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Claude lleva rato sin hacer nada: la sesión puede estar colgada o esperando algo fuera de AI Hub Bar"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Claude ne fait plus rien depuis un moment : la session est peut-être bloquée ou attend quelque chose hors de AI Hub Bar"
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Claude sudah lama tidak melakukan apa pun: sesi mungkin macet atau menunggu sesuatu di luar AI Hub Bar"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Claude non fa nulla da un po': la sessione potrebbe essere bloccata o in attesa di qualcosa fuori da AI Hub Bar"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Claude がしばらく何もしていません。セッションが止まっているか、AI Hub Bar の外で何かを待っている可能性があります"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Claude가 한동안 아무것도 하지 않았습니다. 세션이 멈췄거나 AI Hub Bar 밖의 무언가를 기다리는 중일 수 있습니다"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Claude od dawna nic nie robi: sesja mogła się zawiesić albo czeka na coś poza AI Hub Bar"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "O Claude não faz nada há algum tempo: a sessão pode estar travada ou esperando algo fora do AI Hub Bar"
+            "value": "The agent has done nothing for a while: the session may be stuck or waiting for something outside AI Hub Bar"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Claude давно нічого не робив: можливо, сесія зависла або чекає чогось поза AI Hub Bar"
+            "value": "Агент давно нічого не робив: можливо, сесія зависла або чекає на щось поза AI Hub Bar"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Agent hat länger nichts getan: Vielleicht hängt die Sitzung oder wartet auf etwas außerhalb von AI Hub Bar"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’agent n’a rien fait depuis un moment : la session est peut-être bloquée ou attend quelque chose hors d’AI Hub Bar"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El agente lleva un rato sin hacer nada: puede que la sesión se haya colgado o espere algo fuera de AI Hub Bar"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’agente non fa nulla da un po’: forse la sessione è bloccata o attende qualcosa fuori da AI Hub Bar"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O agente não faz nada há algum tempo: a sessão pode ter travado ou esperar algo fora do AI Hub Bar"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Agent od dawna nic nie robił: sesja mogła się zawiesić albo czeka na coś poza AI Hub Bar"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "エージェントがしばらく何もしていません。セッションが止まったか、AI Hub Bar の外で何かを待っている可能性があります"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "에이전트가 한동안 아무것도 하지 않았습니다. 세션이 멈췄거나 AI Hub Bar 밖의 무언가를 기다리는 중일 수 있습니다"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لم يفعل الوكيل شيئًا منذ فترة: ربما توقفت الجلسة أو تنتظر شيئًا خارج AI Hub Bar"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Agen sudah lama tidak melakukan apa-apa: sesi mungkin macet atau menunggu sesuatu di luar AI Hub Bar"
           }
         }
       }
@@ -12172,154 +12248,154 @@
         }
       }
     },
-    "Claude ждёт ответа": {
+    "Агент ждёт ответа": {
       "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Claude بانتظار رد"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Claude wartet auf eine Antwort"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Claude is waiting for an answer"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Claude espera una respuesta"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Claude attend une réponse"
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Claude menunggu jawaban"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Claude attende una risposta"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Claude が応答を待っています"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Claude가 응답을 기다리는 중"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Claude czeka na odpowiedź"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "O Claude está aguardando uma resposta"
+            "value": "An agent waits for an answer"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Claude чекає відповіді"
+            "value": "Агент чекає відповіді"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein Agent wartet auf Antwort"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un agent attend une réponse"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un agente espera respuesta"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un agente attende una risposta"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Um agente aguarda resposta"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Agent czeka na odpowiedź"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "エージェントが応答を待っています"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "에이전트가 응답을 기다림"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "وكيل ينتظر ردًا"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Agen menunggu jawaban"
           }
         }
       }
     },
-    "Claude ждёт ответа или разрешения": {
+    "Агент ждёт ответа или разрешения": {
       "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Claude ينتظر ردًا أو إذنًا"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Claude wartet auf Antwort oder Freigabe"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Claude waits for an answer or permission"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Claude espera respuesta o permiso"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Claude attend une réponse ou une autorisation"
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Claude menunggu jawaban atau izin"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Claude attende una risposta o un permesso"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Claude が応答か許可を待っています"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Claude가 응답이나 권한을 기다림"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Claude czeka na odpowiedź lub zgodę"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Claude aguarda resposta ou permissão"
+            "value": "An agent waits for an answer or permission"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Claude чекає відповіді або дозволу"
+            "value": "Агент чекає відповіді або дозволу"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein Agent wartet auf Antwort oder Freigabe"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un agent attend une réponse ou une autorisation"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un agente espera respuesta o permiso"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un agente attende una risposta o un permesso"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Um agente aguarda resposta ou permissão"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Agent czeka na odpowiedź lub zgodę"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "エージェントが応答か許可を待っています"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "에이전트가 응답이나 권한을 기다림"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "وكيل ينتظر ردًا أو إذنًا"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Agen menunggu jawaban atau izin"
           }
         }
       }
@@ -13312,78 +13388,78 @@
         }
       }
     },
-    "Claude просит разрешение: %@": {
+    "Агент просит разрешение: %@": {
       "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "يطلب Claude إذنًا: %@"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Claude bittet um Erlaubnis: %@"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Claude asks for permission: %@"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Claude pide permiso: %@"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Claude demande une autorisation : %@"
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Claude meminta izin: %@"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Claude chiede un permesso: %@"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Claude が許可を求めています：%@"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Claude가 권한을 요청합니다: %@"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Claude prosi o zgodę: %@"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "O Claude pede permissão: %@"
+            "value": "An agent asks for permission: %@"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Claude просить дозвіл: %@"
+            "value": "Агент просить дозвіл: %@"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein Agent bittet um Erlaubnis: %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un agent demande une autorisation : %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un agente pide permiso: %@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un agente chiede un permesso: %@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Um agente pede permissão: %@"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Agent prosi o zgodę: %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "エージェントが許可を求めています：%@"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "에이전트가 권한을 요청합니다: %@"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يطلب وكيل إذنًا: %@"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Agen meminta izin: %@"
           }
         }
       }
@@ -16593,78 +16669,78 @@
         }
       }
     },
-    "Mac не засыпает, пока работает Claude, на время, при подключённом питании или мониторе, пока открыты выбранные приложения.": {
+    "Mac не засыпает, пока работает агент, на время, при подключённом питании или мониторе, пока открыты выбранные приложения.": {
       "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "يبقى الـMac مستيقظًا أثناء عمل Claude، أو لمدة محددة، أو عند توصيل الطاقة أو شاشة، أو أثناء فتح تطبيقات مختارة."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Der Mac bleibt wach, solange Claude arbeitet, für eine Zeit, am Netz oder mit Monitor, oder solange gewählte Apps offen sind."
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The Mac stays awake while Claude works, for a while, on power or with a display connected, or while chosen apps are open."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "El Mac no duerme mientras Claude trabaja, durante un tiempo, conectado a la corriente o a un monitor, o con ciertas apps abiertas."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Le Mac reste éveillé pendant que Claude travaille, un certain temps, sur secteur ou avec un écran, ou tant que des apps choisies sont ouvertes."
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mac tetap terjaga selama Claude bekerja, selama waktu tertentu, saat tersambung daya atau monitor, atau saat aplikasi pilihan terbuka."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Il Mac resta sveglio mentre Claude lavora, per un certo tempo, con alimentazione o monitor collegati, o con app scelte aperte."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Claude の作業中、一定時間、電源や外部ディスプレイの接続中、選んだアプリが開いている間、Mac をスリープさせません。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Claude가 작업하는 동안, 일정 시간, 전원이나 모니터 연결 중, 선택한 앱이 열려 있는 동안 Mac이 잠들지 않습니다."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mac nie usypia, gdy Claude pracuje, przez wybrany czas, przy zasilaniu lub monitorze albo gdy otwarte są wybrane aplikacje."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "O Mac não dorme enquanto o Claude trabalha, por um tempo, na tomada ou com monitor, ou com apps escolhidos abertos."
+            "value": "The Mac stays awake while an agent works, for a while, on power or with a display connected, or while chosen apps are open."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mac не засинає, поки працює Claude, на певний час, при підключеному живленні чи моніторі, поки відкриті вибрані застосунки."
+            "value": "Mac не засинає, поки працює агент, на певний час, при підключеному живленні чи моніторі, поки відкриті вибрані застосунки."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Mac bleibt wach, solange ein Agent arbeitet, für eine Zeit, am Netz oder mit Monitor, oder solange gewählte Apps offen sind."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le Mac reste éveillé pendant que un agent travaille, un certain temps, sur secteur ou avec un écran, ou tant que des apps choisies sont ouvertes."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El Mac no duerme mientras un agente trabaja, durante un tiempo, conectado a la corriente o a un monitor, o con ciertas apps abiertas."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il Mac resta sveglio mentre un agente lavora, per un certo tempo, con alimentazione o monitor collegati, o con app scelte aperte."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Mac não dorme enquanto um agente trabalha, por um tempo, na tomada ou com monitor, ou com apps escolhidos abertos."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac nie usypia, gdy agent pracuje, przez wybrany czas, przy zasilaniu lub monitorze albo gdy otwarte są wybrane aplikacje."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "エージェントの作業中、一定時間、電源や外部ディスプレイの接続中、選んだアプリが開いている間、Mac をスリープさせません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "에이전트가 작업하는 동안, 일정 시간, 전원이나 모니터 연결 중, 선택한 앱이 열려 있는 동안 Mac이 잠들지 않습니다."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يبقى الـMac مستيقظًا أثناء عمل وكيل، أو لمدة محددة، أو عند توصيل الطاقة أو شاشة، أو أثناء فتح تطبيقات مختارة."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac tetap terjaga selama agen bekerja, selama waktu tertentu, saat tersambung daya atau monitor, atau saat aplikasi pilihan terbuka."
           }
         }
       }
@@ -44958,78 +45034,78 @@
         }
       }
     },
-    "Все сессии Claude Code на этом Mac: что делают, кто ждёт ответа, фоновые задачи и очередь.": {
+    "Сессии Claude Code, Codex и Antigravity на этом Mac: что делают, кто ждёт ответа, фоновые задачи и очередь.": {
       "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "كل جلسات Claude Code على هذا الـMac: ماذا تفعل، ومن ينتظر ردًا، والمهام في الخلفية، وقائمة الانتظار."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Alle Claude-Code-Sitzungen auf diesem Mac: was sie tun, welche auf eine Antwort warten, Hintergrundaufgaben und die Warteschlange."
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "All Claude Code sessions on this Mac: what they’re doing, which are waiting for an answer, background tasks and the queue."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Todas las sesiones de Claude Code en este Mac: qué hacen, cuáles esperan respuesta, las tareas en segundo plano y la cola."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Toutes les sessions Claude Code sur ce Mac : ce qu’elles font, lesquelles attendent une réponse, les tâches en arrière-plan et la file d’attente."
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Semua sesi Claude Code di Mac ini: apa yang dikerjakan, mana yang menunggu jawaban, tugas latar belakang, dan antrean."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tutte le sessioni di Claude Code su questo Mac: cosa fanno, quali attendono risposta, le attività in background e la coda."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "この Mac 上のすべての Claude Code セッション: 作業内容、応答待ち、バックグラウンドタスク、キュー。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "이 Mac의 모든 Claude Code 세션: 하는 일, 응답을 기다리는 세션, 백그라운드 작업과 대기열."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Wszystkie sesje Claude Code na tym Macu: co robią, które czekają na odpowiedź, zadania w tle i kolejka."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Todas as sessões do Claude Code neste Mac: o que fazem, quais aguardam resposta, as tarefas em segundo plano e a fila."
+            "value": "Claude Code, Codex and Antigravity sessions on this Mac: what they do, which wait for an answer, background tasks and the queue."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Усі сесії Claude Code на цьому Mac: що роблять, хто чекає на відповідь, фонові завдання й черга."
+            "value": "Сесії Claude Code, Codex і Antigravity на цьому Mac: що роблять, хто чекає відповіді, фонові завдання й черга."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sitzungen von Claude Code, Codex und Antigravity auf diesem Mac: was sie tun, wer auf Antwort wartet, Hintergrundaufgaben und Warteschlange."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les sessions Claude Code, Codex et Antigravity sur ce Mac : ce qu’elles font, lesquelles attendent une réponse, tâches en arrière-plan et file d’attente."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las sesiones de Claude Code, Codex y Antigravity en este Mac: qué hacen, cuáles esperan respuesta, tareas en segundo plano y la cola."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le sessioni di Claude Code, Codex e Antigravity su questo Mac: cosa fanno, chi attende risposta, attività in background e coda."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "As sessões do Claude Code, Codex e Antigravity neste Mac: o que fazem, quais aguardam resposta, tarefas em segundo plano e a fila."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sesje Claude Code, Codex i Antigravity na tym Macu: co robią, które czekają na odpowiedź, zadania w tle i kolejka."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この Mac の Claude Code、Codex、Antigravity のセッション：作業内容、応答待ち、バックグラウンドタスク、キュー。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 Mac의 Claude Code, Codex, Antigravity 세션: 하는 일, 응답을 기다리는 세션, 백그라운드 작업과 대기열."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جلسات Claude Code وCodex وAntigravity على هذا الـ Mac: ما تفعله وأيها ينتظر ردًا والمهام في الخلفية وقائمة الانتظار."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sesi Claude Code, Codex, dan Antigravity di Mac ini: apa yang dikerjakan, mana yang menunggu jawaban, tugas latar belakang, dan antrean."
           }
         }
       }
@@ -89330,230 +89406,230 @@
         }
       }
     },
-    "Когда Claude просит разрешение (команда, правка файла), в уведомлении и в строке сессии появляются «Разрешить» и «Отклонить». Диалог Claude при этом тоже на месте — работает тот ответ, что пришёл первым. В режиме auto Claude спрашивает редко. Если у отслеживания написано «нужно обновить», нажмите «Обновить отслеживание».": {
+    "Когда агент просит разрешение (команда, правка файла), в уведомлении и в строке сессии появляются «Разрешить» и «Отклонить». В сессии, открытой в другом месте, остаётся и собственный вопрос агента — работает тот ответ, что пришёл первым.": {
       "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "عندما يطلب Claude إذنًا (أمر أو تعديل ملف) يظهر «سماح» و«رفض» في الإشعار وفي صف الجلسة. ويبقى حوار Claude أيضًا — يُعتمد الرد الذي يصل أولًا. في وضع auto نادرًا ما يسأل Claude. إذا ظهر عند التتبّع «يلزم التحديث» فاضغط «تحديث التتبّع»."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Wenn Claude um Erlaubnis bittet (ein Befehl, eine Dateiänderung), erscheinen „Erlauben“ und „Ablehnen“ in der Mitteilung und in der Sitzungszeile. Claudes eigener Dialog bleibt auch – es gilt die Antwort, die zuerst kommt. Im Auto-Modus fragt Claude selten. Steht bei der Erfassung „Aktualisierung nötig“, klicken Sie „Erfassung aktualisieren“."
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "When Claude asks for permission (a command, a file edit), “Allow” and “Deny” appear in the notification and in the session row. Claude’s own dialog stays too — whichever answer comes first applies. In auto mode Claude rarely asks. If tracking says “update needed”, press “Update Tracking”."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cuando Claude pide permiso (un comando, editar un archivo), aparecen «Permitir» y «Rechazar» en la notificación y en la fila de la sesión. El diálogo de Claude también sigue ahí: vale la respuesta que llegue primero. En modo auto Claude pregunta poco. Si el seguimiento dice «hay que actualizar», pulsa «Actualizar el seguimiento»."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Quand Claude demande une autorisation (une commande, une modification de fichier), « Autoriser » et « Refuser » apparaissent dans la notification et la ligne de la session. La boîte de dialogue de Claude reste aussi : la première réponse l’emporte. En mode auto, Claude demande rarement. Si le suivi indique « mise à jour nécessaire », cliquez sur « Mettre à jour le suivi »."
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Saat Claude meminta izin (perintah, edit file), “Izinkan” dan “Tolak” muncul di pemberitahuan dan baris sesi. Dialog Claude sendiri tetap ada — jawaban yang datang lebih dulu yang berlaku. Dalam mode auto Claude jarang bertanya. Jika pelacakan bertuliskan “perlu diperbarui”, tekan “Perbarui pelacakan”."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Quando Claude chiede un permesso (un comando, una modifica a un file), «Consenti» e «Rifiuta» compaiono nella notifica e nella riga della sessione. Anche la finestra di Claude resta: vale la risposta che arriva prima. In modalità auto Claude chiede di rado. Se il monitoraggio indica «serve un aggiornamento», premi «Aggiorna il monitoraggio»."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Claude が許可を求めると（コマンドやファイル編集）、通知とセッションの行に「許可」と「拒否」が表示されます。Claude 自身のダイアログも残り、先に届いた回答が適用されます。auto モードでは Claude はあまり尋ねません。追跡に「更新が必要」と出ていたら「追跡を更新」を押してください。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Claude가 권한을 요청하면(명령 실행, 파일 편집) 알림과 세션 행에 «허용»과 «거부»가 나타납니다. Claude 자체 대화 상자도 그대로 있으며, 먼저 온 응답이 적용됩니다. auto 모드에서는 Claude가 거의 묻지 않습니다. 추적에 «업데이트 필요»가 표시되면 «추적 업데이트»를 누르세요."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Gdy Claude prosi o zgodę (polecenie, edycja pliku), w powiadomieniu i wierszu sesji pojawiają się „Zezwól” i „Odrzuć”. Okno Claude też zostaje — liczy się odpowiedź, która przyjdzie pierwsza. W trybie auto Claude pyta rzadko. Jeśli przy śledzeniu jest „wymaga aktualizacji”, kliknij „Zaktualizuj śledzenie”."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Quando o Claude pede permissão (um comando, editar um arquivo), “Permitir” e “Recusar” aparecem na notificação e na linha da sessão. O diálogo do Claude continua lá — vale a resposta que chegar primeiro. No modo auto o Claude pergunta pouco. Se o acompanhamento mostrar “precisa atualizar”, clique em “Atualizar acompanhamento”."
+            "value": "When an agent asks for permission (a command, a file edit), “Allow” and “Deny” appear in the notification and in the session row. In a session open elsewhere the agent’s own question stays too — whichever answer comes first applies."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Коли Claude просить дозвіл (команда, правка файлу), у сповіщенні й у рядку сесії з’являються «Дозволити» і «Відхилити». Діалог Claude теж лишається — діє та відповідь, що надійшла першою. У режимі auto Claude питає рідко. Якщо біля відстеження написано «потрібно оновити», натисніть «Оновити відстеження»."
+            "value": "Коли агент просить дозвіл (команда, правка файлу), у сповіщенні й у рядку сесії з’являються «Дозволити» і «Відхилити». У сесії, відкритій в іншому місці, лишається і власне запитання агента — діє та відповідь, що надійшла першою."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wenn ein Agent um Erlaubnis bittet (Befehl, Dateiänderung), erscheinen „Erlauben“ und „Ablehnen“ in der Mitteilung und in der Sitzungszeile. In einer anderswo geöffneten Sitzung bleibt auch die eigene Frage des Agenten – es gilt die Antwort, die zuerst kommt."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quand un agent demande une autorisation (commande, modification de fichier), « Autoriser » et « Refuser » apparaissent dans la notification et sur la ligne de la session. Dans une session ouverte ailleurs, la question de l’agent reste aussi : la première réponse compte."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cuando un agente pide permiso (un comando, un cambio de archivo), aparecen «Permitir» y «Denegar» en la notificación y en la fila de la sesión. En una sesión abierta en otro sitio también queda la pregunta del propio agente: vale la primera respuesta."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quando un agente chiede un permesso (comando, modifica di un file), nella notifica e nella riga della sessione appaiono «Consenti» e «Rifiuta». In una sessione aperta altrove resta anche la domanda dell’agente: vale la prima risposta."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quando um agente pede permissão (um comando, a edição de um arquivo), “Permitir” e “Recusar” aparecem na notificação e na linha da sessão. Em uma sessão aberta em outro lugar, a pergunta do próprio agente também continua: vale a primeira resposta."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gdy agent prosi o zgodę (polecenie, zmiana pliku), w powiadomieniu i w wierszu sesji pojawiają się „Zezwól” i „Odrzuć”. W sesji otwartej gdzie indziej zostaje też własne pytanie agenta — liczy się pierwsza odpowiedź."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "エージェントが許可（コマンド、ファイルの変更）を求めると、通知とセッションの行に「許可」と「拒否」が表示されます。別の場所で開いているセッションではエージェント自身の質問も残り、先に届いた答えが有効です。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "에이전트가 권한(명령, 파일 수정)을 요청하면 알림과 세션 줄에 ‘허용’과 ‘거부’가 나타납니다. 다른 곳에서 열린 세션에는 에이전트 자체의 질문도 남아 있으며 먼저 온 답이 적용됩니다."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "عندما يطلب الوكيل إذنًا (أمر أو تعديل ملف) يظهر «سماح» و«رفض» في الإشعار وفي سطر الجلسة. وفي جلسة مفتوحة في مكان آخر يبقى سؤال الوكيل نفسه أيضًا، ويُعتمد الرد الذي يصل أولًا."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saat agen meminta izin (perintah, perubahan file), “Izinkan” dan “Tolak” muncul di notifikasi dan di baris sesi. Di sesi yang dibuka di tempat lain, pertanyaan agen sendiri juga tetap ada — jawaban pertama yang berlaku."
           }
         }
       }
     },
-    "Когда Claude просит разрешение или ждёт ответа": {
+    "Когда агент просит разрешение или ждёт ответа": {
       "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "عندما يطلب Claude إذنًا أو ينتظر الرد"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Wenn Claude um Erlaubnis bittet oder auf Antwort wartet"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "When Claude asks for permission or waits for you"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cuando Claude pide permiso o espera respuesta"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Quand Claude demande une autorisation ou attend une réponse"
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Saat Claude meminta izin atau menunggu jawaban"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Quando Claude chiede un permesso o attende una risposta"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Claude が許可を求めたり応答を待ったりしたとき"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Claude가 권한을 요청하거나 답을 기다릴 때"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Gdy Claude prosi o zgodę lub czeka na odpowiedź"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Quando o Claude pede permissão ou aguarda resposta"
+            "value": "When an agent asks for permission or waits for an answer"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Коли Claude просить дозвіл або чекає відповіді"
+            "value": "Коли агент просить дозвіл або чекає відповіді"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wenn ein Agent um Erlaubnis bittet oder auf Antwort wartet"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quand un agent demande une autorisation ou attend une réponse"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cuando un agente pide permiso o espera respuesta"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quando un agente chiede un permesso o attende una risposta"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quando um agente pede permissão ou aguarda resposta"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gdy agent prosi o zgodę lub czeka na odpowiedź"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "エージェントが許可を求めるか応答を待つとき"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "에이전트가 권한을 요청하거나 응답을 기다릴 때"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "عندما يطلب وكيل إذنًا أو ينتظر ردًا"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saat agen meminta izin atau menunggu jawaban"
           }
         }
       }
     },
-    "Когда Claude просит разрешение, бот присылает запрос с кнопками «Разрешить», «Отклонить», «Подробнее»": {
+    "Когда агент просит разрешение, бот присылает запрос с кнопками «Разрешить», «Отклонить», «Подробнее»": {
       "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "عندما يطلب Claude إذنًا يرسل البوت الطلب بأزرار «سماح» و«رفض» و«تفاصيل»"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Wenn Claude um Erlaubnis bittet, schickt der Bot die Anfrage mit „Erlauben“, „Ablehnen“ und „Details“"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "When Claude asks for permission, the bot sends the request with “Allow”, “Deny” and “Details” buttons"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cuando Claude pide permiso, el bot envía la solicitud con «Permitir», «Rechazar» y «Detalles»"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Quand Claude demande une autorisation, le bot envoie la demande avec « Autoriser », « Refuser » et « Détails »"
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Saat Claude meminta izin, bot mengirim permintaan dengan tombol “Izinkan”, “Tolak”, “Detail”"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Quando Claude chiede un permesso, il bot invia la richiesta con «Consenti», «Rifiuta» e «Dettagli»"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Claude が許可を求めると、ボットが「許可」「拒否」「詳細」ボタン付きでリクエストを送ります"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Claude가 권한을 요청하면 봇이 «허용», «거부», «자세히» 버튼과 함께 요청을 보냅니다"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Gdy Claude prosi o zgodę, bot wysyła prośbę z przyciskami „Zezwól”, „Odrzuć”, „Szczegóły”"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Quando o Claude pede permissão, o bot envia o pedido com “Permitir”, “Recusar” e “Detalhes”"
+            "value": "When an agent asks for permission, the bot sends the request with “Allow”, “Deny” and “Details” buttons"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Коли Claude просить дозвіл, бот надсилає запит із кнопками «Дозволити», «Відхилити», «Докладніше»"
+            "value": "Коли агент просить дозвіл, бот надсилає запит із кнопками «Дозволити», «Відхилити», «Докладніше»"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wenn ein Agent um Erlaubnis bittet, schickt der Bot die Anfrage mit den Tasten „Erlauben“, „Ablehnen“, „Details“"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quand un agent demande une autorisation, le bot envoie la demande avec les boutons « Autoriser », « Refuser », « Détails »"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cuando un agente pide permiso, el bot envía la solicitud con los botones «Permitir», «Denegar» y «Detalles»"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quando un agente chiede un permesso, il bot invia la richiesta con i pulsanti «Consenti», «Rifiuta», «Dettagli»"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quando um agente pede permissão, o bot envia o pedido com os botões “Permitir”, “Recusar” e “Detalhes”"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gdy agent prosi o zgodę, bot przysyła prośbę z przyciskami „Zezwól”, „Odrzuć”, „Szczegóły”"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "エージェントが許可を求めると、ボットが「許可」「拒否」「詳細」ボタン付きで依頼を送ります"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "에이전트가 권한을 요청하면 봇이 ‘허용’, ‘거부’, ‘자세히’ 버튼이 있는 요청을 보냅니다"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "عندما يطلب وكيل إذنًا يرسل البوت الطلب مع أزرار «سماح» و«رفض» و«تفاصيل»"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saat agen meminta izin, bot mengirim permintaan dengan tombol “Izinkan”, “Tolak”, “Detail”"
           }
         }
       }
@@ -97718,78 +97794,78 @@
         }
       }
     },
-    "Лимиты Claude и прогноз по вашему темпу": {
+    "Лимиты AI и прогноз по вашему темпу": {
       "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "حدود Claude وتوقع حسب وتيرتك"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Claude-Limits und Prognose nach Ihrem Tempo"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Claude limits and a forecast from your pace"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Límites de Claude y previsión según tu ritmo"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Limites de Claude et prévision selon votre rythme"
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Batas Claude dan prakiraan sesuai kecepatan Anda"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Limiti di Claude e previsione in base al tuo ritmo"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Claude の上限と、ペースに基づく予測"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Claude 한도와 사용 속도에 따른 예측"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Limity Claude i prognoza według Twojego tempa"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Limites do Claude e previsão pelo seu ritmo"
+            "value": "AI limits and a forecast at your pace"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ліміти Claude і прогноз за вашим темпом"
+            "value": "Ліміти AI і прогноз за вашим темпом"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KI-Limits und Prognose nach Ihrem Tempo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Limites IA et prévision à votre rythme"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Límites de IA y previsión a su ritmo"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Limiti AI e previsione al tuo ritmo"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Limites de IA e previsão no seu ritmo"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Limity AI i prognoza przy Twoim tempie"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI の上限と、今のペースでの予測"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI 한도와 현재 속도 기준 예측"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حدود الذكاء الاصطناعي والتوقع وفق وتيرتك"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Batas AI dan perkiraan sesuai laju Anda"
           }
         }
       }
@@ -98632,78 +98708,78 @@
         }
       }
     },
-    "Лимиты подписки показывает Claude Code.": {
+    "Лимиты появятся, когда на этом Mac будет сервис AI: Claude Code, Codex, Antigravity или другой.": {
       "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "تأتي حدود الاشتراك من Claude Code."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Abo-Limits kommen von Claude Code."
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Subscription limits come from Claude Code."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Los límites de suscripción vienen de Claude Code."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Les limites d’abonnement viennent de Claude Code."
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Batas langganan berasal dari Claude Code."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "I limiti dell’abbonamento arrivano da Claude Code."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "サブスクリプションの上限は Claude Code から取得します。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "구독 한도는 Claude Code에서 가져옵니다."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Limity subskrypcji pochodzą z Claude Code."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Os limites da assinatura vêm do Claude Code."
+            "value": "Limits appear once this Mac has an AI service: Claude Code, Codex, Antigravity or another."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ліміти підписки показує Claude Code."
+            "value": "Ліміти з’являться, коли на цьому Mac буде сервіс AI: Claude Code, Codex, Antigravity або інший."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Limits erscheinen, sobald es auf diesem Mac einen KI-Dienst gibt: Claude Code, Codex, Antigravity oder einen anderen."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les limites apparaîtront dès que ce Mac aura un service IA : Claude Code, Codex, Antigravity ou un autre."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los límites aparecerán cuando este Mac tenga un servicio de IA: Claude Code, Codex, Antigravity u otro."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I limiti compariranno quando su questo Mac ci sarà un servizio AI: Claude Code, Codex, Antigravity o un altro."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Os limites aparecem quando este Mac tiver um serviço de IA: Claude Code, Codex, Antigravity ou outro."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Limity pojawią się, gdy na tym Macu będzie usługa AI: Claude Code, Codex, Antigravity lub inna."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この Mac に AI サービス（Claude Code、Codex、Antigravity など）があると、上限が表示されます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 Mac에 AI 서비스(Claude Code, Codex, Antigravity 등)가 있으면 한도가 나타납니다."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تظهر الحدود عندما تتوفر خدمة AI على هذا الـ Mac: Claude Code أو Codex أو Antigravity أو غيرها."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Batas muncul setelah Mac ini punya layanan AI: Claude Code, Codex, Antigravity, atau lainnya."
           }
         }
       }
@@ -98784,78 +98860,78 @@
         }
       }
     },
-    "Лимиты, сессии Claude, которые ждут ответа, готовые команды и дедлайны приходят уведомлениями.": {
+    "Лимиты, сессии, которые ждут ответа, готовые команды и дедлайны приходят уведомлениями.": {
       "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "تصل الحدود وانتظار Claude للرد والأوامر المكتملة والمواعيد النهائية كإشعارات."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Limits, wartende Claude-Sitzungen, fertige Befehle und Fristen kommen als Mitteilungen."
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Limits, Claude waiting for you, finished commands and deadlines arrive as notifications."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Los límites, Claude esperando respuesta, los comandos terminados y las fechas límite llegan como notificaciones."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Limites, Claude en attente de réponse, commandes terminées et échéances arrivent en notifications."
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Batas, Claude yang menunggu jawaban, perintah selesai, dan tenggat datang sebagai pemberitahuan."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Limiti, Claude in attesa di risposta, comandi completati e scadenze arrivano come notifiche."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "上限、返答待ちの Claude、完了したコマンド、締め切りが通知で届きます。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "한도, 답을 기다리는 Claude, 완료된 명령, 마감일이 알림으로 옵니다."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Limity, Claude czekający na odpowiedź, gotowe polecenia i terminy przychodzą jako powiadomienia."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Limites, Claude esperando resposta, comandos concluídos e prazos chegam como notificações."
+            "value": "Limits, sessions waiting for an answer, finished commands and deadlines arrive as notifications."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ліміти, відповіді Claude, готові команди й дедлайни приходять сповіщеннями."
+            "value": "Ліміти, сесії, що чекають відповіді, готові команди й дедлайни надходять сповіщеннями."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Limits, wartende Sitzungen, fertige Befehle und Fristen kommen als Mitteilungen."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les limites, les sessions en attente de réponse, les commandes terminées et les échéances arrivent en notifications."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los límites, las sesiones que esperan respuesta, los comandos terminados y los plazos llegan como notificaciones."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Limiti, sessioni in attesa di risposta, comandi completati e scadenze arrivano come notifiche."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Limites, sessões que aguardam resposta, comandos concluídos e prazos chegam como notificações."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Limity, sesje czekające na odpowiedź, gotowe polecenia i terminy przychodzą jako powiadomienia."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "上限、応答待ちのセッション、完了したコマンド、締め切りが通知で届きます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "한도, 응답을 기다리는 세션, 완료된 명령, 마감일이 알림으로 옵니다."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تصل الحدود والجلسات التي تنتظر ردًا والأوامر المكتملة والمواعيد النهائية كإشعارات."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Batas, sesi yang menunggu jawaban, perintah yang selesai, dan tenggat datang sebagai notifikasi."
           }
         }
       }
@@ -110137,78 +110213,78 @@
         }
       }
     },
-    "Найдено: %@. Лимиты подписки и список сессий работают только с Claude Code.": {
+    "Найдено: %@.": {
       "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "تم العثور على: %@. حدود الاشتراك وقائمة الجلسات تعمل مع Claude Code فقط."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Gefunden: %@. Abo-Limits und die Sitzungsliste funktionieren nur mit Claude Code."
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Found: %@. Subscription limits and the session list work only with Claude Code."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Encontrado: %@. Los límites de la suscripción y la lista de sesiones solo funcionan con Claude Code."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Trouvé : %@. Les limites de l’abonnement et la liste des sessions ne fonctionnent qu’avec Claude Code."
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ditemukan: %@. Batas langganan dan daftar sesi hanya berfungsi dengan Claude Code."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Trovato: %@. I limiti dell’abbonamento e l’elenco delle sessioni funzionano solo con Claude Code."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "見つかりました: %@。サブスクリプションの上限とセッション一覧は Claude Code でのみ動作します。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "발견됨: %@. 구독 한도와 세션 목록은 Claude Code에서만 작동합니다."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Znaleziono: %@. Limity subskrypcji i lista sesji działają tylko z Claude Code."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Encontrado: %@. Os limites da assinatura e a lista de sessões só funcionam com o Claude Code."
+            "value": "Found: %@."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Знайдено: %@. Ліміти підписки й список сесій працюють лише з Claude Code."
+            "value": "Знайдено: %@."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gefunden: %@."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trouvé : %@."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Encontrado: %@."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trovato: %@."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Encontrado: %@."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Znaleziono: %@."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "見つかりました：%@。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "찾음: %@."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تم العثور على: %@."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ditemukan: %@."
           }
         }
       }
@@ -125833,78 +125909,78 @@
         }
       }
     },
-    "Ничего не найдено. Установите Claude Code или вставьте ключ API в Настройках → «Сервисы AI».": {
+    "Ничего не найдено. Подойдёт любой: Claude Code, Codex, Antigravity или ключ API — в Настройках → «Сервисы AI».": {
       "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "لم يُعثر على شيء. ثبّت Claude Code أو الصق مفتاح API في الإعدادات ← «خدمات الذكاء الاصطناعي»."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nichts gefunden. Installieren Sie Claude Code oder fügen Sie einen API-Schlüssel unter Einstellungen → „KI-Dienste“ ein."
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nothing found. Install Claude Code or paste an API key in Settings → “AI Services”."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No se encontró nada. Instala Claude Code o pega una clave de API en Ajustes → «Servicios de IA»."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Rien trouvé. Installez Claude Code ou collez une clé API dans Réglages → « Services d’IA »."
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tidak ada yang ditemukan. Pasang Claude Code atau tempel kunci API di Pengaturan → “Layanan AI”."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nessun risultato. Installa Claude Code o incolla una chiave API in Impostazioni → «Servizi IA»."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "見つかりません。Claude Code をインストールするか、設定 →「AI サービス」に API キーを貼り付けてください。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "찾은 항목이 없습니다. Claude Code를 설치하거나 설정 → «AI 서비스»에 API 키를 붙여넣으세요."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nic nie znaleziono. Zainstaluj Claude Code lub wklej klucz API w Ustawieniach → „Usługi AI”."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nada encontrado. Instale o Claude Code ou cole uma chave de API em Ajustes → “Serviços de IA”."
+            "value": "Nothing found. Any of them will do: Claude Code, Codex, Antigravity or an API key — in Settings → “AI Services”."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Нічого не знайдено. Встановіть Claude Code або вставте ключ API в Налаштуваннях → «Сервіси AI»."
+            "value": "Нічого не знайдено. Підійде будь-який: Claude Code, Codex, Antigravity або ключ API — у Налаштуваннях → «Сервіси AI»."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nichts gefunden. Einer davon genügt: Claude Code, Codex, Antigravity oder ein API-Schlüssel – in den Einstellungen → „KI-Dienste“."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rien trouvé. N’importe lequel convient : Claude Code, Codex, Antigravity ou une clé API — dans Réglages → « Services d’IA »."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se encontró nada. Sirve cualquiera: Claude Code, Codex, Antigravity o una clave API, en Ajustes → «Servicios de IA»."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non è stato trovato nulla. Ne basta uno qualsiasi: Claude Code, Codex, Antigravity o una chiave API, in Impostazioni → «Servizi IA»."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nada encontrado. Qualquer um serve: Claude Code, Codex, Antigravity ou uma chave de API — em Ajustes → “Serviços de IA”."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nic nie znaleziono. Wystarczy dowolny: Claude Code, Codex, Antigravity albo klucz API — w Ustawieniach → „Usługi AI”."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "何も見つかりません。Claude Code、Codex、Antigravity、API キーのどれでもかまいません。「設定」→「AI サービス」で。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "찾은 것이 없습니다. Claude Code, Codex, Antigravity, API 키 중 아무거나 됩니다. 설정 → ‘AI 서비스’에서."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لم يُعثر على شيء. يكفي أي منها: Claude Code أو Codex أو Antigravity أو مفتاح API — في الإعدادات ← «خدمات الذكاء الاصطناعي»."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tidak ada yang ditemukan. Yang mana pun bisa: Claude Code, Codex, Antigravity, atau kunci API — di Pengaturan → “Layanan AI”."
           }
         }
       }
@@ -135458,78 +135534,78 @@
         }
       }
     },
-    "Нужны для «Claude ждёт ответа», итогов фоновых задач, порогов лимитов и результатов команд. Клик по уведомлению ведёт к сессии, PR, журналу или отчёту.": {
+    "Нужны для «Агент ждёт ответа», итогов фоновых задач, порогов лимитов и результатов команд. Клик по уведомлению ведёт к сессии, PR, журналу или отчёту.": {
       "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "لازمة لـ «Claude بانتظار رد»، ونتائج المهام الخلفية، وعتبات الحدود، ونتائج الأوامر. النقر على الإشعار يأخذك إلى الجلسة أو PR أو السجل أو التقرير."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nötig für „Claude wartet“, Ergebnisse von Hintergrundaufgaben, Limit-Schwellen und Befehlsergebnisse. Ein Klick auf eine Mitteilung führt zur Sitzung, zum PR, zum Protokoll oder zum Bericht."
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Needed for “Claude is waiting”, background task results, limit thresholds and command results. A click on a notification leads to the session, PR, log or report."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Necesarias para «Claude espera respuesta», los resultados de tareas en segundo plano, los umbrales de límites y los resultados de comandos. Un clic en una notificación lleva a la sesión, el PR, el registro o el informe."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nécessaires pour «Claude attend une réponse», les résultats des tâches en arrière-plan, les seuils de limites et les résultats des commandes. Un clic sur une notification mène à la session, à la PR, au journal ou au rapport."
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Diperlukan untuk “Claude menunggu”, hasil tugas latar belakang, ambang batas, dan hasil perintah. Klik pemberitahuan membawa ke sesi, PR, log, atau laporan."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Servono per «Claude attende una risposta», i risultati delle attività in background, le soglie dei limiti e i risultati dei comandi. Un clic sulla notifica porta alla sessione, alla PR, al registro o al report."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "「Claude が応答を待っています」、バックグラウンドタスクの結果、上限のしきい値、コマンドの結果に必要です。通知をクリックすると、セッション、PR、ログ、レポートに移動します。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "«Claude가 응답을 기다리는 중», 백그라운드 작업 결과, 한도 기준, 명령 결과에 필요합니다. 알림을 클릭하면 세션, PR, 로그, 보고서로 이동합니다."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Potrzebne do „Claude czeka na odpowiedź”, wyników zadań w tle, progów limitów i wyników poleceń. Kliknięcie powiadomienia prowadzi do sesji, PR, dziennika lub raportu."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Necessárias para “o Claude aguarda resposta”, os resultados das tarefas em segundo plano, os limites e os resultados dos comandos. Um clique na notificação leva à sessão, ao PR, ao registro ou ao relatório."
+            "value": "Needed for “An agent is waiting”, background task results, limit thresholds and command results. A click on a notification leads to the session, PR, log or report."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Потрібні для «Claude чекає на відповідь», підсумків фонових завдань, порогів лімітів і результатів команд. Клік по сповіщенню веде до сесії, PR, журналу або звіту."
+            "value": "Потрібні для «Агент чекає на відповідь», підсумків фонових завдань, порогів лімітів і результатів команд. Клік по сповіщенню веде до сесії, PR, журналу або звіту."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nötig für „Ein Agent wartet“, Ergebnisse von Hintergrundaufgaben, Limit-Schwellen und Befehlsergebnisse. Ein Klick auf eine Mitteilung führt zur Sitzung, zum PR, zum Protokoll oder zum Bericht."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nécessaires pour «Un agent attend une réponse», les résultats des tâches en arrière-plan, les seuils de limites et les résultats des commandes. Un clic sur une notification mène à la session, à la PR, au journal ou au rapport."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Necesarias para «Un agente espera respuesta», los resultados de tareas en segundo plano, los umbrales de límites y los resultados de comandos. Un clic en una notificación lleva a la sesión, el PR, el registro o el informe."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Servono per «Un agente attende una risposta», i risultati delle attività in background, le soglie dei limiti e i risultati dei comandi. Un clic sulla notifica porta alla sessione, alla PR, al registro o al report."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Necessárias para “um agente aguarda resposta”, os resultados das tarefas em segundo plano, os limites e os resultados dos comandos. Um clique na notificação leva à sessão, ao PR, ao registro ou ao relatório."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Potrzebne do „Agent czeka na odpowiedź”, wyników zadań w tle, progów limitów i wyników poleceń. Kliknięcie powiadomienia prowadzi do sesji, PR, dziennika lub raportu."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「エージェントが応答を待っています」、バックグラウンドタスクの結果、上限のしきい値、コマンドの結果に必要です。通知をクリックすると、セッション、PR、ログ、レポートに移動します。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«에이전트가 응답을 기다리는 중», 백그라운드 작업 결과, 한도 기준, 명령 결과에 필요합니다. 알림을 클릭하면 세션, PR, 로그, 보고서로 이동합니다."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لازمة لـ «وكيل بانتظار رد»، ونتائج المهام الخلفية، وعتبات الحدود، ونتائج الأوامر. النقر على الإشعار يأخذك إلى الجلسة أو PR أو السجل أو التقرير."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diperlukan untuk “Agen menunggu”, hasil tugas latar belakang, ambang batas, dan hasil perintah. Klik pemberitahuan membawa ke sesi, PR, log, atau laporan."
           }
         }
       }
@@ -142458,78 +142534,78 @@
         }
       }
     },
-    "Остров у чёлки показывает лимиты, сессии и запросы Claude рядом с чёлкой. Четыре вопроса — всё потом меняется в Настройках → «Остров у чёлки».": {
+    "Остров у чёлки показывает лимиты, сессии и запросы агентов рядом с чёлкой. Четыре вопроса — всё потом меняется в Настройках → «Остров у чёлки».": {
       "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "تعرض جزيرة النتوء حدود Claude وجلساته وطلباته بجانب النتوء. أربعة أسئلة — ويمكن تغيير كل شيء لاحقًا في الإعدادات ← «جزيرة النتوء»."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Die Notch-Insel zeigt Limits, Sitzungen und Anfragen von Claude neben der Notch. Vier Fragen – alles lässt sich später unter Einstellungen → „Notch-Insel“ ändern."
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The notch island shows Claude’s limits, sessions and requests beside the notch. Four questions — everything can be changed later in Settings → “Notch Island”."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "La isla del notch muestra los límites, las sesiones y las solicitudes de Claude junto al notch. Cuatro preguntas; todo se puede cambiar después en Ajustes → «Isla del notch»."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "L’île de l’encoche affiche les limites, sessions et demandes de Claude à côté de l’encoche. Quatre questions — tout se modifie ensuite dans Réglages → « Île de l’encoche »."
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pulau notch menampilkan batas, sesi, dan permintaan Claude di samping notch. Empat pertanyaan — semuanya bisa diubah nanti di Pengaturan → “Pulau notch”."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "L’isola del notch mostra limiti, sessioni e richieste di Claude accanto al notch. Quattro domande: tutto si può cambiare poi in Impostazioni → «Isola del notch»."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ノッチアイランドは Claude の上限、セッション、リクエストをノッチの横に表示します。質問は4つ。あとから設定 →「ノッチアイランド」で変更できます。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "노치 아일랜드는 Claude의 한도, 세션, 요청을 노치 옆에 보여 줍니다. 질문은 네 가지이며, 나중에 설정 → «노치 아일랜드»에서 모두 바꿀 수 있습니다."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Wyspa przy notchu pokazuje limity, sesje i prośby Claude obok notcha. Cztery pytania — wszystko można później zmienić w Ustawieniach → „Wyspa przy notchu”."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "A ilha do notch mostra limites, sessões e pedidos do Claude ao lado do notch. Quatro perguntas — tudo pode ser alterado depois em Ajustes → “Ilha do notch”."
+            "value": "The notch island shows your agents’ limits, sessions and requests beside the notch. Four questions — everything can be changed later in Settings → “Notch Island”."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Острів біля виїмки показує ліміти, сесії й запити Claude поруч із виїмкою. Чотири запитання — усе потім змінюється в Налаштуваннях → «Острів біля виїмки»."
+            "value": "Острів біля виїмки показує ліміти, сесії й запити агентів поруч із виїмкою. Чотири запитання — усе потім змінюється в Налаштуваннях → «Острів біля виїмки»."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Notch-Insel zeigt Limits, Sitzungen und Anfragen der Agenten neben der Notch. Vier Fragen – alles lässt sich später unter Einstellungen → „Notch-Insel“ ändern."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’île de l’encoche affiche les limites, sessions et demandes des agents à côté de l’encoche. Quatre questions — tout se modifie ensuite dans Réglages → « Île de l’encoche »."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La isla del notch muestra los límites, las sesiones y las solicitudes de los agentes junto al notch. Cuatro preguntas; todo se puede cambiar después en Ajustes → «Isla del notch»."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’isola del notch mostra limiti, sessioni e richieste degli agenti accanto al notch. Quattro domande: tutto si può cambiare poi in Impostazioni → «Isola del notch»."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A ilha do notch mostra limites, sessões e pedidos dos agentes ao lado do notch. Quatro perguntas — tudo pode ser alterado depois em Ajustes → “Ilha do notch”."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wyspa przy notchu pokazuje limity, sesje i prośby agentów obok notcha. Cztery pytania — wszystko można później zmienić w Ustawieniach → „Wyspa przy notchu”."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ノッチアイランドは エージェントの上限、セッション、リクエストをノッチの横に表示します。質問は4つ。あとから設定 →「ノッチアイランド」で変更できます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "노치 아일랜드는 에이전트의 한도, 세션, 요청을 노치 옆에 보여 줍니다. 질문은 네 가지이며, 나중에 설정 → «노치 아일랜드»에서 모두 바꿀 수 있습니다."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعرض جزيرة النتوء الحدود وجلسات الوكلاء وطلباتهم بجانب النتوء. أربعة أسئلة — ويمكن تغيير كل شيء لاحقًا في الإعدادات ← «جزيرة النتوء»."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pulau notch menampilkan batas, sesi, dan permintaan agen di samping notch. Empat pertanyaan — semuanya bisa diubah nanti di Pengaturan → “Pulau notch”."
           }
         }
       }
@@ -163393,78 +163469,78 @@
         }
       }
     },
-    "Пока работает Claude (сессия или фоновая задача)": {
+    "Пока работает агент (сессия или фоновая задача)": {
       "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "أثناء عمل Claude (جلسة أو مهمة خلفية)"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Solange Claude arbeitet (Sitzung oder Hintergrundaufgabe)"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "While Claude works (a session or a background task)"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mientras Claude trabaje (sesión o tarea en segundo plano)"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tant que Claude travaille (session ou tâche en arrière-plan)"
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Selama Claude bekerja (sesi atau tugas latar belakang)"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Finché Claude lavora (sessione o attività in background)"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Claude の作業中（セッションまたはバックグラウンドタスク）"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Claude 작업 중(세션 또는 백그라운드 작업)"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Gdy Claude pracuje (sesja lub zadanie w tle)"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Enquanto o Claude trabalha (sessão ou tarefa em segundo plano)"
+            "value": "While an agent works (a session or a background task)"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Поки працює Claude (сесія або фонове завдання)"
+            "value": "Поки працює агент (сесія або фонове завдання)"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solange ein Agent arbeitet (Sitzung oder Hintergrundaufgabe)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tant que un agent travaille (session ou tâche en arrière-plan)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mientras un agente trabaje (sesión o tarea en segundo plano)"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Finché un agente lavora (sessione o attività in background)"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enquanto um agente trabalha (sessão ou tarefa em segundo plano)"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gdy agent pracuje (sesja lub zadanie w tle)"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "エージェントの作業中（セッションまたはバックグラウンドタスク）"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "에이전트 작업 중(세션 또는 백그라운드 작업)"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أثناء عمل وكيل (جلسة أو مهمة خلفية)"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Selama agen bekerja (sesi atau tugas latar belakang)"
           }
         }
       }
@@ -166357,78 +166433,78 @@
         }
       }
     },
-    "Понадобятся, когда будет установлен Claude Code.": {
+    "Сессии, начатые в AI Hub Bar, видны сразу. Отслеживание остальных включается в Настройках → «Сервисы AI».": {
       "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ستحتاج إليها عند تثبيت Claude Code."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nötig, sobald Claude Code installiert ist."
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Needed once Claude Code is installed."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Harán falta cuando Claude Code esté instalado."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nécessaires une fois Claude Code installé."
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Diperlukan setelah Claude Code terpasang."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Serviranno quando Claude Code sarà installato."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Claude Code をインストールしたら必要になります。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Claude Code를 설치하면 필요합니다."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Potrzebne, gdy Claude Code będzie zainstalowany."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Necessário quando o Claude Code estiver instalado."
+            "value": "Sessions started in AI Hub Bar are shown at once. Tracking of the others is turned on in Settings → “AI Services”."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Знадобляться, коли буде встановлено Claude Code."
+            "value": "Сесії, розпочаті в AI Hub Bar, видно одразу. Відстеження інших вмикається в Налаштуваннях → «Сервіси AI»."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In AI Hub Bar gestartete Sitzungen sind sofort sichtbar. Die Verfolgung der übrigen wird in den Einstellungen → „KI-Dienste“ eingeschaltet."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les sessions lancées dans AI Hub Bar sont visibles aussitôt. Le suivi des autres s’active dans Réglages → « Services d’IA »."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las sesiones iniciadas en AI Hub Bar se ven al momento. El seguimiento de las demás se activa en Ajustes → «Servicios de IA»."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le sessioni avviate in AI Hub Bar si vedono subito. Il monitoraggio delle altre si attiva in Impostazioni → «Servizi IA»."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "As sessões iniciadas no AI Hub Bar aparecem na hora. O acompanhamento das outras é ativado em Ajustes → “Serviços de IA”."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sesje rozpoczęte w AI Hub Bar widać od razu. Śledzenie pozostałych włącza się w Ustawieniach → „Usługi AI”."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI Hub Bar で始めたセッションはすぐに表示されます。ほかのセッションの追跡は「設定」→「AI サービス」でオンにします。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI Hub Bar에서 시작한 세션은 바로 보입니다. 나머지 세션 추적은 설정 → ‘AI 서비스’에서 켭니다."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الجلسات التي تبدأ في AI Hub Bar تظهر فورًا. ويُفعَّل تتبّع البقية في الإعدادات ← «خدمات الذكاء الاصطناعي»."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sesi yang dimulai di AI Hub Bar langsung terlihat. Pelacakan yang lain diaktifkan di Pengaturan → “Layanan AI”."
           }
         }
       }
@@ -189578,6 +189654,234 @@
         }
       }
     },
+    "Сервисы AI…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI Services…"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сервіси AI…"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "KI-Dienste…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Services d’IA…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Servicios de IA…"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Servizi IA…"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Serviços de IA…"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usługi AI…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI サービス…"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI 서비스…"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "خدمات الذكاء الاصطناعي…"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Layanan AI…"
+          }
+        }
+      }
+    },
+    "Отслеживание Codex…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex Tracking…"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Відстеження Codex…"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex-Verfolgung…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suivi de Codex…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seguimiento de Codex…"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Monitoraggio di Codex…"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Acompanhamento do Codex…"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Śledzenie Codex…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex の追跡…"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codex 추적…"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تتبّع Codex…"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pelacakan Codex…"
+          }
+        }
+      }
+    },
+    "На этом Mac нет Claude Code, Codex или Antigravity. Сессии нужен любой из них.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This Mac has no Claude Code, Codex or Antigravity. A session needs any one of them."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "На цьому Mac немає Claude Code, Codex чи Antigravity. Сесії потрібен будь-який із них."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auf diesem Mac gibt es weder Claude Code noch Codex oder Antigravity. Eine Sitzung braucht einen davon."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce Mac n’a ni Claude Code, ni Codex, ni Antigravity. Une session a besoin de l’un d’eux."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este Mac no tiene Claude Code, Codex ni Antigravity. Una sesión necesita cualquiera de ellos."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Su questo Mac non c’è Claude Code, Codex o Antigravity. A una sessione ne serve uno qualsiasi."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este Mac não tem Claude Code, Codex nem Antigravity. Uma sessão precisa de qualquer um deles."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Na tym Macu nie ma Claude Code, Codex ani Antigravity. Sesja potrzebuje jednego z nich."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この Mac には Claude Code、Codex、Antigravity がありません。セッションにはどれか 1 つが必要です。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 Mac에는 Claude Code, Codex, Antigravity가 없습니다. 세션에는 그중 하나가 필요합니다."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا يوجد Claude Code أو Codex أو Antigravity على هذا الـ Mac. تحتاج الجلسة إلى أي منها."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac ini tidak punya Claude Code, Codex, atau Antigravity. Sesi memerlukan salah satunya."
+          }
+        }
+      }
+    },
     "Серьёзно": {
       "localizations": {
         "ar": {
@@ -189806,78 +190110,78 @@
         }
       }
     },
-    "Сессии Claude Code на этом Mac и фоновые задачи.": {
+    "Сессии Claude Code, Codex и Antigravity на этом Mac и фоновые задачи.": {
       "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "جلسات Claude Code على هذا الـ Mac والمهام في الخلفية."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Claude-Code-Sitzungen auf diesem Mac und Hintergrundaufgaben."
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Claude Code sessions on this Mac and background tasks."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sesiones de Claude Code en este Mac y tareas en segundo plano."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sessions Claude Code sur ce Mac et tâches en arrière-plan."
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sesi Claude Code di Mac ini dan tugas latar belakang."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sessioni di Claude Code su questo Mac e attività in background."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "この Mac の Claude Code セッションとバックグラウンドタスク。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "이 Mac의 Claude Code 세션과 백그라운드 작업."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sesje Claude Code na tym Macu i zadania w tle."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sessões do Claude Code neste Mac e tarefas em segundo plano."
+            "value": "Claude Code, Codex and Antigravity sessions on this Mac, and background tasks."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Сесії Claude Code на цьому Mac і фонові завдання."
+            "value": "Сесії Claude Code, Codex і Antigravity на цьому Mac і фонові завдання."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sitzungen von Claude Code, Codex und Antigravity auf diesem Mac und Hintergrundaufgaben."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sessions Claude Code, Codex et Antigravity sur ce Mac, et tâches en arrière-plan."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sesiones de Claude Code, Codex y Antigravity en este Mac y tareas en segundo plano."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sessioni di Claude Code, Codex e Antigravity su questo Mac e attività in background."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sessões do Claude Code, Codex e Antigravity neste Mac e tarefas em segundo plano."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sesje Claude Code, Codex i Antigravity na tym Macu oraz zadania w tle."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この Mac の Claude Code、Codex、Antigravity のセッションとバックグラウンドタスク。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 Mac의 Claude Code, Codex, Antigravity 세션과 백그라운드 작업."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جلسات Claude Code وCodex وAntigravity على هذا الـ Mac والمهام في الخلفية."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sesi Claude Code, Codex, dan Antigravity di Mac ini serta tugas latar belakang."
           }
         }
       }
@@ -191783,78 +192087,78 @@
         }
       }
     },
-    "Сессия и неделя подписки Claude, прогноз, расход по проектам и по API.": {
+    "Сколько осталось от лимитов подписок AI, прогноз, расход по проектам и по API.": {
       "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "جلسة وأسبوع اشتراك Claude، والتوقّع، والاستهلاك حسب المشروع وإنفاق API."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sitzung und Woche des Claude-Abos, Prognose, Verbrauch nach Projekt und API-Kosten."
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Claude subscription session and week, forecast, usage by project and API spend."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sesión y semana de la suscripción de Claude, previsión, uso por proyecto y gasto de API."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Session et semaine de l’abonnement Claude, prévision, usage par projet et dépenses d’API."
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sesi dan minggu langganan Claude, prakiraan, pemakaian per proyek dan pengeluaran API."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sessione e settimana dell’abbonamento Claude, previsione, uso per progetto e spesa API."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Claude サブスクリプションのセッションと週、予測、プロジェクト別の使用量と API の支出。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Claude 구독의 세션과 주간, 예측, 프로젝트별 사용량과 API 지출."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sesja i tydzień subskrypcji Claude, prognoza, zużycie według projektów i wydatki na API."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sessão e semana da assinatura do Claude, previsão, uso por projeto e gasto de API."
+            "value": "What is left of your AI subscription limits, the forecast, spending by project and by API."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Сесія й тиждень підписки Claude, прогноз, витрата за проєктами й на API."
+            "value": "Скільки лишилося від лімітів підписок AI, прогноз, витрати за проєктами та за API."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Was von den Limits der KI-Abos übrig ist, Prognose, Verbrauch nach Projekten und über die API."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce qu’il reste des limites de vos abonnements IA, prévision, dépenses par projet et par API."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lo que queda de los límites de las suscripciones de IA, previsión, gasto por proyecto y por API."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quanto resta dei limiti degli abbonamenti AI, previsione, consumo per progetto e tramite API."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quanto resta dos limites das assinaturas de IA, previsão, gasto por projeto e por API."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ile zostało z limitów subskrypcji AI, prognoza, zużycie według projektów i przez API."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI サブスクリプションの上限の残り、予測、プロジェクト別と API の使用量。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI 구독 한도의 남은 양, 예측, 프로젝트별 및 API 사용량."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ما تبقّى من حدود اشتراكات الذكاء الاصطناعي والتوقع والإنفاق حسب المشروع وعبر API."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sisa batas langganan AI, perkiraan, pemakaian per proyek dan lewat API."
           }
         }
       }
@@ -245332,78 +245636,78 @@
         }
       }
     },
-    "держу: работает Claude": {
+    "держу: работает агент": {
       "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "مُفعَّل: Claude يعمل"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "hält: Claude arbeitet"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "held: Claude is working"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "activo: Claude está trabajando"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "maintenu : Claude travaille"
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "terjaga: Claude sedang bekerja"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "attivo: Claude sta lavorando"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "維持中: Claude が作業中"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "유지 중: Claude 작업 중"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "nie usypiam: Claude pracuje"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ativo: o Claude está trabalhando"
+            "value": "keeping awake: an agent is working"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "тримаю: працює Claude"
+            "value": "тримаю: працює агент"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "bleibt wach: ein Agent arbeitet"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "maintenu éveillé : un agent travaille"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "activo: trabaja un agente"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "sveglio: lavora un agente"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "acordado: um agente trabalha"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "nie śpi: pracuje agent"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "スリープ防止中：エージェントが作業中"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "깨어 있음: 에이전트 작업 중"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مستيقظ: وكيل يعمل"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tetap bangun: agen sedang bekerja"
           }
         }
       }
@@ -272520,6 +272824,158 @@
         }
       }
     },
+    "Без вопросов, в песочнице": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No questions, sandboxed"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Без запитань, у пісочниці"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ohne Nachfragen, in der Sandbox"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sans questions, en bac à sable"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sin preguntas, en sandbox"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Senza domande, in sandbox"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sem perguntas, em sandbox"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bez pytań, w piaskownicy"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "確認なし・サンドボックス内"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "묻지 않음, 샌드박스 내"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "دون أسئلة، في بيئة معزولة"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tanpa bertanya, dalam sandbox"
+          }
+        }
+      }
+    },
+    "Решает сам": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Decides itself"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вирішує сам"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entscheidet selbst"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Décide seul"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Decide por sí mismo"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Decide da sé"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Decide sozinho"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Decyduje sam"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自分で判断"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "스스로 결정"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يقرر بنفسه"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Memutuskan sendiri"
+          }
+        }
+      }
+    },
     "Низкое": {
       "localizations": {
         "en": {
@@ -273052,230 +273508,230 @@
         }
       }
     },
-    "Сколько Claude думает над ответом": {
+    "Сколько %@ думает над ответом": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "How much Claude thinks about an answer"
+            "value": "How much %@ thinks about an answer"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Скільки Claude думає над відповіддю"
+            "value": "Скільки %@ думає над відповіддю"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Wie lange Claude über eine Antwort nachdenkt"
+            "value": "Wie lange %@ über eine Antwort nachdenkt"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Le temps de réflexion de Claude avant de répondre"
+            "value": "Le temps de réflexion de %@ avant de répondre"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cuánto piensa Claude la respuesta"
+            "value": "Cuánto piensa %@ la respuesta"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Quanto Claude riflette sulla risposta"
+            "value": "Quanto %@ riflette sulla risposta"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Quanto Claude pensa na resposta"
+            "value": "Quanto %@ pensa na resposta"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Jak długo Claude myśli nad odpowiedzią"
+            "value": "Jak długo %@ myśli nad odpowiedzią"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "Claudeが回答をどれだけ考えるか"
+            "value": "%@が回答をどれだけ考えるか"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "Claude가 답변을 얼마나 생각할지"
+            "value": "%@이(가) 답변을 얼마나 생각할지"
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "مقدار تفكير Claude في الإجابة"
+            "value": "مقدار تفكير %@ في الإجابة"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Seberapa lama Claude memikirkan jawaban"
+            "value": "Seberapa lama %@ memikirkan jawaban"
           }
         }
       }
     },
-    "Что Claude делает без вопросов": {
+    "Что %@ делает без вопросов": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "What Claude does without asking"
+            "value": "What %@ does without asking"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Що Claude робить без запитань"
+            "value": "Що %@ робить без запитань"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Was Claude ohne Nachfrage tut"
+            "value": "Was %@ ohne Nachfrage tut"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ce que Claude fait sans demander"
+            "value": "Ce que %@ fait sans demander"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Qué hace Claude sin preguntar"
+            "value": "Qué hace %@ sin preguntar"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cosa fa Claude senza chiedere"
+            "value": "Cosa fa %@ senza chiedere"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "O que Claude faz sem perguntar"
+            "value": "O que %@ faz sem perguntar"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Co Claude robi bez pytania"
+            "value": "Co %@ robi bez pytania"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "Claudeが確認なしで行うこと"
+            "value": "%@が確認なしで行うこと"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "Claude가 묻지 않고 하는 일"
+            "value": "%@이(가) 묻지 않고 하는 일"
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "ما يفعله Claude دون سؤال"
+            "value": "ما يفعله %@ دون سؤال"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Yang dilakukan Claude tanpa bertanya"
+            "value": "Yang dilakukan %@ tanpa bertanya"
           }
         }
       }
     },
-    "Уйдёт по очереди, когда Claude закончит ответ": {
+    "Уйдёт по очереди, когда %@ закончит ответ": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Goes in turn once Claude finishes its answer"
+            "value": "Goes in turn once %@ finishes its answer"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Піде по черзі, коли Claude закінчить відповідь"
+            "value": "Піде по черзі, коли %@ закінчить відповідь"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Geht der Reihe nach raus, wenn Claude fertig geantwortet hat"
+            "value": "Geht der Reihe nach raus, wenn %@ fertig geantwortet hat"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Partira à son tour quand Claude aura fini de répondre"
+            "value": "Partira à son tour quand %@ aura fini de répondre"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Se enviará por orden cuando Claude termine de responder"
+            "value": "Se enviará por orden cuando %@ termine de responder"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Partirà in ordine quando Claude avrà finito di rispondere"
+            "value": "Partirà in ordine quando %@ avrà finito di rispondere"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vai em ordem quando Claude terminar a resposta"
+            "value": "Vai em ordem quando %@ terminar a resposta"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pójdzie po kolei, gdy Claude skończy odpowiedź"
+            "value": "Pójdzie po kolei, gdy %@ skończy odpowiedź"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "Claudeの回答が終わると順番に送信されます"
+            "value": "%@の回答が終わると順番に送信されます"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "Claude가 답변을 마치면 차례대로 전송됩니다"
+            "value": "%@이(가) 답변을 마치면 차례대로 전송됩니다"
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "تُرسل بالترتيب عندما ينهي Claude إجابته"
+            "value": "تُرسل بالترتيب عندما ينهي %@ إجابته"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Terkirim berurutan setelah Claude selesai menjawab"
+            "value": "Terkirim berurutan setelah %@ selesai menjawab"
           }
         }
       }
@@ -273432,78 +273888,78 @@
         }
       }
     },
-    "Claude прочтёт это после текущего шага": {
+    "%@ прочтёт это после текущего шага": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Claude reads it after the current step"
+            "value": "%@ reads it after the current step"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Claude прочитає це після поточного кроку"
+            "value": "%@ прочитає це після поточного кроку"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Claude liest es nach dem aktuellen Schritt"
+            "value": "%@ liest es nach dem aktuellen Schritt"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Claude le lira après l'étape en cours"
+            "value": "%@ le lira après l'étape en cours"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Claude lo leerá tras el paso actual"
+            "value": "%@ lo leerá tras el paso actual"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Claude lo leggerà dopo il passo in corso"
+            "value": "%@ lo leggerà dopo il passo in corso"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Claude lê isto depois da etapa atual"
+            "value": "%@ lê isto depois da etapa atual"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Claude przeczyta to po bieżącym kroku"
+            "value": "%@ przeczyta to po bieżącym kroku"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "Claudeは現在のステップの後に読みます"
+            "value": "%@は現在のステップの後に読みます"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "Claude가 현재 단계 후에 읽습니다"
+            "value": "%@이(가) 현재 단계 후에 읽습니다"
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "يقرؤها Claude بعد الخطوة الحالية"
+            "value": "يقرؤها %@ بعد الخطوة الحالية"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Claude membacanya setelah langkah ini"
+            "value": "%@ membacanya setelah langkah ini"
           }
         }
       }
@@ -273584,78 +274040,78 @@
         }
       }
     },
-    "Claude пишет: %@": {
+    "%@ пишет: %@": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Claude is writing: %@"
+            "value": "%1$@ is writing: %2$@"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Claude пише: %@"
+            "value": "%1$@ пише: %2$@"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Claude schreibt: %@"
+            "value": "%1$@ schreibt: %2$@"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Claude écrit : %@"
+            "value": "%1$@ écrit : %2$@"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Claude escribe: %@"
+            "value": "%1$@ escribe: %2$@"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Claude scrive: %@"
+            "value": "%1$@ scrive: %2$@"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Claude está escrevendo: %@"
+            "value": "%1$@ está escrevendo: %2$@"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Claude pisze: %@"
+            "value": "%1$@ pisze: %2$@"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "Claudeが入力中: %@"
+            "value": "%1$@が入力中: %2$@"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "Claude가 쓰는 중: %@"
+            "value": "%1$@이(가) 쓰는 중: %2$@"
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "Claude يكتب: %@"
+            "value": "%1$@ يكتب: %2$@"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Claude menulis: %@"
+            "value": "%1$@ menulis: %2$@"
           }
         }
       }
@@ -276626,6 +277082,82 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@ bertanya"
+          }
+        }
+      }
+    },
+    "%@ предлагает план": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ proposes a plan"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ пропонує план"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ schlägt einen Plan vor"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ propose un plan"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ propone un plan"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ propone un piano"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ propõe um plano"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ proponuje plan"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@がプランを提案しています"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@이(가) 계획을 제안합니다"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يقترح %@ خطة"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ mengusulkan rencana"
           }
         }
       }
@@ -299316,160 +299848,154 @@
         }
       }
     },
-    "Начинаю сессию Claude Code в %@. Да?": {
+    "Начинаю сессию в %@. Да?": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Starting a Claude Code session in %@. Yes?"
+            "value": "Starting a session in %@. Yes?"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Починаю сесію Claude Code у %@. Так?"
+            "value": "Починаю сесію у %@. Так?"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ich starte eine Claude-Code-Sitzung in %@. Ja?"
+            "value": "Ich starte eine Sitzung in %@. Ja?"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Je démarre une session Claude Code dans %@. Oui ?"
+            "value": "Je démarre une session dans %@. Oui ?"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Inicio una sesión de Claude Code en %@. ¿Sí?"
+            "value": "Inicio una sesión en %@. ¿Sí?"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Avvio una sessione di Claude Code in %@. Sì?"
+            "value": "Avvio una sessione in %@. Sì?"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vou iniciar uma sessão do Claude Code em %@. Sim?"
+            "value": "Vou iniciar uma sessão em %@. Sim?"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zaczynam sesję Claude Code w %@. Tak?"
+            "value": "Zaczynam sesję w %@. Tak?"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ で Claude Code のセッションを開始します。よろしいですか？"
+            "value": "%@ で セッションを開始します。よろしいですか？"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@에서 Claude Code 세션을 시작할게요. 네?"
+            "value": "%@에서 세션을 시작할게요. 네?"
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "سأبدأ جلسة Claude Code في %@. نعم؟"
+            "value": "سأبدأ جلسة في %@. نعم؟"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Memulai sesi Claude Code di %@. Ya?"
+            "value": "Memulai sesi di %@. Ya?"
           }
         }
       }
     },
-    "Начинаю сессию Claude Code в %@: %@. Да?": {
+    "Начинаю сессию в %@: %@. Да?": {
       "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "new",
-            "value": "Начинаю сессию Claude Code в %1$@: %2$@. Да?"
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Starting a Claude Code session in %1$@: %2$@. Yes?"
+            "value": "Starting a session in %1$@: %2$@. Yes?"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Починаю сесію Claude Code у %1$@: %2$@. Так?"
+            "value": "Починаю сесію у %1$@: %2$@. Так?"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ich starte eine Claude-Code-Sitzung in %1$@: %2$@. Ja?"
+            "value": "Ich starte eine Sitzung in %1$@: %2$@. Ja?"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Je démarre une session Claude Code dans %1$@ : %2$@. Oui ?"
+            "value": "Je démarre une session dans %1$@ : %2$@. Oui ?"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Inicio una sesión de Claude Code en %1$@: %2$@. ¿Sí?"
+            "value": "Inicio una sesión en %1$@: %2$@. ¿Sí?"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Avvio una sessione di Claude Code in %1$@: %2$@. Sì?"
+            "value": "Avvio una sessione in %1$@: %2$@. Sì?"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vou iniciar uma sessão do Claude Code em %1$@: %2$@. Sim?"
+            "value": "Vou iniciar uma sessão em %1$@: %2$@. Sim?"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zaczynam sesję Claude Code w %1$@: %2$@. Tak?"
+            "value": "Zaczynam sesję w %1$@: %2$@. Tak?"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ で Claude Code のセッションを開始します: %2$@。よろしいですか？"
+            "value": "%1$@ で セッションを開始します: %2$@。よろしいですか？"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@에서 Claude Code 세션을 시작할게요: %2$@. 네?"
+            "value": "%1$@에서 세션을 시작할게요: %2$@. 네?"
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "سأبدأ جلسة Claude Code في %1$@: %2$@. نعم؟"
+            "value": "سأبدأ جلسة في %1$@: %2$@. نعم؟"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Memulai sesi Claude Code di %1$@: %2$@. Ya?"
+            "value": "Memulai sesi di %1$@: %2$@. Ya?"
           }
         }
       }
@@ -304034,78 +304560,78 @@
         }
       }
     },
-    "Mac по-прежнему может не засыпать, пока работает Claude: Настройки → «Сессии агентов» → «Пока работает Claude (сессия или фоновая задача)».": {
+    "Mac по-прежнему может не засыпать, пока работает агент: Настройки → «Сессии агентов» → «Пока работает агент (сессия или фоновая задача)».": {
       "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ما زال بإمكان الـMac البقاء مستيقظًا أثناء عمل Claude: الإعدادات ← «جلسات الوكلاء» ← «أثناء عمل Claude (جلسة أو مهمة خلفية)»."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Der Mac kann weiterhin wach bleiben, solange Claude arbeitet: Einstellungen → „Agentensitzungen“ → „Solange Claude arbeitet (Sitzung oder Hintergrundaufgabe)“."
-          }
-        },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The Mac can still stay awake while Claude works: Settings → “Agent sessions” → “While Claude works (a session or a background task)”."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "El Mac aún puede mantenerse despierto mientras Claude trabaja: Ajustes → «Sesiones de agentes» → «Mientras Claude trabaje (sesión o tarea en segundo plano)»."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Le Mac peut toujours rester éveillé tant que Claude travaille : Réglages → « Sessions des agents » → « Tant que Claude travaille (session ou tâche en arrière-plan) »."
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mac tetap bisa terjaga selama Claude bekerja: Pengaturan → “Sesi agen” → “Selama Claude bekerja (sesi atau tugas latar belakang)”."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Il Mac può ancora restare sveglio finché Claude lavora: Impostazioni → «Sessioni degli agenti» → «Finché Claude lavora (sessione o attività in background)»."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Claude の作業中に Mac をスリープさせない設定は引き続き使えます：設定 →「エージェントのセッション」→「Claude の作業中（セッションまたはバックグラウンドタスク）」。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Claude가 작업하는 동안 Mac이 잠들지 않게 하는 설정은 그대로 있습니다: 설정 → ‘에이전트 세션’ → ‘Claude 작업 중(세션 또는 백그라운드 작업)’."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nadal można nie usypiać Maca, gdy Claude pracuje: Ustawienia → „Sesje agentów” → „Gdy Claude pracuje (sesja lub zadanie w tle)”."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "O Mac ainda pode ficar acordado enquanto o Claude trabalha: Ajustes → “Sessões de agentes” → “Enquanto o Claude trabalha (sessão ou tarefa em segundo plano)”."
+            "value": "The Mac can still stay awake while an agent works: Settings → “Agent sessions” → “While an agent works (a session or a background task)”."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mac, як і раніше, може не засинати, поки працює Claude: Налаштування → «Сесії агентів» → «Поки працює Claude (сесія або фонове завдання)»."
+            "value": "Mac, як і раніше, може не засинати, поки працює агент: Налаштування → «Сесії агентів» → «Поки працює агент (сесія або фонове завдання)»."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Mac kann weiterhin wach bleiben, solange ein Agent arbeitet: Einstellungen → „Agentensitzungen“ → „Solange ein Agent arbeitet (Sitzung oder Hintergrundaufgabe)“."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le Mac peut toujours rester éveillé tant que un agent travaille : Réglages → « Sessions des agents » → « Tant que un agent travaille (session ou tâche en arrière-plan) »."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El Mac aún puede mantenerse despierto mientras un agente trabaja: Ajustes → «Sesiones de agentes» → «Mientras un agente trabaje (sesión o tarea en segundo plano)»."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il Mac può ancora restare sveglio finché un agente lavora: Impostazioni → «Sessioni degli agenti» → «Finché un agente lavora (sessione o attività in background)»."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Mac ainda pode ficar acordado enquanto um agente trabalha: Ajustes → “Sessões de agentes” → “Enquanto um agente trabalha (sessão ou tarefa em segundo plano)”."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nadal można nie usypiać Maca, gdy agent pracuje: Ustawienia → „Sesje agentów” → „Gdy agent pracuje (sesja lub zadanie w tle)”."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "エージェントの作業中に Mac をスリープさせない設定は引き続き使えます：設定 →「エージェントのセッション」→「エージェントの作業中（セッションまたはバックグラウンドタスク）」。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "에이전트가 작업하는 동안 Mac이 잠들지 않게 하는 설정은 그대로 있습니다: 설정 → ‘에이전트 세션’ → ‘에이전트 작업 중(세션 또는 백그라운드 작업)’."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ما زال بإمكان الـMac البقاء مستيقظًا أثناء عمل وكيل: الإعدادات ← «جلسات الوكلاء» ← «أثناء عمل وكيل (جلسة أو مهمة خلفية)»."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac tetap bisa terjaga selama agen bekerja: Pengaturan → “Sesi agen” → “Selama agen bekerja (sesi atau tugas latar belakang)”."
           }
         }
       }

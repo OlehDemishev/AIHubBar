@@ -83,10 +83,37 @@ struct StepDiff: Equatable, Sendable {
         }
         return files.prefix(maxFiles).filter { !$0.lines.isEmpty }.map { StepDiff(path: $0.path, lines: $0.lines) }
     }
+
+    /// Antigravity's `write_file` and `edit_file`: the call says the text whole, or what becomes what.
+    static func of(antigravity tool: String, _ args: [String: Any]) -> [StepDiff] {
+        guard let path = args["Path"] as? String else { return [] }
+        switch tool {
+        case "write_file":
+            guard let content = args["Content"] as? String, !content.isEmpty else { return [] }
+            return [StepDiff(path: path, lines: added(content))]
+        case "edit_file":
+            let lines = (args["Edits"] as? [[String: Any]] ?? [args]).flatMap { edit in
+                replaced(edit["Target"] as? String ?? "", with: edit["Replacement"] as? String ?? "")
+            }
+            return lines.isEmpty ? [] : [StepDiff(path: path, lines: lines)]
+        default: return []
+        }
+    }
+
+    /// The lines of a replaced piece; those both begin or end with are only around it.
+    static func replaced(_ old: String, with new: String) -> [String] {
+        guard old != new else { return [] }
+        let old = added(old).map { String($0.dropFirst()) }, new = added(new).map { String($0.dropFirst()) }
+        let same = zip(old, new).prefix { $0 == $1 }.count
+        let left = min(old.count, new.count) - same
+        let end = zip(old.reversed(), new.reversed()).prefix(left).prefix { $0 == $1 }.count
+        return ["@@"] + old.prefix(same).map { " " + $0 } + old[same..<(old.count - end)].map { "-" + $0 }
+            + new[same..<(new.count - end)].map { "+" + $0 } + old.suffix(end).map { " " + $0 }
+    }
 }
 
-/// What a Claude Code session runs beside its conversation: subagents and background commands, as its transcript tells
-/// (docs/specs/SPEC-session-window.md, stage 6).
+/// What a session runs beside its conversation — subagents and background commands — and, for Codex and Antigravity, its
+/// task list, as the transcript tells (docs/specs/SPEC-session-window.md, stage 6).
 struct SessionWork: Equatable, Sendable {
     struct Item: Identifiable, Equatable, Sendable {
         enum Kind: String, Sendable { case agent, command }
@@ -100,10 +127,14 @@ struct SessionWork: Equatable, Sendable {
     }
 
     private(set) var items: [Item] = []
+    /// The task list as it stands. Claude Code's comes with its row, through the hook.
+    private(set) var todos: [SessionTodo] = []
     /// What the calls say they do, until their results come.
     private var calls: [String: (kind: Item.Kind, title: String)] = [:]
+    /// Antigravity's calls in order: its results name none.
+    private var unnamed: [(kind: Item.Kind, title: String)?] = []
 
-    static func == (a: SessionWork, b: SessionWork) -> Bool { a.items == b.items }
+    static func == (a: SessionWork, b: SessionWork) -> Bool { a.items == b.items && a.todos == b.todos }
 
     /// What is running: started by this process of Claude Code, when its start is known — the old one's went with it.
     func running(since start: Date?) -> [Item] {
@@ -113,6 +144,8 @@ struct SessionWork: Equatable, Sendable {
 
     mutating func take(_ record: [String: Any], at: Date?) {
         if record["isSidechain"] as? Bool == true { return }
+        if let payload = record["payload"] as? [String: Any] { return takeCodex(payload) }
+        if record["step_index"] != nil { return takeAntigravity(record, at: at) }
         switch record["type"] as? String {
         case "assistant":
             for block in content(record) where block["type"] as? String == "tool_use" {
@@ -149,6 +182,65 @@ struct SessionWork: Equatable, Sendable {
             if let text = record["content"] as? String { ended(text) }
         case "attachment":
             if let text = (record["attachment"] as? [String: Any])?["prompt"] as? String { ended(text) }
+        default: break
+        }
+    }
+
+    // MARK: Codex
+
+    private mutating func takeCodex(_ payload: [String: Any]) {
+        guard payload["type"] as? String == "function_call", payload["name"] as? String == "update_plan",
+              let text = payload["arguments"] as? String,
+              let input = (try? JSONSerialization.jsonObject(with: Data(text.utf8))) as? [String: Any],
+              let plan = input["plan"] as? [[String: Any]] else { return }
+        todos = Self.todos(plan, text: "step")
+    }
+
+    private static func todos(_ list: [[String: Any]], text key: String) -> [SessionTodo] {
+        list.compactMap { item in
+            guard let text = item[key] as? String, !text.isEmpty else { return nil }
+            let status: SessionTodo.Status = switch item["status"] as? String {
+            case "completed", "done": .completed
+            case "in_progress": .inProgress
+            default: .pending
+            }
+            return SessionTodo(content: text, status: status)
+        }
+    }
+
+    // MARK: Antigravity
+
+    private mutating func takeAntigravity(_ record: [String: Any], at: Date?) {
+        let content = record["content"] as? String ?? ""
+        switch record["type"] as? String {
+        case "USER_INPUT": unnamed = []
+        case "PLANNER_RESPONSE":
+            for call in record["tool_calls"] as? [[String: Any]] ?? [] {
+                let input = call["args"] as? [String: Any] ?? [:]
+                let title = [input["toolSummary"], input["Role"], input["CommandLine"], input["Prompt"]].compactMap { $0 as? String }.first { !$0.isEmpty }
+                switch call["name"] as? String {
+                case "run_command": unnamed.append((.command, String((title ?? "run_command").prefix(200))))
+                case "invoke_subagent": unnamed.append((.agent, String((title ?? "subagent").prefix(200))))
+                case "update_steps":
+                    unnamed.append(nil)
+                    if let steps = input["steps"] as? [[String: Any]] { todos = Self.todos(steps, text: "title") }
+                default: unnamed.append(nil)
+                }
+            }
+        case "GENERIC":
+            let call = unnamed.isEmpty ? nil : unnamed.removeFirst()
+            if let task = content.firstMatch(of: /Tool is running as a background task with task id: (\S+)/)?.output.1 {
+                add(Item(id: String(task), kind: .command, title: call?.title ?? String(task), since: at, stoppable: false))
+            } else if call?.kind == .agent, let agent = content.firstMatch(of: /"conversationId":\s*"([^"]+)"/)?.output.1 {
+                add(Item(id: String(agent), kind: .agent, title: call?.title ?? String(agent), since: at, stoppable: false))
+            } else if let task = content.firstMatch(of: /(?:^|\n)Task:? "?([^"\s]+)"?(?: cancelled|\nStatus: DONE)/)?.output.1 {
+                items.removeAll { $0.id == task }
+            }
+        case "SYSTEM_MESSAGE":
+            if content.contains("background tasks have been stopped") { items = [] }
+            if let task = content.firstMatch(of: /content=Task id "([^"]+)" (?:finished|was cancell?ed)/)?.output.1 { items.removeAll { $0.id == task } }
+            // A subagent's message is its report.
+            if let sender = content.firstMatch(of: /\ssender=(\S+)/)?.output.1 { items.removeAll { $0.kind == .agent && $0.id == sender } }
         default: break
         }
     }

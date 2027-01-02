@@ -87,7 +87,7 @@ enum HelpTopic: String, CaseIterable, Identifiable, Sendable {
         case .panel: String(localized: "Панель открывается по клику на ✦: блоки модулей текущего профиля сверху вниз и поиск.")
         case .modules: String(localized: "Модуль — одна возможность AI Hub Bar. Профиль решает, какие модули видны в панели и в каком порядке.")
         case .limits: String(localized: "Сколько осталось от 5-часовой сессии и недели подписки Claude — и от лимитов других AI.")
-        case .sessions: String(localized: "Все сессии Claude Code на этом Mac: что делают, кто ждёт ответа, фоновые задачи и очередь.")
+        case .sessions: String(localized: "Сессии Claude Code, Codex и Antigravity на этом Mac: что делают, кто ждёт ответа, фоновые задачи и очередь.")
         case .computers: String(localized: "Другой Mac или сервер по SSH: его сессии рядом с вашими, а задачи можно отправить туда — он работает, этот Mac свободен.")
         case .services: String(localized: "Агенты и модели, которые AI Hub Bar находит и запускает: Claude Code, Codex, Gemini, Copilot, Cursor и модели по API.")
         case .projects: String(localized: "Проекты профиля: git-репозитории или папки с работой — состояние, PR, этапы и команды для AI.")

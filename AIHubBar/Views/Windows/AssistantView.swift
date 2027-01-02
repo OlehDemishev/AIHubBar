@@ -206,7 +206,7 @@ struct AssistantView: View {
     /// The first screen on a new Mac: what AI Hub Bar is and what it still needs (SPEC-modes §9.8).
     private var welcomeStep: some View {
         VStack(alignment: .leading, spacing: 16) {
-            Text("AI Hub Bar живёт в строке меню (✦): проекты, лимиты подписки Claude, сессии и команды для AI — в одной панели. Сначала проверим, что всё готово, потом настроим первый профиль.")
+            Text("AI Hub Bar живёт в строке меню (✦): проекты, лимиты AI, сессии агентов и команды — в одной панели. Сначала проверим, что всё готово, потом настроим первый профиль.")
                 .scaledFont(size: 13.5)
                 .foregroundStyle(Design.Base.text.color)
                 .fixedSize(horizontal: false, vertical: true)

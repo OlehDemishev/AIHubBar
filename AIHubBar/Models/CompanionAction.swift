@@ -73,7 +73,7 @@ enum CompanionAction: Equatable, Sendable {
     case letSleep
     /// A project's folder in Finder, or Terminal opened in it.
     case openProject(name: String, terminal: Bool)
-    /// A Claude Code session started in a project and run by the app, with the first message or without one.
+    /// A session started in a project and run by the app, with the first message or without one.
     case startSession(project: String, text: String?)
 
     /// «Напомни через 20 минут…»: the person's words said back at the time. Changes nothing outside the companion.
@@ -245,7 +245,7 @@ enum CompanionAction: Equatable, Sendable {
         var switches: [Switch] = []
         /// «Не спать» is installed.
         var keepsAwake = false
-        /// Claude Code is here, so the app can start and run a session.
+        /// Claude Code, Codex or Antigravity is here, so the app can start and run a session.
         var hostsSessions = false
         /// How many reminders wait.
         var reminders = 0
@@ -503,8 +503,8 @@ enum CompanionAction: Equatable, Sendable {
         case .keepAwake(let minutes?): String(localized: "Не даю Mac засыпать (минут: \(String(minutes))). Да?")
         case .keepAwake(nil): String(localized: "Не даю Mac засыпать, пока не скажете. Да?")
         case .letSleep: String(localized: "Снова разрешаю Mac засыпать. Да?")
-        case .startSession(let project, let text?): String(localized: "Начинаю сессию Claude Code в \(project): \(text). Да?")
-        case .startSession(let project, nil): String(localized: "Начинаю сессию Claude Code в \(project). Да?")
+        case .startSession(let project, let text?): String(localized: "Начинаю сессию в \(project): \(text). Да?")
+        case .startSession(let project, nil): String(localized: "Начинаю сессию в \(project). Да?")
         case .cancelReminders(let count): String(localized: "Убираю все напоминания (\(String(count))). Да?")
         case .open, .openTopic, .hide, .calmer, .openSession, .readClipboard, .look, .whatIsLeft, .openProject: ""
         case .remind, .repeatLast, .voice: ""

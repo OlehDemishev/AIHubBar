@@ -80,7 +80,7 @@ impl KeepAwake {
         self.hold.lock().unwrap().set(None);
     }
 
-    /// «держу: работает Claude», for the tray's hint; None while the computer may sleep.
+    /// «держу: работает агент», for the tray's hint; None while the computer may sleep.
     pub fn tray_line(&self, app: &AppHandle) -> Option<String> {
         let reason = self.reason.lock().unwrap().clone()?;
         Some(format!("☕ {}", keep_awake::status(Some(&reason), chrono::Utc::now(), &strings(app))))

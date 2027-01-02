@@ -75,6 +75,8 @@ extension Mobile {
         var computerID: String?
         var hasClaude = false
         var hasCodex = false
+        /// Its AI Hub Bar starts Antigravity sessions for another computer.
+        var hasAntigravity = false
         /// Background tasks allowed there (a Claude sign-in for work without a window).
         var backgroundAllowed = false
 
@@ -119,6 +121,7 @@ extension Mobile {
             let agents = computer?["agents"]?.object
             hasClaude = agents?["claude"]?.bool ?? false
             hasCodex = agents?["codex"]?.bool ?? false
+            hasAntigravity = agents?["antigravity"]?.bool ?? false
             backgroundAllowed = computer?["background_allowed"]?.bool ?? false
         }
     }

@@ -291,6 +291,8 @@ struct SessionResumeHubTests {
         let claude = try bench.claude()
         bench.configure(mac.hosted, claude: claude)
         mac.hosted.sessionsDirectory = mac.folder.appending(path: "sessions")
+        // Not the usage of the Mac the tests run on.
+        mac.usage.showDemo(snapshot: UsageSnapshot(fetchedAt: .now, windows: [], extra: nil), history: [], week: nil, days: [], breakdowns: [:])
     }
 
     @Test func aClosedSessionGoesOnFromADevice() async throws {

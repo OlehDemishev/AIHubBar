@@ -14,11 +14,11 @@ struct ReadinessItem: Equatable, Identifiable, Sendable {
     }
 
     enum Action: Equatable, Sendable {
-        case installClaude, signInClaude, installHooks, updateHooks, allowNotifications, openNotificationSettings, enableLoginItem, openLoginItems
+        case chooseService, signInClaude, installHooks, updateHooks, allowNotifications, openNotificationSettings, enableLoginItem, openLoginItems
 
         var title: String {
             switch self {
-            case .installClaude: String(localized: "Установить Claude Code")
+            case .chooseService: String(localized: "Сервисы AI…")
             case .signInClaude: String(localized: "Войти в Claude Code")
             case .installHooks: String(localized: "Включить отслеживание")
             case .updateHooks: String(localized: "Обновить отслеживание")
@@ -79,18 +79,18 @@ enum Readiness {
         }
         if !input.otherServices.isEmpty {
             return ReadinessItem(id: .service, title: title,
-                                 detail: String(localized: "Найдено: \(input.otherServices.joined(separator: ", ")). Лимиты подписки и список сессий работают только с Claude Code."),
+                                 detail: String(localized: "Найдено: \(input.otherServices.joined(separator: ", "))."),
                                  state: .done)
         }
         return ReadinessItem(id: .service, title: title,
-                             detail: String(localized: "Ничего не найдено. Установите Claude Code или вставьте ключ API в Настройках → «Сервисы AI»."),
-                             state: .todo, action: .installClaude)
+                             detail: String(localized: "Ничего не найдено. Подойдёт любой: Claude Code, Codex, Antigravity или ключ API — в Настройках → «Сервисы AI»."),
+                             state: .todo, action: .chooseService)
     }
 
     private static func hooks(_ input: Input) -> ReadinessItem {
-        let title = String(localized: "Сессии Claude Code")
+        let title = String(localized: "Сессии агентов")
         guard input.claudeVersion != nil else {
-            return ReadinessItem(id: .hooks, title: title, detail: String(localized: "Понадобятся, когда будет установлен Claude Code."), state: .optional)
+            return ReadinessItem(id: .hooks, title: title, detail: String(localized: "Сессии, начатые в AI Hub Bar, видны сразу. Отслеживание остальных включается в Настройках → «Сервисы AI»."), state: .optional)
         }
         switch input.hooks {
         case .installed:
@@ -111,7 +111,7 @@ enum Readiness {
             return ReadinessItem(id: .notifications, title: title, detail: String(localized: "Разрешены."), state: .done)
         case .notAsked:
             return ReadinessItem(id: .notifications, title: title,
-                                 detail: String(localized: "Лимиты, сессии Claude, которые ждут ответа, готовые команды и дедлайны приходят уведомлениями."),
+                                 detail: String(localized: "Лимиты, сессии, которые ждут ответа, готовые команды и дедлайны приходят уведомлениями."),
                                  state: .todo, action: .allowNotifications)
         case .denied:
             return ReadinessItem(id: .notifications, title: title,

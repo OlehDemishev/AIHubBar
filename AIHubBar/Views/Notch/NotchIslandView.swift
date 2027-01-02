@@ -442,7 +442,7 @@ private struct NotchRequestView: View {
         }
         .accessibilityElement(children: .contain)
         .onAppear {
-            AccessibilityNotification.Announcement(String(localized: "Claude просит разрешение: \(event.title)")).post()
+            AccessibilityNotification.Announcement(String(localized: "Агент просит разрешение: \(event.title)")).post()
         }
     }
 }

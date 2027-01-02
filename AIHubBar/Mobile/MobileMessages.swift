@@ -161,7 +161,8 @@ extension Mobile {
     struct SessionStart: Sendable, Equatable {
         let computer: String
         let project: String
-        let agent: Agent
+        /// Claude Code, Codex or (only here) `antigravity`.
+        let agent: AgentKind
         let text: String
         let whenLimit: String?
         let worktree: String?
@@ -372,10 +373,11 @@ extension Mobile {
             return .sessionInterrupt(session: try b.required("session", isID))
         case .sessionField:
             // The hub's answer comes under the same name: read here only to refuse a malformed one.
-            for (key, name) in [("models", "id"), ("commands", "name")] {
+            for (key, name) in [("models", "id"), ("commands", "name"), ("mode_names", "id")] {
                 guard let value = b.value(key) else { continue }
                 guard let items = value.array, items.allSatisfy({ item in
                     !(item.object?[name]?.string ?? "").isEmpty && (key != "models" || item.object?["efforts"]?.array != nil)
+                        && (item.object?["sign"].map { ["/", "$"].contains($0.string) } ?? true)
                 }) else { throw .shape }
             }
             return .sessionField(session: try b.required("session", isID))
@@ -411,7 +413,7 @@ extension Mobile {
             guard choices.count == 1 else { throw .shape }
             return .sessionSet(session: try b.required("session", isID), choices[0])
         case .sessionStart:
-            guard let agent = b.string("agent").flatMap(Agent.init(rawValue:)) else { throw .shape }
+            guard let agent = b.string("agent").flatMap(AgentKind.init(rawValue:)) else { throw .shape }
             return .sessionStart(SessionStart(
                 computer: try b.required("computer", isID),
                 project: try b.required("project", isID),

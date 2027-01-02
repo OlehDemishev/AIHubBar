@@ -75,7 +75,9 @@ struct ApprovalRequest: Codable, Equatable, Identifiable, Sendable {
 
     /// «Claude спрашивает»: a question with options, answered by choosing; or a plan to approve.
     var asksQuestionTitle: String {
-        if plan != nil || tool == Self.planTool { return String(localized: "Claude предлагает план") }
+        if plan != nil || tool == Self.planTool {
+            return otherAgent.map { String(localized: "\($0) предлагает план") } ?? String(localized: "Claude предлагает план")
+        }
         return otherAgent.map { String(localized: "\($0) спрашивает") } ?? String(localized: "Claude спрашивает")
     }
 

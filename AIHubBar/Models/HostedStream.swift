@@ -74,7 +74,13 @@ enum HostedStream {
     /// The plan of `ExitPlanMode`'s input, whole.
     static func plan(_ input: Data) -> String? {
         ((try? JSONSerialization.jsonObject(with: input)) as? [String: Any])?["plan"].flatMap { $0 as? String }
-            .map(ApprovalQuestion.readable).flatMap { $0.contains { !$0.isWhitespace } ? $0 : nil }
+            .flatMap(readable(plan:))
+    }
+
+    /// A plan as it may be shown; nil — nothing in it.
+    static func readable(plan: String) -> String? {
+        let text = ApprovalQuestion.readable(plan)
+        return text.contains { !$0.isWhitespace } ? text : nil
     }
 
     /// A plan's first line without its heading marks, as a request's summary.

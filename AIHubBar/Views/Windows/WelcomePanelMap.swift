@@ -36,7 +36,7 @@ struct WelcomePanelMap: View {
         var note: String {
             switch self {
             case .menuBar: String(localized: "Панель открывается из строки меню")
-            case .limits: String(localized: "Лимиты Claude и прогноз по вашему темпу")
+            case .limits: String(localized: "Лимиты AI и прогноз по вашему темпу")
             case .sessions: String(localized: "Все сессии агентов и что они делают")
             case .answer: String(localized: "Запрос разрешения: ответьте прямо отсюда")
             case .modules: String(localized: "Остальное — модули: включите только нужное")

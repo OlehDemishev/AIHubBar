@@ -39,6 +39,8 @@ struct QuickPromptSettings: Codable, Equatable, Sendable {
     var lastProject: String?
     /// Where the last request went; nil — the launch mode from Settings, else the background.
     var lastMode: String?
+    /// The agent the last session was started with («Новая сессия»).
+    var lastSessionAgent: AgentKind?
 
     init() {}
 
@@ -48,6 +50,7 @@ struct QuickPromptSettings: Codable, Equatable, Sendable {
         hotKey = (try? c.decodeIfPresent(QuickPromptHotKey.self, forKey: .hotKey)) ?? defaults.hotKey
         lastProject = try? c.decodeIfPresent(String.self, forKey: .lastProject)
         lastMode = try? c.decodeIfPresent(String.self, forKey: .lastMode)
+        lastSessionAgent = try? c.decodeIfPresent(AgentKind.self, forKey: .lastSessionAgent)
     }
 }
 

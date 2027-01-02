@@ -45,6 +45,7 @@ struct MainWindow: View {
     @Environment(AppSettings.self) private var settings
     @Environment(SessionStore.self) private var sessions
     @Environment(UsageStore.self) private var usage
+    @Environment(HubLimitsStore.self) private var hub
     @Environment(MobilePhones.self) private var phones
     @Environment(MobileLinks.self) private var links
     /// A section's name, or `computer:<id>` / `phone:<pairing>` for a row under «Компьютеры» (each its own, so only
@@ -197,34 +198,41 @@ struct MainWindow: View {
         }
     }
 
-    /// Claude's session at the foot of the sidebar (variant D): its percent in the limit colour, the bar, the reset
+    /// The main service's limit (Claude's session while it leads) at the foot of the sidebar (variant D): its percent in the limit colour, the bar, the reset
     /// and the week. A click opens «Лимиты».
     @ViewBuilder private var limitsCard: some View {
-        if let snapshot = usage.snapshot, let session = snapshot.session {
-            Button { selected = MainSection.limits.rawValue } label: {
-                VStack(alignment: .leading, spacing: 7) {
-                    HStack(alignment: .firstTextBaseline) {
-                        Text("Сессия Claude").sectionCaption()
-                        Spacer()
-                        Text(verbatim: "\(Int(session.utilization.rounded())) %")
-                            .scaledFont(size: 13, weight: .semibold).monospacedDigit()
-                            .foregroundStyle(session.utilization > 50 ? Design.limit(session.utilization).color : Design.Base.text.color)
-                    }
-                    ThinBar(fraction: session.utilization / 100)
-                    Text(verbatim: [UsageText.resetText(session.resetsAt, now: .now),
-                                    snapshot.week.map { String(localized: "неделя \(Int($0.utilization.rounded())) %") }]
-                        .compactMap { $0 }.joined(separator: " · "))
-                        .scaledFont(size: 11.5)
-                        .foregroundStyle(Design.Base.secondary.color)
-                        .lineLimit(1)
-                }
-                .padding(.horizontal, 6)
-                .padding(.vertical, 4)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
+        if let main = MainService.current(usage: usage, hub: hub, settings: settings), main.hubSource != nil, let first = main.rings.first {
+            limitCard(title: Text(verbatim: main.title), percent: first.percent ?? 0,
+                      detail: [first.title, UsageText.resetText(first.resetsAt, now: .now)])
+        } else if let snapshot = usage.snapshot, let session = snapshot.session {
+            limitCard(title: Text("Сессия Claude"), percent: session.utilization,
+                      detail: [UsageText.resetText(session.resetsAt, now: .now),
+                               snapshot.week.map { String(localized: "неделя \(Int($0.utilization.rounded())) %") }])
         }
+    }
+
+    private func limitCard(title: Text, percent: Double, detail: [String?]) -> some View {
+        Button { selected = MainSection.limits.rawValue } label: {
+            VStack(alignment: .leading, spacing: 7) {
+                HStack(alignment: .firstTextBaseline) {
+                    title.sectionCaption()
+                    Spacer()
+                    Text(verbatim: "\(Int(percent.rounded())) %")
+                        .scaledFont(size: 13, weight: .semibold).monospacedDigit()
+                        .foregroundStyle(percent > 50 ? Design.limit(percent).color : Design.Base.text.color)
+                }
+                ThinBar(fraction: percent / 100)
+                Text(verbatim: detail.compactMap { $0 }.joined(separator: " · "))
+                    .scaledFont(size: 11.5)
+                    .foregroundStyle(Design.Base.secondary.color)
+                    .lineLimit(1)
+            }
+            .padding(.horizontal, 6)
+            .padding(.vertical, 4)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
     }
 
     @ViewBuilder private func detail(_ section: MainSection) -> some View {

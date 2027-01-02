@@ -136,9 +136,15 @@ final class AIServiceStore {
         self.settings = settings
     }
 
-    /// Services a mode can pick: Claude Code always, other agents when installed, APIs with a key (or the local server).
+    /// Services a mode can pick: installed agents, APIs with a key (or the local server). Claude Code also while nothing is
+    /// known yet, or there is nothing else.
     var available: [AIService] {
-        var services: [AIService] = [.claudeCode]
+        let others = othersAvailable
+        return (agents[.claudeCode] != nil || !hasScanned || others.isEmpty ? [.claudeCode] : []) + others
+    }
+
+    private var othersAvailable: [AIService] {
+        var services: [AIService] = []
         services += AgentKind.allCases.filter { $0 != .claudeCode && agents[$0] != nil }.map(AIService.agent)
         services += APIProvider.allCases.filter { hasKey.contains($0) || ($0 == .compatible && checks[$0] != nil) }.map(AIService.api)
         return services

@@ -9,7 +9,7 @@ enum NotchEar: String, Codable, CaseIterable, Sendable {
         case .sessionLimit: String(localized: "Лимит сессии")
         case .weekLimit: String(localized: "Лимит недели")
         case .otherAI: String(localized: "Другие AI")
-        case .sessions: String(localized: "Сессии Claude Code")
+        case .sessions: String(localized: "Сессии агентов")
         case .background: String(localized: "Фоновые задачи")
         case .none: String(localized: "Ничего")
         }

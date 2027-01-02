@@ -56,6 +56,12 @@ extension Mobile {
         }
     }
 
+    /// The agent by its own name, where `agent` has none for it: an older app would drop the whole state over a value it
+    /// doesn't know (README «Every agent alike»).
+    static func agentID(_ kind: AgentKind?) -> [(String, JSONOut)] {
+        kind == .antigravity ? [("agent_id", .string(AgentKind.antigravity.rawValue))] : []
+    }
+
     static func seconds(_ date: Date) -> JSONOut {
         .integer(Int64(date.timeIntervalSince1970.rounded(.down)))
     }
@@ -93,14 +99,14 @@ extension Mobile {
             ("task", optional(session.promptTask.map { cut($0) })), ("doing", optional(doing.map { cut($0) })),
             ("context_percent", item.context.map { .number(($0 * 1000).rounded() / 10) } ?? .null),
             ("started_at", session.startedAt.map(seconds) ?? .null), ("updated_at", seconds(session.updatedAt)),
-        ]
+        ] + agentID(session.agent)
         // Only a conversation this Mac can read has one; `writable` only on a session the hub runs itself.
         if let rev = logRev { fields.append(("log_rev", .integer(rev))) }
         // `inbox`: open elsewhere on this Mac, `session.send` goes in as a message from AI Hub Bar; no «Стоп», no end.
         // `resumable`: closed, and `session.resume` goes on with it there.
         if stopsAfterStep { fields.append(("stops_after_step", .bool(true))) }
         if stopping { fields.append(("stopping", .bool(true))) }
-        // `field`: a Claude Code session with its model, effort, mode and commands.
+        // `field`: its model, effort, mode and commands can be asked for.
         if writable { fields += [("writable", .bool(true))] + (field ? [("field", .bool(true))] : []) }
         else if inbox { fields.append(("inbox", .bool(true))) }
         else if resumable { fields.append(("resumable", .bool(true))) }
@@ -218,9 +224,14 @@ extension Mobile {
             var item: [(String, JSONOut)] = [("name", .string(command.id))]
             if !command.hint.isEmpty { item.append(("hint", .string(short(command.hint, 64)))) }
             if !command.about.isEmpty { item.append(("about", .string(short(command.about, 120)))) }
+            if field.sign != "/" { item.append(("sign", .string(field.sign))) }
             return .object(item)
         })))
         fields.append(("modes", .array(deviceModes.map { .string($0) })))
+        // One of the agent's own, which the other side has no words for.
+        if let mode = field.mode, !HostedField.modes.contains(mode) {
+            fields.append(("mode_names", .array([.object([("id", .string(short(mode, 32))), ("title", .string(short(HostedField.modeTitle(mode), 64)))])])))
+        }
         return .object(fields)
     }
 
@@ -237,6 +248,7 @@ extension Mobile {
         if let questions = request.questions { fields.append(("questions", Mobile.questions(questions))) }
         if let plan = request.plan { fields.append(("plan", .string(plan))) }
         if request.thereOnly { fields.append(("there_only", .bool(true))) }
+        fields += agentID(request.agent.flatMap(AgentKind.init(rawValue:)))
         return .object(fields)
     }
 
@@ -574,7 +586,7 @@ final class MobileAppState: Mobile.HubHandler {
             ("via", .string("self")), ("online", .bool(true)),
             ("agents", .object([
                 ("claude", .bool(services.agents[.claudeCode] != nil)), ("codex", .bool(services.agents[.codex] != nil)),
-                ("copilot", .bool(services.agents[.copilot] != nil)),
+                ("copilot", .bool(services.agents[.copilot] != nil)), ("antigravity", .bool(services.agents[.antigravity] != nil)),
             ])),
             ("background_allowed", .bool(true)),
             ("projects", .array(projects.projects.prefix(500).map { project in
@@ -630,8 +642,7 @@ final class MobileAppState: Mobile.HubHandler {
         let known = items + sessions.hiddenItems
         // Closed ones too: what a device goes on with once they left the list.
         let listed = Set(items.map(\.id))
-        // Antigravity's closed conversations stay on this Mac: no device goes on with one.
-        let rows = items + sessions.closedItems.filter { !listed.contains($0.id) && $0.session.agent != .antigravity }
+        let rows = items + sessions.closedItems.filter { !listed.contains($0.id) }
         return [
             "computers": computers,
             "sessions": rows.map {
@@ -640,7 +651,7 @@ final class MobileAppState: Mobile.HubHandler {
                                               logRev: SessionTranscript.logRev(of: $0.session),
                                               writable: runsHere && hosted.takesMessageFromDevice(hosted: $0.id),
                                               inbox: !runsHere && hosted.takesFromDevice($0, among: known),
-                                              resumable: isResumable($0), field: runsHere && $0.session.agent == .claudeCode,
+                                              resumable: isResumable($0), field: runsHere && hosted.takesMessageFromDevice(hosted: $0.id),
                                               stopsAfterStep: !runsHere && SessionStore.stopsAfterStep($0), stopping: !runsHere && sessions.stopping.contains($0.id)))
             },
             "requests": requests.map {
@@ -661,7 +672,7 @@ final class MobileAppState: Mobile.HubHandler {
     private func isResumable(_ item: SessionStore.Item) -> Bool {
         let session = item.session
         var isFolder: ObjCBool = false
-        return session.machine == nil && [.claudeCode, .codex].contains(session.agent) && item.state == .ended
+        return session.machine == nil && [.claudeCode, .codex, .antigravity].contains(session.agent) && item.state == .ended
             && !hosted.holds(item.id) && !session.cwd.isEmpty && SessionFolderFiles.isSessionFolder(session.cwd)
             && FileManager.default.fileExists(atPath: session.cwd, isDirectory: &isFolder) && isFolder.boolValue
     }
@@ -853,9 +864,10 @@ final class MobileAppState: Mobile.HubHandler {
             }
             return (.reply, intoSession(id, from: from, interrupt: true) { hosted.interrupt(id) })
         case let .sessionField(id):
-            guard hosted.sessions[id]?.agent == .claudeCode else {
+            guard hosted.isHosted(id) else {
                 return (.reply, Mobile.reply(ok: false, error: listed(id) != nil ? "not_allowed" : "not_found"))
             }
+            if let refused = unaskedAgent(id) { return (.reply, refused) }
             guard let field = hosted.fields[id], !field.models.isEmpty else { return (.reply, Mobile.reply(ok: false, error: "unavailable")) }
             return (.sessionField, Mobile.sessionField(session: id, field))
         case let .sessionWork(id):
@@ -870,10 +882,11 @@ final class MobileAppState: Mobile.HubHandler {
             journal(Mobile.Journal.managed("stopped a command or an agent", id, project: item.session.displayProject, from: from))
             return (.reply, Mobile.reply(ok: true))
         case let .sessionSet(id, choice):
-            guard hosted.sessions[id]?.agent == .claudeCode else {
+            guard hosted.isHosted(id) else {
                 return (.reply, Mobile.reply(ok: false, error: listed(id) != nil ? "not_allowed" : "not_found"))
             }
-            // Letting Claude act with fewer questions stays at the computer (SPEC-session-window, «Security»).
+            if let refused = unaskedAgent(id) { return (.reply, refused) }
+            // Letting an agent act with fewer questions stays at the computer (SPEC-session-window, «Security»).
             if case .mode(let mode) = choice, !Mobile.deviceModes.contains(mode) { return (.reply, Mobile.reply(ok: false, error: "not_allowed")) }
             guard hosted.choose(choice, in: id) else { return (.reply, Mobile.reply(ok: false, error: "failed")) }
             journal(Mobile.Journal.managed("set up", id, project: hosted.sessions[id]?.project ?? "?", from: from))
@@ -1017,6 +1030,13 @@ final class MobileAppState: Mobile.HubHandler {
     }
 
     /// The refusal of a device's message into a session whose agent may run commands without asking; nil — it may go.
+    /// Nor may a device start or go on with an Antigravity session where agy may act without asking.
+    private func unaskedAgent(_ agent: AgentKind, conversation: String?, folder: String) -> Mobile.JSONOut? {
+        guard agent == .antigravity, hosted.antigravityAccess(conversation, folder: folder) != .limited else { return nil }
+        return Mobile.reply(ok: false, error: "not_allowed",
+                            text: String(localized: "Antigravity на том компьютере может действовать без вопросов: начать или продолжить его сессию можно только там."))
+    }
+
     private func unaskedAgent(_ id: String) -> Mobile.JSONOut? {
         guard hosted.isHosted(id), !hosted.takesMessageFromDevice(hosted: id) else { return nil }
         return Mobile.reply(ok: false, error: "not_allowed",
@@ -1101,13 +1121,11 @@ final class MobileAppState: Mobile.HubHandler {
         guard let project = projects.projects.first(where: { Mobile.projectKey($0.path) == request.project }) else {
             return Mobile.reply(ok: false, error: "not_found")
         }
-        let agent: AgentKind
-        switch request.agent {
-        case .claude: agent = .claudeCode
-        case .codex: agent = .codex
-        default: return Mobile.reply(ok: false, error: "not_allowed")
-        }
-        if request.whenLimit != "force", let limit = launcher.limitHold(codex: agent == .codex) {
+        let agent = request.agent
+        guard [.claudeCode, .codex, .antigravity].contains(agent) else { return Mobile.reply(ok: false, error: "not_allowed") }
+        if let refused = unaskedAgent(agent, conversation: nil, folder: project.path) { return refused }
+        // Antigravity has no limit AI Hub Bar holds a start for.
+        if request.whenLimit != "force", agent != .antigravity, let limit = launcher.limitHold(codex: agent == .codex) {
             journal(Mobile.Journal.task(.asked("limit"), project: project.name, from: from))
             return question("limit", limit.text)
         }
@@ -1132,12 +1150,13 @@ final class MobileAppState: Mobile.HubHandler {
         if hosted.isHosted(id) {
             return unaskedAgent(id) ?? intoSession(id, from: from) { hosted.send(id, request.text, fromDevice: true, device: from) }
         }
-        guard [.claudeCode, .codex].contains(item.session.agent), !item.session.cwd.isEmpty,
+        guard [.claudeCode, .codex, .antigravity].contains(item.session.agent), !item.session.cwd.isEmpty,
               SessionFolderFiles.isSessionFolder(item.session.cwd) else { return Mobile.reply(ok: false, error: "not_allowed") }
         let open = HostedSessions.Refusal.open
         guard item.state == .ended else { return Mobile.reply(ok: false, error: "busy", text: open.localizedDescription) }
+        if let refused = unaskedAgent(item.session.agent, conversation: id, folder: item.session.cwd) { return refused }
         let project = item.session.displayProject
-        if request.whenLimit != "force", let limit = launcher.limitHold(codex: item.session.agent == .codex) {
+        if request.whenLimit != "force", item.session.agent != .antigravity, let limit = launcher.limitHold(codex: item.session.agent == .codex) {
             journal(Mobile.Journal.task(.asked("limit"), project: project, from: from))
             return question("limit", limit.text)
         }
@@ -1174,12 +1193,18 @@ final class MobileAppState: Mobile.HubHandler {
             return (.reply, Mobile.reply(ok: false, error: "not_found"))
         }
         guard SessionTranscript.file(of: item.session) != nil else { return (.reply, Mobile.reply(ok: false, error: "not_allowed")) }
-        return (.sessionWork, Mobile.sessionWork(session: id, todos: item.session.todos, work: await running(in: item), stoppable: hosted.isHosted(id)))
+        let listed = item.session.todos.isEmpty ? await beside(item)?.todos ?? [] : item.session.todos
+        return (.sessionWork, Mobile.sessionWork(session: id, todos: listed, work: await running(in: item), stoppable: hosted.isHosted(id)))
     }
 
     private func running(in item: SessionStore.Item) async -> [SessionWork.Item] {
-        guard item.state != .ended, let url = SessionTranscript.file(of: item.session) else { return [] }
-        return await SessionTranscriptCache.shared.work(of: url).running(since: SessionWork.started(item.session.claudePID))
+        guard item.state != .ended else { return [] }
+        return await beside(item)?.running(since: SessionWork.started(item.session.claudePID)) ?? []
+    }
+
+    private func beside(_ item: SessionStore.Item) async -> SessionWork? {
+        guard let url = SessionTranscript.file(of: item.session) else { return nil }
+        return await SessionTranscriptCache.shared.work(of: url)
     }
 
     /// `task.start` the way the Telegram bot starts a task: the launcher's background rules, its limit guard and its

@@ -13,12 +13,12 @@ struct NotchSetupView: View {
     var body: some View {
         Form {
             Section {
-                Text("Остров у чёлки показывает лимиты, сессии и запросы Claude рядом с чёлкой. Четыре вопроса — всё потом меняется в Настройках → «Остров у чёлки».")
+                Text("Остров у чёлки показывает лимиты, сессии и запросы агентов рядом с чёлкой. Четыре вопроса — всё потом меняется в Настройках → «Остров у чёлки».")
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            Section("Когда Claude просит разрешение или ждёт ответа") {
-                Picker("Когда Claude просит разрешение или ждёт ответа", selection: $islandOnly) {
+            Section("Когда агент просит разрешение или ждёт ответа") {
+                Picker("Когда агент просит разрешение или ждёт ответа", selection: $islandOnly) {
                     Text("Остров и уведомление").tag(false)
                     Text("Только остров").tag(true)
                 }

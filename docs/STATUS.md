@@ -5,7 +5,7 @@
 **Updated:** 2027-01-02
 
 **Now:**
-- merged after 0.19.0, not released: limit history, pinning, the archive and deleting for paired devices (#1223, on the Mac mini as build 2987); a refused Telegram token and unreadable keys (#1224); conversations in the demo (#1225); the session window on the Mac, stages 3–7
+- merged after 0.19.0, not released: limit history, pinning, the archive and deleting for paired devices (#1223, on the Mac mini as build 2987); a refused Telegram token and unreadable keys (#1224); conversations in the demo (#1225); the session window on the Mac, stages 3–7, and every agent alike in it
 - Windows is level with the Mac by SPEC-windows §12, all ten lines merged 2027-01-02 (#1227–#1230, #1232–#1236, #1238), and its sessions are alike for every agent; a message goes into a Claude Code session open elsewhere on Windows too; not released
 
 **Next:**
@@ -21,6 +21,20 @@
 - **Accounts:** «Communication Notifications» for the App ID, APNs and Firebase keys, the stores' agreements, 2FA and alerts on Cloudflare, a deploy of the Telegram Worker, the privacy policy read
 - older checks, one by one: the journal entry «The header shortened» (2027-01-01)
 <!-- summary:end -->
+
+## 2027-01-02 — Every agent alike on the Mac (branch `feat/agents-alike`)
+
+Done: Oleh's word that people of ChatGPT or Gemini, with or without Claude, see the very same sessions. Codex and Antigravity
+have the same conversation view, diffs, task strip, work beside it, plan card, and the full field: model, effort, mode,
+commands (Codex's skills by `$`), pictures, files, the line of waiting messages, text as it is written. Without Claude the app is
+complete: «Новая сессия» offers the installed agents with the last used first, the first start, the empty places, the sessions'
+page and the limit in the main window name no missing Claude. Antigravity sessions start and go on from the phone and other
+computers, where agy asks before it acts (AIHubBar-mobile: «Every agent alike, on the wire»). The table agent × function, and
+what one look at `gemini --acp` gave, are in SPEC-session-window. 13 languages.
+Checked: codex-cli 0.180.0 and agy 1.6.7 live with throwaway conversations; new tests from their real lines and with stand-in agents,
+which found a crash at the start of an Antigravity session before anyone saw it; the protocol's vectors; pictures in light and dark.
+Left: not tried on screen with a real phone. Not possible today, said in its place: writing into an Antigravity conversation open in
+Terminal and answering its permissions from here; stopping a background command of agy; background work of Codex in the list.
 
 ## 2027-01-02 — Stop after a step in open sessions (branch `feat/session-window-stop`)
 

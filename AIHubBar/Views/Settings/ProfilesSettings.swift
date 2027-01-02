@@ -534,6 +534,10 @@ struct CommandEditor: View {
             Picker("Сервис", systemImage: "sparkles", selection: $command.service) {
                 Text("Сервис профиля").tag(String?.none)
                 ForEach(services.available, id: \.id) { Text($0.title).tag(String?.some($0.id)) }
+                // The saved one stays chosen where it is not there any more.
+                if let id = command.service, !services.available.contains(where: { $0.id == id }) {
+                    Text((AIService(id: id)?.title ?? id) + String(localized: " — не найден на этом Mac")).tag(String?.some(id))
+                }
             }
             VStack(alignment: .leading, spacing: 4) {
                 Text("Задача").scaledFont(.caption).foregroundStyle(Design.Base.secondary.color)
