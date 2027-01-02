@@ -51,6 +51,21 @@ enum HostedStream {
 
     static let questionTool = "AskUserQuestion"
 
+    /// As the hook says it in a session open elsewhere (`HookScript`, `decision_of`).
+    static let planReturned = "The person returned the plan with this to change:\n"
+
+    /// The plan of `ExitPlanMode`'s input, whole.
+    static func plan(_ input: Data) -> String? {
+        ((try? JSONSerialization.jsonObject(with: input)) as? [String: Any])?["plan"].flatMap { $0 as? String }
+            .map(ApprovalQuestion.readable).flatMap { $0.contains { !$0.isWhitespace } ? $0 : nil }
+    }
+
+    /// A plan's first line without its heading marks, as a request's summary.
+    static func planTitle(_ plan: String) -> String {
+        let line = plan.split(whereSeparator: \.isNewline).first { $0.contains { !$0.isWhitespace } } ?? ""
+        return String(line.drop { $0 == "#" || $0 == " " }.prefix(ApprovalRequest.summaryLimit - 1))
+    }
+
     /// The questions of `AskUserQuestion`'s input (`questions[]`: `question`, `header`, `multiSelect`, `options[]`:
     /// `label`, `description`) as they may be shown; nil when they don't fit (`ApprovalQuestion.fitted`).
     static func questions(_ input: Data) -> [ApprovalQuestion]? {

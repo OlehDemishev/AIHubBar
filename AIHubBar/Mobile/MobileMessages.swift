@@ -179,7 +179,8 @@ extension Mobile {
         case hello(Hello)
         case sync(rev: Int64?)
         /// `answers`: one text per question of a request with `questions` (README «A question with options»).
-        case approvalAnswer(id: String, allow: Bool, answers: [String]? = nil)
+        /// `plan`: the client showed the plan it approves; `message`: what to change in a plan it returns.
+        case approvalAnswer(id: String, allow: Bool, answers: [String]? = nil, plan: Bool = false, message: String? = nil)
         case taskStart(TaskStart)
         case sessionContinue(SessionContinue)
         case runStop(id: String)
@@ -262,7 +263,15 @@ extension Mobile {
                     return text
                 }
             }
-            return .approvalAnswer(id: id, allow: allow, answers: answers)
+            let plan: Bool
+            switch b.value("plan") {
+            case nil: plan = false
+            case let value?:
+                guard let said = value.bool else { throw .shape }
+                plan = said
+            }
+            return .approvalAnswer(id: id, allow: allow, answers: answers, plan: plan,
+                                   message: try b.optional("message") { (1...ApprovalDecision.returnLimit).contains($0.unicodeScalars.count) })
         case .taskStart:
             guard let agent = b.string("agent").flatMap(Agent.init(rawValue:)) else { throw .shape }
             return .taskStart(TaskStart(

@@ -81,7 +81,7 @@ struct NotchEvent: Equatable, Identifiable, Sendable {
 
     static func request(_ request: ApprovalRequest, project: String, now: Date = .now) -> NotchEvent {
         // A question with options is answered by choosing, in the panel or the main window: no «Разрешить» here.
-        if request.questions != nil {
+        if !request.isPlain {
             return NotchEvent(id: "request-\(request.id)", kind: .request, title: "\(project) · \(request.asksQuestionTitle)",
                               body: request.summary, target: .session(id: request.sessionID), arrived: now)
         }

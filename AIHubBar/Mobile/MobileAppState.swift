@@ -170,7 +170,8 @@ extension Mobile {
         return .object([("session", .string(session)), ("lines", .array(page)), ("more", .bool(more)), ("rev", .integer(rev))])
     }
 
-    static func request(_ request: ApprovalRequest, agent: String, computer: String) -> JSONOut {
+    static func request(_ own: ApprovalRequest, agent: String, computer: String) -> JSONOut {
+        let request = own.elsewhere()
         let created = Date(timeIntervalSince1970: request.created)
         var fields: [(String, JSONOut)] = [
             ("id", .string(request.id)), ("session", .string(request.sessionID)), ("computer", .string(computer)),
@@ -180,6 +181,8 @@ extension Mobile {
             ("expires_at", seconds(created.addingTimeInterval(TimeInterval(ApprovalFiles.waitSeconds)))),
         ]
         if let questions = request.questions { fields.append(("questions", Mobile.questions(questions))) }
+        if let plan = request.plan { fields.append(("plan", .string(plan))) }
+        if request.thereOnly { fields.append(("there_only", .bool(true))) }
         return .object(fields)
     }
 
@@ -652,7 +655,7 @@ final class MobileAppState: Mobile.HubHandler {
         for request in sessions.approvals.values where request.machineID.map(shown.contains) ?? true {
             let place = items.first { $0.id == request.sessionID }?.session.placeTitle
             // A question is answered in the app: its push has no «Разрешить / Отклонить».
-            let asks = request.questions != nil
+            let asks = !request.isPlain
             let title = asks ? request.asksQuestionTitle : request.asksTitle
             list.append(("approval|\(request.id)", Mobile.PushBody(
                 kind: .approval, title: place.map { "\(title) — \($0)" } ?? title,
@@ -708,19 +711,33 @@ final class MobileAppState: Mobile.HubHandler {
         -> (Mobile.MessageType, Mobile.JSONOut)? {
         let from = pairing.phone.name
         switch command {
-        case let .approvalAnswer(id, allow, answers):
+        case let .approvalAnswer(id, allow, answers, plan, message):
             let shown = Set(workers.map(\.id))
             guard let request = sessions.approvals.values.first(where: {
                 $0.id == id && ($0.machineID.map(shown.contains) ?? true)
             }) else {
                 return (.reply, Mobile.reply(ok: false, error: "not_found"))
             }
+            if request.elsewhere().thereOnly || (request.plan != nil && allow && !plan) {
+                return (.reply, Mobile.reply(ok: false, error: "not_allowed"))
+            }
+            if request.plan != nil {
+                guard answers == nil else { return (.reply, Mobile.reply(ok: false, error: "invalid")) }
+                ActionJournal.$origin.withValue(.phone(from)) { sessions.answerPlan(requestID: id, change: allow ? nil : message ?? "") }
+                journal(Mobile.Journal.approval(allow: allow, tool: request.tool, project: request.project, from: from))
+                return (.reply, Mobile.reply(ok: true))
+            }
+            guard !plan, message == nil else { return (.reply, Mobile.reply(ok: false, error: "invalid")) }
             if let answers {
                 // Only to a question, one text per question; a plain «Разрешить» to one is told to the agent as such.
                 guard allow, answers.count == request.questions?.count else { return (.reply, Mobile.reply(ok: false, error: "invalid")) }
                 ActionJournal.$origin.withValue(.phone(from)) { sessions.answer(requestID: id, answers: answers) }
                 journal(Mobile.Journal.answered(tool: request.tool, project: request.project, from: from))
                 return (.reply, Mobile.reply(ok: true))
+            }
+            // A hosted agent is told to ask in text; the hook of an open session would only stop waiting.
+            if allow, request.questions != nil, hosted.sessions[request.sessionID] == nil {
+                return (.reply, Mobile.reply(ok: false, error: "not_allowed"))
             }
             ActionJournal.$origin.withValue(.phone(from)) { sessions.decide(requestID: id, allow: allow) }
             journal(Mobile.Journal.approval(allow: allow, tool: request.tool, project: request.project, from: from))

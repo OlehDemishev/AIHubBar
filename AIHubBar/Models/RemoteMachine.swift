@@ -330,7 +330,8 @@ struct RemoteSnapshot: Decodable, Equatable, Sendable {
         return requests.filter { own.contains($0.sessionID) }.map { request in
             var request = request
             request.machineID = machine.id
-            return request
+            // The helper there takes only allow or deny: a question or a plan is answered where it is asked.
+            return request.elsewhere(plan: 0).withoutQuestions
         }
     }
 }

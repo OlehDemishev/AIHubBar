@@ -23,10 +23,16 @@ extension Mobile {
             .compactMap { item -> ApprovalRequest? in
                 guard let id = item["id"]?.string, let session = item["session"]?.string,
                       let created = item["created_at"]?.safeInteger else { return nil }
+                let questions = Mobile.questions(from: item["questions"])
+                let plan = item["plan"]?.string.map(ApprovalQuestion.readable)
+                // Questions this Mac can't read as such are answered there, never by a plain «Разрешить».
+                let there = item["there_only"]?.bool == true || (questions == nil && item["questions"]?.array != nil)
+                    || (plan == nil && questions == nil && item["tool"]?.string == ApprovalRequest.planTool)
                 return ApprovalRequest(
                     id: id, sessionID: session, project: item["project"]?.string, tool: item["tool"]?.string ?? "?",
                     summary: item["summary"]?.string ?? "", created: Double(created), pid: nil,
-                    agent: item["agent"]?.string, machineID: machine.id, questions: Mobile.questions(from: item["questions"]))
+                    agent: item["agent"]?.string, machineID: machine.id, questions: there ? nil : questions,
+                    plan: there ? nil : plan, thereOnly: there)
             }
             .sorted { $0.created < $1.created }
         return (entries, requests)
@@ -926,6 +932,8 @@ final class MobileLinks {
             switch decision {
             case .allow, .deny: ok = await client.answer(request: requestID, allow: decision == .allow, on: record.pairing)
             case .answers(let answers): ok = await client.answer(request: requestID, allow: true, answers: answers, on: record.pairing)
+            case .approvePlan: ok = await client.answer(request: requestID, allow: true, plan: true, on: record.pairing)
+            case .returnPlan(let change): ok = await client.answer(request: requestID, allow: false, message: change, on: record.pairing)
             }
             AppLog.info("Links: request answered (\(decision.logWord)) on \(record.hub.name): \(ok ? "taken" : "not taken")")
         }

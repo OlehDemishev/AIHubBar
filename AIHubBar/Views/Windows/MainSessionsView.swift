@@ -480,6 +480,9 @@ struct MainSessionsView: View {
         case .request where conversation(of: row) != nil:
             // Answered on the card under the conversation, which has the keys.
             return conversation(of: row).map { sessionActions($0.item) } ?? []
+        case .request(let request) where request.thereOnly || request.plan != nil:
+            // Answered on its card, or where the session is open.
+            return []
         case .request(let request) where request.questions != nil:
             // Answered on the card in the main part; the bar only declines.
             return [

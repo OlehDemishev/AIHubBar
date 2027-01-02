@@ -450,10 +450,11 @@ final class HostedSessions {
                     return
                 }
             }
+            let plan = asked.tool == ApprovalRequest.planTool ? HostedStream.plan(asked.input) : nil
             let approval = UUID().uuidString.lowercased()
             let request = ApprovalRequest(id: approval, sessionID: id, project: sessions[id]?.project, tool: asked.tool,
-                                          summary: questions?.first?.question ?? asked.summary, created: Date.now.timeIntervalSince1970,
-                                          pid: session.process.processIdentifier, agent: "claude", questions: questions)
+                                          summary: questions?.first?.question ?? plan.map(HostedStream.planTitle) ?? asked.summary, created: Date.now.timeIntervalSince1970,
+                                          pid: session.process.processIdentifier, agent: "claude", questions: questions, plan: plan)
             do {
                 try ApprovalFiles.open(request, in: approvalsDirectory)
             } catch {
@@ -526,6 +527,10 @@ final class HostedSessions {
                 return HostedStream.permission(requestID, allow: false, input: input, message: HostedStream.questionRefusal)
             }
             return HostedStream.permission(requestID, allow: true, input: answered)
+        case .approvePlan:
+            return HostedStream.permission(requestID, allow: tool == ApprovalRequest.planTool, input: input)
+        case .returnPlan(let change):
+            return HostedStream.permission(requestID, allow: false, input: input, message: HostedStream.planReturned + change)
         }
     }
 

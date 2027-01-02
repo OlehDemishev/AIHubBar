@@ -222,16 +222,14 @@ struct RequestCard: View {
                 VStack(alignment: .leading, spacing: 10) {
                     HStack(spacing: 8) {
                         Circle().fill(Design.State.waiting.tint.color).frame(width: 7, height: 7).liveGlow(Design.State.waiting.tint.color)
-                        Text(verbatim: request.questions == nil ? "\(request.asksTitle): \(request.tool)" : request.asksQuestionTitle)
+                        Text(verbatim: request.isPlain ? "\(request.asksTitle): \(request.tool)" : request.asksQuestionTitle)
                             .fontWeight(.semibold).foregroundStyle(Design.State.waiting.chipText.color)
                         Spacer(minLength: 8)
                         Text("осталось \(minutes) мин").monospacedDigit().foregroundStyle(Design.Base.secondary.color)
                     }
                     .scaledFont(size: 12)
-                    if request.questions != nil {
-                        QuestionCard(request: request,
-                                     onAnswer: { sessions.answer(requestID: request.id, answers: $0) },
-                                     onDecline: { sessions.decide(requestID: request.id, allow: false) })
+                    if !request.isPlain {
+                        AskCard(request: request).id(request.id)
                     } else {
                         permission
                     }

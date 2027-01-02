@@ -81,14 +81,11 @@ struct SessionInspector: View {
         let left = max(0, Int((request.created + Double(ApprovalFiles.waitSeconds) - now.timeIntervalSince1970) / 60))
         VStack(alignment: .leading, spacing: 8) {
             stateLine(String(localized: "Ждёт вашего ответа · осталось \(left) мин"), .waiting, live: true)
-            title("\(request.project ?? request.tool) — \(request.questions == nil ? request.asksTitle : request.asksQuestionTitle)")
+            title("\(request.project ?? request.tool) — \(request.isPlain ? request.asksTitle : request.asksQuestionTitle)")
             meta([request.tool, row.computer])
         }
-        if request.questions != nil {
-            QuestionCard(request: request,
-                         onAnswer: { sessions.answer(requestID: request.id, answers: $0) },
-                         onDecline: { sessions.decide(requestID: request.id, allow: false) })
-                .id(request.id)
+        if !request.isPlain {
+            AskCard(request: request).id(request.id)
         } else if !request.summary.isEmpty {
             mono(request.summary)
         }

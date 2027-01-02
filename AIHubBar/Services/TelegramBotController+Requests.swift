@@ -23,7 +23,7 @@ extension TelegramBotController {
     /// New requests get a message; answered ones (here, on the Mac or by Claude) lose their buttons.
     func syncRequests() async {
         guard handlesRequests else { return }
-        let open = Array(sessions.approvals.values).sorted { $0.created < $1.created }
+        let open = sessions.approvals.values.map { $0.elsewhere(plan: 0) }.sorted { $0.created < $1.created }
         for request in open where sentRequests[request.id] == nil && (retryRequests[request.id] ?? .distantPast) < .now {
             let project = projectName(request)
             if let message = await send(BotScreens.request(request, project: project, canAnswer: canAnswer)) {
@@ -41,7 +41,7 @@ extension TelegramBotController {
     }
 
     func answer(_ requestID: String, allow: Bool, messageID: Int?) async {
-        guard canAnswer, sessions.approvals.values.contains(where: { $0.id == requestID }) else { return }
+        guard canAnswer, sessions.approvals.values.contains(where: { $0.id == requestID && !$0.elsewhere(plan: 0).thereOnly }) else { return }
         answeredHere[requestID] = allow
         ActionJournal.$origin.withValue(.telegram) { sessions.decide(requestID: requestID, allow: allow) }
         AppLog.info("Permission \(allow ? "allowed" : "denied") from Telegram")
@@ -53,7 +53,7 @@ extension TelegramBotController {
 
     /// An option pressed under a question with one answer: that option's text is the answer.
     func choose(_ requestID: String, option: Int, messageID: Int?) async {
-        guard canAnswer, let request = sessions.approvals.values.first(where: { $0.id == requestID }),
+        guard canAnswer, let request = sessions.approvals.values.first(where: { $0.id == requestID })?.elsewhere(plan: 0),
               let choices = TelegramApprovalText.choices(request), choices.indices.contains(option) else { return }
         answeredHere[requestID] = true
         ActionJournal.$origin.withValue(.telegram) { sessions.answer(requestID: requestID, answers: [choices[option]]) }
@@ -64,7 +64,7 @@ extension TelegramBotController {
     }
 
     func sendRequestDetails(_ id: String) async {
-        guard let request = sessions.approvals.values.first(where: { $0.id == id }) else {
+        guard let request = sessions.approvals.values.first(where: { $0.id == id })?.elsewhere(plan: 0) else {
             _ = await send(BotMessage(html: "☑️ " + RunMessage.escape(String(localized: "Ответ уже дан"))))
             return
         }
@@ -82,8 +82,8 @@ extension TelegramBotController {
             )
         }
         let requests = sessions.approvals.values.filter { answeredHere[$0.id] == nil }.sorted { $0.created < $1.created }
-            .map { BotRequestLine(id: $0.id, project: projectName($0), tool: $0.questions != nil ? $0.asksQuestionTitle : $0.tool,
-                                  summary: $0.summary, question: $0.questions != nil) }
+            .map { BotRequestLine(id: $0.id, project: projectName($0), tool: $0.isPlain ? $0.tool : $0.asksQuestionTitle,
+                                  summary: $0.summary, question: !$0.isPlain) }
         return BotScreens.sessions(lines, requests: requests, canAnswer: canAnswer && handlesRequests, now: .now)
     }
 
