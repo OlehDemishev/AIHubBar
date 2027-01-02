@@ -16,8 +16,7 @@ struct LinkedComputerView: View {
     @State private var picked: String?
     @State private var logRun: Mobile.LinkedRun?
     @State private var continuing: Session?
-    /// A closed session's conversation, where it goes on.
-    @State private var conversation: ConversationTarget?
+    @AppStorage(MainSection.storageKey) private var section = MainSection.sessions.rawValue
     @State private var showsAllDone = false
     @State private var now = Date()
     @FocusState private var searchFocused: Bool
@@ -74,7 +73,6 @@ struct LinkedComputerView: View {
         }
         .sheet(item: $logRun) { run in LinkedRunLogView(run: run, pairing: link.id, computer: link.name) }
         .sheet(item: $continuing) { session in ContinueLinkedSessionSheet(session: session, pairing: link.id, computer: link.name) }
-        .sheet(item: $conversation) { SessionConversationView(target: $0) }
         .task {
             while !Task.isCancelled {
                 try? await Task.sleep(for: .seconds(30))
@@ -230,24 +228,28 @@ struct LinkedComputerView: View {
         return VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 10) {
                 Circle().fill(tint).frame(width: 7 * scale, height: 7 * scale).liveGlow(tint, on: live)
-                Text(verbatim: request.asksTitle).fontWeight(.semibold)
+                Text(verbatim: request.isPlain ? request.asksTitle : request.asksQuestionTitle).fontWeight(.semibold)
                 Text(verbatim: "· \(request.tool)").foregroundStyle(Design.Base.secondary.color)
                 Spacer()
                 Text(verbatim: RelativeTime.ago(Date(timeIntervalSince1970: request.created), now: now))
                     .scaledFont(size: 12).foregroundStyle(Design.Base.secondary.color)
             }
             .scaledFont(size: 13)
-            if !request.summary.isEmpty {
-                Text(verbatim: request.summary).scaledFont(size: 12.5, design: .monospaced).lineLimit(4).textSelection(.enabled)
+            if request.isPlain {
+                if !request.summary.isEmpty {
+                    Text(verbatim: request.summary).scaledFont(size: 12.5, design: .monospaced).lineLimit(4).textSelection(.enabled)
+                }
+                HStack(spacing: 8) {
+                    Button { sessions.decide(requestID: request.id, allow: true) } label: { Text("Разрешить").fontWeight(.semibold) }
+                        .buttonStyle(.borderedProminent)
+                    Button("Отклонить") { sessions.decide(requestID: request.id, allow: false) }
+                        .buttonStyle(.bordered)
+                }
+                .controlSize(.small)
+                .disabled(!live)
+            } else {
+                AskCard(request: request).id(request.id).disabled(!live)
             }
-            HStack(spacing: 8) {
-                Button { sessions.decide(requestID: request.id, allow: true) } label: { Text("Разрешить").fontWeight(.semibold) }
-                    .buttonStyle(.borderedProminent)
-                Button("Отклонить") { sessions.decide(requestID: request.id, allow: false) }
-                    .buttonStyle(.bordered)
-            }
-            .controlSize(.small)
-            .disabled(!live)
         }
         .padding(12)
         .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(tint.opacity(0.06)))
@@ -277,7 +279,10 @@ struct LinkedComputerView: View {
                 .scaledFont(size: 12).foregroundStyle(Design.Base.secondary.color)
             if links.sessionRow(session.id, on: link.id)?.resumable == true {
                 // Closed there: it goes on live, from its conversation.
-                Button("Продолжить") { conversation = ConversationTarget(session: session, source: .link(pairing: link.id)) }
+                Button("Продолжить") {
+                    MainRoute.shared.conversation = session.id
+                    section = MainSection.sessions.rawValue
+                }
                     .buttonStyle(.bordered).controlSize(.small).disabled(!live)
                     .help(String(localized: "Открыть переписку и продолжить эту сессию там"))
             } else if Self.continuable(session) {

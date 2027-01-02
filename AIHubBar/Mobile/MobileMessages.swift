@@ -19,6 +19,12 @@ extension Mobile {
         case sessionLog = "session.log"
         case sessionSend = "session.send"
         case sessionInterrupt = "session.interrupt"
+        /// What the full field of a session the hub runs offers, and a change of it (SPEC-session-window stage 5).
+        case sessionField = "session.field"
+        case sessionSet = "session.set"
+        /// Its task list, its subagents and background commands, and stopping one (stage 6).
+        case sessionWork = "session.work"
+        case sessionStopWork = "session.stop_work"
         case sessionStart = "session.start"
         /// A closed session goes on, live, with a message (SPEC-session-window stage 2).
         case sessionResume = "session.resume"
@@ -59,7 +65,7 @@ extension Mobile {
         var isCommand: Bool {
             switch self {
             case .approvalAnswer, .taskStart, .sessionContinue, .runStop, .runStopAll, .runFetchBranch, .pushPrefs, .unpair, .linkOffer,
-                 .sessionSend, .sessionInterrupt, .sessionStart, .sessionResume, .sessionRename, .sessionEnd, .sessionHide,
+                 .sessionSend, .sessionInterrupt, .sessionSet, .sessionStopWork, .sessionStart, .sessionResume, .sessionRename, .sessionEnd, .sessionHide,
                  .sessionPin, .sessionRestore, .sessionDelete, .filesWrite: true
             default: false
             }
@@ -179,7 +185,8 @@ extension Mobile {
         case hello(Hello)
         case sync(rev: Int64?)
         /// `answers`: one text per question of a request with `questions` (README «A question with options»).
-        case approvalAnswer(id: String, allow: Bool, answers: [String]? = nil)
+        /// `plan`: the client showed the plan it approves; `message`: what to change in a plan it returns.
+        case approvalAnswer(id: String, allow: Bool, answers: [String]? = nil, plan: Bool = false, message: String? = nil)
         case taskStart(TaskStart)
         case sessionContinue(SessionContinue)
         case runStop(id: String)
@@ -190,6 +197,10 @@ extension Mobile {
         case sessionLog(session: String, before: Int64?, after: Int64?)
         case sessionSend(session: String, text: String)
         case sessionInterrupt(session: String)
+        case sessionField(session: String)
+        case sessionSet(session: String, HostedSessions.FieldChoice)
+        case sessionWork(session: String)
+        case sessionStopWork(session: String, id: String)
         case sessionStart(SessionStart)
         case sessionResume(SessionResume)
         /// An empty title takes the person's title away.
@@ -262,7 +273,15 @@ extension Mobile {
                     return text
                 }
             }
-            return .approvalAnswer(id: id, allow: allow, answers: answers)
+            let plan: Bool
+            switch b.value("plan") {
+            case nil: plan = false
+            case let value?:
+                guard let said = value.bool else { throw .shape }
+                plan = said
+            }
+            return .approvalAnswer(id: id, allow: allow, answers: answers, plan: plan,
+                                   message: try b.optional("message") { (1...ApprovalDecision.returnLimit).contains($0.unicodeScalars.count) })
         case .taskStart:
             guard let agent = b.string("agent").flatMap(Agent.init(rawValue:)) else { throw .shape }
             return .taskStart(TaskStart(
@@ -328,6 +347,19 @@ extension Mobile {
                     default: throw .shape
                     }
                     _ = try line.optionalBool("cont")
+                    _ = try line.optional("name") { (1...64).contains($0.unicodeScalars.count) }
+                    _ = try line.optionalCount("of")
+                    if let diffs = line.value("diff") {
+                        guard let diffs = diffs.array, diffs.count <= 5 else { throw .shape }
+                        for item in diffs {
+                            guard let fields = item.object else { throw .shape }
+                            let diff = Body(fields)
+                            _ = try diff.required("path") { (1...1024).contains($0.unicodeScalars.count) }
+                            guard try diff.optionalCount("added") != nil, try diff.optionalCount("removed") != nil else { throw .shape }
+                            _ = try diff.optional("text") { $0.unicodeScalars.count <= 4000 }
+                            _ = try diff.optionalBool("cut")
+                        }
+                    }
                 }
             }
             _ = try b.optionalBool("more")
@@ -338,6 +370,46 @@ extension Mobile {
                                 text: try b.required("text") { (1...16000).contains($0.unicodeScalars.count) })
         case .sessionInterrupt:
             return .sessionInterrupt(session: try b.required("session", isID))
+        case .sessionField:
+            // The hub's answer comes under the same name: read here only to refuse a malformed one.
+            for (key, name) in [("models", "id"), ("commands", "name")] {
+                guard let value = b.value(key) else { continue }
+                guard let items = value.array, items.allSatisfy({ item in
+                    !(item.object?[name]?.string ?? "").isEmpty && (key != "models" || item.object?["efforts"]?.array != nil)
+                }) else { throw .shape }
+            }
+            return .sessionField(session: try b.required("session", isID))
+        case .sessionWork:
+            // The answer comes under the same name here too.
+            for (key, limit) in [("todos", 50), ("work", 20)] {
+                guard let value = b.value(key) else { continue }
+                guard let items = value.array, items.count <= limit else { throw .shape }
+                for item in items {
+                    guard let fields = item.object else { throw .shape }
+                    let item = Body(fields)
+                    if key == "todos" {
+                        _ = try item.required("text") { (1...200).contains($0.unicodeScalars.count) }
+                        _ = try item.required("state") { SessionTodo.Status(rawValue: $0) != nil }
+                    } else {
+                        _ = try item.required("id") { (1...64).contains($0.unicodeScalars.count) }
+                        _ = try item.required("kind") { SessionWork.Item.Kind(rawValue: $0) != nil }
+                        _ = try item.required("title") { $0.unicodeScalars.count <= 200 }
+                        _ = try item.optionalCount("since")
+                        _ = try item.optionalBool("stoppable")
+                    }
+                }
+            }
+            return .sessionWork(session: try b.required("session", isID))
+        case .sessionStopWork:
+            return .sessionStopWork(session: try b.required("session", isID), id: try b.required("id") { (1...64).contains($0.unicodeScalars.count) })
+        case .sessionSet:
+            let word = { (text: String) in (1...64).contains(text.unicodeScalars.count) }
+            let choices: [HostedSessions.FieldChoice] = [
+                try b.optional("model", word).map { .model($0) }, try b.optional("effort", word).map { .effort($0) },
+                try b.optional("mode", word).map { .mode($0) },
+            ].compactMap { $0 }
+            guard choices.count == 1 else { throw .shape }
+            return .sessionSet(session: try b.required("session", isID), choices[0])
         case .sessionStart:
             guard let agent = b.string("agent").flatMap(Agent.init(rawValue:)) else { throw .shape }
             return .sessionStart(SessionStart(

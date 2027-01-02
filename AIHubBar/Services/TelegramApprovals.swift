@@ -21,6 +21,10 @@ enum TelegramApprovalText {
             }
             return lines.joined(separator: "\n")
         }
+        if !request.isPlain {
+            return "❓ <b>\(project)</b>: " + RunMessage.escape(request.asksQuestionTitle) + "\n<b>" + RunMessage.escape(request.summary)
+                + "</b>\n💬 " + RunMessage.escape(String(localized: "Ответить можно на компьютере, где открыта сессия."))
+        }
         let summary = request.summary.isEmpty ? "" : "\n<code>\(RunMessage.escape(request.summary))</code>"
         return "✋ <b>\(project)</b>: " + RunMessage.escape(request.asksTitle) + " — \(RunMessage.escape(request.tool))" + summary
     }
@@ -41,6 +45,7 @@ enum TelegramApprovalText {
 
     static func keyboard(_ request: ApprovalRequest) -> [String: Any] {
         // «Разрешить» on a question would only make the agent ask it again in text.
+        if request.thereOnly { return ["inline_keyboard": [[String: String]]()] }
         if request.questions != nil {
             return ["inline_keyboard": [[["text": "❌ " + String(localized: "Отклонить"), "callback_data": "deny:\(request.id)"]]]]
         }
@@ -196,7 +201,7 @@ final class TelegramApprovals {
         // Off in Settings: look again in a while instead of every 2 s (SPEC-refactor §6).
         guard settings.telegramApprovals else { return 10 }
         guard !handledElsewhere(), let token, !chatID.isEmpty, (refusedUntil ?? .distantPast) <= now else { return 2 }
-        let open = sessions.approvals.values
+        let open = sessions.approvals.values.map { $0.elsewhere(plan: 0) }
         // New requests get a message; answered ones (here, in Claude or by timeout) lose their buttons.
         for request in open where sent[request.id] == nil && (retries[request.id] ?? .distantPast) <= now {
             if let reply = await call(token, "sendMessage", [

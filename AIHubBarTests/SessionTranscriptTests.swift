@@ -156,10 +156,11 @@ struct SessionTranscriptTests {
         let read = await cache.lines(of: url)
         #expect(read.lines == expected)
         #expect(read.rev == Self.size(url))
-        let entries = try #require(await cache.entries(of: url, known: 0))
+        let none = SentMessages.Known(since: .distantFuture, sessions: [:])
+        let entries = try #require(await cache.entries(of: url, known: 0, session: "s", sent: none))
         #expect(entries.count == expected.count)
         #expect(entries.entries == SessionTranscript.entries(expected))
-        #expect(await cache.entries(of: url, known: entries.count) == nil)
+        #expect(await cache.entries(of: url, known: entries.count, session: "s", sent: none) == nil)
     }
 
     /// Opening a conversation goes through its whole journal, hundreds of megabytes for a long one: only its texts may

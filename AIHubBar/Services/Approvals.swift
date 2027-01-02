@@ -19,11 +19,43 @@ struct ApprovalRequest: Codable, Equatable, Identifiable, Sendable {
     var agent: String?
     /// The other computer that asks (`RemoteMachine`); nil on this Mac. Not in the hook's file.
     var machineID: String?
-    /// A question with options the agent asks (`AskUserQuestion` in a session AI Hub Bar runs): answered by choosing,
-    /// not by «Разрешить». Never in the hook's own requests.
+    /// A question with options the agent asks (`AskUserQuestion`), in a session AI Hub Bar runs or, through the hook, in
+    /// one open elsewhere: answered by choosing, not by «Разрешить».
     var questions: [ApprovalQuestion]?
+    /// The plan the agent asks to approve (`ExitPlanMode`), whole.
+    var plan: String?
+    /// A question or a plan a card here can't show whole: it is answered where the session is open.
+    var thereOnly = false
+    /// The session acts without asking (or its mode isn't known): no other device answers it, as none writes into it.
+    var thisMac = false
 
-    enum CodingKeys: String, CodingKey { case id, sessionID = "session_id", project, tool, summary, created, pid, agent, questions }
+    enum CodingKeys: String, CodingKey {
+        case id, sessionID = "session_id", project, tool, summary, created, pid, agent, questions, plan
+        case thereOnly = "there_only", thisMac = "this_mac"
+    }
+
+    /// The request as another device gets it (a phone, a linked computer, Telegram): one only this Mac may answer, or a
+    /// plan longer than `plan` allows, says what is asked and that it is answered at the computer.
+    func elsewhere(plan limit: Int = ApprovalRequest.wirePlanLimit) -> ApprovalRequest {
+        guard !isPlain, thisMac || thereOnly || (plan?.utf8.count ?? 0) > limit else { return self }
+        var request = self
+        (request.questions, request.plan, request.thereOnly) = (nil, nil, true)
+        return request
+    }
+
+    /// A question as something to answer where it is asked.
+    var withoutQuestions: ApprovalRequest {
+        guard questions != nil else { return self }
+        var request = self
+        (request.questions, request.thereOnly) = (nil, true)
+        return request
+    }
+
+    /// A plan on the wire, in UTF-8 bytes (AIHubBar-mobile protocol); Telegram never gets one to approve.
+    static let wirePlanLimit = 8000
+
+    /// «Разрешить / Отклонить» is the whole answer: not a question, not a plan. Everything else needs its card.
+    var isPlain: Bool { questions == nil && plan == nil && !thereOnly }
 
     /// The other agent's name in a card's title; nil — Claude, which keeps its own, older wording.
     var otherAgent: String? {
@@ -41,10 +73,13 @@ struct ApprovalRequest: Codable, Equatable, Identifiable, Sendable {
 
     var text: String { summary.isEmpty ? tool : "\(tool): \(summary)" }
 
-    /// «Claude спрашивает»: a question with options, answered by choosing.
+    /// «Claude спрашивает»: a question with options, answered by choosing; or a plan to approve.
     var asksQuestionTitle: String {
-        otherAgent.map { String(localized: "\($0) спрашивает") } ?? String(localized: "Claude спрашивает")
+        if plan != nil || tool == Self.planTool { return String(localized: "Claude предлагает план") }
+        return otherAgent.map { String(localized: "\($0) спрашивает") } ?? String(localized: "Claude спрашивает")
     }
+
+    static let planTool = "ExitPlanMode"
 
     /// The hook's limit for `summary` (`PROMPT_LIMIT`).
     static let summaryLimit = 200
@@ -71,7 +106,14 @@ extension ApprovalRequest {
                   project: try c.decodeIfPresent(String.self, forKey: .project), tool: try c.decode(String.self, forKey: .tool),
                   summary: Self.shown(try c.decode(String.self, forKey: .summary)), created: try c.decode(Double.self, forKey: .created),
                   pid: try c.decodeIfPresent(Int32.self, forKey: .pid), agent: try c.decodeIfPresent(String.self, forKey: .agent))
-        questions = (try? c.decodeIfPresent([ApprovalQuestion].self, forKey: .questions)).flatMap(ApprovalQuestion.fitted)
+        thereOnly = (try? c.decodeIfPresent(Bool.self, forKey: .thereOnly)) ?? false
+        thisMac = (try? c.decodeIfPresent(Bool.self, forKey: .thisMac)) ?? false
+        plan = (try? c.decodeIfPresent(String.self, forKey: .plan)).flatMap { $0 }.map(ApprovalQuestion.readable)
+        if c.contains(.questions), let asked = try? c.decodeIfPresent([ApprovalQuestion].self, forKey: .questions) {
+            questions = ApprovalQuestion.whole(asked)
+            // «A request the card can't show whole is not answered from here» (SPEC-session-window, «Security»).
+            if questions == nil { thereOnly = true }
+        }
     }
 }
 
@@ -109,9 +151,27 @@ struct ApprovalQuestion: Codable, Equatable, Sendable {
         return cut
     }
 
+    /// The questions when nothing of them is cut; nil when a card would not show all there is.
+    static func whole(_ questions: [ApprovalQuestion]) -> [ApprovalQuestion]? {
+        guard let shown = fitted(questions), zip(shown, questions).allSatisfy({ shown, asked in
+            shown.question == visible(asked.question) && (shown.header ?? "") == visible(asked.header ?? "")
+                && shown.options.count == asked.options.count && zip(shown.options, asked.options).allSatisfy {
+                    $0.label == visible($1.label) && ($0.description ?? "") == visible($1.description ?? "")
+                }
+        }) else { return nil }
+        return shown
+    }
+
+    /// A long text with its lines, without invisible or direction-changing characters.
+    static func readable(_ text: String) -> String {
+        String(String.UnicodeScalarView(text.replacingOccurrences(of: "\r\n", with: "\n").unicodeScalars.filter {
+            $0 == "\n" || $0 == "\t" || ($0.properties.generalCategory != .format && $0.properties.generalCategory != .control)
+        }))
+    }
+
     /// Without invisible or direction-changing characters, as a request's summary (`ApprovalRequest.shown`), not marked as cut.
     private static func visible(_ text: String) -> String {
-        String(String.UnicodeScalarView(text.unicodeScalars.filter {
+        String(String.UnicodeScalarView(text.replacingOccurrences(of: "\n", with: " ").unicodeScalars.filter {
             $0.properties.generalCategory != .format && $0.properties.generalCategory != .control
         })).trimmingCharacters(in: .whitespacesAndNewlines)
     }
@@ -124,10 +184,25 @@ struct ApprovalQuestion: Codable, Equatable, Sendable {
     }
 }
 
-/// The answer to a request: «Разрешить», «Отклонить», or the choices for its questions, one text per question.
+/// The answer to a request: «Разрешить», «Отклонить», the choices for its questions, one text per question, or what to
+/// do with its plan.
 enum ApprovalDecision: Equatable, Sendable {
     case allow, deny
     case answers([String])
+    /// The plan as shown; given back with what to change.
+    case approvePlan
+    case returnPlan(String)
+
+    static let returnLimit = 2000
+
+    /// «Журнал» says what was done, never the words.
+    var journal: JournalEvent.Result {
+        switch self {
+        case .deny, .returnPlan: .denied
+        case .allow, .approvePlan: .allowed
+        case .answers: .answered
+        }
+    }
 
     /// For the log: never the answers themselves.
     var logWord: String {
@@ -135,6 +210,8 @@ enum ApprovalDecision: Equatable, Sendable {
         case .allow: "allowed"
         case .deny: "denied"
         case .answers: "answered"
+        case .approvePlan: "approved the plan"
+        case .returnPlan: "returned the plan"
         }
     }
 }
@@ -204,6 +281,9 @@ enum ApprovalFiles {
     nonisolated static func answer(_ id: String, in directory: URL = directory) -> ApprovalDecision? {
         guard isValidID(id), let data = try? Data(contentsOf: directory.appending(path: "\(id).decision")) else { return nil }
         if let answers = try? JSONDecoder().decode(Answers.self, from: data) { return .answers(answers.answers) }
+        if let plan = try? JSONDecoder().decode(PlanAnswer.self, from: data) {
+            return plan.plan == "approve" ? .approvePlan : plan.return.map { .returnPlan($0) }
+        }
         switch String(decoding: data, as: UTF8.self).trimmingCharacters(in: .whitespacesAndNewlines) {
         case "allow": return .allow
         case "deny": return .deny
@@ -212,12 +292,27 @@ enum ApprovalFiles {
     }
 
     private struct Answers: Codable { var answers: [String] }
+    private struct PlanAnswer: Codable {
+        var plan: String?
+        var `return`: String?
+    }
 
-    /// Writes the choices for a request's questions (only a hosted session's requests have them: the hook never reads
-    /// this form); false when it could not be written.
+    /// Writes the choices for a request's questions; false when it could not be written.
     @discardableResult
     nonisolated static func answer(_ id: String, answers: [String], in directory: URL = directory) -> Bool {
-        guard isValidID(id), !answers.isEmpty, let data = try? JSONEncoder().encode(Answers(answers: answers)) else { return false }
+        guard !answers.isEmpty, let data = try? JSONEncoder().encode(Answers(answers: answers)) else { return false }
+        return write(data, for: id, in: directory)
+    }
+
+    /// Writes what to do with a plan: `change` nil — it is approved as it is.
+    @discardableResult
+    nonisolated static func answerPlan(_ id: String, change: String?, in directory: URL = directory) -> Bool {
+        let answer = change.map { PlanAnswer(return: String($0.prefix(ApprovalDecision.returnLimit))) } ?? PlanAnswer(plan: "approve")
+        return (try? JSONEncoder().encode(answer)).map { write($0, for: id, in: directory) } ?? false
+    }
+
+    nonisolated private static func write(_ data: Data, for id: String, in directory: URL) -> Bool {
+        guard isValidID(id) else { return false }
         do {
             try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
             try data.write(to: directory.appending(path: "\(id).decision"), options: .atomic)

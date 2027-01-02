@@ -16,9 +16,11 @@ enum HostedStream {
     static let environmentKey = "AIHUBBAR_HOSTED"
 
     /// The command line: a new session gets its id from us, an existing one is resumed in place under its own.
-    static func arguments(session: String, resume: Bool) -> [String] {
+    static func arguments(session: String, resume: Bool, model: String? = nil, effort: String? = nil, mode: String? = nil) -> [String] {
         ["-p", "--input-format", "stream-json", "--output-format", "stream-json", "--verbose",
-         "--replay-user-messages", "--permission-prompt-tool", "stdio"]
+         "--replay-user-messages", "--include-partial-messages", "--permission-prompt-tool", "stdio"]
+            + (model.map { ["--model", $0] } ?? []) + (effort.map { ["--effort", $0] } ?? [])
+            + (mode.map { ["--permission-mode", $0] } ?? [])
             + (resume ? ["--resume", session] : ["--session-id", session])
     }
 
@@ -26,6 +28,21 @@ enum HostedStream {
 
     static func userMessage(_ text: String) -> Data {
         line(["type": "user", "message": ["role": "user", "content": text]])
+    }
+
+    /// A message with its pictures first, as Claude reads them best.
+    static func userMessage(_ text: String, pictures: [(type: String, data: Data)]) -> Data {
+        guard !pictures.isEmpty else { return userMessage(text) }
+        var content: [[String: Any]] = pictures.map {
+            ["type": "image", "source": ["type": "base64", "media_type": $0.type, "data": $0.data.base64EncodedString()]]
+        }
+        if !text.isEmpty { content.append(["type": "text", "text": text]) }
+        return line(["type": "user", "message": ["role": "user", "content": content] as [String: Any]])
+    }
+
+    /// A request about the field (`HostedField`).
+    static func control(_ requestID: String, _ subtype: String, _ fields: [String: Any] = [:]) -> Data {
+        line(["type": "control_request", "request_id": requestID, "request": fields.merging(["subtype": subtype]) { $1 }])
     }
 
     static func interrupt(requestID: String) -> Data {
@@ -50,6 +67,21 @@ enum HostedStream {
     // MARK: AskUserQuestion (checked live against Claude Code 2.1.330 on 2026-12-04)
 
     static let questionTool = "AskUserQuestion"
+
+    /// As the hook says it in a session open elsewhere (`HookScript`, `decision_of`).
+    static let planReturned = "The person returned the plan with this to change:\n"
+
+    /// The plan of `ExitPlanMode`'s input, whole.
+    static func plan(_ input: Data) -> String? {
+        ((try? JSONSerialization.jsonObject(with: input)) as? [String: Any])?["plan"].flatMap { $0 as? String }
+            .map(ApprovalQuestion.readable).flatMap { $0.contains { !$0.isWhitespace } ? $0 : nil }
+    }
+
+    /// A plan's first line without its heading marks, as a request's summary.
+    static func planTitle(_ plan: String) -> String {
+        let line = plan.split(whereSeparator: \.isNewline).first { $0.contains { !$0.isWhitespace } } ?? ""
+        return String(line.drop { $0 == "#" || $0 == " " }.prefix(ApprovalRequest.summaryLimit - 1))
+    }
 
     /// The questions of `AskUserQuestion`'s input (`questions[]`: `question`, `header`, `multiSelect`, `options[]`:
     /// `label`, `description`) as they may be shown; nil when they don't fit (`ApprovalQuestion.fitted`).
@@ -105,6 +137,10 @@ enum HostedStream {
         case cancelled(requestID: String)
         /// An answer ended (or was stopped): the session waits for the next message.
         case turnEnded
+        case field(HostedField.Change)
+        /// The text Claude is writing: a new piece of it began, or more of it came.
+        case textBegan
+        case text(String)
         case other
     }
 
@@ -121,6 +157,21 @@ enum HostedStream {
             return (object["request_id"] as? String).map { .cancelled(requestID: $0) } ?? .other
         case "result":
             return .turnEnded
+        case "control_response":
+            return (object["response"] as? [String: Any]).flatMap(HostedField.change).map { .field($0) } ?? .other
+        case "system" where object["subtype"] as? String == "status":
+            return (object["permissionMode"] as? String).map { .field(.mode($0)) } ?? .other
+        case "system" where object["subtype"] as? String == "init":
+            return (object["model"] as? String).map { .field(.model($0)) } ?? .other
+        case "stream_event":
+            // A subagent's own text is not the session's.
+            guard object["parent_tool_use_id"] as? String == nil, let event = object["event"] as? [String: Any] else { return .other }
+            if event["type"] as? String == "content_block_start" {
+                return (event["content_block"] as? [String: Any])?["type"] as? String == "text" ? .textBegan : .other
+            }
+            guard event["type"] as? String == "content_block_delta", let delta = event["delta"] as? [String: Any],
+                  delta["type"] as? String == "text_delta", let text = delta["text"] as? String else { return .other }
+            return .text(text)
         default:
             return .other
         }

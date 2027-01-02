@@ -23,10 +23,16 @@ extension Mobile {
             .compactMap { item -> ApprovalRequest? in
                 guard let id = item["id"]?.string, let session = item["session"]?.string,
                       let created = item["created_at"]?.safeInteger else { return nil }
+                let questions = Mobile.questions(from: item["questions"])
+                let plan = item["plan"]?.string.map(ApprovalQuestion.readable)
+                // Questions this Mac can't read as such are answered there, never by a plain «Разрешить».
+                let there = item["there_only"]?.bool == true || (questions == nil && item["questions"]?.array != nil)
+                    || (plan == nil && questions == nil && item["tool"]?.string == ApprovalRequest.planTool)
                 return ApprovalRequest(
                     id: id, sessionID: session, project: item["project"]?.string, tool: item["tool"]?.string ?? "?",
                     summary: item["summary"]?.string ?? "", created: Double(created), pid: nil,
-                    agent: item["agent"]?.string, machineID: machine.id, questions: Mobile.questions(from: item["questions"]))
+                    agent: item["agent"]?.string, machineID: machine.id, questions: there ? nil : questions,
+                    plan: there ? nil : plan, thereOnly: there)
             }
             .sorted { $0.created < $1.created }
         return (entries, requests)
@@ -89,7 +95,14 @@ extension Mobile {
             return SessionTranscript.Line(
                 n: Int(n), kind: kind, at: line["at"]?.safeInteger.map { Date(timeIntervalSince1970: TimeInterval($0)) },
                 text: text, tool: line["tool"]?.string, cont: line["cont"]?.bool ?? false,
-                via: line["via"]?.string.flatMap(SessionTranscript.Via.init(rawValue:)))
+                via: line["via"]?.string.flatMap(SessionTranscript.Via.init(rawValue:)),
+                name: line["name"]?.string.map { String($0.prefix(SessionTranscript.nameLimit)) },
+                of: line["of"]?.safeInteger.flatMap { $0 >= 0 && $0 < n ? Int($0) : nil },
+                diffs: (line["diff"]?.array ?? []).prefix(5).compactMap { item in
+                    guard let diff = item.object, let path = diff["path"]?.string else { return nil }
+                    return StepDiff(path: path, added: Int(clamping: diff["added"]?.safeInteger ?? 0), removed: Int(clamping: diff["removed"]?.safeInteger ?? 0),
+                                    text: diff["text"]?.string ?? "", cut: diff["cut"]?.bool ?? false)
+                })
         }
         return .page(SessionLogPage(lines: lines, more: message.b["more"]?.bool ?? false, rev: message.b["rev"]?.safeInteger))
     }
@@ -592,6 +605,11 @@ final class MobileLinks {
         var inbox = false
         /// Closed there: `session.resume` goes on with it.
         var resumable = false
+        /// `session.field` says what its field offers.
+        var field = false
+        /// Open elsewhere and answering: «Стоп» there means after the step under way; `stopping` — asked already.
+        var stopsAfterStep = false
+        var stopping = false
     }
 
     /// A session there as that computer's last state gave it.
@@ -605,7 +623,9 @@ final class MobileLinks {
     nonisolated static func sessionRow(_ row: Mobile.JSON?) -> SessionRow? {
         guard let row = row?.object else { return nil }
         return SessionRow(writable: row["writable"]?.bool == true, running: row["state"]?.string == "running",
-                          inbox: row["inbox"]?.bool == true, resumable: row["resumable"]?.bool == true)
+                          inbox: row["inbox"]?.bool == true, resumable: row["resumable"]?.bool == true,
+                          field: row["field"]?.bool == true,
+                          stopsAfterStep: row["stops_after_step"]?.bool == true, stopping: row["stopping"]?.bool == true)
     }
 
     /// The closed sessions there that can go on, for the main list: those that left the panel's list too.
@@ -672,6 +692,62 @@ final class MobileLinks {
             AppLog.action("Links: \(text == nil ? "answer stopped in" : "message sent into") session \(session) on \(record.hub.name)", says: (text == nil ? String(localized: "Ответ в сессии на \(record.hub.name) остановлен") : String(localized: "Сообщение отправлено в сессию на \(record.hub.name)")))
         }
         return refusal
+    }
+
+    /// What the field of a session that computer runs offers; nil — not known now. `modes` are those it lets another
+    /// computer choose.
+    func field(_ session: String, on pairing: String) async -> (field: HostedField, modes: [String])? {
+        guard let client, let reply = await client.request(.sessionField, body: .object([("session", .string(session))]), to: pairing),
+              reply.t == .sessionField else { return nil }
+        return Self.field(reply)
+    }
+
+    nonisolated static func field(_ reply: Mobile.Message) -> (field: HostedField, modes: [String]) {
+        let b = reply.b
+        var field = HostedField(model: b["model"]?.string, effort: b["effort"]?.string, mode: b["mode"]?.string)
+        field.models = (b["models"]?.array ?? []).compactMap(\.object).compactMap { item in
+            item["id"]?.string.map { HostedField.Model(id: $0, resolved: nil, title: item["title"]?.string ?? $0, about: "",
+                                                       efforts: (item["efforts"]?.array ?? []).compactMap(\.string)) }
+        }
+        field.commands = (b["commands"]?.array ?? []).compactMap(\.object).compactMap { item in
+            item["name"]?.string.map { HostedField.Command(id: $0, about: item["about"]?.string ?? "", hint: item["hint"]?.string ?? "") }
+        }
+        return (field, (b["modes"]?.array ?? []).compactMap(\.string))
+    }
+
+    /// The task list and the subagents and background commands of a session there; nil — not known.
+    func work(_ session: String, on pairing: String) async -> (todos: [SessionTodo], work: [SessionWork.Item])? {
+        guard let client, let reply = await client.request(.sessionWork, body: .object([("session", .string(session))]), to: pairing),
+              reply.t == .sessionWork else { return nil }
+        return Self.work(reply)
+    }
+
+    nonisolated static func work(_ reply: Mobile.Message) -> (todos: [SessionTodo], work: [SessionWork.Item]) {
+        let todos = (reply.b["todos"]?.array ?? []).compactMap(\.object).compactMap { item in
+            item["text"]?.string.map { SessionTodo(content: $0, status: item["state"]?.string.flatMap(SessionTodo.Status.init(rawValue:)) ?? .pending) }
+        }
+        let work = (reply.b["work"]?.array ?? []).compactMap(\.object).compactMap { item -> SessionWork.Item? in
+            guard let id = item["id"]?.string, let title = item["title"]?.string else { return nil }
+            return SessionWork.Item(id: id, kind: item["kind"]?.string.flatMap(SessionWork.Item.Kind.init(rawValue:)) ?? .command, title: title,
+                                    since: item["since"]?.safeInteger.map { Date(timeIntervalSince1970: TimeInterval($0)) },
+                                    stoppable: item["stoppable"]?.bool == true)
+        }
+        return (todos, work)
+    }
+
+    func stop(work: String, session: String, on pairing: String) async {
+        _ = await client?.request(.sessionStopWork, body: .object([("session", .string(session)), ("id", .string(work))]), to: pairing)
+    }
+
+    /// `session.set` there: nil when it took it, else why not, in words.
+    func choose(_ choice: HostedSessions.FieldChoice, session: String, on pairing: String) async -> String? {
+        guard let client else { return String(localized: "Тот компьютер не ответил.") }
+        let (key, value) = switch choice {
+        case .model(let model): ("model", model)
+        case .effort(let effort): ("effort", effort)
+        case .mode(let mode): ("mode", mode)
+        }
+        return Self.intoSessionRefusal(await client.request(.sessionSet, body: .object([("session", .string(session)), (key, .string(value))]), to: pairing))
     }
 
     /// What can be done to a session of another computer from here (stage 3): rename, pin and hide any, end only one its
@@ -924,6 +1000,8 @@ final class MobileLinks {
             switch decision {
             case .allow, .deny: ok = await client.answer(request: requestID, allow: decision == .allow, on: record.pairing)
             case .answers(let answers): ok = await client.answer(request: requestID, allow: true, answers: answers, on: record.pairing)
+            case .approvePlan: ok = await client.answer(request: requestID, allow: true, plan: true, on: record.pairing)
+            case .returnPlan(let change): ok = await client.answer(request: requestID, allow: false, message: change, on: record.pairing)
             }
             AppLog.info("Links: request answered (\(decision.logWord)) on \(record.hub.name): \(ok ? "taken" : "not taken")")
         }

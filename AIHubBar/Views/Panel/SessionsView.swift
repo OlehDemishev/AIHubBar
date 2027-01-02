@@ -784,11 +784,8 @@ private struct SessionRowView: View {
                     }
                 }
             }
-            if let request, request.questions != nil {
-                QuestionCard(request: request,
-                             onAnswer: { sessions.answer(requestID: request.id, answers: $0) },
-                             onDecline: { sessions.decide(requestID: request.id, allow: false) },
-                             compact: true)
+            if let request, !request.isPlain {
+                AskCard(request: request, compact: true)
                     .disabled(!requestArmed)
                     .padding(.leading, 28)
                     .padding(.vertical, 2)

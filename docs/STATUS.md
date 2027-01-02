@@ -5,7 +5,7 @@
 **Updated:** 2027-01-02
 
 **Now:**
-- merged after 0.19.0, not released: limit history, pinning, the archive and deleting for paired devices (#1223, on the Mac mini as build 2987); a refused Telegram token and unreadable keys (#1224); conversations in the demo (#1225)
+- merged after 0.19.0, not released: limit history, pinning, the archive and deleting for paired devices (#1223, on the Mac mini as build 2987); a refused Telegram token and unreadable keys (#1224); conversations in the demo (#1225); the session window on the Mac, stages 3–7
 - Windows is level with the Mac by SPEC-windows §12, all ten lines merged 2027-01-02 (#1227–#1230, #1232–#1236, #1238), and its sessions are alike for every agent; a message goes into a Claude Code session open elsewhere on Windows too; not released
 
 **Next:**
@@ -16,11 +16,58 @@
 **Needs Oleh:**
 - **Telegram:** the saved token of the separate bot for permission requests is refused. Настройки → «Сессии» → «Ответы из Telegram»: delete it, and see in «Telegram» that the shared bot is connected to your chat
 - **Try by hand** (0.19.0, both Macs): the Mac mini ↔ Air ↔ iPhone from the phone's hotspot; a message from the iPhone into an open Claude and an open Codex session; «Trust all and continue» once in a new `codex` window; Lumen: a question by voice, «открой лимиты», «Пока вас не было»; a second Mac added to the bot with «Добавить»
-- **Decide:** may paired phones always start tasks; does «Журнал» keep the texts of tasks and messages
+- **Decide:** may a phone or another Mac switch a session to «accepts edits» (now refused: fewer questions than today); may paired phones always start tasks; does «Журнал» keep the texts of tasks and messages
 - **Windows laptop:** run `claude auth login` (its sign-in has run out), then with a build of `main` try once: «Пульт» and its pages, «Сессия» in «Быстрый запрос», pinning and hiding, the limits' chart; linking with a Mac in both directions (shown with `"mobile_phones": true` in the settings file); Antigravity's sessions and quota, if you install `agy`; a message from «Переписка» into a Claude Code session open in Terminal, after its first prompt
 - **Accounts:** «Communication Notifications» for the App ID, APNs and Firebase keys, the stores' agreements, 2FA and alerts on Cloudflare, a deploy of the Telegram Worker, the privacy policy read
 - older checks, one by one: the journal entry «The header shortened» (2027-01-01)
 <!-- summary:end -->
+
+## 2027-01-02 — Stop after a step in open sessions (branch `feat/session-window-stop`)
+
+Done: stage 7 of SPEC-session-window, the last one on the Mac. «Остановить после шага» in a Claude Code session open in Terminal or
+the Claude app, from this Mac, another one or a phone; pressed again, it is taken back. The hook is format 11: it updates
+itself as before. 13 languages.
+Checked: `{"continue": false}` tried live on Claude Code 2.1.358, a failed step and a subagent too; new tests run the
+hook itself.
+Left: after a failed step the answer goes on to the next finished one: Claude Code gives no way to end it there.
+
+## 2027-01-02 — What steps change and what runs beside the conversation (branch `feat/session-window-work`)
+
+Done: stage 6 of SPEC-session-window. A diff under each step that changed files, twelve lines and the rest on a click; one line
+over the field with the task list's step and what runs in the background; subagents and background commands in the details,
+with «Остановить» where AI Hub Bar runs the session. Linked computers and phones get the same. 13 languages.
+Checked: `stop_task` tried live on Claude Code 2.1.358; new tests from real records; pictures in light and dark.
+Left: subagents of Codex are not listed.
+
+## 2027-01-02 — The full field for Claude sessions run here (branch `feat/session-window-field`)
+
+Done: stage 5 of SPEC-session-window. In a Claude Code session AI Hub Bar runs: pictures and files by drop, paste and the clip,
+`@` for the project's files, `/` for the commands, menus for model, effort and mode, a visible line of waiting messages,
+the answer shown while it is written. Linked computers and phones choose model, effort and the modes that ask
+(AIHubBar-mobile#117, #118). 13 languages.
+Checked: Claude Code 2.1.358 asked live for each request used; new tests; the protocol's vectors; pictures in light and dark.
+Left: pictures and files from a device; «accepts edits» from a device waits for Oleh (Needs Oleh).
+
+## 2027-01-02 — Questions and plans of open sessions answered here (branch `feat/session-window-questions`)
+
+Done: stage 4 of SPEC-session-window. A question with options and a plan of a Claude Code session open in Terminal or the
+Claude app are answered in the conversation, the panel, and from a paired device: options, «Утвердить», or «Вернуть план» with
+what to change. A plain «Разрешить» no longer passes for an answer. A session that acts without asking is answered on this
+Mac only. The hook is format 11 with stage 7, 10 here. Protocol: AIHubBar-mobile#115, #116. 13 languages.
+Checked: new tests of the hook, the store and the wire; the protocol's vectors; the plan card drawn off screen in light and
+dark. The whole suite: CI.
+Left: not tried in a real open session on screen.
+
+## 2027-01-02 — A session's conversation in the main part of the window (branch `feat/session-window-reading`)
+
+Done: stage 3 of SPEC-session-window; Oleh agreed to stages 3–8 on 2027-01-02 (recorded there). «Сессии и задачи» shows the
+list and the chosen session's whole conversation beside it: who wrote, from where and when in the margin, similar steps in
+one line, «К последнему», ⌘F over all of it with marks beside the scroller, the details (plan, context, changes) on a
+button. A permission or a question stands under the conversation with its keys. The sheet «Переписка» is gone. The lines
+sent to a phone say the same (`via`, `name`, `of`; AIHubBar-mobile#114). Texts in 13 languages.
+Checked: the new tests and those of the transcript, the inbox and the wire on the Mac mini; 40 real conversations read,
+their messages all with a place; the window drawn off screen in light and dark, wide and narrow. The whole suite: CI.
+Left: not opened on screen in a running copy; ⌘L was not pressed by hand.
 
 ## 2027-01-02 — Windows: writing into an open Claude Code session (branch `feat/desktop-open-session-inbox`)
 

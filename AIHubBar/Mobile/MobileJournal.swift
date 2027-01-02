@@ -85,6 +85,7 @@ extension Mobile {
             case "unpinned": String(localized: "Сессия откреплена с другого устройства")
             case "restored": String(localized: "Скрытая сессия возвращена с другого устройства")
             case "deleted": String(localized: "Переписка сессии удалена в Корзину с другого устройства")
+            case "asked to stop after the step": String(localized: "Ответ в сессии остановлен с другого устройства")
             default: String(localized: "Сессия завершена с другого устройства")
             }
         }

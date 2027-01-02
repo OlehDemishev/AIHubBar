@@ -324,14 +324,14 @@ struct DiffText: View {
             .padding(.vertical, 8)
     }
 
-    private static func color(_ line: Substring) -> Color {
+    static func color(_ line: Substring) -> Color {
         if line.hasPrefix("@@") { return Design.Base.secondary.color }
         if line.hasPrefix("+") { return Design.State.done.tint.color }
         if line.hasPrefix("-") { return Design.State.error.tint.color }
         return Design.Base.text.color
     }
 
-    private static func background(_ line: Substring) -> Color {
+    static func background(_ line: Substring) -> Color {
         if line.hasPrefix("+") { return Design.State.done.tint.color.opacity(0.08) }
         if line.hasPrefix("-") { return Design.State.error.tint.color.opacity(0.08) }
         return .clear

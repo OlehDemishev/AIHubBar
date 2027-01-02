@@ -7,7 +7,7 @@ enum ConversationSource: Equatable, Sendable {
     case link(pairing: String)
 }
 
-/// What the conversation sheet shows: a session and where its conversation comes from.
+/// A session and where its conversation comes from.
 struct ConversationTarget: Identifiable {
     let session: Session
     let source: ConversationSource
@@ -22,33 +22,70 @@ struct ConversationTarget: Identifiable {
     }
 }
 
+extension ConversationTarget {
+    /// How the session is written into from here.
+    enum Writing: Equatable {
+        case none
+        /// AI Hub Bar runs it; `answering` — «Стоп» shows.
+        case hosted(answering: Bool)
+        /// Open elsewhere (`SessionInbox`, `CodexQueue`).
+        case inbox
+    }
+
+    @MainActor func writing(hosted: HostedSessions, sessions: SessionStore, links: MobileLinks) -> Writing {
+        switch source {
+        case .file:
+            if let info = hosted.sessions[session.id] { return .hosted(answering: info.answering) }
+            guard let item = sessions.items.first(where: { $0.id == session.id }),
+                  hosted.takesMessage(item, among: sessions.items + sessions.hiddenItems) else { return .none }
+            return .inbox
+        case .link(let pairing):
+            guard let row = links.sessionRow(session.id, on: pairing) else { return .none }
+            if row.writable { return .hosted(answering: row.running) }
+            return row.inbox ? .inbox : .none
+        }
+    }
+}
+
 /// A conversation kept up to date: a local file through `SessionTranscriptCache`; a linked computer's session through
 /// `session.log` — the whole of it at once, newest page first (decision 2 of SPEC-remote-sessions), then what it adds
 /// whenever its `log_rev` moves.
 @MainActor
 @Observable
 final class ConversationFeed {
-    private(set) var entries: [SessionTranscript.Entry] = []
+    private(set) var entries: [SessionTranscript.Entry] = [] {
+        didSet { blocks = ConversationBlock.blocks(entries) }
+    }
+    /// The same as it is drawn.
+    private(set) var blocks: [ConversationBlock] = []
     private(set) var loaded = false
     /// Why a linked computer's conversation isn't shown.
     private(set) var problem: String?
+    /// What runs beside the conversation: subagents and background commands.
+    private(set) var work: [SessionWork.Item] = []
+    /// A linked computer's task list; nil for this Mac's sessions, whose rows have it.
+    private(set) var todos: [SessionTodo]?
     @ObservationIgnored private var lines: [SessionTranscript.Line] = []
     @ObservationIgnored private var count = 0
 
     /// Runs until cancelled. `whole` false reads only the newest page of a linked session (the inspector's preview).
-    func follow(_ target: ConversationTarget, links: MobileLinks, whole: Bool = true, every: Duration = .seconds(1.5)) async {
+    func follow(_ target: ConversationTarget, links: MobileLinks, sent: SentMessages, whole: Bool = true, every: Duration = .seconds(1.5)) async {
         switch target.source {
         case .file(let url):
             while !Task.isCancelled {
-                if let read = await SessionTranscriptCache.shared.entries(of: url, known: count) {
+                if let read = await SessionTranscriptCache.shared.entries(of: url, known: count, session: target.session.id,
+                                                                            sent: sent.known) {
                     count = read.count
                     entries = read.entries
                 }
+                let running = await SessionTranscriptCache.shared.work(of: url).running(since: SessionWork.started(target.session.claudePID))
+                if running != work { work = running }
                 loaded = true
                 try? await Task.sleep(for: every)
             }
         case .link(let pairing):
             var rev: Int64?
+            var worked: Int64?
             while !Task.isCancelled {
                 let known = links.logRev(session: target.session.id, on: pairing)
                 // Rewritten there (its file got shorter): read again from the start.
@@ -77,6 +114,9 @@ final class ConversationFeed {
                     }
                 }
                 loaded = true
+                if whole, rev != nil, worked != rev, let seen = await links.work(target.session.id, on: pairing) {
+                    (todos, work, worked) = (seen.todos, seen.work, rev)
+                }
                 try? await Task.sleep(for: every)
             }
         }
@@ -104,211 +144,21 @@ final class ConversationFeed {
     }
 }
 
-/// A session's whole conversation, read from the agent's own file and followed live (docs/specs/SPEC-remote-sessions.md,
-/// stage 1). Under it the field to write into it: a session AI Hub Bar runs itself (stage 2), or a Claude Code or Codex
-/// session open elsewhere (SPEC-session-window stage 1 and «Codex»).
-struct SessionConversationView: View {
-    let target: ConversationTarget
-    @Environment(\.dismiss) private var dismiss
-    @Environment(MobileLinks.self) private var links
-    @Environment(SessionStore.self) private var sessions
-    @Environment(HostedSessions.self) private var hosted
-    @State private var feed = ConversationFeed()
-    /// The conversation, or the session's files beside it (stage 4).
-    @State private var showsFiles = false
-
-    var body: some View {
-        VStack(spacing: 0) {
-            header
-            Rectangle().fill(Design.Base.separator.color).frame(height: 1)
-            if showsFiles, let source = FilesSource.of(target.session, links: links) {
-                SessionFilesPane(session: target.session, source: source)
-            } else {
-                conversation
-            }
-        }
-        .frame(minWidth: 620, idealWidth: 760, minHeight: 460, idealHeight: 700)
-        .sectionBackground()
-        .task(id: target.id) { await feed.follow(target, links: links) }
-    }
-
-    @ViewBuilder private var conversation: some View {
-            if feed.entries.isEmpty, let problem = feed.problem {
-                ContentUnavailableView(problem, systemImage: "exclamationmark.bubble")
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-            } else if feed.loaded, feed.entries.isEmpty {
-                ContentUnavailableView(String(localized: "В переписке пока ничего нет"), systemImage: "text.bubble")
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-            } else if !feed.loaded {
-                ProgressView().controlSize(.small).frame(maxWidth: .infinity, maxHeight: .infinity)
-            } else {
-                ConversationList(entries: feed.entries)
-            }
-            if let request = sessions.approvals[target.session.id], request.questions != nil {
-                // Where the agent asked it, above the field (SPEC-remote-sessions stage 2).
-                VStack(alignment: .leading, spacing: 0) {
-                    Rectangle().fill(Design.Base.separator.color).frame(height: 1)
-                    ScrollView {
-                        QuestionCard(request: request,
-                                     onAnswer: { sessions.answer(requestID: request.id, answers: $0) },
-                                     onDecline: { sessions.decide(requestID: request.id, allow: false) })
-                            .padding(.horizontal, 20).padding(.vertical, 14)
-                    }
-                    .frame(maxHeight: 360)
-                    .fixedSize(horizontal: false, vertical: true)
-                }
-                .id(request.id)
-            }
-            ConversationComposer(target: target, feed: feed)
-    }
-
-    private var header: some View {
-        HStack(alignment: .center, spacing: 12) {
-            VStack(alignment: .leading, spacing: 3) {
-                Text(showsFiles ? "Файлы" : "Переписка").sectionCaption()
-                Text(verbatim: target.session.displayProject)
-                    .scaledFont(size: 17, weight: .semibold).tracking(-0.2).lineLimit(1)
-                Text(verbatim: [target.session.machine?.name, target.session.worktreeName, target.session.agent.title].compactMap { $0 }
-                    .joined(separator: " · "))
-                    .scaledFont(size: 12, design: .monospaced)
-                    .foregroundStyle(Design.Base.secondary.color)
-            }
-            Spacer()
-            if FilesSource.of(target.session, links: links) != nil {
-                Picker("Показать", selection: $showsFiles) {
-                    Text("Переписка").tag(false)
-                    Text("Файлы").tag(true)
-                }
-                .pickerStyle(.segmented)
-                .labelsHidden()
-                .fixedSize()
-            }
-            // A session AI Hub Bar runs has no terminal: it is written to here.
-            if target.session.machine == nil, !hosted.isHosted(target.session.id) {
-                Button("Открыть в Терминале") { SessionActions.show(target.session) }
-                    .help("Продолжить эту сессию там, где она идёт")
-            }
-            Button("Готово") { dismiss() }.keyboardShortcut(.defaultAction)
-        }
-        .padding(.horizontal, 20)
-        .padding(.vertical, 14)
-    }
-}
-
-/// The conversation as a column of texts; it follows the end while it is scrolled there.
-struct ConversationList: View {
-    let entries: [SessionTranscript.Entry]
-    @State private var followsEnd = true
-    @State private var placed = false
-
-    var body: some View {
-        ScrollViewReader { proxy in
-            ScrollView {
-                LazyVStack(alignment: .leading, spacing: 14) {
-                    ForEach(entries) { entry in
-                        ConversationRow(entry: entry).id(entry.id)
-                    }
-                    // On screen only while the conversation is scrolled to its end.
-                    Color.clear.frame(height: 1)
-                        .onAppear { followsEnd = true }
-                        .onDisappear { followsEnd = false }
-                }
-                .padding(.horizontal, 24)
-                .padding(.vertical, 18)
-                .frame(maxWidth: 820, alignment: .leading)
-                .frame(maxWidth: .infinity)
-                .textSelection(.enabled)
-            }
-            .onAppear {
-                // Opened at its end: the latest is what one comes for.
-                if let last = entries.last { proxy.scrollTo(last.id, anchor: .bottom) }
-                placed = true
-            }
-            .onChange(of: entries.count) {
-                if followsEnd || !placed, let last = entries.last { proxy.scrollTo(last.id, anchor: .bottom) }
-                placed = true
-            }
-        }
-    }
-}
-
-/// One text of the conversation, drawn by who wrote it.
-struct ConversationRow: View {
-    let entry: SessionTranscript.Entry
-    @State private var open = false
-
-    var body: some View {
-        switch entry.kind {
+extension SessionTranscript.Entry {
+    /// Who wrote it and from where, for the margin: «Вы» over «Терминал», another session's name.
+    func authorLines(agent: String) -> (who: String, place: String?) {
+        switch kind {
         case .user:
-            VStack(alignment: .leading, spacing: 5) {
-                HStack(spacing: 6) {
-                    Text("Вы").sectionCaption()
-                    if entry.via == .hub { Text(verbatim: "· AI Hub Bar").sectionCaption() }
-                    if let at = entry.at { Text(verbatim: at.formatted(date: .omitted, time: .shortened)).sectionCaption() }
-                }
-                Text(verbatim: entry.text).scaledFont(size: 13.5).fixedSize(horizontal: false, vertical: true)
+            let place: String? = switch via {
+            case .hub: name ?? "AI Hub Bar"
+            case .app: String(localized: "приложение Claude")
+            case .terminal: String(localized: "Терминал")
+            case .session, nil: nil
             }
-            .padding(.horizontal, 14)
-            .padding(.vertical, 11)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Design.Base.action.color.opacity(0.07)))
-            .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(Design.Base.action.color.opacity(0.14)))
-            .padding(.top, 6)
-        case .assistant:
-            Text(MarkdownText.attributed(entry.text))
-                .scaledFont(size: 13.5)
-                .lineSpacing(2)
-                .fixedSize(horizontal: false, vertical: true)
-        case .tool:
-            HStack(alignment: .firstTextBaseline, spacing: 8) {
-                Image(systemName: "chevron.right.2").imageScale(.small)
-                Text(verbatim: entry.tool ?? "").fontWeight(.semibold)
-                Text(verbatim: entry.text).lineLimit(3).truncationMode(.middle)
-            }
-            .scaledFont(size: 12, design: .monospaced)
-            .foregroundStyle(Design.Base.secondary.color)
-        case .result, .error:
-            output
-        case .note:
-            HStack(spacing: 10) {
-                Rectangle().fill(Design.Base.separator.color).frame(height: 1)
-                Text(verbatim: entry.text).scaledFont(size: 11.5).foregroundStyle(Design.Base.secondary.color).lineLimit(1).fixedSize()
-                Rectangle().fill(Design.Base.separator.color).frame(height: 1)
-            }
+            return (String(localized: "Вы"), place)
+        case .note: return (name ?? String(localized: "другая сессия"), name == nil ? nil : String(localized: "другая сессия"))
+        default: return (agent, nil)
         }
-    }
-
-    /// A tool's output: folded to its first line, an error in red; open shows all of it.
-    private var output: some View {
-        let failed = entry.kind == .error
-        let tint = failed ? Color.failure : Design.Base.secondary.color
-        let first = entry.text.split(separator: "\n", maxSplits: 1).first.map(String.init) ?? ""
-        let more = entry.text.contains("\n") || first.count > 140
-        return VStack(alignment: .leading, spacing: 6) {
-            Button {
-                withAnimation(.snappy(duration: 0.2)) { open.toggle() }
-            } label: {
-                HStack(alignment: .firstTextBaseline, spacing: 8) {
-                    Image(systemName: more ? (open ? "chevron.down" : "chevron.right") : (failed ? "xmark" : "checkmark"))
-                        .imageScale(.small).frame(width: 12)
-                    Text(verbatim: first.isEmpty ? String(localized: "пусто") : first).lineLimit(1)
-                }
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .disabled(!more)
-            if open {
-                Text(verbatim: entry.text)
-                    .padding(.horizontal, 12)
-                    .padding(.vertical, 9)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(Design.Base.text.color.opacity(0.03)))
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-        }
-        .scaledFont(size: 12, design: .monospaced)
-        .foregroundStyle(tint)
-        .padding(.leading, 20)
     }
 }
 
@@ -365,10 +215,31 @@ struct ConversationComposer: View {
     @Environment(HostedSessions.self) private var hosted
     @Environment(SessionStore.self) private var sessions
     @Environment(MobileLinks.self) private var links
-    @State private var text = ""
+    /// Kept by session: going through the list loses nothing (`ConversationDrafts`).
+    private var text: String {
+        get { drafts.texts[session.id] ?? "" }
+        nonmutating set { drafts.texts[session.id] = newValue.isEmpty ? nil : newValue }
+    }
+    private var pending: PendingMessages {
+        get { drafts.pending[session.id] ?? PendingMessages() }
+        nonmutating set { drafts.pending[session.id] = newValue }
+    }
+    private var drafts: ConversationDrafts { .shared }
+    private var pictures: [HostedPicture] {
+        get { drafts.pictures[session.id] ?? [] }
+        nonmutating set { drafts.pictures[session.id] = newValue.isEmpty ? nil : newValue }
+    }
+    /// The field of a linked computer's session, asked while its conversation is on screen.
+    @State private var linked: (field: HostedField, modes: [String])?
+    /// The project's files for «@», read when the first one is asked for.
+    @State private var files: [String]?
+    @State private var menuIndex = 0
+    /// What was typed when the menu was put away with Esc.
+    @State private var menuClosed: String?
+    private var typed: Binding<String> { Binding { text } set: { text = $0 } }
+    @FocusState private var focused: Bool
     @State private var problem: String?
     @State private var sending = false
-    @State private var pending = PendingMessages()
     /// Held for Codex and handed to it since (`heldChanged`), and those cancelled here.
     @State private var handedOver: Set<UUID> = []
     @State private var cancelled: Set<UUID> = []
@@ -383,28 +254,18 @@ struct ConversationComposer: View {
 
     private var session: Session { target.session }
 
-    /// How the session is written into from here.
-    private enum Writing: Equatable {
-        case none
-        /// AI Hub Bar runs it; `answering` — «Стоп» shows.
-        case hosted(answering: Bool)
-        /// Open elsewhere (`SessionInbox`, `CodexQueue`).
-        case inbox
+    /// A Claude Code session this Mac runs has the full field: pictures, «@», «/», the line, the model and the mode.
+    private var full: Bool {
+        guard case .file = target.source, session.agent == .claudeCode else { return false }
+        return hosted.isHosted(session.id)
     }
 
-    private var writing: Writing {
-        switch target.source {
-        case .file:
-            if let info = hosted.sessions[session.id] { return .hosted(answering: info.answering) }
-            guard let item = sessions.items.first(where: { $0.id == session.id }),
-                  hosted.takesMessage(item, among: sessions.items + sessions.hiddenItems) else { return .none }
-            return .inbox
-        case .link(let pairing):
-            guard let row = links.sessionRow(session.id, on: pairing) else { return .none }
-            if row.writable { return .hosted(answering: row.running) }
-            return row.inbox ? .inbox : .none
-        }
+    /// Its model, effort, mode and commands: this Mac's own session or a linked computer's.
+    private var field: (field: HostedField, modes: [String])? {
+        full ? (hosted.fields[session.id] ?? HostedField(), HostedField.modes) : linked
     }
+
+    private var writing: ConversationTarget.Writing { target.writing(hosted: hosted, sessions: sessions, links: links) }
 
     /// Whether the session open elsewhere is in the middle of an answer; one waiting for a permission is too, and reads
     /// the message after it.
@@ -455,13 +316,24 @@ struct ConversationComposer: View {
             // Not while the message just written is being tried.
             if !held.isEmpty, !sending { heldLines }
             if !returned.isEmpty { returnedLines }
+            if let line = hosted.queued[session.id] {
+                ComposerQueue(messages: line, answering: hosted.sessions[session.id]?.answering == true,
+                              send: { hosted.sendNow($0.id, in: session.id) }, edit: takeBack,
+                              remove: { hosted.unqueue($0.id, in: session.id) })
+            }
             if writing == .none, hosted.stuck[session.id]?.isEmpty == false { leftInQueue }
             bottom
         }
-        .onChange(of: feed.entries) { pending.update(feed.entries) }
+        .onChange(of: feed.entries) { if !pending.messages.isEmpty { pending.update(feed.entries) } }
+        .onChange(of: drafts.focus, initial: true) {
+            guard drafts.focus == session.id else { return }
+            drafts.focus = nil
+            focused = true
+        }
         .onChange(of: held) { old, new in heldChanged(from: old, to: new) }
         .task(id: session.id) { await watchCodex() }
         .task(id: session.id) { await readAntigravityAccess() }
+        .task(id: linkedField) { await readLinked() }
     }
 
     private var held: [CodexHeld] {
@@ -613,25 +485,59 @@ struct ConversationComposer: View {
                         .fixedSize(horizontal: false, vertical: true)
                         .padding(.horizontal, 20).padding(.top, 8)
                 }
+                if full, let why = hosted.fieldProblems[session.id] {
+                    Text(verbatim: why).scaledFont(size: 12).foregroundStyle(Color.failure)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.horizontal, 20).padding(.top, 8)
+                }
+                if !menuRows.isEmpty { ComposerMenu(rows: menuRows, chosen: menuIndex, pick: pick) }
+                if !pictures.isEmpty { ComposerPictures(pictures: Binding { pictures } set: { pictures = $0 }) }
                 HStack(alignment: .bottom, spacing: 10) {
-                    TextField("Написать в сессию", text: $text, axis: .vertical)
+                    TextField("Написать в сессию", text: typed, axis: .vertical)
+                        .focused($focused)
                         .textFieldStyle(.plain)
                         .scaledFont(size: 13.5)
                         .lineLimit(1...8)
                         .onSubmit(send)
+                        .onKeyPress(phases: .down, action: key)
                     if state == .hosted(answering: true) {
                         Button("Стоп", action: stop)
                             .help("Остановить ответ; сессия останется")
+                    } else if let asked = stopsAfterStep {
+                        Button(asked ? "Остановится после шага" : "Остановить после шага", action: stopAfterStep)
+                            .disabled(asked && isLinked)
+                            .help(asked && !isLinked ? "Не останавливать" : "Ответ закончится, когда агент завершит текущий шаг")
                     }
                     Button("Отправить", action: send)
-                        .keyboardShortcut(.return, modifiers: .command)
+                        // While a request waits and nothing is written, ⌘↩ allows it (`RequestCard`).
+                        .keyboardShortcut(text.isEmpty ? nil : KeyboardShortcut(.return, modifiers: .command))
                         // Into an open session only once the conversation is read: what was there before is not this message.
-                        .disabled(text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || sending
+                        .disabled((text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && pictures.isEmpty) || sending
                                   || (state == .inbox && !feed.loaded))
                 }
                 .padding(.horizontal, 20)
-                .padding(.vertical, 12)
+                .padding(.top, 12)
+                .padding(.bottom, field == nil ? 12 : 6)
+                if let field {
+                    HStack(spacing: 14) {
+                        if full {
+                            Button(action: attach) { Image(systemName: "paperclip").accessibilityLabel(Text("Добавить картинку или файл")) }
+                                .buttonStyle(.borderless)
+                                .help("Добавить картинку или файл")
+                        }
+                        ComposerChoices(field: field.field, modes: field.modes, choose: choose)
+                        Spacer(minLength: 0)
+                    }
+                    .padding(.horizontal, 20)
+                    .padding(.bottom, 10)
+                }
             }
+            .modifier(PictureDrop(active: focused && (full || state == .inbox), take: take))
+            .task(id: wantsFiles) {
+                guard wantsFiles else { return }
+                files = await HostedField.files(in: session.cwd)
+            }
+            .onChange(of: text) { menuIndex = 0 }
         } else if goingOn || resumable {
             closed
         }
@@ -663,7 +569,8 @@ struct ConversationComposer: View {
                 .padding(.horizontal, 20).padding(.top, 8)
             }
             HStack(alignment: .bottom, spacing: 10) {
-                TextField("Написать в сессию", text: $text, axis: .vertical)
+                TextField("Написать в сессию", text: typed, axis: .vertical)
+                        .focused($focused)
                     .textFieldStyle(.plain)
                     .scaledFont(size: 13.5)
                     .lineLimit(1...8)
@@ -691,7 +598,9 @@ struct ConversationComposer: View {
     private func send() {
         let message = text.trimmingCharacters(in: .whitespacesAndNewlines)
         let state = writing
-        guard !message.isEmpty, !sending, state != .none, state != .inbox || feed.loaded else { return }
+        if menuRows.indices.contains(menuIndex) { return pick(menuRows[menuIndex]) }
+        guard !message.isEmpty || !pictures.isEmpty, !sending, state != .none, state != .inbox || feed.loaded else { return }
+        if full { return say(message) }
         // Read before sending: the agent may have written it down by the time the send returns.
         let last = feed.entries.last?.id ?? -1
         switch target.source {
@@ -729,11 +638,155 @@ struct ConversationComposer: View {
         }
     }
 
+    // MARK: The full field
+
+    /// The pictures are read and made to fit away from the window.
+    private func say(_ message: String) {
+        let chosen = pictures
+        sending = true
+        Task {
+            defer { sending = false }
+            let ready = await Task.detached(priority: .userInitiated) { chosen.compactMap { $0.ready() } }.value
+            guard ready.count == chosen.count else {
+                problem = String(localized: "Одну из картинок не прочитать: уберите её или добавьте другую.")
+                return
+            }
+            guard hosted.say(session.id, HostedQueued(text: message, pictures: ready)) else {
+                problem = String(localized: "Не отправлено: сессия закрылась раньше.")
+                return
+            }
+            problem = nil
+            if text.trimmingCharacters(in: .whitespacesAndNewlines) == message { text = "" }
+            pictures.removeAll { picture in chosen.contains { $0.id == picture.id } }
+        }
+    }
+
+    private func takeBack(_ message: HostedQueued) {
+        guard let back = hosted.unqueue(message.id, in: session.id) else { return }
+        // What is being written stays, after it.
+        text = [back.text, text].filter { !$0.isEmpty }.joined(separator: "\n")
+        pictures = back.pictures + pictures
+        focused = true
+    }
+
+    private func choose(_ choice: HostedSessions.FieldChoice) {
+        guard case .link(let pairing) = target.source else {
+            hosted.choose(choice, in: session.id)
+            return
+        }
+        Task {
+            problem = await links.choose(choice, session: session.id, on: pairing)
+            // Claude Code there says what came of it a moment later.
+            try? await Task.sleep(for: .milliseconds(600))
+            linked = await links.field(session.id, on: pairing) ?? linked
+        }
+    }
+
+    /// The linked session whose field is asked for: nil when it has none.
+    private var linkedField: String? {
+        guard case .link(let pairing) = target.source, links.sessionRow(session.id, on: pairing)?.field == true else { return nil }
+        return "\(pairing)|\(session.id)"
+    }
+
+    private func readLinked() async {
+        linked = nil
+        guard case .link(let pairing) = target.source, linkedField != nil else { return }
+        while !Task.isCancelled {
+            if let read = await links.field(session.id, on: pairing), !Task.isCancelled { linked = read }
+            try? await Task.sleep(for: .seconds(linked == nil ? 3 : 20))
+        }
+    }
+
+    private var wantsFiles: Bool {
+        guard full, files == nil, case .file? = HostedField.typing(text) else { return false }
+        return true
+    }
+
+    private var menuRows: [ComposerMenu.Row] {
+        guard let field, focused, menuClosed != text, let typing = HostedField.typing(text) else { return [] }
+        switch typing {
+        case .command(let query):
+            return HostedField.commands(field.field.commands, for: query).map {
+                ComposerMenu.Row(id: $0.id, title: "/" + $0.id, about: [$0.hint, $0.about].filter { !$0.isEmpty }.joined(separator: " · "))
+            }
+        case .file(let query):
+            return HostedField.files(files ?? [], for: query).map { ComposerMenu.Row(id: $0, title: $0, about: "") }
+        }
+    }
+
+    private func pick(_ row: ComposerMenu.Row) {
+        if case .command? = HostedField.typing(text) { text = row.title + " " } else { text = HostedField.finished(text, file: row.id) }
+        focused = true
+    }
+
+    /// ↑ ↓ ⇥ Esc are the menu's while it shows; ⇧↩ is a new line.
+    private func key(_ press: KeyPress) -> KeyPress.Result {
+        if press.key == .return, press.modifiers.contains(.shift) {
+            (NSApp.keyWindow?.firstResponder as? NSTextView)?.insertNewlineIgnoringFieldEditor(nil)
+            return .handled
+        }
+        let rows = menuRows
+        guard !rows.isEmpty else { return .ignored }
+        switch press.key {
+        case .downArrow: menuIndex = (menuIndex + 1) % rows.count
+        case .upArrow: menuIndex = (menuIndex + rows.count - 1) % rows.count
+        case .tab: pick(rows[min(menuIndex, rows.count - 1)])
+        case .escape: menuClosed = text
+        default: return .ignored
+        }
+        return .handled
+    }
+
+    private func attach() {
+        let panel = NSOpenPanel()
+        panel.allowsMultipleSelection = true
+        panel.canChooseDirectories = false
+        panel.directoryURL = URL(fileURLWithPath: session.cwd, isDirectory: true)
+        guard panel.runModal() == .OK else { return }
+        take(panel.urls, nil)
+    }
+
+    /// Dropped, pasted or chosen: a picture goes with the message, any other file by its path in the text.
+    private func take(_ urls: [URL], _ data: Data?) {
+        guard full else {
+            problem = String(localized: "Картинку или файл можно добавить там, где сессия открыта.")
+            return
+        }
+        var new = urls.filter(HostedPicture.isPicture).map { HostedPicture(source: .file($0), name: $0.lastPathComponent) }
+        if let data { new.append(HostedPicture(source: .data(data), name: String(localized: "Из буфера"))) }
+        problem = pictures.count + new.count > HostedPicture.limit
+            ? String(localized: "С одним сообщением уходит не больше \(HostedPicture.limit) картинок.") : nil
+        pictures = Array((pictures + new).prefix(HostedPicture.limit))
+        let mentions = urls.filter { !HostedPicture.isPicture($0) }.map { HostedField.mention($0, folder: session.cwd) }
+        guard !mentions.isEmpty else { return }
+        text = ([text.trimmingCharacters(in: .whitespaces)].filter { !$0.isEmpty } + mentions).joined(separator: " ") + " "
+    }
+
     private func waitFor(_ message: String, after: Int) {
         // What was typed while it went stays.
         if text.trimmingCharacters(in: .whitespacesAndNewlines) == message { text = "" }
         pending.sent(message, after: after)
         pending.update(feed.entries)
+    }
+
+    private var isLinked: Bool { if case .link = target.source { true } else { false } }
+
+    /// An answer given elsewhere can be ended after its step: whether that is asked already; nil — it can't be.
+    private var stopsAfterStep: Bool? {
+        switch target.source {
+        case .file:
+            guard !hosted.isHosted(session.id), let item = sessions.items.first(where: { $0.id == session.id }),
+                  SessionStore.stopsAfterStep(item) else { return nil }
+            return sessions.stopping.contains(session.id)
+        case .link(let pairing):
+            guard let row = links.sessionRow(session.id, on: pairing), row.stopsAfterStep || row.stopping else { return nil }
+            return row.stopping
+        }
+    }
+
+    private func stopAfterStep() {
+        guard case .file = target.source else { return stop() }
+        if sessions.stopping.contains(session.id) { sessions.goOnAfterStep(session.id) } else { sessions.stopAfterStep(session.id) }
     }
 
     private func stop() {

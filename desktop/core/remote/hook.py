@@ -1,9 +1,10 @@
 #!/usr/bin/python3
-# AI Hub Bar hook, format 9. Installed by AI Hub Bar; records Claude Code (or, with --agent copilot / codex,
+# AI Hub Bar hook, format 11. Installed by AI Hub Bar; records Claude Code (or, with --agent copilot / codex,
 # Copilot CLI / Codex CLI) session state in
 # ~/Library/Application Support/AI Hub Bar/sessions/<session_id>.json for the menu bar app.
 # Always exits 0 and prints nothing, except on PermissionRequest when the person answered «Разрешить» or
-# «Отклонить» in AI Hub Bar: then it prints that decision. Claude shows its own dialog meanwhile. And on a
+# «Отклонить» in AI Hub Bar, chose the answers to a question or approved a plan there: then it prints that decision,
+# with the tool's input as Claude gave it and nothing added but the chosen answers. Claude shows its own dialog meanwhile. And on a
 # person's message, once, the name they gave the session in AI Hub Bar (`sessionTitle`).
 import datetime, fcntl, json, os, re, signal, subprocess, sys, time, uuid
 
@@ -15,7 +16,11 @@ SYSTEM_TEXT = re.compile(r"<system-reminder>.*?(</system-reminder>|$)", re.S)
 # The app's other wrappers in front of the person's words: <artifact-view-context …>, <ide-selection>.
 APP_TEXT = re.compile(r"^\s*<([a-z]+(?:[-_][a-z]+)+)(?:\s[^>]*)?>.*?(?:</\1>|$)", re.S)
 APPROVAL_WAIT = 290
+# A question's or a plan's text past this is answered in Claude: a card shows it whole or not at all.
+ASK_LIMIT = 60000
 ALIVE_WITHIN = 30
+# «Остановить после шага» counts this long (`SessionStops.keeps`).
+STOP_KEEPS = 3600
 # Claude Code's task list: TodoWrite sends the whole list, TaskCreate / TaskUpdate one task at a time.
 TODO_TOOLS = {"TodoWrite", "TaskCreate", "TaskUpdate"}
 TODO_STATUSES = {"pending", "in_progress", "completed"}
@@ -228,11 +233,102 @@ def new_title(record, data, directory, session_id):
     return None if data.get("session_title") == title else title
 
 
+def stop_asked(directory, session_id, data):
+    """Whether the person asked AI Hub Bar to stop this answer after the step that has just ended. Claude Code
+    takes that from PostToolUse of the session itself: after a failed step, or in a subagent, it goes on, so the
+    note waits for the next one. A note no step has taken is over with the answer."""
+    event = data.get("hook_event_name")
+    if agent() != "claude" or os.environ.get("AIHUBBAR_HOSTED"):
+        return False
+    if event not in ("PostToolUse", "UserPromptSubmit", "Stop", "StopFailure", "SessionStart", "SessionEnd"):
+        return False
+    if event == "PostToolUse" and data.get("agent_id"):
+        return False
+    path = os.path.join(os.path.dirname(os.path.normpath(directory)), "stops", session_id)
+    try:
+        age = time.time() - os.path.getmtime(path)
+        os.remove(path)
+    except OSError:
+        return False
+    return event == "PostToolUse" and age < STOP_KEEPS
+
+
 def approvals_alive(directory):
     try:
         return time.time() - os.path.getmtime(os.path.join(directory, "alive")) < ALIVE_WITHIN
     except Exception:
         return False
+
+
+def work_mode(data, directory, session_id):
+    """The permission mode the session works in: in plan mode, the one it had before. None — not known."""
+    mode = data.get("permission_mode")
+    if mode != "plan":
+        return mode if isinstance(mode, str) else None
+    try:
+        with open(os.path.join(os.path.dirname(directory), "sessions", session_id + ".json")) as f:
+            mode = json.load(f).get("work_mode")
+        return mode if isinstance(mode, str) else None
+    except Exception:
+        return None
+
+
+def asked(data):
+    """What a question or a plan asks, for AI Hub Bar's card: `questions` or `plan` whole, else `there_only`."""
+    tool, tool_input = data.get("tool_name"), data.get("tool_input")
+    if agent() != "claude" or tool not in ("AskUserQuestion", "ExitPlanMode"):
+        return {}
+    try:
+        if len(json.dumps(tool_input)) > ASK_LIMIT:
+            return {"there_only": True}
+        if tool == "ExitPlanMode":
+            plan = tool_input.get("plan")
+            return {"plan": plan} if isinstance(plan, str) and plan.strip() else {"there_only": True}
+        questions = []
+        for question in tool_input["questions"]:
+            # A key a card doesn't draw (an option's preview) is something the person would not see.
+            if set(question) - {"question", "header", "multiSelect", "options"} \
+                    or any(set(option) - {"label", "description"} for option in question["options"]):
+                return {"there_only": True}
+            questions.append({"question": question["question"], "header": question.get("header"),
+                              "multi": question.get("multiSelect") is True,
+                              "options": [{"label": o["label"], "description": o.get("description")} for o in question["options"]]})
+        # An answer goes back under its question's own text: two alike could not be told apart.
+        if len({q["question"] for q in questions}) != len(questions):
+            return {"there_only": True}
+        return {"questions": questions}
+    except Exception:
+        return {"there_only": True}
+
+
+def decision_of(answer, data):
+    """What the person answered, as Claude Code takes it; None — nothing it may be told (Claude's own dialog stays)."""
+    tool, tool_input = data.get("tool_name"), data.get("tool_input")
+    special = agent() == "claude" and tool in ("AskUserQuestion", "ExitPlanMode")
+    if answer == "deny":
+        if special and tool == "AskUserQuestion":
+            return {"behavior": "deny", "message": "The person chose not to answer these questions. "
+                                                   "Go on without the answers, or ask in plain text."}
+        if special:
+            return {"behavior": "deny", "message": "The person did not approve the plan. Stay in plan mode and wait for what they say."}
+        return {"behavior": "deny", "message": "Denied in AI Hub Bar"}
+    if answer == "allow":
+        # A plain «Разрешить» answers no question and approves no plan: the card that sent it did not show one.
+        return None if special else {"behavior": "allow"}
+    if not special or not isinstance(answer, dict) or not isinstance(tool_input, dict):
+        return None
+    if tool == "ExitPlanMode":
+        if answer.get("plan") == "approve":
+            return {"behavior": "allow", "updatedInput": tool_input}
+        text = answer.get("return")
+        if isinstance(text, str) and text.strip():
+            return {"behavior": "deny", "message": "The person returned the plan with this to change:\n" + text.strip()}
+        return None
+    answers, questions = answer.get("answers"), tool_input.get("questions")
+    if not isinstance(answers, list) or not isinstance(questions, list) or len(answers) != len(questions) \
+            or not all(isinstance(a, str) and a for a in answers):
+        return None
+    return {"behavior": "allow", "updatedInput": dict(tool_input, answers={q["question"]: a for q, a in zip(questions, answers)})}
 
 
 def open_request(data, directory, session_id):
@@ -249,10 +345,19 @@ def open_request(data, directory, session_id):
         if isinstance(tool_input, dict) and tool_input.get(key):
             summary = clip(str(tool_input[key]))
             break
+    ask = asked(data)
+    if ask.get("questions"):
+        summary = clip(str(ask["questions"][0]["question"]))
+    elif ask.get("plan"):
+        summary = clip(ask["plan"].strip().splitlines()[0].lstrip("# "))
     request_id = uuid.uuid4().hex
     project, _ = project_of(data.get("cwd"), arg("--projects-dir"))
     request = {"id": request_id, "session_id": session_id, "project": project or os.path.basename(data.get("cwd") or ""),
                "tool": str(data.get("tool_name") or ""), "summary": summary, "created": time.time(), "pid": os.getpid(), "agent": agent()}
+    request.update(ask)
+    if ask and work_mode(data, directory, session_id) in (None, "bypassPermissions"):
+        # The session acts without asking: no other device may steer it, as none may write into it.
+        request["this_mac"] = True
     tmp = os.path.join(directory, request_id + ".tmp")
     with open(tmp, "w") as f:
         json.dump(request, f, ensure_ascii=False)
@@ -261,7 +366,8 @@ def open_request(data, directory, session_id):
 
 
 def wait_for_decision(directory, request_id, record_path):
-    """allow / deny from AI Hub Bar, or None: answered in Claude, AI Hub Bar gone, or too late."""
+    """What was answered in AI Hub Bar — allow, deny, or an object for a question or a plan — or None: answered in
+    Claude, AI Hub Bar gone, or too late."""
     started = time.time()
     decision_path = os.path.join(directory, request_id + ".decision")
     try:
@@ -271,6 +377,8 @@ def wait_for_decision(directory, request_id, record_path):
                     behavior = f.read().strip()
                 if behavior in ("allow", "deny"):
                     return behavior
+                if behavior.startswith("{"):
+                    return json.loads(behavior)
             except FileNotFoundError:
                 pass
             try:
@@ -311,6 +419,8 @@ def main():
         except Exception:
             request_id = None
 
+    stops = stop_asked(directory, session_id, data)
+
     with open(os.path.join(directory, ".lock"), "w") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
         try:
@@ -324,7 +434,7 @@ def main():
         # PostToolUse fires on every tool call: write when the action changes, else once a minute. The task
         # list is always written: each call changes it.
         if (data.get("hook_event_name") == "PostToolUse" and record.get("state") == "running"
-                and data.get("tool_name") not in TODO_TOOLS):
+                and data.get("tool_name") not in TODO_TOOLS and not stops):
             try:
                 last = datetime.datetime.fromisoformat(record.get("updated_at", ""))
                 age = (datetime.datetime.now(last.tzinfo) - last).total_seconds()
@@ -361,7 +471,14 @@ def main():
                 record.pop("messaging_socket", None)
             if isinstance(data.get("permission_mode"), str):
                 record["permission_mode"] = data["permission_mode"][:40]
+                if record["permission_mode"] != "plan":
+                    record["work_mode"] = record["permission_mode"]
         apply(record, data)
+        if stops:
+            # No Stop event follows: the session waits for the next message, as after one.
+            record["state"] = "done"
+            for key in ("last_tool", "last_target", "last_tool_at"):
+                record.pop(key, None)
         title = new_title(record, data, directory, session_id)
 
         tmp = path + ".tmp"
@@ -369,17 +486,17 @@ def main():
             json.dump(record, f, ensure_ascii=False, indent=1)
         os.replace(tmp, path)
 
+    if stops:
+        sys.__stdout__.write(json.dumps({"continue": False, "stopReason": "Stopped from AI Hub Bar"}))
+        sys.__stdout__.flush()
+
     if title:
         sys.__stdout__.write(json.dumps({"hookSpecificOutput": {"hookEventName": "UserPromptSubmit", "sessionTitle": title}}))
         sys.__stdout__.flush()
 
     if request_id:
-        behavior = wait_for_decision(approvals, request_id, path)
-        if behavior == "allow":
-            decision = {"behavior": "allow"}
-        elif behavior == "deny":
-            decision = {"behavior": "deny", "message": "Denied in AI Hub Bar"}
-        else:
+        decision = decision_of(wait_for_decision(approvals, request_id, path), data)
+        if decision is None:
             return
         sys.__stdout__.write(json.dumps({"hookSpecificOutput": {"hookEventName": "PermissionRequest", "decision": decision}}))
         sys.__stdout__.flush()

@@ -576,7 +576,7 @@ actor MobileLinkClient {
                 state.lastSeen = .now
                 state.online = true
             }
-        case .reply, .economics, .limitsHistory, .sessionsArchived, .runLog, .sessionLog, .sessionDiff, .filesList, .filesRead, .filesWrite:
+        case .reply, .economics, .limitsHistory, .sessionsArchived, .runLog, .sessionLog, .sessionField, .sessionWork, .sessionDiff, .filesList, .filesRead, .filesWrite:
             // Every answer the hub gives under its own type; left out, a request waits its whole timeout for nothing.
             if let re = message.re, let continuation = waiting.removeValue(forKey: re) { continuation.resume(returning: message) }
         case .unpair:
@@ -634,9 +634,12 @@ actor MobileLinkClient {
     }
 
     /// «Разрешить» / «Отклонить» on a request of the hub: whether the hub took it.
-    func answer(request id: String, allow: Bool, answers: [String]? = nil, on pairing: String) async -> Bool {
+    func answer(request id: String, allow: Bool, answers: [String]? = nil, plan: Bool = false, message: String? = nil,
+                on pairing: String) async -> Bool {
         var body: [(String, Mobile.JSONOut)] = [("id", .string(id)), ("allow", .bool(allow))]
         if let answers { body.append(("answers", .array(answers.map { .string($0) }))) }
+        if plan { body.append(("plan", .bool(true))) }
+        if let message { body.append(("message", .string(message))) }
         let reply = await request(.approvalAnswer, body: .object(body), to: pairing)
         return reply?.b["ok"]?.bool == true
     }

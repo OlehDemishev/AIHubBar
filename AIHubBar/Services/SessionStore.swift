@@ -180,6 +180,7 @@ final class SessionStore {
         loadedAll = all
         let loaded = marked(all, requests: requests)
         if loaded != items { items = loaded }
+        if !stopping.isEmpty, !isDemo { settleStops(loaded) }
         // A request only counts while its session still waits; answered in Claude, it is over.
         let open = requests.filter { id, _ in loaded.contains { $0.id == id && $0.state == .waiting } }
         if open != approvals {
@@ -358,12 +359,59 @@ final class SessionStore {
         answer(requestID: requestID, decision: allow ? .allow : .deny)
     }
 
+    /// Sessions asked to stop after the step under way, until it ends.
+    private(set) var stopping: Set<String> = []
+
+    /// A Claude Code session of this Mac that answers now. One AI Hub Bar runs has «Стоп» instead: the caller knows those.
+    nonisolated static func stopsAfterStep(_ item: Item) -> Bool {
+        item.session.agent == .claudeCode && item.session.machine == nil && item.state == .running
+    }
+
+    @discardableResult func stopAfterStep(_ id: String) -> Bool {
+        guard let item = items.first(where: { $0.id == id }), Self.stopsAfterStep(item), isDemo || SessionStops.ask(id, in: stopsDirectory) else { return false }
+        stopping.insert(id)
+        AppLog.info("Session \(id) asked to stop after its step")
+        return true
+    }
+
+    /// Changed their mind before the step ended.
+    func goOnAfterStep(_ id: String) {
+        SessionStops.withdraw(id, in: stopsDirectory)
+        stopping.remove(id)
+    }
+
+    /// The hook takes the note away with the step; an answer that is over needs none.
+    private func settleStops(_ items: [Item]) {
+        let left = stopping.filter { id in
+            guard SessionStops.isAsked(id, in: stopsDirectory) else { return false }
+            return items.contains { $0.id == id && ($0.state == .running || $0.state == .waiting) }
+        }
+        for id in stopping.subtracting(left) { SessionStops.withdraw(id, in: stopsDirectory) }
+        if left != stopping { stopping = left }
+    }
+
+    private var stopsDirectory: URL { directory.deletingLastPathComponent().appending(path: "stops", directoryHint: .isDirectory) }
+
     /// «Ответить» on a question with options: one text per question.
     func answer(requestID: String, answers: [String]) {
         answer(requestID: requestID, decision: .answers(answers))
     }
 
+    /// «Утвердить» a plan, or «Вернуть» it with what to change (empty — just returned).
+    func answerPlan(requestID: String, change: String?) {
+        let change = change?.trimmingCharacters(in: .whitespacesAndNewlines)
+        answer(requestID: requestID, decision: change.map { $0.isEmpty ? .deny : .returnPlan($0) } ?? .approvePlan)
+    }
+
     private func answer(requestID: String, decision: ApprovalDecision) {
+        // One its card doesn't show whole is answered where the session is open; a plain «Разрешить» is no answer to a
+        // question of an open session or to a plan, whoever sent it (the hook refuses it too).
+        if let request = approvals.values.first(where: { $0.id == requestID }),
+           request.thereOnly || (decision == .allow && request.plan != nil)
+            || (request.thisMac && [.phone, .telegram].contains(ActionJournal.origin.place)) {
+            AppLog.info("Request not answered (\(decision.logWord)): it needs its own card or this Mac")
+            return
+        }
         let allow = decision != .deny
         if isDemo {
             // No hook waits for the answer: the sample session just goes on, as a real one would.
@@ -379,6 +427,10 @@ final class SessionStore {
             decideRemotely(machineID, requestID, allow)
         } else if case .answers(let answers) = decision {
             guard ApprovalFiles.answer(requestID, answers: answers, in: approvalsDirectory) else { return }
+        } else if case .approvePlan = decision {
+            guard ApprovalFiles.answerPlan(requestID, change: nil, in: approvalsDirectory) else { return }
+        } else if case .returnPlan(let change) = decision {
+            guard ApprovalFiles.answerPlan(requestID, change: change, in: approvalsDirectory) else { return }
         } else {
             guard ApprovalFiles.decide(requestID, allow: allow, in: approvalsDirectory) else { return }
         }
@@ -390,7 +442,7 @@ final class SessionStore {
         if let request = asked {
             ActionJournal.record(.permissionAnswered, keys: [ActionJournal.askKey(request.id), ActionJournal.sessionKey(request.sessionID)],
                                  project: request.project, computer: computerName(request), title: request.tool,
-                                 result: decision == .deny ? .denied : decision == .allow ? .allowed : .answered)
+                                 result: decision.journal)
         }
     }
 
@@ -593,7 +645,7 @@ final class SessionStore {
     }
 
     private func post(_ session: Session) {
-        if let request = approvals[session.id], request.questions != nil {
+        if let request = approvals[session.id], !request.isPlain {
             // Answered by choosing, in the panel or the main window: the banner has no «Разрешить / Отклонить».
             Notifier.post(id: "waiting-\(session.id)", title: "\(request.asksQuestionTitle) — \(session.placeTitle)",
                           body: request.summary, target: .session(id: session.id))

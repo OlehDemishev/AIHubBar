@@ -587,6 +587,7 @@ final class AppContainer {
                 followBetaUpdates()
                 Updates.start()
                 sessions.start()
+                hosted.sent.begin()
                 hosted.restore()
                 remoteMachines.start()
                 agentTasks.start()

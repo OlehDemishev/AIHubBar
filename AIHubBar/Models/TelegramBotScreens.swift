@@ -71,7 +71,7 @@ enum BotScreens {
 
     /// A question's buttons: an option each when one tap answers it, and «Отклонить»; else a note where to answer.
     private static func questionButtons(_ request: ApprovalRequest, html: inout String, canAnswer: Bool) -> [[BotMessage.Button]] {
-        guard canAnswer else { return [] }
+        guard canAnswer, !request.thereOnly else { return [] }
         guard let choices = TelegramApprovalText.choices(request) else {
             html += "\n💬 " + RunMessage.escape(TelegramApprovalText.answerElsewhere)
             return [[button("❌", String(localized: "Отклонить"), .answer(requestID: request.id, allow: false))]]
@@ -84,9 +84,9 @@ enum BotScreens {
     /// A new permission request or question, sent by the Mac where the agent asks.
     static func request(_ request: ApprovalRequest, project: String, canAnswer: Bool) -> BotMessage {
         var html = TelegramApprovalText.html(shown(request, project: project))
-        if request.questions != nil {
+        if !request.isPlain {
             var rows = questionButtons(request, html: &html, canAnswer: canAnswer)
-            if !canAnswer {
+            if !canAnswer, !request.thereOnly {
                 html += "\n🔒 " + RunMessage.escape(String(localized: "Ответить можно на Mac или с включёнными «Ответами на запросы через общий бот»."))
             }
             rows.append([button("ℹ️", String(localized: "Подробнее"), .requestDetails(request.id))])
@@ -106,7 +106,7 @@ enum BotScreens {
     static func requestClosed(_ request: ApprovalRequest, project: String, outcome: Bool?) -> BotMessage {
         let base = TelegramApprovalText.html(shown(request, project: project))
         let note = switch outcome {
-        case true? where request.questions != nil: "✅ " + RunMessage.escape(String(localized: "Ответ на вопрос"))
+        case true? where !request.isPlain: "✅ " + RunMessage.escape(String(localized: "Ответ на вопрос"))
         case true?: "✅ " + RunMessage.escape(String(localized: "Разрешено"))
         case false?: "❌ " + RunMessage.escape(String(localized: "Отклонено"))
         case nil: "☑️ " + RunMessage.escape(String(localized: "Ответ уже дан"))
@@ -121,7 +121,7 @@ enum BotScreens {
         if let task, !task.isEmpty { lines.append(RunMessage.escape(String(localized: "Задача сессии:")) + " " + RunMessage.escape(String(task.prefix(300)))) }
         if let folder { lines.append("📁 <code>" + RunMessage.escape(PathText.tilde(folder)) + "</code>") }
         var rows: [[BotMessage.Button]] = [[button("🤖", String(localized: "Сессии"), .show(.sessions))]]
-        if request.questions != nil {
+        if !request.isPlain {
             // The question and its options as the request's own message shows them.
             var html = TelegramApprovalText.html(shown(request, project: project))
             if let task, !task.isEmpty { html += "\n" + RunMessage.escape(String(localized: "Задача сессии:")) + " " + RunMessage.escape(String(task.prefix(300))) }
