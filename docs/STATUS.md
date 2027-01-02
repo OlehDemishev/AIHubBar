@@ -22,6 +22,14 @@
 - older checks, one by one: the journal entry «The header shortened» (2027-01-01)
 <!-- summary:end -->
 
+## 2027-01-02 — A running session is no change of a plugin (branch `fix/skill-run-markers`)
+
+Done: Oleh was told again and again that the plugin replica-skill had changed; 137 such events since 2026-12-19. Its files were the same as on GitHub:
+Claude Code puts `.in_use/<pid>` into a plugin's folder at every start, and the catalog's hash took it in. Exactly such a marker (a number as
+the name, only `pid` and `procStart` inside) is left out now, on the Mac and in the desktop app. Anything else in that folder still counts and is checked.
+Checked: new tests for both, with files that only look like a marker; the whole Mac suite on the MacBook Air, the desktop's skill crates on the Mac mini.
+Left: one last notice may come after the update, when the hash without the markers replaces the saved one. The old events stay in the list.
+
 ## 2027-01-02 — Antigravity conversations of the Gemini app, the Antigravity app and Terminal in the list (branch `feat/antigravity-apps`)
 
 Done: Oleh wrote a conversation in the Gemini app's Antigravity and saw nothing. Those apps keep theirs in `~/.gemini/antigravity`, and only the

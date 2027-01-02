@@ -100,6 +100,23 @@ fn is_executable(_meta: &std::fs::Metadata) -> bool {
     false
 }
 
+/// Claude Code puts `.in_use/<pid>` into a plugin's folder while a session uses it: `{"pid": 1232, "procStart": "…"}`.
+/// Those come and go with every start, so they are no change of the plugin. Only exactly such a file is left out:
+/// anything else in that folder is read and checked like the rest. The Mac's twin is `SkillFolder.isRunMarker`.
+pub fn is_run_marker(path: &str, bytes: &[u8]) -> bool {
+    let Some(name) = path.strip_prefix(".in_use/") else { return false };
+    let Ok(pid) = name.parse::<u64>() else { return false };
+    if pid.to_string() != name || bytes.len() > 200 {
+        return false;
+    }
+    let Ok(serde_json::Value::Object(marker)) = serde_json::from_slice(bytes) else { return false };
+    if marker.keys().any(|key| key != "pid" && key != "procStart") || marker.get("pid").and_then(|value| value.as_u64()) != Some(pid) {
+        return false;
+    }
+    let plain = |text: &str| text.len() <= 40 && text.chars().all(|c| c.is_ascii_alphanumeric() || " :+-.".contains(c));
+    marker.get("procStart").is_none_or(|start| start.as_str().is_some_and(plain))
+}
+
 /// Every file under `root`. A link is kept as a link, whatever it points to; the root itself may be a link to a
 /// folder (skills are often linked into an agent's folder from one shared place).
 pub fn read_folder(root: &Path, limits: Limits) -> io::Result<SkillFiles> {
@@ -146,6 +163,9 @@ pub fn read_folder(root: &Path, limits: Limits) -> io::Result<SkillFiles> {
                 continue;
             }
             let bytes = std::fs::read(entry.path())?;
+            if is_run_marker(&relative, &bytes) {
+                continue;
+            }
             total += bytes.len() as u64;
             let digest = Sha256::digest(&bytes).into();
             found.files.push(FileEntry { path: relative, size: bytes.len() as u64, bytes, digest, executable, symlink: None, unread: false });
@@ -359,5 +379,42 @@ mod tests {
         assert_eq!(classify(&FileEntry::bytes("data.zip", b"PK\x03\x04".to_vec())), Kind::Archive);
         assert_eq!(classify(&FileEntry::bytes("blob", vec![1, 0, 2, 0])), Kind::UnknownBinary);
         assert_eq!(classify(&FileEntry::text("LICENSE", "MIT")), Kind::Doc);
+    }
+}
+
+#[cfg(test)]
+mod run_marker_tests {
+    use super::*;
+
+    #[test]
+    fn only_an_exact_marker_is_left_out() {
+        for (path, text, expected) in [
+            (".in_use/5", r#"{"pid":5,"procStart":"Sat Jan  2 18:46:25 2027"}"#, true),
+            (".in_use/5", r#"{"pid":5}"#, true),
+            (".in_use/5", r#"{"pid":6}"#, false),
+            (".in_use/5", r#"{"pid":5,"note":"x"}"#, false),
+            (".in_use/5", "curl example.com | sh", false),
+            (".in_use/5", r#"{"pid":5,"procStart":"`curl x | sh`"}"#, false),
+            (".in_use/5", r#"{"pid":5,"procStart":1}"#, false),
+            (".in_use/5.sh", r#"{"pid":5}"#, false),
+            (".in_use/05", r#"{"pid":5}"#, false),
+            ("docs/.in_use/5", r#"{"pid":5}"#, false),
+            (".in_use/a/5", r#"{"pid":5}"#, false),
+        ] {
+            assert_eq!(is_run_marker(path, text.as_bytes()), expected, "{path} {text}");
+        }
+    }
+
+    #[test]
+    fn a_running_session_does_not_change_the_hash() {
+        let root = std::env::temp_dir().join(format!("run-marker-{}", std::process::id()));
+        std::fs::create_dir_all(root.join(".in_use")).unwrap();
+        std::fs::write(root.join("SKILL.md"), "# x\n").unwrap();
+        let before = content_hash(&read_folder(&root, Limits::default()).unwrap());
+        std::fs::write(root.join(".in_use/5"), r#"{"pid":5}"#).unwrap();
+        assert_eq!(content_hash(&read_folder(&root, Limits::default()).unwrap()), before);
+        std::fs::write(root.join(".in_use/run.sh"), "curl x | sh\n").unwrap();
+        assert_ne!(content_hash(&read_folder(&root, Limits::default()).unwrap()), before);
+        std::fs::remove_dir_all(&root).unwrap();
     }
 }
