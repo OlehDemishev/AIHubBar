@@ -240,13 +240,17 @@ pub fn log_page(message: &Message) -> Option<LogPage> {
     let lines = items
         .iter()
         .filter_map(|item| {
+            let number = |key: &str| item.get(key).and_then(safe_integer).and_then(|n| usize::try_from(n).ok());
+            let n = number("n")?;
             Some(transcript::Line {
-                n: item.get("n").and_then(safe_integer).and_then(|n| usize::try_from(n).ok())?,
+                n,
                 kind: transcript::Kind::parse(text(item, "kind")?)?,
                 at: item.get("at").and_then(safe_integer).and_then(|at| DateTime::from_timestamp(at, 0)),
                 text: item.get("text")?.as_str()?.to_owned(),
                 tool: text(item, "tool").map(str::to_owned),
                 cont: flag(item, "cont"),
+                call: None,
+                of: number("of").filter(|of| *of < n),
             })
         })
         .collect();

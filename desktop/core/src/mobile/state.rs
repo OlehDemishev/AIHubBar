@@ -513,6 +513,9 @@ pub fn session_log(session: &str, lines: &[crate::transcript::Line], rev: i64, b
         if line.cont {
             fields.push(("cont", Out::Bool(true)));
         }
+        if let Some(of) = line.of {
+            fields.push(("of", Out::Integer(of as i64)));
+        }
         Out::object(fields)
     }
     let mut page: Vec<Out> = Vec::new();
@@ -595,7 +598,7 @@ mod tests {
 
     fn transcript_lines(count: usize, text: &str) -> Vec<crate::transcript::Line> {
         (0..count)
-            .map(|n| crate::transcript::Line { n, kind: crate::transcript::Kind::User, at: None, text: text.to_owned(), tool: None, cont: false })
+            .map(|n| crate::transcript::Line { n, kind: crate::transcript::Kind::User, at: None, text: text.to_owned(), tool: None, cont: false, call: None, of: None })
             .collect()
     }
 

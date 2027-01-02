@@ -6,12 +6,12 @@
 
 **Now:**
 - merged after 0.19.0, not released: limit history, pinning, the archive and deleting for paired devices (#1223, on the Mac mini as build 2987); a refused Telegram token and unreadable keys (#1224); conversations in the demo (#1225)
-- Windows is level with the Mac by SPEC-windows §12, all ten lines merged 2027-01-02 (#1227–#1230, #1232–#1236, #1238), not released
+- Windows is level with the Mac by SPEC-windows §12, all ten lines merged 2027-01-02 (#1227–#1230, #1232–#1236, #1238), and its sessions are alike for every agent; not released
 
 **Next:**
 - the phone app's part of 1.0, in AIHubBar-mobile (its own session)
 - a release with the above, on Oleh's word; then 1.0 together with the phone app
-- Windows: the session window's stages 3–7 after the Mac's pattern; what linked computers still lack (SPEC-windows §12, line 9)
+- Windows: the session window's stages 4–7 after the Mac's pattern; what linked computers still lack (SPEC-windows §12, line 9)
 
 **Needs Oleh:**
 - **Telegram:** the saved token of the separate bot for permission requests is refused. Настройки → «Сессии» → «Ответы из Telegram»: delete it, and see in «Telegram» that the shared bot is connected to your chat
@@ -21,6 +21,22 @@
 - **Accounts:** «Communication Notifications» for the App ID, APNs and Firebase keys, the stores' agreements, 2FA and alerts on Cloudflare, a deploy of the Telegram Worker, the privacy policy read
 - older checks, one by one: the journal entry «The header shortened» (2027-01-01)
 <!-- summary:end -->
+
+## 2027-01-02 — Windows: every agent's session alike (branch `feat/desktop-sessions-alike`)
+
+Done: Oleh's rule that people of ChatGPT or Gemini see the very same sessions. «Переписка» is one view for Claude Code, Codex and
+Antigravity, drawn as the Mac's stage 3: a margin with who and when, similar steps in one closed line, a failure with its reason,
+«Найти в переписке» (Ctrl+F) through folded output too, «К последнему». Permissions now stand above the field like questions, and where
+one can't write a sentence says why. Outputs go to their own calls; Codex's failed commands count as failures. «Недавно завершённые»
+offers all three agents. Without Claude Code nothing mentions signing in to it: a project's tasks go to Codex, «Быстрый запрос»
+and the sidebar's limit take what is there, empty places name the agents to connect. The table by agent is in SPEC-session-window.
+Checked: built and every crate's tests run on the laptop (Windows 11): 447 core and 22 app tests pass; `keys_in_the_system_store` and
+`request_and_reply` fail over SSH on `main` too and pass in CI. New tests: the Mac's for the blocks, and one that the same work by the
+three agents is drawn in the same rows. The conversation (ru, de, ar; light, dark, 520 px wide), search, the panel and «Пульт» without
+Claude seen in a browser with stand-in data. `strings-check.py`: 0 problems.
+Left: not seen in the running app. Plan cards, diffs, the details pane and who a message came from (the Mac's stages 3–5) are not on
+Windows. A profile still launches Claude Code by default. Antigravity's sessions open elsewhere are not listed. For the Mac: its step
+groups lack Codex's `shell_command` and some of Antigravity's tools, and it doesn't mark Codex's failed commands.
 
 ## 2027-01-02 — How a session's token would get to the app on Windows, a proposal (branch `docs/windows-session-token`)
 
