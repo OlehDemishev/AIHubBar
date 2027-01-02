@@ -11,10 +11,8 @@
 **Next:**
 - the phone app's part of 1.0, in AIHubBar-mobile (its own session)
 - a release with the above, on Oleh's word; then 1.0 together with the phone app
-- the session window (SPEC-session-window): stages 6–7 on the Mac, stage 8 on Windows
-
 - Windows: the session window's stages 3–7 after the Mac's pattern; what linked computers still lack (SPEC-windows §12, line 9)
-- the session window on the Mac: stages 5–7
+- the session window on the Mac: stages 6–7
 
 **Needs Oleh:**
 - **Telegram:** the saved token of the separate bot for permission requests is refused. Настройки → «Сессии» → «Ответы из Telegram»: delete it, and see in «Telegram» that the shared bot is connected to your chat
