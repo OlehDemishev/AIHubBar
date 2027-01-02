@@ -137,6 +137,7 @@ extension Mobile {
             if let via = line.via { fields.append(("via", .string(via.rawValue))) }
             if let name = line.name { fields.append(("name", .string(String(name.prefix(SessionTranscript.nameLimit))))) }
             if let of = line.of { fields.append(("of", .integer(Int64(of)))) }
+            if !line.diffs.isEmpty { fields.append(("diff", diff(line.diffs))) }
             return .object(fields)
         }
         var page: [JSONOut] = []
@@ -169,6 +170,32 @@ extension Mobile {
             more = index > 0
         }
         return .object([("session", .string(session)), ("lines", .array(page)), ("more", .bool(more)), ("rev", .integer(rev))])
+    }
+
+    /// A line's `diff`: at most five files, and no more text than a phone shows under a step.
+    static func diff(_ diffs: [StepDiff]) -> JSONOut {
+        var left = 6000
+        return .array(diffs.filter { (1...1024).contains($0.path.unicodeScalars.count) }.prefix(5).map { diff in
+            let (text, cut) = StepDiff.head(diff.text.components(separatedBy: "\n"), limit: min(4000, left))
+            left -= text.unicodeScalars.count
+            var fields: [(String, JSONOut)] = [("path", .string(diff.path)), ("added", .integer(Int64(diff.added))), ("removed", .integer(Int64(diff.removed)))]
+            if !text.isEmpty { fields.append(("text", .string(text))) }
+            if cut || diff.cut { fields.append(("cut", .bool(true))) }
+            return .object(fields)
+        })
+    }
+
+    static func sessionWork(session: String, todos: [SessionTodo], work: [SessionWork.Item], stoppable: Bool) -> JSONOut {
+        .object([("session", .string(session)),
+                 ("todos", .array(todos.filter { !$0.content.isEmpty }.prefix(50).map {
+                     .object([("text", .string(cut($0.content, 200))), ("state", .string($0.status.rawValue))])
+                 })),
+                 ("work", .array(work.filter { (1...64).contains($0.id.unicodeScalars.count) }.suffix(20).map { item in
+                     var fields: [(String, JSONOut)] = [("id", .string(item.id)), ("kind", .string(item.kind.rawValue)), ("title", .string(cut(item.title, 200)))]
+                     if let since = item.since { fields.append(("since", seconds(since))) }
+                     if stoppable, item.stoppable { fields.append(("stoppable", .bool(true))) }
+                     return .object(fields)
+                 }))])
     }
 
     /// What `session.field` answers. `modes` — those a device may choose: both ask.
@@ -822,6 +849,17 @@ final class MobileAppState: Mobile.HubHandler {
             }
             guard let field = hosted.fields[id], !field.models.isEmpty else { return (.reply, Mobile.reply(ok: false, error: "unavailable")) }
             return (.sessionField, Mobile.sessionField(session: id, field))
+        case let .sessionWork(id):
+            return await sessionWork(id)
+        case let .sessionStopWork(id, work):
+            guard hosted.sessions[id]?.agent == .claudeCode, let item = listed(id) else {
+                return (.reply, Mobile.reply(ok: false, error: listed(id) != nil ? "not_allowed" : "not_found"))
+            }
+            guard let found = await running(in: item).first(where: { $0.id == work }) else { return (.reply, Mobile.reply(ok: false, error: "not_found")) }
+            guard found.stoppable else { return (.reply, Mobile.reply(ok: false, error: "not_allowed")) }
+            guard hosted.stop(work: work, in: id) else { return (.reply, Mobile.reply(ok: false, error: "failed")) }
+            journal(Mobile.Journal.managed("stopped a command or an agent", id, project: item.session.displayProject, from: from))
+            return (.reply, Mobile.reply(ok: true))
         case let .sessionSet(id, choice):
             guard hosted.sessions[id]?.agent == .claudeCode else {
                 return (.reply, Mobile.reply(ok: false, error: listed(id) != nil ? "not_allowed" : "not_found"))
@@ -1119,6 +1157,20 @@ final class MobileAppState: Mobile.HubHandler {
         guard let url = SessionTranscript.file(of: item.session) else { return (.reply, Mobile.reply(ok: false, error: "not_allowed")) }
         let read = await SessionTranscriptCache.shared.lines(of: url)
         return (.sessionLog, Mobile.sessionLog(session: id, lines: hosted.sent.known.marked(read.lines, session: id), rev: read.rev, before: before, after: after))
+    }
+
+    private func sessionWork(_ id: String) async -> (Mobile.MessageType, Mobile.JSONOut) {
+        let shown = Set(workers.map(\.id))
+        guard let item = listed(id), item.session.machine.map({ shown.contains($0.id) }) ?? true else {
+            return (.reply, Mobile.reply(ok: false, error: "not_found"))
+        }
+        guard SessionTranscript.file(of: item.session) != nil else { return (.reply, Mobile.reply(ok: false, error: "not_allowed")) }
+        return (.sessionWork, Mobile.sessionWork(session: id, todos: item.session.todos, work: await running(in: item), stoppable: hosted.isHosted(id)))
+    }
+
+    private func running(in item: SessionStore.Item) async -> [SessionWork.Item] {
+        guard item.state != .ended, let url = SessionTranscript.file(of: item.session) else { return [] }
+        return await SessionTranscriptCache.shared.work(of: url).running(since: SessionWork.started(item.session.claudePID))
     }
 
     /// `task.start` the way the Telegram bot starts a task: the launcher's background rules, its limit guard and its

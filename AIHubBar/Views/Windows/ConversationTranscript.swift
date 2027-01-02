@@ -227,6 +227,7 @@ struct ConversationSteps: View {
                             Text(verbatim: Self.short(last)).foregroundStyle(Design.Base.secondary.color.opacity(0.75))
                                 .lineLimit(1).truncationMode(.middle)
                         }
+                        StepCounts(added: steps.added, removed: steps.removed)
                     }
                 }
                 .buttonStyle(.plain)
@@ -270,6 +271,7 @@ struct ConversationSteps: View {
         let isOpen = opened.contains(step.id) || current == step.id
         let output = step.output?.text ?? ""
         let call = step.call?.text ?? ""
+        let diffs = step.diffs
         let opens = !output.isEmpty || call.contains("\n") || call.count > 80
         Button { toggle { if opened.remove(step.id) == nil { opened.insert(step.id) } } } label: {
             line(chevron: opens ? isOpen : nil) {
@@ -280,6 +282,7 @@ struct ConversationSteps: View {
                     Text("Вывод")
                 }
                 if step.failed { Text("ошибка").foregroundStyle(Color.failure) }
+                StepCounts(added: diffs.reduce(0) { $0 + $1.added }, removed: diffs.reduce(0) { $0 + $1.removed })
             }
         }
         .buttonStyle(.plain)
@@ -299,6 +302,11 @@ struct ConversationSteps: View {
             // Why it failed is not a detail.
             Text(verbatim: String(first)).lineLimit(1).truncationMode(.tail).foregroundStyle(Color.failure).padding(.leading, 16)
         }
+        ForEach(Array(diffs.enumerated()), id: \.offset) { _, diff in
+            // The step's own line names its file already.
+            StepDiffView(diff: diff, named: diffs.count > 1 || Self.short(call) != Self.short(diff.path))
+                .padding(.leading, 16)
+        }
     }
 
     /// Long output is drawn up to a limit: a text of a megabyte would stop the window.
@@ -316,6 +324,75 @@ struct ConversationSteps: View {
                 .buttonStyle(.plain).foregroundStyle(Design.Base.action.color)
             }
         }
+    }
+}
+
+/// «+21 −9» beside a step.
+private struct StepCounts: View {
+    let added: Int
+    let removed: Int
+
+    var body: some View {
+        if added + removed > 0 {
+            (Text(verbatim: "+\(added)").foregroundColor(Design.State.done.tint.color)
+                + Text(verbatim: " −\(removed)").foregroundColor(Design.State.error.tint.color))
+                .monospacedDigit().lineLimit(1).fixedSize()
+        }
+    }
+}
+
+/// What a step changed in one file: the first lines, the rest on a click.
+private struct StepDiffView: View {
+    let diff: StepDiff
+    let named: Bool
+    @State private var whole = false
+    @State private var width: CGFloat = 0
+
+    private static let folded = 12
+
+    var body: some View {
+        let lines = diff.text.split(separator: "\n", omittingEmptySubsequences: false)
+        // A fold that hides a line or two only adds a click.
+        let folds = lines.count > Self.folded + 2
+        VStack(alignment: .leading, spacing: 0) {
+            if named {
+                HStack(spacing: 7) {
+                    Text(verbatim: ConversationSteps.short(diff.path)).lineLimit(1).truncationMode(.middle).help(diff.path)
+                    StepCounts(added: diff.added, removed: diff.removed)
+                }
+                .padding(.horizontal, 12).padding(.top, 7)
+            }
+            ScrollView(.horizontal, showsIndicators: false) {
+                VStack(alignment: .leading, spacing: 0) {
+                    ForEach(Array(lines.prefix(folds && !whole ? Self.folded : lines.count).enumerated()), id: \.offset) { _, line in
+                        Text(verbatim: line.isEmpty ? " " : String(line.prefix(1000)))
+                            .foregroundStyle(DiffText.color(line))
+                            .padding(.horizontal, 12)
+                            .frame(minWidth: width, maxWidth: .infinity, alignment: .leading)
+                            .background(DiffText.background(line))
+                    }
+                }
+                .fixedSize(horizontal: true, vertical: false)
+            }
+            .padding(.vertical, 7)
+            if folds || diff.cut {
+                HStack(spacing: 10) {
+                    if folds {
+                        Button { whole.toggle() } label: {
+                            Text(whole ? "Свернуть" : "Показать весь дифф, строк: \(lines.count)").foregroundStyle(Design.Base.action.color)
+                        }
+                        .buttonStyle(.plain)
+                    }
+                    if diff.cut, whole || !folds { Text("Дифф длинный: показано начало") }
+                }
+                .scaledFont(size: 11)
+                .padding(.horizontal, 12).padding(.bottom, 7)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
+        .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(Design.Base.text.color.opacity(0.035)))
+        .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
     }
 }
 

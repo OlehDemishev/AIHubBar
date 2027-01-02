@@ -61,6 +61,10 @@ final class ConversationFeed {
     private(set) var loaded = false
     /// Why a linked computer's conversation isn't shown.
     private(set) var problem: String?
+    /// What runs beside the conversation: subagents and background commands.
+    private(set) var work: [SessionWork.Item] = []
+    /// A linked computer's task list; nil for this Mac's sessions, whose rows have it.
+    private(set) var todos: [SessionTodo]?
     @ObservationIgnored private var lines: [SessionTranscript.Line] = []
     @ObservationIgnored private var count = 0
 
@@ -74,11 +78,14 @@ final class ConversationFeed {
                     count = read.count
                     entries = read.entries
                 }
+                let running = await SessionTranscriptCache.shared.work(of: url).running(since: SessionWork.started(target.session.claudePID))
+                if running != work { work = running }
                 loaded = true
                 try? await Task.sleep(for: every)
             }
         case .link(let pairing):
             var rev: Int64?
+            var worked: Int64?
             while !Task.isCancelled {
                 let known = links.logRev(session: target.session.id, on: pairing)
                 // Rewritten there (its file got shorter): read again from the start.
@@ -107,6 +114,9 @@ final class ConversationFeed {
                     }
                 }
                 loaded = true
+                if whole, rev != nil, worked != rev, let seen = await links.work(target.session.id, on: pairing) {
+                    (todos, work, worked) = (seen.todos, seen.work, rev)
+                }
                 try? await Task.sleep(for: every)
             }
         }

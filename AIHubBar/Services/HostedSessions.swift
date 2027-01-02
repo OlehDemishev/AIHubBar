@@ -438,6 +438,12 @@ final class HostedSessions {
         return write(HostedStream.interrupt(requestID: "aihubbar-interrupt-\(session.interrupts)"), to: session.input)
     }
 
+    /// Stops a subagent or a background command of a Claude session run here; its transcript says when it is over.
+    @discardableResult func stop(work: String, in id: String) -> Bool {
+        guard let session = running[id], sessions[id]?.agent == .claudeCode else { return false }
+        return write(HostedStream.control("aihubbar-work-\(UUID().uuidString)", "stop_task", ["task_id": work]), to: session.input)
+    }
+
     /// Ends the session's process: its conversation stays in its transcript, `claude --resume` opens it later.
     func end(_ id: String) {
         if let run = antigravity[id] {

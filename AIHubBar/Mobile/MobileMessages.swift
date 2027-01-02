@@ -22,6 +22,9 @@ extension Mobile {
         /// What the full field of a session the hub runs offers, and a change of it (SPEC-session-window stage 5).
         case sessionField = "session.field"
         case sessionSet = "session.set"
+        /// Its task list, its subagents and background commands, and stopping one (stage 6).
+        case sessionWork = "session.work"
+        case sessionStopWork = "session.stop_work"
         case sessionStart = "session.start"
         /// A closed session goes on, live, with a message (SPEC-session-window stage 2).
         case sessionResume = "session.resume"
@@ -62,7 +65,7 @@ extension Mobile {
         var isCommand: Bool {
             switch self {
             case .approvalAnswer, .taskStart, .sessionContinue, .runStop, .runStopAll, .runFetchBranch, .pushPrefs, .unpair, .linkOffer,
-                 .sessionSend, .sessionInterrupt, .sessionSet, .sessionStart, .sessionResume, .sessionRename, .sessionEnd, .sessionHide,
+                 .sessionSend, .sessionInterrupt, .sessionSet, .sessionStopWork, .sessionStart, .sessionResume, .sessionRename, .sessionEnd, .sessionHide,
                  .sessionPin, .sessionRestore, .sessionDelete, .filesWrite: true
             default: false
             }
@@ -196,6 +199,8 @@ extension Mobile {
         case sessionInterrupt(session: String)
         case sessionField(session: String)
         case sessionSet(session: String, HostedSessions.FieldChoice)
+        case sessionWork(session: String)
+        case sessionStopWork(session: String, id: String)
         case sessionStart(SessionStart)
         case sessionResume(SessionResume)
         /// An empty title takes the person's title away.
@@ -363,6 +368,10 @@ extension Mobile {
                 }) else { throw .shape }
             }
             return .sessionField(session: try b.required("session", isID))
+        case .sessionWork:
+            return .sessionWork(session: try b.required("session", isID))
+        case .sessionStopWork:
+            return .sessionStopWork(session: try b.required("session", isID), id: try b.required("id") { (1...64).contains($0.unicodeScalars.count) })
         case .sessionSet:
             let word = { (text: String) in (1...64).contains(text.unicodeScalars.count) }
             let choices: [HostedSessions.FieldChoice] = [

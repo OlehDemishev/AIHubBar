@@ -14,6 +14,8 @@ enum ConversationBlock: Identifiable, Equatable, Sendable {
         var output: SessionTranscript.Entry?
         var id: Int { call?.id ?? output?.id ?? -1 }
         var failed: Bool { output?.kind == .error }
+        /// What it changed: an edit's result says so, Codex's patch is in the call itself.
+        var diffs: [StepDiff] { (call?.diffs ?? []) + (output?.diffs ?? []) }
     }
 
     /// What similar steps are: several in a row fold into one line.
@@ -48,6 +50,8 @@ enum ConversationBlock: Identifiable, Equatable, Sendable {
         let group: Group
         var steps: [Step]
         var failures: Int { steps.count(where: \.failed) }
+        var added: Int { steps.flatMap(\.diffs).reduce(0) { $0 + $1.added } }
+        var removed: Int { steps.flatMap(\.diffs).reduce(0) { $0 + $1.removed } }
     }
 
     /// The first entry's: it stays while a row of steps grows.

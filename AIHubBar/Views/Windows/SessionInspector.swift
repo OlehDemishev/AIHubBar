@@ -163,11 +163,16 @@ struct SessionInspector: View {
 /// A session's plan, context and changes: the details pane beside a conversation, and the inspector's lower half.
 struct SessionDetails: View {
     let item: SessionStore.Item
+    /// Nil — the row's own list.
+    var todos: [SessionTodo]?
+    var work: [SessionWork.Item] = []
+    var stop: ((SessionWork.Item) -> Void)?
     @Environment(SessionChangesStore.self) private var changesStore
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            SessionPlan(todos: item.session.todos)
+            SessionPlan(todos: todos ?? item.session.todos)
+            SessionWorkList(work: work, stop: stop)
             let changes = changes(of: item)
             HStack(alignment: .top, spacing: 10) {
                 DetailTile(title: "Контекст") {
@@ -273,6 +278,9 @@ struct SessionPlan: View {
 /// The details pane (SPEC-session-window, «Layout»): on a button, closed until asked for.
 struct SessionDetailsPane: View {
     let item: SessionStore.Item
+    var todos: [SessionTodo]?
+    var work: [SessionWork.Item] = []
+    var stop: ((SessionWork.Item) -> Void)?
 
     var body: some View {
         ScrollView {
@@ -283,7 +291,7 @@ struct SessionDetailsPane: View {
                         Text(verbatim: task).scaledFont(size: 13).foregroundStyle(Design.Base.secondary.color).lineLimit(8).textSelection(.enabled)
                     }
                 }
-                SessionDetails(item: item)
+                SessionDetails(item: item, todos: todos, work: work, stop: stop)
             }
             .padding(.horizontal, 16)
             .padding(.vertical, 16)

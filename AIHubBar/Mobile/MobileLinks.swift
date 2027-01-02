@@ -97,7 +97,12 @@ extension Mobile {
                 text: text, tool: line["tool"]?.string, cont: line["cont"]?.bool ?? false,
                 via: line["via"]?.string.flatMap(SessionTranscript.Via.init(rawValue:)),
                 name: line["name"]?.string.map { String($0.prefix(SessionTranscript.nameLimit)) },
-                of: line["of"]?.safeInteger.flatMap { $0 >= 0 && $0 < n ? Int($0) : nil })
+                of: line["of"]?.safeInteger.flatMap { $0 >= 0 && $0 < n ? Int($0) : nil },
+                diffs: (line["diff"]?.array ?? []).prefix(5).compactMap { item in
+                    guard let diff = item.object, let path = diff["path"]?.string else { return nil }
+                    return StepDiff(path: path, added: Int(clamping: diff["added"]?.safeInteger ?? 0), removed: Int(clamping: diff["removed"]?.safeInteger ?? 0),
+                                    text: diff["text"]?.string ?? "", cut: diff["cut"]?.bool ?? false)
+                })
         }
         return .page(SessionLogPage(lines: lines, more: message.b["more"]?.bool ?? false, rev: message.b["rev"]?.safeInteger))
     }
@@ -704,6 +709,30 @@ final class MobileLinks {
             item["name"]?.string.map { HostedField.Command(id: $0, about: item["about"]?.string ?? "", hint: item["hint"]?.string ?? "") }
         }
         return (field, (b["modes"]?.array ?? []).compactMap(\.string))
+    }
+
+    /// The task list and the subagents and background commands of a session there; nil — not known.
+    func work(_ session: String, on pairing: String) async -> (todos: [SessionTodo], work: [SessionWork.Item])? {
+        guard let client, let reply = await client.request(.sessionWork, body: .object([("session", .string(session))]), to: pairing),
+              reply.t == .sessionWork else { return nil }
+        return Self.work(reply)
+    }
+
+    nonisolated static func work(_ reply: Mobile.Message) -> (todos: [SessionTodo], work: [SessionWork.Item]) {
+        let todos = (reply.b["todos"]?.array ?? []).compactMap(\.object).compactMap { item in
+            item["text"]?.string.map { SessionTodo(content: $0, status: item["state"]?.string.flatMap(SessionTodo.Status.init(rawValue:)) ?? .pending) }
+        }
+        let work = (reply.b["work"]?.array ?? []).compactMap(\.object).compactMap { item -> SessionWork.Item? in
+            guard let id = item["id"]?.string, let title = item["title"]?.string else { return nil }
+            return SessionWork.Item(id: id, kind: item["kind"]?.string.flatMap(SessionWork.Item.Kind.init(rawValue:)) ?? .command, title: title,
+                                    since: item["since"]?.safeInteger.map { Date(timeIntervalSince1970: TimeInterval($0)) },
+                                    stoppable: item["stoppable"]?.bool == true)
+        }
+        return (todos, work)
+    }
+
+    func stop(work: String, session: String, on pairing: String) async {
+        _ = await client?.request(.sessionStopWork, body: .object([("session", .string(session)), ("id", .string(work))]), to: pairing)
     }
 
     /// `session.set` there: nil when it took it, else why not, in words.

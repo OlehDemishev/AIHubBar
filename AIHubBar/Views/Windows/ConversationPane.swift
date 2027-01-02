@@ -64,12 +64,12 @@ struct ConversationPane: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 if showsDetails, fits {
                     Rectangle().fill(Design.Base.separator.color).frame(width: 1)
-                    SessionDetailsPane(item: item).frame(width: detailsWidth)
+                    detailsPane.frame(width: detailsWidth)
                 }
             }
             .overlay(alignment: .trailing) {
                 if showsDetails, !fits {
-                    SessionDetailsPane(item: item)
+                    detailsPane
                         .frame(width: min(detailsWidth, max(0, width - 40)))
                         .background(Design.Base.background.color)
                         .overlay(alignment: .leading) { Rectangle().fill(Design.Base.separator.color).frame(width: 1) }
@@ -85,6 +85,28 @@ struct ConversationPane: View {
         }
         .task(id: target.id) { await feed.follow(target, links: links, sent: hosted.sent) }
         .task(id: Search(words: finds ? words : "", size: feed.entries.count)) { await search() }
+    }
+
+    private var todos: [SessionTodo] { feed.todos ?? session.todos }
+    /// Nothing runs beside a session that is closed.
+    private var work: [SessionWork.Item] { item.state == .ended ? [] : feed.work }
+
+    private var detailsPane: some View {
+        SessionDetailsPane(item: item, todos: todos, work: work, stop: canStop ? stop : nil)
+    }
+
+    /// Only a session AI Hub Bar runs takes it (`stop_task`), here or on a linked computer.
+    private var canStop: Bool {
+        if case .link(let pairing) = target.source { return links.sessionRow(session.id, on: pairing)?.writable == true }
+        return hosted.isHosted(session.id)
+    }
+
+    private func stop(_ work: SessionWork.Item) {
+        guard case .link(let pairing) = target.source else {
+            hosted.stop(work: work.id, in: session.id)
+            return
+        }
+        Task { await links.stop(work: work.id, session: session.id, on: pairing) }
     }
 
     // MARK: Search
@@ -136,6 +158,11 @@ struct ConversationPane: View {
         } else {
             ConversationTranscript(blocks: feed.blocks, agent: session.agent.title, words: finds ? words : "", matches: matches, writing: ConversationWriting.shown(hosted.writing[session.id], entries: feed.entries),
                                    current: matches.indices.contains(index) ? matches[index] : nil)
+        }
+        if SessionStrip.shows(todos: todos, work: work) {
+            SessionStrip(todos: todos, work: work) {
+                withAnimation(reduceMotion ? nil : .snappy(duration: 0.2)) { showsDetails.toggle() }
+            }
         }
         if let request = sessions.approvals[session.id] {
             RequestCard(request: request, now: now, keys: ConversationDrafts.shared.isEmpty(session.id))

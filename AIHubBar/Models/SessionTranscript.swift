@@ -44,6 +44,8 @@ enum SessionTranscript {
         var of: Int?
         /// The agent's own id of a tool call (never on the wire).
         var call: String?
+        /// What the step changed, file by file.
+        var diffs: [StepDiff] = []
         var id: Int { n }
     }
 
@@ -56,6 +58,7 @@ enum SessionTranscript {
         var name: String?
         /// The agent's id of the tool call this is, or is the result of.
         var call: String?
+        var diffs: [StepDiff] = []
     }
 
     /// The wire's limit for one line's text.
@@ -72,9 +75,15 @@ enum SessionTranscript {
     }
 
     static func append(record: Substring, to lines: inout [Line]) {
+        var work = SessionWork()
+        append(record: record, to: &lines, work: &work)
+    }
+
+    static func append(record: Substring, to lines: inout [Line], work: inout SessionWork) {
         guard record.first == "{",
               let object = (try? JSONSerialization.jsonObject(with: Data(record.utf8))) as? [String: Any] else { return }
         let at = ((object["timestamp"] ?? object["created_at"]) as? String).flatMap(date)
+        work.take(object, at: at)
         for part in parts(object) {
             var chunks = chunked(part.text)
             if chunks.isEmpty { chunks = [""] }
@@ -82,7 +91,7 @@ enum SessionTranscript {
             let of = isResult ? part.call.flatMap { call in lines.suffix(callReach).last { $0.call == call && $0.kind == .tool && !$0.cont }?.n } : nil
             for (index, chunk) in chunks.enumerated() {
                 lines.append(Line(n: lines.count, kind: part.kind, at: at, text: chunk, tool: part.tool, cont: index > 0, via: part.via,
-                                  name: part.name, of: index == 0 ? of : nil, call: isResult ? nil : part.call))
+                                  name: part.name, of: index == 0 ? of : nil, call: isResult ? nil : part.call, diffs: index == 0 ? part.diffs : []))
             }
         }
     }
@@ -109,7 +118,12 @@ enum SessionTranscript {
         let message = record["message"] as? [String: Any]
         switch record["type"] as? String {
         case "user":
-            return said(message?["content"], via: typedIn(record))
+            var parts = said(message?["content"], via: typedIn(record))
+            // Written beside the record's one result.
+            if let result = parts.firstIndex(where: { $0.kind == .result || $0.kind == .error }) {
+                parts[result].diffs = StepDiff.of(claude: record["toolUseResult"])
+            }
+            return parts
         case "assistant":
             return (message?["content"] as? [[String: Any]] ?? []).compactMap { block in
                 switch block["type"] as? String {
@@ -317,7 +331,7 @@ enum SessionTranscript {
             // apply_patch's input is the whole patch: its first file line says what it is about.
             let line = input.split(separator: "\n").first { $0.hasPrefix("*** ") && !$0.hasPrefix("*** Begin") }
             return [Part(kind: .tool, text: line.map(String.init) ?? input, tool: payload["name"] as? String ?? "tool",
-                         call: payload["call_id"] as? String)]
+                         call: payload["call_id"] as? String, diffs: StepDiff.of(patch: input))]
         case "function_call_output", "custom_tool_call_output":
             // A string (sometimes JSON with `output` inside), an object with `output`, or since 0.17x a list of text parts.
             let output = payload["output"]
@@ -405,6 +419,8 @@ enum SessionTranscript {
     struct Reader: Sendable {
         let url: URL
         private(set) var lines: [Line] = []
+        /// Its subagents and background commands.
+        private(set) var work = SessionWork()
         /// Where the whole lines read so far end; a half-written last one is read again once it is finished.
         private var offset: UInt64 = 0
         /// The file's size when it was last read, a half-written last line included.
@@ -422,21 +438,24 @@ enum SessionTranscript {
             try? handle.close()
             if size < seen {
                 lines = []
+                work = SessionWork()
                 offset = 0
                 seen = 0
             }
             guard size > seen else { return false }
             var lines = self.lines
             self.lines = [] // so that adding to it doesn't copy it
+            var work = self.work
             let before = lines.count
             let end = WholeLines.read(url, from: offset) { whole in
                 var start = whole.startIndex
                 while let newline = whole[start...].firstIndex(of: 0x0A) {
-                    SessionTranscript.append(record: Substring(String(decoding: whole[start..<newline], as: UTF8.self)), to: &lines)
+                    SessionTranscript.append(record: Substring(String(decoding: whole[start..<newline], as: UTF8.self)), to: &lines, work: &work)
                     start = newline + 1
                 }
             }
             self.lines = lines
+            self.work = work
             guard let end else { return false }
             offset = end
             seen = max(size, end) // it may have grown while it was read
@@ -456,6 +475,7 @@ enum SessionTranscript {
         var name: String?
         /// On a result: the id of its tool call's entry.
         var of: Int?
+        var diffs: [StepDiff] = []
     }
 
     static func entries(_ lines: some Sequence<Line>) -> [Entry] {
@@ -465,7 +485,7 @@ enum SessionTranscript {
                 entries[entries.count - 1].text += line.text
             } else {
                 entries.append(Entry(id: line.n, kind: line.kind, at: line.at, text: line.text, tool: line.tool, via: line.via,
-                                     name: line.name, of: line.of))
+                                     name: line.name, of: line.of, diffs: line.diffs))
             }
         }
         return entries
@@ -515,6 +535,9 @@ actor SessionTranscriptCache {
         let reader = read(url)
         return (reader.lines, reader.rev)
     }
+
+    /// What the session of the file runs beside its conversation.
+    func work(of url: URL) -> SessionWork { read(url).work }
 
     private func read(_ url: URL) -> SessionTranscript.Reader {
         var reader = readers[url] ?? SessionTranscript.Reader(url: url)
