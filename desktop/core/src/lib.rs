@@ -35,6 +35,7 @@ pub mod hooks;
 pub mod hosted;
 pub mod hosted_row;
 pub mod i18n;
+pub mod inbox;
 pub mod ipc;
 pub mod journal;
 pub mod keep_awake;
