@@ -92988,6 +92988,83 @@
         }
       }
     },
+    "Компьютер «%@» привязан.": {
+      "extractionState": "stale",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تم ربط الكمبيوتر «%@»."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Computer „%@“ ist gekoppelt."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The computer “%@” is linked."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El ordenador «%@» está vinculado."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’ordinateur « %@ » est associé."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Komputer “%@” sudah ditautkan."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il computer «%@» è associato."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "コンピュータ「%@」をリンクしました。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "컴퓨터 ‘%@’이(가) 연결되었습니다."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Komputer „%@” jest połączony."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O computador “%@” está vinculado."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Комп’ютер «%@» прив’язано."
+          }
+        }
+      }
+    },
     "Компьютер в сети, но «Удалённый вход» на нём выключен.": {
       "localizations": {
         "ar": {
@@ -215072,6 +215149,83 @@
         }
       }
     },
+    "Тот компьютер перестанет видеть сессии этого компьютера. Чтобы вернуть, свяжите их снова.": {
+      "extractionState": "stale",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سيتوقف ذلك الكمبيوتر عن رؤية جلسات هذا الكمبيوتر. لإعادتها، اربطهما مرة أخرى."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der andere Computer sieht die Sitzungen dieses Computers dann nicht mehr. Um das rückgängig zu machen, verbinde sie erneut."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The other computer will stop seeing this computer’s sessions. To bring them back, link them again."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El otro ordenador dejará de ver las sesiones de este. Para recuperarlas, vuelve a enlazarlos."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’autre ordinateur ne verra plus les sessions de celui-ci. Pour revenir en arrière, reliez-les à nouveau."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Komputer itu tidak akan melihat sesi komputer ini lagi. Untuk mengembalikannya, tautkan lagi."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’altro computer non vedrà più le sessioni di questo. Per ripristinarle, collegali di nuovo."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "相手のコンピュータはこのコンピュータのセッションを表示できなくなります。元に戻すには、もう一度リンクしてください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "상대 컴퓨터에서 더 이상 이 컴퓨터의 세션을 볼 수 없습니다. 되돌리려면 다시 연결하세요."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tamten komputer przestanie widzieć sesje tego komputera. Aby to przywrócić, połącz je ponownie."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O outro computador deixará de ver as sessões deste. Para voltar, conecte-os de novo."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Той комп’ютер перестане бачити сесії цього комп’ютера. Щоб повернути, зв’яжіть їх знову."
+          }
+        }
+      }
+    },
     "Тот компьютер перестанет видеть этот Mac. Чтобы вернуть, свяжите их снова.": {
       "localizations": {
         "en": {
@@ -239139,6 +239293,83 @@
           "stringUnit": {
             "state": "translated",
             "value": "Цей комп’ютер відповідає боту"
+          }
+        }
+      }
+    },
+    "Этот компьютер перестанет видеть сессии того компьютера. Чтобы вернуть, свяжите их снова.": {
+      "extractionState": "stale",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سيتوقف هذا الكمبيوتر عن رؤية جلسات ذلك الكمبيوتر. لإعادتها، اربطهما مرة أخرى."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieser Computer sieht die Sitzungen des anderen dann nicht mehr. Um das rückgängig zu machen, verbinde sie erneut."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This computer will stop seeing the other computer’s sessions. To bring them back, link them again."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este ordenador dejará de ver las sesiones del otro. Para recuperarlas, vuelve a enlazarlos."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cet ordinateur ne verra plus les sessions de l’autre. Pour revenir en arrière, reliez-les à nouveau."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Komputer ini tidak akan melihat sesi komputer itu lagi. Untuk mengembalikannya, tautkan lagi."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questo computer non vedrà più le sessioni dell’altro. Per ripristinarle, collegali di nuovo."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このコンピュータは相手のコンピュータのセッションを表示できなくなります。元に戻すには、もう一度リンクしてください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 컴퓨터에서 더 이상 상대 컴퓨터의 세션을 볼 수 없습니다. 되돌리려면 다시 연결하세요."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ten komputer przestanie widzieć sesje tamtego komputera. Aby to przywrócić, połącz je ponownie."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este computador deixará de ver as sessões do outro. Para voltar, conecte-os de novo."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Цей комп’ютер перестане бачити сесії того комп’ютера. Щоб повернути, зв’яжіть їх знову."
           }
         }
       }

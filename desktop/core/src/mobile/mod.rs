@@ -9,6 +9,8 @@ pub mod frame;
 pub mod hub;
 pub mod identity;
 pub mod lan;
+pub mod link;
+pub mod link_client;
 pub mod messages;
 pub mod pairing;
 pub mod push;

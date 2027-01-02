@@ -374,7 +374,7 @@ impl Sessions {
 
     /// The tray icon's dot: a session here or on another computer waits for an answer.
     pub fn update_attention(&self, app: &AppHandle) {
-        let waiting = self.states().contains(&State::Waiting) || app.state::<crate::remote::Remote>().any_waiting(app);
+        let waiting = self.states().contains(&State::Waiting) || app.state::<crate::remote::Remote>().any_waiting(app) || app.state::<crate::links::Links>().any_waiting(app);
         if self.attention.swap(waiting, Ordering::Relaxed) != waiting {
             app.state::<Limits>().update_tray(app);
         }
@@ -523,6 +523,8 @@ pub struct SessionRow {
     machine: Option<String>,
     machine_id: Option<String>,
     machine_color: Option<usize>,
+    /// That computer is linked over the internet (`links.rs`), not reached over SSH: no terminal there.
+    linked: bool,
     /// «Переписка»: this computer's session with a conversation file to read.
     conversation: bool,
     /// The person's own name for this computer's session (`session_marks`).
@@ -736,7 +738,8 @@ fn local_row(hosted: &crate::hosted::Hosted, texts: &claudepult_core::i18n::Stri
         run: None,
         changes: None,
         info: RowInfo { resumable: can_resume(session, state, hosted), ..RowInfo::of(session, state, full, texts) },
-        remote_run: None,
+        linked: false,
+                remote_run: None,
         machine: None,
         machine_id: None,
         machine_color: None,
@@ -814,6 +817,7 @@ pub fn sessions_view(app: AppHandle) -> SessionsView {
                 run: Some(row),
                 info: RowInfo::of_run(run),
                 changes: changes.get(&app, &run.folder, Some(run.started_at)).map(|found| crate::changes::row(&texts, &run.folder, &found)),
+                linked: false,
                 remote_run: None,
                 machine: None,
                 machine_id: None,
@@ -822,6 +826,7 @@ pub fn sessions_view(app: AppHandle) -> SessionsView {
         }
     }
     rows.extend(remote_rows(&app, &texts));
+    rows.extend(linked_rows(&app, &texts, |row| crate::links::is_shown(row)));
     let resumable = resumable_here()
         .into_iter()
         .map(|session| {
@@ -867,6 +872,7 @@ pub fn resume_session(app: AppHandle, id: String) -> Result<(), String> {
 pub fn decide_request(app: AppHandle, id: String, allow: bool, machine: Option<String>) -> Result<(), String> {
     let asked = asked_request(&app, &id, machine.as_deref());
     match &machine {
+        Some(machine) if machine.starts_with(crate::links::PREFIX) => app.state::<crate::links::Links>().decide(&app, machine, &id, allow, None)?,
         Some(machine) => app.state::<crate::remote::Remote>().decide(&app, machine, &id, allow)?,
         None => approvals::decide(&paths::approvals_dir(), &id, allow).map_err(|e| e.to_string())?,
     }
@@ -877,18 +883,21 @@ pub fn decide_request(app: AppHandle, id: String, allow: bool, machine: Option<S
     Ok(())
 }
 
-/// The choices for a question with options, one text per question (a hosted session's card, asked on this computer
-/// only). An error leaves the question open.
+/// The choices for a question with options, one text per question: a hosted session's card, here or on a linked
+/// computer. An error leaves the question open.
 #[tauri::command(async)]
-pub fn answer_request(app: AppHandle, id: String, answers: Vec<String>) -> Result<(), String> {
-    let (request, _) = asked_request(&app, &id, None).ok_or("unknown request")?;
+pub fn answer_request(app: AppHandle, id: String, answers: Vec<String>, machine: Option<String>) -> Result<(), String> {
+    let (request, computer) = asked_request(&app, &id, machine.as_deref()).ok_or("unknown request")?;
     let count = request.questions.as_ref().map_or(0, Vec::len);
     let answers: Vec<String> = answers.into_iter().map(|a| a.trim().chars().take(approvals::Question::ANSWER_LIMIT).collect()).collect();
     if count == 0 || answers.len() != count || answers.iter().any(String::is_empty) {
         return Err("invalid answers".into());
     }
-    approvals::answer(&paths::approvals_dir(), &id, &answers).map_err(|e| e.to_string())?;
-    approvals::journal_chosen(&request);
+    match &machine {
+        Some(machine) => app.state::<crate::links::Links>().decide(&app, machine, &id, true, Some(&answers))?,
+        None => approvals::answer(&paths::approvals_dir(), &id, &answers).map_err(|e| e.to_string())?,
+    }
+    approvals::journal_chosen(&request, computer.as_deref());
     let _ = app.emit("sessions-changed", ());
     Ok(())
 }
@@ -897,6 +906,7 @@ pub fn answer_request(app: AppHandle, id: String, answers: Vec<String>) -> Resul
 pub(crate) fn asked_request(app: &AppHandle, id: &str, machine: Option<&str>) -> Option<(Request, Option<String>)> {
     match machine {
         None => open_requests(&shown()).into_values().find(|r| r.id == id).map(|r| (r, None)),
+        Some(machine) if machine.starts_with(crate::links::PREFIX) => app.state::<crate::links::Links>().request(machine, id).map(|(r, name)| (r, Some(name))),
         Some(machine) => {
             let list = crate::remote::machines(app);
             let computer = list.iter().find(|m| m.id == machine).map(|m| m.title());
@@ -965,6 +975,7 @@ fn remote_rows(app: &AppHandle, texts: &claudepult_core::i18n::Strings) -> Vec<S
                     ..RowInfo::default()
                 },
                 changes: None,
+                linked: false,
                 remote_run: Some({
                     let fetch = remote.fetch_state(&machine.id, &run.id);
                     let fetched = matches!(fetch, Some(crate::remote::FetchState::Done(..)));
@@ -1005,6 +1016,50 @@ fn remote_rows(app: &AppHandle, texts: &claudepult_core::i18n::Strings) -> Vec<S
     rows
 }
 
+/// The sessions of the computers linked over the internet, after the others (`links.rs`).
+fn linked_rows(app: &AppHandle, texts: &claudepult_core::i18n::Strings, takes: impl Fn(&crate::links::LinkedSession) -> bool) -> Vec<SessionRow> {
+    let links = app.state::<crate::links::Links>();
+    links
+        .sessions(app)
+        .into_iter()
+        .filter(takes)
+        .map(|row| {
+            let (session, state) = (&row.session, row.state);
+            let full = row.context.filter(|_| state != State::Ended);
+            let context = full.filter(|part| *part >= token_usage::CONTEXT_WARN_AT);
+            SessionRow {
+                conversation: row.log_rev.is_some(),
+                title: session.title.clone(),
+                manage: None,
+                context: context.map(|part| texts.format("контекст %lld %%", &[&((part * 100.0).round() as i64).to_string()])),
+                context_full: context.is_some_and(|part| part >= token_usage::CONTEXT_NOTIFY_AT),
+                quiet: None,
+                request: row.request.map(|r| request_row(r, texts)),
+                info: RowInfo { resumable: row.resumable, ..RowInfo::of(session, state, full, texts) },
+                id: session.id.clone(),
+                project: session.display_project(),
+                worktree: None,
+                state: state_key(state),
+                state_title: state.title(texts),
+                detail: (state == State::Running).then(|| session.action_text(texts)).flatten(),
+                progress: None,
+                run: None,
+                changes: None,
+                linked: true,
+                remote_run: None,
+                machine_color: Some(links.color(app, &row.machine)),
+                machine: Some(row.computer),
+                machine_id: Some(row.machine),
+            }
+        })
+        .collect()
+}
+
+/// «Можно продолжить» of the linked computers: what the panel no longer shows.
+pub(crate) fn linked_closed_rows(app: &AppHandle) -> Vec<SessionRow> {
+    linked_rows(app, &strings(app), |row| row.resumable && !crate::links::is_shown(row))
+}
+
 fn remote_session_rows(app: &AppHandle, texts: &claudepult_core::i18n::Strings) -> Vec<SessionRow> {
     let list = app.state::<crate::AppState>().settings.lock().unwrap().remote_machines.clone();
     let remote = app.state::<crate::remote::Remote>();
@@ -1042,6 +1097,7 @@ fn remote_session_rows(app: &AppHandle, texts: &claudepult_core::i18n::Strings) 
                 run: None,
                 // Read there by its helper; its files are there, so the list is to read, not to open.
                 changes: entry.changes.as_ref().filter(|changes| !changes.files.is_empty() && state != State::Ended).map(|changes| crate::changes::row(texts, "", changes)),
+                linked: false,
                 remote_run: None,
                 machine_color: list.iter().position(|m| m.id == machine.id).map(|place| crate::remote::color_index(&machine, place)),
                 machine: Some(machine.title()),

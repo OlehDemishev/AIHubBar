@@ -12,6 +12,7 @@
       <p class="secondary" data-t="Другие Mac и серверы, куда этот компьютер входит по SSH: их сессии, фоновые задачи и проекты."></p>
     </div>
     <span class="spacer"></span>
+    <button id="link-computer" data-t="Связать через интернет" hidden></button>
     <button id="pair-phone" data-t="Привязать телефон…" hidden></button>
     <button id="add" data-t="Добавить компьютер…"></button>
   </header>
@@ -26,7 +27,14 @@
     <label class="check-line"><input type="checkbox" id="keep-seen-awake"> <span data-t="Не спать, пока подключён другой компьютер или телефон или идут задачи"></span></label>
     <p class="secondary" id="keep-seen-awake-status"></p>
   </section>
+  <div class="computer-cards" id="link-cards"></div>
   <div class="computer-cards" id="cards"></div>
+  <div class="skills-dialog" id="linking" hidden>
+    <div class="skills-dialog-box pairing-box" role="dialog" aria-labelledby="linking-title">
+      <h1 id="linking-title" data-t="Связать через интернет"></h1>
+      <div id="linking-body" class="pairing-body"></div>
+    </div>
+  </div>
   <div class="skills-dialog" id="pairing" hidden>
     <div class="skills-dialog-box pairing-box" role="dialog" aria-labelledby="pairing-title">
       <h1 id="pairing-title" data-t="Привязать телефон"></h1>
@@ -174,7 +182,7 @@
       showing = true;
       try {
         const cards = await invoke("computers_view");
-        document.getElementById("empty").hidden = cards.length > 0;
+        document.getElementById("empty").hidden = cards.length > 0 || linkCards.size > 0;
         document.getElementById("cards").replaceChildren(...cards.map(card));
       } finally {
         showing = false;
@@ -233,7 +241,7 @@
           return [
             element("p", "pairing-name", t("Привязать «%@»?", step.name)),
             element("div", "pairing-digits", `${step.digits.slice(0, 3)} ${step.digits.slice(3)}`),
-            element("p", "secondary pairing-text", t("Сверьте шесть цифр с телефоном. Привязывайте, только если они совпадают.")),
+            element("p", "secondary pairing-text", step.computer ? t("Сверьте шесть цифр с тем компьютером. Привязывайте, только если они совпадают.") : t("Сверьте шесть цифр с телефоном. Привязывайте, только если они совпадают.")),
             buttons(button(t("Отклонить"), () => invoke("phones_decide", { accept: false }), ""), "spacer", accept),
           ];
         }
@@ -244,7 +252,7 @@
         case "paired": {
           const done = button(t("Готово"), () => { pairing.hidden = true; }, "primary");
           setTimeout(() => done.focus());
-          return [element("p", "pairing-done", "✓"), element("p", "pairing-text", t("Телефон «%@» привязан.", step.name)), buttons("spacer", done)];
+          return [element("p", "pairing-done", "✓"), element("p", "pairing-text", step.computer ? t("Компьютер «%@» привязан.", step.name) : t("Телефон «%@» привязан.", step.name)), buttons("spacer", done)];
         }
         case "failed":
           return [element("p", "error pairing-text", step.text), buttons(button(t("Ещё раз"), () => invoke("phones_pair"), ""), "spacer", cancelButton())];
@@ -254,7 +262,7 @@
     }
     function phoneRow(phone) {
       const row = element("div", "row phone-row");
-      const icon = element("span", "phone-icon", "📱");
+      const icon = element("span", "phone-icon", phone.computer ? "🖥" : "📱");
       icon.setAttribute("aria-hidden", "true");
       const text = element("div", "phone-text");
       text.append(element("strong", "", phone.name), element("div", "secondary", t("Привязан %@", dateTime(phone.paired))));
@@ -263,7 +271,7 @@
         if (!unpair.dataset.asked) {
           unpair.dataset.asked = "1";
           unpair.textContent = t("Отвязать");
-          unpair.title = `${t("Отвязать «%@»?", phone.name)} ${t("Телефон перестанет видеть этот компьютер. Чтобы вернуть его, привяжите телефон снова.")}`;
+          unpair.title = `${t("Отвязать «%@»?", phone.name)} ${phone.computer ? t("Тот компьютер перестанет видеть сессии этого компьютера. Чтобы вернуть, свяжите их снова.") : t("Телефон перестанет видеть этот компьютер. Чтобы вернуть его, привяжите телефон снова.")}`;
           return;
         }
         invoke("phones_unpair", { pairing: phone.pairing });
@@ -290,6 +298,169 @@
     keepSeen.onchange = async () => showKeepSeen(await invoke("set_keep_seen_awake", { on: keepSeen.checked }));
     showKeepSeen(await invoke("keep_seen_awake_view"));
     window.__TAURI__.event.listen("keep-awake-changed", async () => showKeepSeen(await invoke("keep_seen_awake_view")));
+
+    // The computers linked over the internet (`links.rs`, the Mac's `LinksSection`): paired once by a code copied there.
+    const linking = document.getElementById("linking");
+    const linkBody = document.getElementById("linking-body");
+    const closeLinking = () => { linking.hidden = true; invoke("links_cancel"); };
+    const codeForm = (problem) => {
+      const field = element("textarea", "link-code");
+      field.rows = 3;
+      field.spellcheck = false;
+      field.placeholder = t("Код привязки");
+      field.setAttribute("aria-label", t("Код привязки"));
+      const go = button(t("Связать"), () => invoke("links_pair", { code: field.value.trim() }), "primary");
+      go.disabled = true;
+      field.oninput = () => { go.disabled = field.value.trim() === ""; };
+      field.onkeydown = (event) => { if (event.key === "Enter") { event.preventDefault(); if (!go.disabled) go.click(); } };
+      setTimeout(() => field.focus());
+      return [
+        ...(problem ? [element("p", "error pairing-text", problem)] : []),
+        element("p", "pairing-text", t("На другом компьютере откройте «Компьютеры» → «Привязать компьютер» и нажмите «Скопировать код». Потом вставьте код сюда.")),
+        field, buttons("spacer", button(t("Отмена"), closeLinking, ""), go),
+      ];
+    };
+    function linkStep(step) {
+      const cancel = () => buttons("spacer", button(t("Отмена"), closeLinking, ""));
+      switch (step.kind) {
+        case "connecting": return [element("p", "secondary pairing-text", t("Ищу тот компьютер…")), cancel()];
+        case "digits": return [
+          element("div", "pairing-digits", `${step.digits.slice(0, 3)} ${step.digits.slice(3)}`),
+          element("p", "secondary pairing-text", t("Сверьте шесть цифр с тем компьютером и нажмите там «Привязать».")), cancel()];
+        case "linked": {
+          const done = button(t("Готово"), closeLinking, "primary");
+          setTimeout(() => done.focus());
+          return [element("p", "pairing-done", "✓"), element("p", "pairing-text", t("Компьютер «%@» привязан.", step.name)), buttons("spacer", done)];
+        }
+        case "failed": return codeForm(step.text);
+        default: return codeForm(null);
+      }
+    }
+    document.getElementById("link-computer").onclick = async () => {
+      await invoke("links_cancel");
+      drawnStep = null;
+      linking.hidden = false;
+      showLinks();
+    };
+    linking.addEventListener("keydown", (event) => { if (event.key === "Escape") closeLinking(); });
+
+    // A card stays in place while it is redrawn around what is being typed in it.
+    const linkCards = new Map();
+    let drawnStep = null;
+    function startForm(link) {
+      const form = element("div", "link-start");
+      const project = element("select");
+      project.setAttribute("aria-label", t("Проект"));
+      project.append(...link.projects.map(([key, name]) => new Option(name, key)));
+      const agent = element("select");
+      agent.setAttribute("aria-label", t("Агент"));
+      agent.append(...link.agents.map(([key, name]) => new Option(name, key)));
+      const field = element("textarea");
+      field.rows = 2;
+      field.placeholder = t("Что сделать?");
+      field.setAttribute("aria-label", t("Что сделать?"));
+      const said = element("p", "secondary");
+      const asked = element("div", "computer-actions");
+      said.hidden = true;
+      const starts = [button(t("Новая сессия"), () => go(true), ""), ...(link.background ? [button(t("Фоновая задача"), () => go(false), "")] : [])];
+      let busy = false;
+      const update = () => starts.forEach((start) => { start.disabled = busy || field.value.trim() === ""; });
+      field.oninput = update;
+      async function go(session, answers = {}) {
+        busy = true;
+        update();
+        asked.replaceChildren();
+        said.hidden = true;
+        let answer;
+        try {
+          answer = await invoke("links_start", { order: { pairing: link.pairing, project: project.value, agent: agent.value, session, text: field.value, whenLimit: null, worktree: null, ...answers } });
+        } catch (problem) { answer = { error: String(problem) }; }
+        busy = false;
+        if (answer.started) field.value = "";
+        else {
+          said.className = answer.error ? "error" : "secondary";
+          said.textContent = answer.error ?? answer.question[1];
+          said.hidden = false;
+          if (answer.question?.[0] === "limit") {
+            asked.append(button(t("Запустить всё равно"), () => go(session, { ...answers, whenLimit: "force" })));
+            if (!session) asked.append(button(t("Запустить после сброса"), () => go(session, { ...answers, whenLimit: "after_reset" })));
+          } else if (answer.question) asked.append(button(t("Запустить всё равно"), () => go(session, { ...answers, worktree: "yes" })));
+        }
+        update();
+      }
+      update();
+      const line = element("div", "computer-actions");
+      line.append(project, agent, element("span", "spacer"), ...starts);
+      form.append(field, line, said, asked);
+      return form;
+    }
+    function linkHead(link) {
+      const head = element("div", "computer-card-head");
+      const unlink = button(t("Отвязать…"), () => {
+        if (!unlink.dataset.asked) {
+          unlink.dataset.asked = "1";
+          unlink.textContent = t("Отвязать");
+          unlink.title = `${t("Отвязать «%@»?", link.name)} ${t("Этот компьютер перестанет видеть сессии того компьютера. Чтобы вернуть, свяжите их снова.")}`;
+          return;
+        }
+        invoke("links_unpair", { pairing: link.pairing });
+      });
+      head.append(element("span", `computer-dot mc-${link.color}`), element("strong", "computer-name", link.name), element("span", "secondary", link.status), element("span", "spacer"), unlink);
+      return head;
+    }
+    function linkRuns(link) {
+      if (!link.online || link.runs.length === 0) return [];
+      return [element("strong", "computer-runs-title", t("Фоновые задачи")), ...link.runs.slice(0, SHOWN_RUNS).map((run) => {
+        const line = element("div", `session ${run.state}`);
+        const dot = element("span", "dot");
+        dot.setAttribute("aria-hidden", "true");
+        line.append(dot, element("span", "project", run.project), element("span", "secondary detail", run.detail ?? ""), element("span", "secondary", run.stateTitle));
+        line.title = `${run.project} · ${run.stateTitle}${run.detail ? " · " + run.detail : ""}`;
+        if (run.running) {
+          const stop = button(t("Остановить"), () => {
+            if (!stop.dataset.asked) { stop.dataset.asked = "1"; stop.textContent = t("Остановить?"); return; }
+            stop.disabled = true;
+            invoke("links_stop_run", { pairing: link.pairing, id: run.id }).catch((problem) => { line.title = String(problem); stop.textContent = t("Не получилось"); });
+          });
+          line.append(stop);
+        }
+        return line;
+      })];
+    }
+    function drawLink(link) {
+      const known = linkCards.get(link.pairing) ?? { box: element("section", "computer-card"), parts: {} };
+      linkCards.set(link.pairing, known);
+      known.box.className = `computer-card mc-${link.color}`;
+      const part = (name, key, make) => {
+        const text = JSON.stringify(key);
+        if (known.parts[name]?.key === text) return;
+        const node = element("div", "link-part");
+        node.append(...make());
+        if (known.parts[name]) known.parts[name].node.replaceWith(node);
+        else known.box.append(node);
+        known.parts[name] = { key: text, node };
+      };
+      part("head", [link.name, link.color, link.status], () => [linkHead(link)]);
+      part("start", [link.online, link.projects, link.agents, link.background], () => (link.online && link.projects.length && link.agents.length ? [startForm(link)] : []));
+      part("runs", [link.online, link.runs], () => linkRuns(link));
+      return known.box;
+    }
+    let linksAsked = 0;
+    async function showLinks() {
+      const mine = ++linksAsked;
+      const view = await invoke("links_view");
+      if (mine !== linksAsked) return;
+      document.getElementById("link-computer").hidden = !view.on;
+      for (const pairing of [...linkCards.keys()]) if (!view.links.some((link) => link.pairing === pairing)) { linkCards.get(pairing).box.remove(); linkCards.delete(pairing); }
+      const box = document.getElementById("link-cards");
+      for (const link of view.links) { const card = drawLink(link); if (card.parentNode !== box) box.append(card); }
+      box.hidden = view.links.length === 0;
+      if (view.links.length) document.getElementById("empty").hidden = true;
+      const step = JSON.stringify(view.step);
+      if (!linking.hidden && step !== drawnStep) { drawnStep = step; linkBody.replaceChildren(...linkStep(view.step)); }
+    }
+    await showLinks();
+    window.__TAURI__.event.listen("links-changed", showLinks);
     await show();
     window.__TAURI__.event.listen("remote-changed", show);
     window.__TAURI__.event.listen("sessions-changed", show);
