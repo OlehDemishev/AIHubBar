@@ -5,7 +5,7 @@
 **Updated:** 2027-01-02
 
 **Now:**
-- merged after 0.19.0, not released: limit history, pinning, the archive and deleting for paired devices (#1223, on the Mac mini as build 2987); a refused Telegram token and unreadable keys (#1224); conversations in the demo (#1225); the session window, stage 3 (#1237)
+- merged after 0.19.0, not released: limit history, pinning, the archive and deleting for paired devices (#1223, on the Mac mini as build 2987); a refused Telegram token and unreadable keys (#1224); conversations in the demo (#1225); the session window, stages 3–4
 
 **Next:**
 - the phone app's part of 1.0, in AIHubBar-mobile (its own session)
@@ -21,6 +21,16 @@
 - older checks, one by one: the journal entry «The header shortened» (2027-01-01)
 <!-- summary:end -->
 
+## 2027-01-02 — Questions and plans of open sessions answered here (branch `feat/session-window-questions`)
+
+Done: stage 4 of SPEC-session-window. A question with options and a plan of a Claude Code session open in Terminal or the
+Claude app are answered in the conversation, the panel, and from a paired device: options, «Утвердить», or «Вернуть план» with
+what to change. A plain «Разрешить» no longer passes for an answer. A session that acts without asking is answered on this
+Mac only. The hook is format 11 with stage 7, 10 here. Protocol: AIHubBar-mobile#115, #116. 13 languages.
+Checked: new tests of the hook, the store and the wire; the protocol's vectors; the plan card drawn off screen in light and
+dark. The whole suite: CI.
+Left: not tried in a real open session on screen.
+
 ## 2027-01-02 — A session's conversation in the main part of the window (branch `feat/session-window-reading`)
 
 Done: stage 3 of SPEC-session-window; Oleh agreed to stages 3–8 on 2027-01-02 (recorded there). «Сессии и задачи» shows the
@@ -31,6 +41,47 @@ sent to a phone say the same (`via`, `name`, `of`; AIHubBar-mobile#114). Texts i
 Checked: the new tests and those of the transcript, the inbox and the wire on the Mac mini; 40 real conversations read,
 their messages all with a place; the window drawn off screen in light and dark, wide and narrow. The whole suite: CI.
 Left: not opened on screen in a running copy; ⌘L was not pressed by hand.
+
+## 2027-01-02 — Windows: Antigravity's sessions (branch `feat/desktop-antigravity-sessions`)
+
+Done: line 7 of SPEC-windows §12. «Сессия» in «Быстрый запрос» starts Antigravity too: `agy acp` runs in AI Hub Bar, its permissions
+and questions come as cards, its conversation is read from its own transcript, a closed one goes on under its id. agy lets two
+processes write one conversation, so who has its files open is asked of Windows' Restart Manager before each message and every three
+seconds; one opened elsewhere is let go. Each session is put into the mode that asks, no flag that skips permissions is given, and a
+paired device writes only while agy's own settings let nothing run unasked. Codex and Antigravity now share one connection
+(`agent_connection`).
+Checked: on the laptop (Windows 11), built and every crate's tests run: all pass but `keys_in_the_system_store` and
+`request_and_reply`, which fail over SSH on `main` too and pass in CI. The sessions run against a stand-in `agy`: cards and answers,
+a prompt that ends early, a conversation opened elsewhere, no sign-in, a paired device. `strings-check.py`: 0 problems. Not seen in
+the running app.
+Left: not tried with a real `agy` (none on the laptop), so where it keeps its files on Windows is taken from the Mac. Conversations
+held only in agy's own list are not offered. A message held behind a card is lost if the session ends first; the Mac gives it back.
+
+## 2027-01-02 — Windows: a new session inside the app (branch `feat/desktop-session-here`)
+
+Done: line 10 of SPEC-windows §12, found on the way. «Быстрый запрос», also behind «Новая сессия» of «Пульт», offers «Сессия» beside
+«Фон» and «Терминал» for Claude Code and Codex, as the Mac does: the agent runs in AI Hub Bar and its conversation opens to go on
+writing. Until now only a phone could start one. Without Claude's hooks it says so instead of running out of sight.
+Checked: built and tested on the laptop: all passed but the two that fail over SSH on `main` as well (the system key
+store, the pipe). The window seen in a browser with stand-in data, in German at its real size.
+Left: a session was not started in the running app: Claude Code on the laptop is signed out.
+
+## 2027-01-02 — Windows: only what is about AI (branch `feat/desktop-ai-only`)
+
+Done: line 8 of SPEC-windows §12. «Ресурсы компьютера», «Не спать», «Быстрые команды», «Быстрые переключатели», «История буфера» and
+«Заметки» are taken out of the Windows app as they are on the Mac: no rows, pages, blocks, keys, help topic or background work. What was
+chosen and written in them is kept; `settings::TOOLS_RELEASED` brings them back. «Пока работает Claude» stays as one switch in «Что
+показывать», on only for whoever had it on, and the rule for phones stays in «Компьютеры».
+Checked: on the laptop (Windows 11) `cargo test --workspace` on the head that holds this and the two entries around it: 427 core tests and the other crates passed; `keys_in_the_system_store` and `ipc_roundtrip` fail over SSH on `main` too and pass in CI. New test: what works with everything switched on. «Что показывать» seen in a browser with stand-in data.
+Left: not seen in the running app.
+
+## 2027-01-02 — Windows: Antigravity's quota (branch `feat/desktop-antigravity-quota`)
+
+Done: line 6 of SPEC-windows §12. «Другие AI» asks Antigravity itself, `agy usage --json`, as the Mac does: only agy 1.5.28 or later
+and only signed in, so no sign-in page opens by itself. An answer missed leaves the last one, with its time once it is over ten minutes
+old. The Mac's status line, its fallback for an older agy, is not carried over: it is a shell script and a change in Antigravity's settings.
+Checked: on the laptop (Windows 11) `cargo test --workspace` on the head that holds this and the two entries around it: 427 core tests and the other crates passed; `keys_in_the_system_store` and `ipc_roundtrip` fail over SSH on `main` too and pass in CI. New test: agy's answer of 2026-12-25, a missed answer, old versions.
+Left: not tried with a real agy on Windows: there is none on the laptop.
 
 ## 2027-01-02 — Windows: the 1.0 main window «Пульт» (branch `feat/desktop-main-window`)
 

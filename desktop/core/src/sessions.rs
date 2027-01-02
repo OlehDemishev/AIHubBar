@@ -151,6 +151,7 @@ impl Session {
         match self.agent.as_deref() {
             Some("codex") => "Codex",
             Some("copilot") => "Copilot",
+            Some("antigravity") => "Antigravity",
             _ => "Claude",
         }
     }
@@ -288,7 +289,7 @@ pub fn load_closed(dir: &Path, now: DateTime<Utc>, alive: impl Fn(u32) -> Option
 }
 
 pub fn is_resumable(session: &Session, alive: Option<bool>, now: DateTime<Utc>, folder_exists: bool) -> bool {
-    let known = matches!(session.agent.as_deref(), None | Some("claude" | "codex"));
+    let known = matches!(session.agent.as_deref(), None | Some("claude" | "codex" | "antigravity"));
     folder_exists && alive != Some(true) && known && !session.cwd.is_empty() && !is_visible(session, alive, now)
 }
 

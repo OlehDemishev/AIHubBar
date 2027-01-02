@@ -44,6 +44,11 @@ fn limit_hold(app: &AppHandle) -> Option<(claudepult_core::usage::UsageWindow, S
     Some((window, text))
 }
 
+/// As `can_resume`, for a paired device: Antigravity's closed conversations go on from this computer only.
+pub fn device_can_resume(session: &claudepult_core::sessions::Session, state: State, hosted: &crate::hosted::Hosted) -> bool {
+    session.agent.as_deref() != Some(crate::hosted_antigravity::AGENT) && crate::sessions::can_resume(session, state, hosted)
+}
+
 /// `session.resume` (the Mac's `resumeSession`): a closed session of this computer goes on as one AI Hub Bar runs, with
 /// its next message. One already running here takes the message.
 pub fn resume_session(app: &AppHandle, id: &str, text: &str, when_limit: Option<&str>, from: &str) -> Out {
@@ -58,7 +63,7 @@ pub fn resume_session(app: &AppHandle, id: &str, text: &str, when_limit: Option<
         if !Path::new(&session.cwd).is_dir() {
             return failed("not_found", Some(&Refusal::NoFolder.text(&texts)));
         }
-        if !crate::sessions::can_resume(&session, session_state, &hosted) {
+        if !device_can_resume(&session, session_state, &hosted) {
             return failed("not_allowed", None);
         }
         if session.agent.as_deref() != Some("codex") && when_limit != Some("force") {
