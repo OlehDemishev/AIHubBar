@@ -21,6 +21,14 @@
 - older checks, one by one: the journal entry «The header shortened» (2027-01-01)
 <!-- summary:end -->
 
+## 2027-01-02 — Windows: pin a session, bring back one hidden (branch `feat/desktop-pin-hidden`)
+
+Done: line 3 of SPEC-windows §12. «⋯» on a session of this computer has «Закрепить» / «Открепить», and a pinned one carries a pin;
+«Недавно завершённые» has the same «⋯». «Показать скрытые» opens the list of hidden sessions, each with «Вернуть», and «Вернуть все».
+Checked: on the laptop `cargo test --workspace`, all but the two tests that can't run over SSH there. The panel's page was opened
+in a browser with stand-in data (not inside the app): the rows, the marks, both lists.
+Left: not pressed in the running app.
+
 ## 2027-01-02 — Windows: the Mac's safety and connection fixes (branch `fix/desktop-safety-leftovers`)
 
 Done: line 2 of SPEC-windows §12. The app's git calls start no file-system monitor and no hooks a repository's config names;

@@ -343,7 +343,13 @@ h2.fold::before { content: "▾"; display: inline-block; width: 1em; color: var(
 .session .machine { flex: 0 1 auto; min-width: 3em; max-width: 30%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .session > button.small { flex: none; }
 .session .session-title { flex: 0 1 auto; min-width: 3em; max-width: 45%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.session > button.manage-open { padding: 0 6px; }
+.pin-mark { flex: none; font-size: 10px; }
+#hidden-rows { margin: 4px 0 6px; }
+.hidden-row { display: flex; align-items: center; gap: 6px; padding: 2px 0; }
+.hidden-row .project { flex: none; max-width: 40%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hidden-row .detail { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hidden-row .ago { flex: none; }
+.session > button.manage-open, .resumable-line > button.manage-open { padding: 0 6px; }
 .manage-box { margin: 2px 0 6px 14px; display: flex; flex-direction: column; gap: 6px; }
 .manage-box input[type="text"] { width: 100%; box-sizing: border-box; }
 .manage-box p { margin: 0; }
