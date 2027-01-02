@@ -74,6 +74,18 @@ enum SkillFolder {
     private static let silent: Set<String> = [".git", ".DS_Store", "Thumbs.db", "desktop.ini"]
     private static let notWalked: Set<String> = ["node_modules", ".venv", "venv", "__pycache__", "site-packages", ".tox"]
 
+    /// Claude Code puts `.in_use/<pid>` into a plugin's folder while a session uses it: `{"pid": 1232, "procStart": "…"}`.
+    /// Those come and go with every start, so they are no change of the plugin. Only exactly such a file is left out:
+    /// anything else in that folder is read and checked like the rest.
+    static func isRunMarker(_ path: String, _ data: Data) -> Bool {
+        let parts = path.split(separator: "/", omittingEmptySubsequences: false)
+        guard parts.count == 2, parts[0] == ".in_use", data.count <= 200, let pid = Int(parts[1]), String(pid) == parts[1],
+              let marker = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+              Set(marker.keys).isSubset(of: ["pid", "procStart"]), marker["pid"] as? Int == pid else { return false }
+        guard let start = marker["procStart"] else { return true }
+        return (start as? String).map { $0.count <= 40 && $0.allSatisfy { $0.isASCII && ($0.isLetter || $0.isNumber || " :+-.".contains($0)) } } ?? false
+    }
+
     /// Every file under `root`. A link is kept as a link, whatever it points to; the root itself may be a link to a
     /// folder (skills are often linked into an agent's folder from one shared place).
     static func read(_ root: URL, limits: SkillLimits = SkillLimits()) throws -> SkillFiles {
@@ -117,6 +129,7 @@ enum SkillFolder {
                     continue
                 }
                 let data = try Data(contentsOf: url)
+                if isRunMarker(relative, data) { continue }
                 total += UInt64(data.count)
                 files.append(SkillFile(path: relative, bytes: data, size: UInt64(data.count), digest: Data(SHA256.hash(data: data)), isExecutable: executable))
             }
