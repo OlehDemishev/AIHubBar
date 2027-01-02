@@ -21,6 +21,18 @@
 - older checks, one by one: the journal entry «The header shortened» (2027-01-01)
 <!-- summary:end -->
 
+## 2027-01-02 — Windows: the Mac's safety and connection fixes (branch `fix/desktop-safety-leftovers`)
+
+Done: line 2 of SPEC-windows §12. The app's git calls start no file-system monitor and no hooks a repository's config names;
+background tasks may not edit `.git`. Keys are cut out of every text for Telegram (`without_keys`). One device may have at most
+20 later continues waiting. A refused Telegram token pauses the bot for 30 minutes and is said once in a notification; a request
+that didn't go out is tried again after 30 s, not every 3 s. A relay token or hub key that can't be read is no longer taken
+for a missing one, so the computer doesn't register anew and lose its pairings. A relay that is down (5xx, 429) is left out for
+2 to 15 minutes, a pairing it closed for Pro (4402) for 10. «Скопировать код» asks clipboard histories not to keep the pairing code.
+Checked: on the laptop (Windows 11) `cargo test --workspace`: all but `keys_in_the_system_store` and `ipc_roundtrip`, which fail over
+SSH on `main` too and pass in CI. New tests: a repository's own monitor and hook don't run, the relay's pauses, an unreadable token.
+Left: the notification and the clipboard marks were not seen in the running app.
+
 ## 2027-01-02 — Windows: closed sessions go on, safely (branch `feat/desktop-session-resume`)
 
 Done: what Windows lacks against the Mac, by code, is the table in SPEC-windows §12; this is its first line.

@@ -436,6 +436,15 @@ pub fn phones_pair(app: AppHandle) {
     app.state::<Phones>().pair(&app);
 }
 
+/// «Скопировать код»: the code pairs a device, so clipboard histories are asked not to keep it. False — not copied here
+/// (another system): the page copies it itself.
+#[tauri::command]
+pub fn phones_copy_code(app: AppHandle) -> bool {
+    let phones = app.state::<Phones>();
+    let inner = phones.inner.lock().unwrap();
+    matches!(&inner.step, Step::Showing { url, .. } if claudepult_core::clipboard::write_secret(url))
+}
+
 #[tauri::command]
 pub fn phones_decide(app: AppHandle, accept: bool) {
     app.state::<Phones>().decide(&app, accept);

@@ -674,7 +674,7 @@ fn main() {
             quick_prompt::quick_prompt_settings, quick_prompt::set_quick_prompt_hot_key, quick_prompt::open_quick_prompt,
             quick_prompt::close_quick_prompt, command_hot_keys::hot_key_from_press, command_hot_keys::set_hot_key_recording,
             profiles::choose_import, profiles::import_view, profiles::apply_import, profiles::cancel_import,
-            phones::phones_view, phones::phones_pair, phones::phones_decide, phones::phones_cancel, phones::phones_unpair,
+            phones::phones_view, phones::phones_pair, phones::phones_copy_code, phones::phones_decide, phones::phones_cancel, phones::phones_unpair,
             remote::remote_view, remote::remote_discover, remote::remote_update, remote::remote_remove, remote::remote_install,
             remote::remote_reconnect, remote::remote_terminal, remote::remote_startable, remote::remote_start,
             remote::remote_send_task, remote::remote_stop_run, remote::remote_run_log, remote::remote_continue_run, remote::remote_allow_background, remote::remote_fetch_branch, remote::remote_tidy_run,

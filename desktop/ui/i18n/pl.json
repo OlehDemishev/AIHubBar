@@ -1043,6 +1043,7 @@
  "Создайте первый профиль": "Utwórz pierwszy profil",
  "Создать": "Utwórz",
  "Создать %@": "Utwórz %@",
+ "Сообщения не приходят в Telegram. Замените или удалите токен бота в настройках, раздел «Telegram».": "Wiadomości nie docierają do Telegramu. Zmień lub usuń token bota w ustawieniach, w sekcji „Telegram”.",
  "Сообщить на GitHub…": "Zgłoś na GitHubie…",
  "Сообщить о проблеме…": "Zgłoś problem…",
  "Состояние сессий Codex": "Stan sesji Codex",

@@ -187,6 +187,51 @@ pub fn write_files(_paths: &[String]) -> bool {
     false
 }
 
+/// Puts a secret text (a pairing code) on the clipboard, asking clipboard histories, this app's and Windows' own, and
+/// Windows' sync to other computers not to keep it.
+#[cfg(windows)]
+pub fn write_secret(text: &str) -> bool {
+    use windows_sys::Win32::Foundation::GlobalFree;
+    use windows_sys::Win32::System::DataExchange::{CloseClipboard, EmptyClipboard, OpenClipboard, RegisterClipboardFormatW, SetClipboardData};
+    use windows_sys::Win32::System::Memory::{GlobalAlloc, GlobalLock, GlobalUnlock, GMEM_MOVEABLE};
+    const CF_UNICODETEXT: u32 = 13;
+    let wide = |text: &str| text.encode_utf16().chain(std::iter::once(0)).collect::<Vec<u16>>();
+    // SAFETY: each block is filled before the clipboard gets it, and freed only when the clipboard refused it.
+    unsafe {
+        let put = |format: u32, bytes: &[u8]| {
+            let memory = GlobalAlloc(GMEM_MOVEABLE, bytes.len());
+            let target = if memory.is_null() { std::ptr::null_mut() } else { GlobalLock(memory) };
+            if target.is_null() {
+                return false;
+            }
+            std::ptr::copy_nonoverlapping(bytes.as_ptr(), target.cast::<u8>(), bytes.len());
+            GlobalUnlock(memory);
+            let taken = format != 0 && !SetClipboardData(format, memory as _).is_null();
+            if !taken {
+                GlobalFree(memory);
+            }
+            taken
+        };
+        if OpenClipboard(std::ptr::null_mut()) == 0 {
+            return false;
+        }
+        EmptyClipboard();
+        // The marks first: a history that looks at once finds them there.
+        for name in ["ExcludeClipboardContentFromMonitorProcessing", "CanIncludeInClipboardHistory", "CanUploadToCloudClipboard"] {
+            put(RegisterClipboardFormatW(wide(name).as_ptr()), &0u32.to_ne_bytes());
+        }
+        let bytes: Vec<u8> = wide(text).iter().flat_map(|unit| unit.to_ne_bytes()).collect();
+        let taken = put(CF_UNICODETEXT, &bytes);
+        CloseClipboard();
+        taken
+    }
+}
+
+#[cfg(not(windows))]
+pub fn write_secret(_text: &str) -> bool {
+    false
+}
+
 /// A new copy goes on top; the same text again moves up instead of repeating, keeping its pin; pinned entries stay,
 /// the rest beyond the limit fall off.
 pub fn adding(item: ClipItem, items: &[ClipItem], limit: usize) -> Vec<ClipItem> {
