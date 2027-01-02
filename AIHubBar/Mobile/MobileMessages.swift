@@ -349,6 +349,17 @@ extension Mobile {
                     _ = try line.optionalBool("cont")
                     _ = try line.optional("name") { (1...64).contains($0.unicodeScalars.count) }
                     _ = try line.optionalCount("of")
+                    if let diffs = line.value("diff") {
+                        guard let diffs = diffs.array, diffs.count <= 5 else { throw .shape }
+                        for item in diffs {
+                            guard let fields = item.object else { throw .shape }
+                            let diff = Body(fields)
+                            _ = try diff.required("path") { (1...1024).contains($0.unicodeScalars.count) }
+                            guard try diff.optionalCount("added") != nil, try diff.optionalCount("removed") != nil else { throw .shape }
+                            _ = try diff.optional("text") { $0.unicodeScalars.count <= 4000 }
+                            _ = try diff.optionalBool("cut")
+                        }
+                    }
                 }
             }
             _ = try b.optionalBool("more")
@@ -369,6 +380,25 @@ extension Mobile {
             }
             return .sessionField(session: try b.required("session", isID))
         case .sessionWork:
+            // The answer comes under the same name here too.
+            for (key, limit) in [("todos", 50), ("work", 20)] {
+                guard let value = b.value(key) else { continue }
+                guard let items = value.array, items.count <= limit else { throw .shape }
+                for item in items {
+                    guard let fields = item.object else { throw .shape }
+                    let item = Body(fields)
+                    if key == "todos" {
+                        _ = try item.required("text") { (1...200).contains($0.unicodeScalars.count) }
+                        _ = try item.required("state") { SessionTodo.Status(rawValue: $0) != nil }
+                    } else {
+                        _ = try item.required("id") { (1...64).contains($0.unicodeScalars.count) }
+                        _ = try item.required("kind") { SessionWork.Item.Kind(rawValue: $0) != nil }
+                        _ = try item.required("title") { $0.unicodeScalars.count <= 200 }
+                        _ = try item.optionalCount("since")
+                        _ = try item.optionalBool("stoppable")
+                    }
+                }
+            }
             return .sessionWork(session: try b.required("session", isID))
         case .sessionStopWork:
             return .sessionStopWork(session: try b.required("session", isID), id: try b.required("id") { (1...64).contains($0.unicodeScalars.count) })
