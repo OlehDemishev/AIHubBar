@@ -1032,3 +1032,4 @@ button.destructive { color: #ff453a; }
 /* Commands and outputs read left to right in every language. */
 .block-text, .step-full pre, .step-line .cut, .step-why { unicode-bidi: plaintext; }
 :root[dir="rtl"] .step-line[aria-expanded="true"] .mark { transform: rotate(-90deg); }
+:root[dir="rtl"] :is(.block-text, .step-why) { text-align: right; }
