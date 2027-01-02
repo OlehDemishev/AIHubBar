@@ -419,7 +419,7 @@ struct MainSessionsView: View {
     /// Whether a closed session can go on from its conversation (`ConversationComposer` offers it by the same rule).
     private func goesOn(_ target: ConversationTarget) -> Bool {
         switch target.source {
-        case .file: target.session.machine == nil && [.claudeCode, .codex, .antigravity].contains(target.session.agent)
+        case .file: target.session.machine == nil && [.claudeCode, .codex, .antigravity].contains(target.session.agent) && !target.session.isInAntigravityApp
         case .link(let pairing): links.sessionRow(target.session.id, on: pairing)?.resumable == true
         }
     }
@@ -462,7 +462,7 @@ struct MainSessionsView: View {
         let writes = goesOn || target?.writing(hosted: hosted, sessions: sessions, links: links) ?? .none != .none
         // A session AI Hub Bar runs has no terminal; an open one is worked in where it is open.
         if item.session.machine != nil || !hosted.isHosted(item.id) {
-            list.append(BarAction(id: "terminal", title: String(localized: "Открыть в Терминале"), keys: ["⌘", "T"],
+            list.append(BarAction(id: "terminal", title: item.session.isInAntigravityApp ? String(localized: "Открыть приложение") : String(localized: "Открыть в Терминале"), keys: ["⌘", "T"],
                                   shortcut: KeyboardShortcut("t", modifiers: .command), isMain: !writes) { SessionActions.show(item.session) })
         }
         if writes {

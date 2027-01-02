@@ -299,10 +299,18 @@ struct ConversationComposer: View {
         return String(localized: "Сессия открыта в другом месте. Агент получит текст как сообщение от AI Hub Bar: выполнит просьбу, но разрешением оно не считается, и команды со «/» не сработают.")
     }
 
+    /// Why there is no field: agy lets nobody write into a conversation open elsewhere.
+    private var elsewhereNote: String? {
+        guard session.agent == .antigravity, case .file = target.source, !hosted.holds(session.id) else { return nil }
+        return session.isInAntigravityApp
+            ? String(localized: "Беседа открыта в приложении Gemini или Antigravity. Отсюда её можно читать, а писать — только там.")
+            : String(localized: "Сессия открыта в Терминале. Писать в неё отсюда Antigravity не даёт: закройте её там, и она продолжится здесь.")
+    }
+
     /// Closed, and it can go on: this Mac's by `HostedSessions.resume`, which checks again; a linked computer's when its
     /// row says so.
     private var resumable: Bool {
-        guard [.claudeCode, .codex, .antigravity].contains(session.agent) else { return false }
+        guard [.claudeCode, .codex, .antigravity].contains(session.agent), !session.isInAntigravityApp else { return false }
         switch target.source {
         case .file:
             guard session.machine == nil, !hosted.holds(session.id) else { return false }
@@ -544,6 +552,13 @@ struct ConversationComposer: View {
             .onChange(of: text) { menuIndex = 0 }
         } else if goingOn || resumable {
             closed
+        } else if let elsewhereNote {
+            VStack(alignment: .leading, spacing: 0) {
+                Rectangle().fill(Design.Base.separator.color).frame(height: 1)
+                Text(verbatim: elsewhereNote).scaledFont(size: 12).foregroundStyle(Design.Base.secondary.color)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.horizontal, 20).padding(.vertical, 12)
+            }
         }
     }
 

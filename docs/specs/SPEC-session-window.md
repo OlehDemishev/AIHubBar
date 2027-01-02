@@ -296,6 +296,7 @@ codex-cli 0.180.0 and agy 1.6.7, with throwaway conversations.
 | Files and pictures | yes | yes | yes |
 | Permission and question cards | yes | yes | yes |
 | Plan: approve or give back | yes | yes: approved, it goes on in «asks» | yes, the same |
+| Session open elsewhere: seen in the list | yes, the hook | yes, the hook | yes, from agy's own list: Terminal, the Gemini app, the Antigravity app (`~/.gemini/antigravity`) |
 | Session open elsewhere: write | yes, its inbox | yes, `codex queue` or held until it is free | **no**: two processes would write one conversation; the field says so |
 | Session open elsewhere: permissions | yes, the hook | yes, the hook | **no**: agy has no hook this app uses; answer there |
 | Session open elsewhere: questions, plans | yes, the hook | **no**: its hook has neither; answer there | **no**, answer there |

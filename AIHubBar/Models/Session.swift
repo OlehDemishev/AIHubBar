@@ -144,6 +144,11 @@ struct Session: Decodable, Identifiable, Equatable, Sendable {
         agent = (try? c.decodeIfPresent(AgentKind.self, forKey: .agent)) ?? .claudeCode
     }
 
+    /// `entrypoint` of an Antigravity conversation of the Gemini app or the Antigravity app.
+    static let antigravityApp = "antigravity-app"
+    /// Such a one is read here and gone on with only there.
+    var isInAntigravityApp: Bool { entrypoint == Self.antigravityApp }
+
     /// «Claude», «Copilot»: who waits or works, in notifications and hints.
     var agentName: String {
         switch agent {

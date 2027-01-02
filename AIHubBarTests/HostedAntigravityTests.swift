@@ -429,6 +429,63 @@ struct HostedAntigravityTests {
         #expect(!home.closedSessions(temporary: AntigravityHome.temporaryFolders, isOpen: { _ in false }).contains { $0.id == id(4) })
     }
 
+    /// The Gemini app and the Antigravity app keep theirs in a folder of their own; a Terminal one is beside them.
+    @Test func whatIsOpenElsewhereIsInTheList() throws {
+        let folder = try scratch()
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let home = AntigravityHome(folder: folder.appending(path: "gemini")), work = folder.appending(path: "work")
+        try FileManager.default.createDirectory(at: work, withIntermediateDirectories: true)
+        func id(_ n: Int) -> String { String(format: "%08d-0000-4000-8000-000000000000", n) }
+        func list(_ root: URL, _ rows: [(n: Int, title: String, folder: String, status: String, age: TimeInterval, machine: Int)], marked: Bool) throws {
+            try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+            var sql = "CREATE TABLE conversation_summaries(conversation_id TEXT, title TEXT, workspace_uris TEXT, last_modified_time TEXT, "
+                + "status TEXT, parent_conversation_id TEXT\(marked ? ", non_top_level NUMERIC" : ""));"
+            for row in rows {
+                sql += "INSERT INTO conversation_summaries VALUES('\(id(row.n))', '\(row.title)', '\(row.folder)', "
+                    + "'\(AntigravityConversations.stamp(Date.now.addingTimeInterval(-row.age)))+00:00', 'CASCADE_RUN_STATUS_\(row.status)', ''\(marked ? ", \(row.machine)" : ""));"
+            }
+            let sqlite = Process()
+            sqlite.executableURL = URL(fileURLWithPath: "/usr/bin/sqlite3")
+            sqlite.arguments = [root.appending(path: "conversation_summaries.db").path, sql]
+            try sqlite.run()
+            sqlite.waitUntilExit()
+        }
+        let here = "[\"\(work.absoluteString)\"]"
+        // 1 held, 2 let go an hour ago, 3 let go yesterday, 4 the CLI's own named here too, 5 without a project.
+        try list(home.apps, [(1, "В приложении", here, "RUNNING", 86_400, 0), (2, "", here, "IDLE", 3600, 0), (3, "old", here, "IDLE", 86_400, 0),
+                             (4, "elsewhere", here, "IDLE", 60, 0), (5, "chat", "", "IDLE", 60, 0)], marked: false)
+        for n in [1, 2, 3, 5] { try write("db", to: home.apps.appending(path: "conversations/\(id(n)).db")) }
+        try write(#"{"step_index":0,"source":"USER_EXPLICIT","type":"USER_INPUT","content":"<USER_REQUEST>\nпроба\n</USER_REQUEST>"}"# + "\n",
+                  to: home.apps.appending(path: "brain/\(id(2))/.system_generated/logs/transcript_full.jsonl"))
+        // 6 held in Terminal, 7 a script's, 8 closed.
+        try list(home.cli, [(6, "", here, "IDLE", 60, 0), (7, "", here, "RUNNING", 60, 1), (8, "closed", here, "IDLE", 60, 0)], marked: true)
+        for n in [6, 7, 8] { try write("db", to: home.database(id(n))) }
+        let holders = try [home.apps.appending(path: "conversations/\(id(1)).db"), home.database(id(6)), home.database(id(7))].map(sleeper)
+        let other = try sleeper(holding: home.database(id(8)))
+        defer { (holders + [other]).forEach { $0.terminate() } }
+
+        // Started by this test they would be our own, so each is taken for another's.
+        let pids = holders.map(\.processIdentifier)
+        func open(_ isHolder: Bool = true) -> [Session] {
+            home.openSessions(temporary: [], processes: { pids }, holders: { _ in isHolder }, own: other.processIdentifier, home: folder)
+        }
+        let found = Dictionary(uniqueKeysWithValues: open().map { ($0.id, $0) })
+        #expect(Set(found.keys) == [id(1), id(2), id(5), id(6)])
+        #expect(found[id(1)]?.state == .running && found[id(1)]?.isInAntigravityApp == true && found[id(1)]?.firstPrompt == "В приложении")
+        #expect(found[id(2)]?.state == .done && found[id(2)]?.firstPrompt == "проба")
+        #expect(found[id(2)].flatMap(SessionTranscript.file) != nil, "its conversation is read")
+        #expect(found[id(5)]?.displayProject == "Antigravity" && found[id(5)]?.cwd == folder.path)
+        #expect(found[id(6)]?.isInAntigravityApp == false && found[id(6)]?.agent == .antigravity)
+        // No app and no Terminal: nothing is open.
+        #expect(open(false).isEmpty)
+
+        // One AI Hub Bar ran and let go is shown as it is now; one it runs stays its own.
+        let ended = try #require(found[id(6)]), ran = SessionStore.Item(session: ended, state: .ended)
+        #expect(SessionStore.adding(open(), to: [ran]).first { $0.id == id(6) }?.state == .done)
+        let runs = SessionStore.Item(session: ended, state: .running)
+        #expect(SessionStore.adding(open(), to: [runs]).filter { $0.id == id(6) } == [runs])
+    }
+
     @Test func theRowsOfOurOwnAreRemembered() throws {
         let folder = try scratch()
         defer { try? FileManager.default.removeItem(at: folder) }

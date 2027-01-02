@@ -5,7 +5,7 @@
 **Updated:** 2027-01-02
 
 **Now:**
-- merged after 0.19.0, not released: limit history, pinning, the archive and deleting for paired devices (#1223, on the Mac mini as build 2987); a refused Telegram token and unreadable keys (#1224); conversations in the demo (#1225); the session window on the Mac, stages 3–7, and every agent alike in it
+- merged after 0.19.0, not released: limit history, pinning, the archive and deleting for paired devices (#1223, on the Mac mini as build 2987); a refused Telegram token and unreadable keys (#1224); conversations in the demo (#1225); the session window on the Mac, stages 3–7, and every agent alike in it; Antigravity conversations of the Gemini app in the list
 - Windows is level with the Mac by SPEC-windows §12, all ten lines merged 2027-01-02 (#1227–#1230, #1232–#1236, #1238), and its sessions are alike for every agent; a message goes into a Claude Code session open elsewhere on Windows too; not released
 
 **Next:**
@@ -21,6 +21,15 @@
 - **Accounts:** «Communication Notifications» for the App ID, APNs and Firebase keys, the stores' agreements, 2FA and alerts on Cloudflare, a deploy of the Telegram Worker, the privacy policy read
 - older checks, one by one: the journal entry «The header shortened» (2027-01-01)
 <!-- summary:end -->
+
+## 2027-01-02 — Antigravity conversations of the Gemini app, the Antigravity app and Terminal in the list (branch `feat/antigravity-apps`)
+
+Done: Oleh wrote a conversation in the Gemini app's Antigravity and saw nothing. Those apps keep theirs in `~/.gemini/antigravity`, and only the
+CLI's folder was read, its open ones only in the panel. Now every one open elsewhere is a session of the list, with the whole conversation, on
+this Mac and the phone; runs of scripts are left out. Writing stays in the app, and the place of the field says so; «Открыть приложение».
+Checked: Oleh's own conversation in the window drawn off screen; a new test with both folders; the whole suite: CI.
+Left: plain chats of the Gemini app (not Antigravity) live at Google, nothing of them is on the Mac: they can't be shown. A new one shows within 15 seconds.
+Whether one waits for a permission is not known. The Antigravity app itself was not running: read by the same folder, not tried. Windows reads only the CLI's folder.
 
 ## 2027-01-02 — Every agent alike on the Mac (branch `feat/agents-alike`)
 

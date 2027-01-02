@@ -27496,6 +27496,82 @@
         }
       }
     },
+    "Беседа открыта в приложении Gemini или Antigravity. Отсюда её можно читать, а писать — только там.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The conversation is open in the Gemini or Antigravity app. You can read it here, but write only there."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Розмову відкрито в застосунку Gemini або Antigravity. Звідси її можна читати, а писати — лише там."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Unterhaltung ist in der App Gemini oder Antigravity geöffnet. Hier können Sie sie lesen, schreiben nur dort."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La conversation est ouverte dans l’app Gemini ou Antigravity. Vous pouvez la lire ici, mais écrire seulement là-bas."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La conversación está abierta en la app Gemini o Antigravity. Aquí puede leerla, pero escribir solo allí."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La conversazione è aperta nell’app Gemini o Antigravity. Qui può leggerla, ma scrivere solo lì."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A conversa está aberta no app Gemini ou Antigravity. Aqui você pode lê-la, mas escrever só lá."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rozmowa jest otwarta w aplikacji Gemini lub Antigravity. Tutaj można ją czytać, a pisać tylko tam."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この会話は Gemini または Antigravity アプリで開かれています。ここでは読むことだけができ、書き込みはそのアプリで行います。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 대화는 Gemini 또는 Antigravity 앱에서 열려 있습니다. 여기서는 읽기만 할 수 있고, 쓰기는 그 앱에서만 됩니다."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المحادثة مفتوحة في تطبيق Gemini أو Antigravity. يمكنك قراءتها هنا، أما الكتابة فهناك فقط."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Percakapan ini terbuka di aplikasi Gemini atau Antigravity. Di sini Anda bisa membacanya, tetapi menulis hanya di sana."
+          }
+        }
+      }
+    },
     "Без значка": {
       "localizations": {
         "ar": {
@@ -132335,6 +132411,82 @@
         }
       }
     },
+    "Сессия открыта в Терминале. Писать в неё отсюда Antigravity не даёт: закройте её там, и она продолжится здесь.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The session is open in Terminal. Antigravity does not allow writing into it from here: close it there, and it can go on here."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сесію відкрито в Терміналі. Писати в неї звідси Antigravity не дає: закрийте її там, і її можна буде продовжити тут."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Sitzung ist im Terminal geöffnet. Antigravity erlaubt nicht, von hier aus hineinzuschreiben: Schließen Sie sie dort, dann kann sie hier weitergehen."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La session est ouverte dans Terminal. Antigravity ne permet pas d’y écrire d’ici : fermez-la là-bas et elle pourra continuer ici."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La sesión está abierta en Terminal. Antigravity no permite escribir en ella desde aquí: ciérrela allí y podrá continuar aquí."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La sessione è aperta nel Terminale. Antigravity non permette di scriverci da qui: la chiuda lì e potrà continuare qui."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A sessão está aberta no Terminal. O Antigravity não permite escrever nela daqui: feche-a lá e ela poderá continuar aqui."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sesja jest otwarta w Terminalu. Antigravity nie pozwala pisać w niej stąd: zamknij ją tam, a będzie można kontynuować ją tutaj."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "セッションはターミナルで開かれています。Antigravity ではここから書き込めません。ターミナルで閉じると、ここで続けられます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "세션이 터미널에서 열려 있습니다. Antigravity는 여기서 쓰는 것을 허용하지 않습니다. 터미널에서 닫으면 여기서 이어갈 수 있습니다."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الجلسة مفتوحة في الطرفية. لا يسمح Antigravity بالكتابة فيها من هنا: أغلقها هناك ويمكن متابعتها هنا."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sesi terbuka di Terminal. Antigravity tidak mengizinkan menulis ke dalamnya dari sini: tutup di sana, lalu sesi bisa dilanjutkan di sini."
+          }
+        }
+      }
+    },
     "Сессия открыта в Терминале. Агент получит текст как сообщение от AI Hub Bar: выполнит просьбу, но разрешением оно не считается, и команды со «/» не сработают.": {
       "localizations": {
         "en": {
@@ -147328,6 +147480,82 @@
           "stringUnit": {
             "state": "translated",
             "value": "Відкрити Термінал і увійти"
+          }
+        }
+      }
+    },
+    "Открыть приложение": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open App"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Відкрити застосунок"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App öffnen"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvrir l’app"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abrir la app"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apri l’app"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abrir o app"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Otwórz aplikację"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アプリを開く"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "앱 열기"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "فتح التطبيق"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buka Aplikasi"
           }
         }
       }
