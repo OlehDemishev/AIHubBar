@@ -7,12 +7,13 @@ import SwiftUI
 final class ConversationDrafts {
     static let shared = ConversationDrafts()
     var texts: [String: String] = [:]
+    var pictures: [String: [HostedPicture]] = [:]
     var pending: [String: PendingMessages] = [:]
     /// The session whose field takes the keyboard next (⌘L).
     var focus: String?
 
     func isEmpty(_ session: String) -> Bool {
-        texts[session, default: ""].trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        texts[session, default: ""].trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && pictures[session] == nil
     }
 }
 
@@ -133,7 +134,7 @@ struct ConversationPane: View {
         } else if !feed.loaded, feed.entries.isEmpty {
             ProgressView().controlSize(.small).frame(maxWidth: .infinity, maxHeight: .infinity)
         } else {
-            ConversationTranscript(blocks: feed.blocks, agent: session.agent.title, words: finds ? words : "", matches: matches,
+            ConversationTranscript(blocks: feed.blocks, agent: session.agent.title, words: finds ? words : "", matches: matches, writing: ConversationWriting.shown(hosted.writing[session.id], entries: feed.entries),
                                    current: matches.indices.contains(index) ? matches[index] : nil)
         }
         if let request = sessions.approvals[session.id] {

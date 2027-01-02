@@ -73,7 +73,7 @@ extension Mobile {
     // MARK: Items
 
     static func session(_ item: SessionStore.Item, computer: String, logRev: Int64? = nil, writable: Bool = false,
-                        inbox: Bool = false, resumable: Bool = false) -> JSONOut {
+                        inbox: Bool = false, resumable: Bool = false, field: Bool = false) -> JSONOut {
         let session = item.session
         let state: String = switch item.state {
         case .running, .unknown: "running"
@@ -97,7 +97,8 @@ extension Mobile {
         if let rev = logRev { fields.append(("log_rev", .integer(rev))) }
         // `inbox`: open elsewhere on this Mac, `session.send` goes in as a message from AI Hub Bar; no «Стоп», no end.
         // `resumable`: closed, and `session.resume` goes on with it there.
-        if writable { fields.append(("writable", .bool(true))) }
+        // `field`: a Claude Code session with its model, effort, mode and commands.
+        if writable { fields += [("writable", .bool(true))] + (field ? [("field", .bool(true))] : []) }
         else if inbox { fields.append(("inbox", .bool(true))) }
         else if resumable { fields.append(("resumable", .bool(true))) }
         if let title = session.title { fields.append(("title", .string(String(title.prefix(SessionMarks.titleLimit))))) }
@@ -168,6 +169,29 @@ extension Mobile {
             more = index > 0
         }
         return .object([("session", .string(session)), ("lines", .array(page)), ("more", .bool(more)), ("rev", .integer(rev))])
+    }
+
+    /// What `session.field` answers. `modes` — those a device may choose: both ask.
+    static let deviceModes = ["default", "plan"]
+
+    static func sessionField(session: String, _ field: HostedField) -> JSONOut {
+        func short(_ text: String, _ limit: Int) -> String { String(String.UnicodeScalarView(text.unicodeScalars.prefix(limit))) }
+        var fields: [(String, JSONOut)] = [("session", .string(session))]
+        if let model = field.current?.id, model.count <= 64 { fields.append(("model", .string(model))) }
+        if let effort = field.effort { fields.append(("effort", .string(short(effort, 16)))) }
+        if let mode = field.mode { fields.append(("mode", .string(short(mode, 32)))) }
+        fields.append(("models", .array(field.models.filter { $0.id.count <= 64 }.prefix(24).map { model in
+            .object([("id", .string(model.id)), ("title", .string(short(model.title.isEmpty ? model.id : model.title, 64))),
+                     ("efforts", .array(model.efforts.prefix(8).map { .string(short($0, 16)) }))])
+        })))
+        fields.append(("commands", .array(field.commands.filter { $0.id.count <= 64 }.prefix(150).map { command in
+            var item: [(String, JSONOut)] = [("name", .string(command.id))]
+            if !command.hint.isEmpty { item.append(("hint", .string(short(command.hint, 64)))) }
+            if !command.about.isEmpty { item.append(("about", .string(short(command.about, 120)))) }
+            return .object(item)
+        })))
+        fields.append(("modes", .array(deviceModes.map { .string($0) })))
+        return .object(fields)
     }
 
     static func request(_ own: ApprovalRequest, agent: String, computer: String) -> JSONOut {
@@ -586,7 +610,7 @@ final class MobileAppState: Mobile.HubHandler {
                                               logRev: SessionTranscript.logRev(of: $0.session),
                                               writable: runsHere && hosted.takesMessageFromDevice(hosted: $0.id),
                                               inbox: !runsHere && hosted.takesFromDevice($0, among: known),
-                                              resumable: isResumable($0)))
+                                              resumable: isResumable($0), field: runsHere && $0.session.agent == .claudeCode))
             },
             "requests": requests.map {
                 ($0.id, Mobile.request($0, agent: agents[$0.sessionID] ?? "claude", computer: $0.machineID.map(ids.computer(for:)) ?? id))
@@ -792,6 +816,21 @@ final class MobileAppState: Mobile.HubHandler {
             return (.reply, intoSession(id, from: from) { hosted.send(id, text, fromDevice: true, device: from) })
         case let .sessionInterrupt(id):
             return (.reply, intoSession(id, from: from, interrupt: true) { hosted.interrupt(id) })
+        case let .sessionField(id):
+            guard hosted.sessions[id]?.agent == .claudeCode else {
+                return (.reply, Mobile.reply(ok: false, error: listed(id) != nil ? "not_allowed" : "not_found"))
+            }
+            guard let field = hosted.fields[id], !field.models.isEmpty else { return (.reply, Mobile.reply(ok: false, error: "unavailable")) }
+            return (.sessionField, Mobile.sessionField(session: id, field))
+        case let .sessionSet(id, choice):
+            guard hosted.sessions[id]?.agent == .claudeCode else {
+                return (.reply, Mobile.reply(ok: false, error: listed(id) != nil ? "not_allowed" : "not_found"))
+            }
+            // Letting Claude act with fewer questions stays at the computer (SPEC-session-window, «Security»).
+            if case .mode(let mode) = choice, !Mobile.deviceModes.contains(mode) { return (.reply, Mobile.reply(ok: false, error: "not_allowed")) }
+            guard hosted.choose(choice, in: id) else { return (.reply, Mobile.reply(ok: false, error: "failed")) }
+            journal(Mobile.Journal.managed("set up", id, project: hosted.sessions[id]?.project ?? "?", from: from))
+            return (.reply, Mobile.reply(ok: true))
         case let .sessionRename(id, title):
             return (.reply, manage(id, "renamed", from: from) { sessions.rename(id, to: title) })
         case let .sessionHide(id):

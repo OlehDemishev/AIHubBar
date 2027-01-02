@@ -215,6 +215,17 @@ struct ConversationComposer: View {
         nonmutating set { drafts.pending[session.id] = newValue }
     }
     private var drafts: ConversationDrafts { .shared }
+    private var pictures: [HostedPicture] {
+        get { drafts.pictures[session.id] ?? [] }
+        nonmutating set { drafts.pictures[session.id] = newValue.isEmpty ? nil : newValue }
+    }
+    /// The field of a linked computer's session, asked while its conversation is on screen.
+    @State private var linked: (field: HostedField, modes: [String])?
+    /// The project's files for «@», read when the first one is asked for.
+    @State private var files: [String]?
+    @State private var menuIndex = 0
+    /// What was typed when the menu was put away with Esc.
+    @State private var menuClosed: String?
     private var typed: Binding<String> { Binding { text } set: { text = $0 } }
     @FocusState private var focused: Bool
     @State private var problem: String?
@@ -232,6 +243,17 @@ struct ConversationComposer: View {
     @State private var takesDevices = false
 
     private var session: Session { target.session }
+
+    /// A Claude Code session this Mac runs has the full field: pictures, «@», «/», the line, the model and the mode.
+    private var full: Bool {
+        guard case .file = target.source, session.agent == .claudeCode else { return false }
+        return hosted.isHosted(session.id)
+    }
+
+    /// Its model, effort, mode and commands: this Mac's own session or a linked computer's.
+    private var field: (field: HostedField, modes: [String])? {
+        full ? (hosted.fields[session.id] ?? HostedField(), HostedField.modes) : linked
+    }
 
     private var writing: ConversationTarget.Writing { target.writing(hosted: hosted, sessions: sessions, links: links) }
 
@@ -284,6 +306,11 @@ struct ConversationComposer: View {
             // Not while the message just written is being tried.
             if !held.isEmpty, !sending { heldLines }
             if !returned.isEmpty { returnedLines }
+            if let line = hosted.queued[session.id] {
+                ComposerQueue(messages: line, answering: hosted.sessions[session.id]?.answering == true,
+                              send: { hosted.sendNow($0.id, in: session.id) }, edit: takeBack,
+                              remove: { hosted.unqueue($0.id, in: session.id) })
+            }
             if writing == .none, hosted.stuck[session.id]?.isEmpty == false { leftInQueue }
             bottom
         }
@@ -296,6 +323,7 @@ struct ConversationComposer: View {
         .onChange(of: held) { old, new in heldChanged(from: old, to: new) }
         .task(id: session.id) { await watchCodex() }
         .task(id: session.id) { await readAntigravityAccess() }
+        .task(id: linkedField) { await readLinked() }
     }
 
     private var held: [CodexHeld] {
@@ -447,6 +475,13 @@ struct ConversationComposer: View {
                         .fixedSize(horizontal: false, vertical: true)
                         .padding(.horizontal, 20).padding(.top, 8)
                 }
+                if full, let why = hosted.fieldProblems[session.id] {
+                    Text(verbatim: why).scaledFont(size: 12).foregroundStyle(Color.failure)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.horizontal, 20).padding(.top, 8)
+                }
+                if !menuRows.isEmpty { ComposerMenu(rows: menuRows, chosen: menuIndex, pick: pick) }
+                if !pictures.isEmpty { ComposerPictures(pictures: Binding { pictures } set: { pictures = $0 }) }
                 HStack(alignment: .bottom, spacing: 10) {
                     TextField("Написать в сессию", text: typed, axis: .vertical)
                         .focused($focused)
@@ -454,6 +489,7 @@ struct ConversationComposer: View {
                         .scaledFont(size: 13.5)
                         .lineLimit(1...8)
                         .onSubmit(send)
+                        .onKeyPress(phases: .down, action: key)
                     if state == .hosted(answering: true) {
                         Button("Стоп", action: stop)
                             .help("Остановить ответ; сессия останется")
@@ -462,12 +498,32 @@ struct ConversationComposer: View {
                         // While a request waits and nothing is written, ⌘↩ allows it (`RequestCard`).
                         .keyboardShortcut(text.isEmpty ? nil : KeyboardShortcut(.return, modifiers: .command))
                         // Into an open session only once the conversation is read: what was there before is not this message.
-                        .disabled(text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || sending
+                        .disabled((text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && pictures.isEmpty) || sending
                                   || (state == .inbox && !feed.loaded))
                 }
                 .padding(.horizontal, 20)
-                .padding(.vertical, 12)
+                .padding(.top, 12)
+                .padding(.bottom, field == nil ? 12 : 6)
+                if let field {
+                    HStack(spacing: 14) {
+                        if full {
+                            Button(action: attach) { Image(systemName: "paperclip").accessibilityLabel(Text("Добавить картинку или файл")) }
+                                .buttonStyle(.borderless)
+                                .help("Добавить картинку или файл")
+                        }
+                        ComposerChoices(field: field.field, modes: field.modes, choose: choose)
+                        Spacer(minLength: 0)
+                    }
+                    .padding(.horizontal, 20)
+                    .padding(.bottom, 10)
+                }
             }
+            .modifier(PictureDrop(active: focused && (full || state == .inbox), take: take))
+            .task(id: wantsFiles) {
+                guard wantsFiles else { return }
+                files = await HostedField.files(in: session.cwd)
+            }
+            .onChange(of: text) { menuIndex = 0 }
         } else if goingOn || resumable {
             closed
         }
@@ -528,7 +584,9 @@ struct ConversationComposer: View {
     private func send() {
         let message = text.trimmingCharacters(in: .whitespacesAndNewlines)
         let state = writing
-        guard !message.isEmpty, !sending, state != .none, state != .inbox || feed.loaded else { return }
+        if menuRows.indices.contains(menuIndex) { return pick(menuRows[menuIndex]) }
+        guard !message.isEmpty || !pictures.isEmpty, !sending, state != .none, state != .inbox || feed.loaded else { return }
+        if full { return say(message) }
         // Read before sending: the agent may have written it down by the time the send returns.
         let last = feed.entries.last?.id ?? -1
         switch target.source {
@@ -564,6 +622,130 @@ struct ConversationComposer: View {
                 sending = false
             }
         }
+    }
+
+    // MARK: The full field
+
+    /// The pictures are read and made to fit away from the window.
+    private func say(_ message: String) {
+        let chosen = pictures
+        sending = true
+        Task {
+            defer { sending = false }
+            let ready = await Task.detached(priority: .userInitiated) { chosen.compactMap { $0.ready() } }.value
+            guard ready.count == chosen.count else {
+                problem = String(localized: "Одну из картинок не прочитать: уберите её или добавьте другую.")
+                return
+            }
+            guard hosted.say(session.id, HostedQueued(text: message, pictures: ready)) else {
+                problem = String(localized: "Не отправлено: сессия закрылась раньше.")
+                return
+            }
+            problem = nil
+            if text.trimmingCharacters(in: .whitespacesAndNewlines) == message { text = "" }
+            pictures.removeAll { picture in chosen.contains { $0.id == picture.id } }
+        }
+    }
+
+    private func takeBack(_ message: HostedQueued) {
+        guard let back = hosted.unqueue(message.id, in: session.id) else { return }
+        // What is being written stays, after it.
+        text = [back.text, text].filter { !$0.isEmpty }.joined(separator: "\n")
+        pictures = back.pictures + pictures
+        focused = true
+    }
+
+    private func choose(_ choice: HostedSessions.FieldChoice) {
+        guard case .link(let pairing) = target.source else {
+            hosted.choose(choice, in: session.id)
+            return
+        }
+        Task {
+            problem = await links.choose(choice, session: session.id, on: pairing)
+            // Claude Code there says what came of it a moment later.
+            try? await Task.sleep(for: .milliseconds(600))
+            linked = await links.field(session.id, on: pairing) ?? linked
+        }
+    }
+
+    /// The linked session whose field is asked for: nil when it has none.
+    private var linkedField: String? {
+        guard case .link(let pairing) = target.source, links.sessionRow(session.id, on: pairing)?.field == true else { return nil }
+        return "\(pairing)|\(session.id)"
+    }
+
+    private func readLinked() async {
+        linked = nil
+        guard case .link(let pairing) = target.source, linkedField != nil else { return }
+        while !Task.isCancelled {
+            if let read = await links.field(session.id, on: pairing), !Task.isCancelled { linked = read }
+            try? await Task.sleep(for: .seconds(linked == nil ? 3 : 20))
+        }
+    }
+
+    private var wantsFiles: Bool {
+        guard full, files == nil, case .file? = HostedField.typing(text) else { return false }
+        return true
+    }
+
+    private var menuRows: [ComposerMenu.Row] {
+        guard let field, focused, menuClosed != text, let typing = HostedField.typing(text) else { return [] }
+        switch typing {
+        case .command(let query):
+            return HostedField.commands(field.field.commands, for: query).map {
+                ComposerMenu.Row(id: $0.id, title: "/" + $0.id, about: [$0.hint, $0.about].filter { !$0.isEmpty }.joined(separator: " · "))
+            }
+        case .file(let query):
+            return HostedField.files(files ?? [], for: query).map { ComposerMenu.Row(id: $0, title: $0, about: "") }
+        }
+    }
+
+    private func pick(_ row: ComposerMenu.Row) {
+        if case .command? = HostedField.typing(text) { text = row.title + " " } else { text = HostedField.finished(text, file: row.id) }
+        focused = true
+    }
+
+    /// ↑ ↓ ⇥ Esc are the menu's while it shows; ⇧↩ is a new line.
+    private func key(_ press: KeyPress) -> KeyPress.Result {
+        if press.key == .return, press.modifiers.contains(.shift) {
+            (NSApp.keyWindow?.firstResponder as? NSTextView)?.insertNewlineIgnoringFieldEditor(nil)
+            return .handled
+        }
+        let rows = menuRows
+        guard !rows.isEmpty else { return .ignored }
+        switch press.key {
+        case .downArrow: menuIndex = (menuIndex + 1) % rows.count
+        case .upArrow: menuIndex = (menuIndex + rows.count - 1) % rows.count
+        case .tab: pick(rows[min(menuIndex, rows.count - 1)])
+        case .escape: menuClosed = text
+        default: return .ignored
+        }
+        return .handled
+    }
+
+    private func attach() {
+        let panel = NSOpenPanel()
+        panel.allowsMultipleSelection = true
+        panel.canChooseDirectories = false
+        panel.directoryURL = URL(fileURLWithPath: session.cwd, isDirectory: true)
+        guard panel.runModal() == .OK else { return }
+        take(panel.urls, nil)
+    }
+
+    /// Dropped, pasted or chosen: a picture goes with the message, any other file by its path in the text.
+    private func take(_ urls: [URL], _ data: Data?) {
+        guard full else {
+            problem = String(localized: "Картинку или файл можно добавить там, где сессия открыта.")
+            return
+        }
+        var new = urls.filter(HostedPicture.isPicture).map { HostedPicture(source: .file($0), name: $0.lastPathComponent) }
+        if let data { new.append(HostedPicture(source: .data(data), name: String(localized: "Из буфера"))) }
+        problem = pictures.count + new.count > HostedPicture.limit
+            ? String(localized: "С одним сообщением уходит не больше \(HostedPicture.limit) картинок.") : nil
+        pictures = Array((pictures + new).prefix(HostedPicture.limit))
+        let mentions = urls.filter { !HostedPicture.isPicture($0) }.map { HostedField.mention($0, folder: session.cwd) }
+        guard !mentions.isEmpty else { return }
+        text = ([text.trimmingCharacters(in: .whitespaces)].filter { !$0.isEmpty } + mentions).joined(separator: " ") + " "
     }
 
     private func waitFor(_ message: String, after: Int) {

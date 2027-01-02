@@ -600,6 +600,8 @@ final class MobileLinks {
         var inbox = false
         /// Closed there: `session.resume` goes on with it.
         var resumable = false
+        /// `session.field` says what its field offers.
+        var field = false
     }
 
     /// A session there as that computer's last state gave it.
@@ -613,7 +615,8 @@ final class MobileLinks {
     nonisolated static func sessionRow(_ row: Mobile.JSON?) -> SessionRow? {
         guard let row = row?.object else { return nil }
         return SessionRow(writable: row["writable"]?.bool == true, running: row["state"]?.string == "running",
-                          inbox: row["inbox"]?.bool == true, resumable: row["resumable"]?.bool == true)
+                          inbox: row["inbox"]?.bool == true, resumable: row["resumable"]?.bool == true,
+                          field: row["field"]?.bool == true)
     }
 
     /// The closed sessions there that can go on, for the main list: those that left the panel's list too.
@@ -680,6 +683,38 @@ final class MobileLinks {
             AppLog.action("Links: \(text == nil ? "answer stopped in" : "message sent into") session \(session) on \(record.hub.name)", says: (text == nil ? String(localized: "Ответ в сессии на \(record.hub.name) остановлен") : String(localized: "Сообщение отправлено в сессию на \(record.hub.name)")))
         }
         return refusal
+    }
+
+    /// What the field of a session that computer runs offers; nil — not known now. `modes` are those it lets another
+    /// computer choose.
+    func field(_ session: String, on pairing: String) async -> (field: HostedField, modes: [String])? {
+        guard let client, let reply = await client.request(.sessionField, body: .object([("session", .string(session))]), to: pairing),
+              reply.t == .sessionField else { return nil }
+        return Self.field(reply)
+    }
+
+    nonisolated static func field(_ reply: Mobile.Message) -> (field: HostedField, modes: [String]) {
+        let b = reply.b
+        var field = HostedField(model: b["model"]?.string, effort: b["effort"]?.string, mode: b["mode"]?.string)
+        field.models = (b["models"]?.array ?? []).compactMap(\.object).compactMap { item in
+            item["id"]?.string.map { HostedField.Model(id: $0, resolved: nil, title: item["title"]?.string ?? $0, about: "",
+                                                       efforts: (item["efforts"]?.array ?? []).compactMap(\.string)) }
+        }
+        field.commands = (b["commands"]?.array ?? []).compactMap(\.object).compactMap { item in
+            item["name"]?.string.map { HostedField.Command(id: $0, about: item["about"]?.string ?? "", hint: item["hint"]?.string ?? "") }
+        }
+        return (field, (b["modes"]?.array ?? []).compactMap(\.string))
+    }
+
+    /// `session.set` there: nil when it took it, else why not, in words.
+    func choose(_ choice: HostedSessions.FieldChoice, session: String, on pairing: String) async -> String? {
+        guard let client else { return String(localized: "Тот компьютер не ответил.") }
+        let (key, value) = switch choice {
+        case .model(let model): ("model", model)
+        case .effort(let effort): ("effort", effort)
+        case .mode(let mode): ("mode", mode)
+        }
+        return Self.intoSessionRefusal(await client.request(.sessionSet, body: .object([("session", .string(session)), (key, .string(value))]), to: pairing))
     }
 
     /// What can be done to a session of another computer from here (stage 3): rename, pin and hide any, end only one its

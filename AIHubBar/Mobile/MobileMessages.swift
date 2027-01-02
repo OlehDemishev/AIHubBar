@@ -19,6 +19,9 @@ extension Mobile {
         case sessionLog = "session.log"
         case sessionSend = "session.send"
         case sessionInterrupt = "session.interrupt"
+        /// What the full field of a session the hub runs offers, and a change of it (SPEC-session-window stage 5).
+        case sessionField = "session.field"
+        case sessionSet = "session.set"
         case sessionStart = "session.start"
         /// A closed session goes on, live, with a message (SPEC-session-window stage 2).
         case sessionResume = "session.resume"
@@ -59,7 +62,7 @@ extension Mobile {
         var isCommand: Bool {
             switch self {
             case .approvalAnswer, .taskStart, .sessionContinue, .runStop, .runStopAll, .runFetchBranch, .pushPrefs, .unpair, .linkOffer,
-                 .sessionSend, .sessionInterrupt, .sessionStart, .sessionResume, .sessionRename, .sessionEnd, .sessionHide,
+                 .sessionSend, .sessionInterrupt, .sessionSet, .sessionStart, .sessionResume, .sessionRename, .sessionEnd, .sessionHide,
                  .sessionPin, .sessionRestore, .sessionDelete, .filesWrite: true
             default: false
             }
@@ -191,6 +194,8 @@ extension Mobile {
         case sessionLog(session: String, before: Int64?, after: Int64?)
         case sessionSend(session: String, text: String)
         case sessionInterrupt(session: String)
+        case sessionField(session: String)
+        case sessionSet(session: String, HostedSessions.FieldChoice)
         case sessionStart(SessionStart)
         case sessionResume(SessionResume)
         /// An empty title takes the person's title away.
@@ -347,6 +352,16 @@ extension Mobile {
                                 text: try b.required("text") { (1...16000).contains($0.unicodeScalars.count) })
         case .sessionInterrupt:
             return .sessionInterrupt(session: try b.required("session", isID))
+        case .sessionField:
+            return .sessionField(session: try b.required("session", isID))
+        case .sessionSet:
+            let word = { (text: String) in (1...64).contains(text.unicodeScalars.count) }
+            let choices: [HostedSessions.FieldChoice] = [
+                try b.optional("model", word).map { .model($0) }, try b.optional("effort", word).map { .effort($0) },
+                try b.optional("mode", word).map { .mode($0) },
+            ].compactMap { $0 }
+            guard choices.count == 1 else { throw .shape }
+            return .sessionSet(session: try b.required("session", isID), choices[0])
         case .sessionStart:
             guard let agent = b.string("agent").flatMap(Agent.init(rawValue:)) else { throw .shape }
             return .sessionStart(SessionStart(

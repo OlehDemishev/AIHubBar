@@ -20,9 +20,22 @@ final class HostedSessions {
         /// A message went in and its answer hasn't ended yet.
         var answering: Bool
         var agent: AgentKind = .claudeCode
+        /// What was chosen for it here: kept over a restart.
+        var model: String?
+        var effort: String?
+        var mode: String?
     }
 
     var sessions: [String: Info] = [:]
+    /// What each Claude session's field offers, and its model, effort and mode (`HostedField`).
+    private(set) var fields: [String: HostedField] = [:]
+    /// Why Claude Code refused the last change of them.
+    private(set) var fieldProblems: [String: String] = [:]
+    /// Messages written while Claude answers, in order; each goes in when the answer before it ends.
+    private(set) var queued: [String: [HostedQueued]] = [:]
+    /// What Claude is writing now, before its transcript has it.
+    private(set) var writing: [String: String] = [:]
+    @ObservationIgnored private var unshown: [String: String] = [:]
     /// Sessions `resume` is going on with right now.
     private(set) var resuming: Set<String> = []
 
@@ -112,6 +125,9 @@ final class HostedSessions {
         let project: String
         /// `codex` or `antigravity`; none — Claude Code (a list written before Codex).
         var agent: String?
+        var model: String?
+        var effort: String?
+        var mode: String?
     }
 
     private struct Running {
@@ -213,13 +229,13 @@ final class HostedSessions {
     /// Starts a session in `folder`: a new one with its first message, or an existing one (`resume`) going on here in
     /// place. Returns the session's id. The caller makes sure no other process has that session open.
     @discardableResult
-    func start(folder: String, project: String, text: String?, resume: String? = nil) throws -> String {
+    func start(folder: String, project: String, text: String?, resume: String? = nil, as kept: Kept? = nil) throws -> String {
         let id = resume ?? UUID().uuidString.lowercased()
         guard running[id] == nil else { throw ProcessError.launchFailed("claude", underlying: "already running here") }
 
         let process = Process()
         process.executableURL = URL(fileURLWithPath: claudePath())
-        process.arguments = HostedStream.arguments(session: id, resume: resume != nil)
+        process.arguments = HostedStream.arguments(session: id, resume: resume != nil, model: kept?.model, effort: kept?.effort, mode: kept?.mode)
         process.currentDirectoryURL = URL(fileURLWithPath: folder, isDirectory: true)
         var environment = ProcessRunner.environment()
         environment[HostedStream.environmentKey] = "1"
@@ -267,7 +283,11 @@ final class HostedSessions {
             }
         }
         running[id] = Running(process: process, input: stdin.fileHandleForWriting, reader: reader)
-        sessions[id] = Info(id: id, folder: folder, project: project, answering: false)
+        sessions[id] = Info(id: id, folder: folder, project: project, answering: false,
+                            model: kept?.model, effort: kept?.effort, mode: kept?.mode)
+        // Lists what the field offers; no message, so it costs nothing.
+        _ = write(HostedStream.control("aihubbar-list", "initialize"), to: stdin.fileHandleForWriting)
+        _ = write(HostedStream.control("aihubbar-applied", "get_settings"), to: stdin.fileHandleForWriting)
         saveList()
         watchHolders()
         AppLog.info("Hosted session \(id) started in \(folder)\(resume == nil ? "" : " (resumed)")")
@@ -299,6 +319,100 @@ final class HostedSessions {
         guard let session = running[id], write(HostedStream.userMessage(text), to: session.input) else { return false }
         sessions[id]?.answering = true
         return true
+    }
+
+    /// The person's own message from this Mac, with its pictures (encoded already). While Claude answers it waits in
+    /// `queued`; a device's goes in at once and is read after the step, as before.
+    @discardableResult
+    func say(_ id: String, _ message: HostedQueued) -> Bool {
+        guard running[id] != nil, sessions[id]?.answering == true else { return deliver(id, message) }
+        queued[id, default: []].append(message)
+        return true
+    }
+
+    /// «Отправить сейчас»: Claude reads it after the step it is on.
+    func sendNow(_ message: UUID, in id: String) {
+        guard let entry = unqueue(message, in: id), !deliver(id, entry) else { return }
+        queued[id, default: []].insert(entry, at: 0)
+    }
+
+    /// Taken out of the line: «Изменить» puts it back into the field, «Убрать» forgets it.
+    @discardableResult
+    func unqueue(_ message: UUID, in id: String) -> HostedQueued? {
+        guard let index = queued[id]?.firstIndex(where: { $0.id == message }), let entry = queued[id]?.remove(at: index) else { return nil }
+        if queued[id]?.isEmpty == true { queued[id] = nil }
+        return entry
+    }
+
+    private func deliver(_ id: String, _ message: HostedQueued) -> Bool {
+        guard !message.pictures.isEmpty else { return send(id, message.text) }
+        let pictures = message.pictures.compactMap { $0.encoded() }
+        guard pictures.count == message.pictures.count, let session = running[id] else { return false }
+        sent.record(message.text, into: id, device: nil)
+        guard write(HostedStream.userMessage(message.text, pictures: pictures), to: session.input) else { return false }
+        sessions[id]?.answering = true
+        return true
+    }
+
+    /// What never went, once its session is over.
+    private func returnQueued(_ id: String) {
+        for entry in queued.removeValue(forKey: id) ?? [] {
+            returnUnsent(entry.text, to: id, fromDevice: false, reason: quitting ? .appQuit : .failed,
+                         why: quitting ? nil : String(localized: "Не отправлено: сессия закрылась раньше."))
+        }
+    }
+
+    enum FieldChoice: Equatable { case model(String), effort(String), mode(String) }
+
+    /// Changes this session only: no settings file is written. False — not a Claude session run here, or a mode
+    /// AI Hub Bar doesn't turn on.
+    @discardableResult
+    func choose(_ choice: FieldChoice, in id: String) -> Bool {
+        guard let session = running[id] else { return false }
+        fieldProblems[id] = nil
+        switch choice {
+        case .model(let model):
+            guard write(HostedStream.control("aihubbar-model", "set_model", ["model": model]), to: session.input) else { return false }
+            sessions[id]?.model = model
+        case .effort(let effort):
+            guard write(HostedStream.control("aihubbar-effort", "apply_flag_settings", ["settings": ["effortLevel": effort]]), to: session.input)
+            else { return false }
+            sessions[id]?.effort = effort
+        case .mode(let mode):
+            guard HostedField.modes.contains(mode),
+                  write(HostedStream.control("aihubbar-mode", "set_permission_mode", ["mode": mode]), to: session.input) else { return false }
+        }
+        // What came of it, in Claude Code's own words: a model may not know the effort.
+        _ = write(HostedStream.control("aihubbar-applied", "get_settings"), to: session.input)
+        saveList()
+        return true
+    }
+
+    private func field(_ id: String, _ change: HostedField.Change) {
+        fields[id, default: HostedField()].apply(change)
+        switch change {
+        case .mode(let mode) where HostedField.modes.contains(mode) && sessions[id]?.mode != mode:
+            sessions[id]?.mode = mode
+            saveList()
+        case let .refused(request, why) where request.hasPrefix("aihubbar-") && request != "aihubbar-list" && request != "aihubbar-applied":
+            if request == "aihubbar-model" { sessions[id]?.model = nil }
+            if request == "aihubbar-effort" { sessions[id]?.effort = nil }
+            saveList()
+            fieldProblems[id] = why
+        default: break
+        }
+    }
+
+    /// The text comes in pieces of a word: shown a few times a second.
+    private func wrote(_ id: String, _ text: String) {
+        let first = unshown[id] == nil
+        unshown[id, default: ""] += text
+        guard first else { return }
+        Task { @MainActor [weak self] in
+            try? await Task.sleep(for: .milliseconds(120))
+            guard let self, let text = unshown.removeValue(forKey: id), running[id] != nil else { return }
+            writing[id, default: ""] += text
+        }
     }
 
     /// Stops the answer in progress; the session stays and takes the next message.
@@ -346,6 +460,7 @@ final class HostedSessions {
         }
         guard let session = running[id] else { return }
         ending.insert(id)
+        returnQueued(id)
         try? session.input.close()
         session.process.terminate()
     }
@@ -394,7 +509,7 @@ final class HostedSessions {
                 continue
             }
             do {
-                try start(folder: session.folder, project: session.project, text: nil, resume: session.id)
+                try start(folder: session.folder, project: session.project, text: nil, resume: session.id, as: session)
             } catch {
                 AppLog.error("Hosted session \(session.id) not resumed: \(error.localizedDescription)")
             }
@@ -422,11 +537,14 @@ final class HostedSessions {
         }
     }
 
+    private static func kept(_ info: Info) -> Kept {
+        Kept(id: info.id, folder: info.folder, project: info.project, agent: info.agent == .claudeCode ? nil : info.agent.rawValue,
+             model: info.model, effort: info.effort, mode: info.mode)
+    }
+
     func saveList() {
         guard !quitting else { return }
-        let kept = sessions.values.map {
-            Kept(id: $0.id, folder: $0.folder, project: $0.project, agent: $0.agent == .claudeCode ? nil : $0.agent.rawValue)
-        }.sorted { $0.id < $1.id }
+        let kept = sessions.values.map(Self.kept).sorted { $0.id < $1.id }
         do {
             try FileManager.default.createDirectory(at: listURL.deletingLastPathComponent(), withIntermediateDirectories: true)
             try JSONEncoder().encode(kept).write(to: listURL, options: .atomic)
@@ -478,8 +596,16 @@ final class HostedSessions {
             if let prompt = session.stopped {
                 session.stopped = nil
                 running[id] = session
+                // «Стоп» is about everything: what waits stays in its line until the person sends it.
                 row(id).answerStopped(prompt: prompt)
+            } else if let next = queued[id]?.first {
+                sendNow(next.id, in: id)
             }
+        case .field(let change): field(id, change)
+        case .textBegan:
+            unshown[id] = nil
+            writing[id] = nil
+        case .text(let text): wrote(id, text)
         case .other:
             break
         }
@@ -591,6 +717,7 @@ final class HostedSessions {
         for asked in session.asked.values { ApprovalFiles.close(asked.approval, in: approvalsDirectory) }
         let wanted = ending.remove(id) != nil
         let info = sessions.removeValue(forKey: id)
+        (fields[id], fieldProblems[id], writing[id], unshown[id]) = (nil, nil, nil, nil)
         AppLog.info("Hosted session \(id) ended (status \(status))")
         // A process that died by itself goes on, in place (the spec's «Sessions in AI Hub Bar survive the app»).
         if !wanted, !quitting, status != 0, let info, restartAllowed(id) {
@@ -600,18 +727,21 @@ final class HostedSessions {
                 try? await Task.sleep(for: restartDelay)
                 guard !quitting, running[id] == nil else { return }
                 guard await !openElsewhereNow(id), !quitting, running[id] == nil else {
+                    returnQueued(id)
                     saveList()
                     return
                 }
                 do {
-                    try start(folder: info.folder, project: info.project, text: nil, resume: id)
+                    try start(folder: info.folder, project: info.project, text: nil, resume: id, as: Self.kept(info))
                 } catch {
+                    returnQueued(id)
                     AppLog.error("Hosted session \(id) not resumed: \(error.localizedDescription)")
                     saveList()
                 }
             }
             return
         }
+        returnQueued(id)
         saveList()
         ActionJournal.record(.sessionEnded, keys: [ActionJournal.sessionKey(id)], project: info?.project, detail: "AI Hub Bar")
     }

@@ -9,6 +9,8 @@ struct ConversationTranscript: View {
     /// The searched words, and where they are now (`ConversationFind`).
     var words = ""
     var matches: [ConversationBlock.Match] = []
+    /// What the agent writes right now.
+    var writing: String?
     var current: ConversationBlock.Match?
     @State private var followsEnd = true
     @State private var placed = false
@@ -24,6 +26,9 @@ struct ConversationTranscript: View {
                     ForEach(blocks) { block in
                         ConversationBlockRow(block: block, agent: agent, words: words, current: current?.block == block.id ? current : nil)
                             .id(block.id)
+                    }
+                    if let writing {
+                        ConversationWriting(text: writing).padding(.leading, ConversationBlockRow.margin(scale) + 16).padding(.top, 10)
                     }
                     // On screen only while the conversation is scrolled to its end.
                     Color.clear.frame(height: 18).id(Self.end)
@@ -63,6 +68,9 @@ struct ConversationTranscript: View {
             .onChange(of: blocks) {
                 if followsEnd, current == nil { proxy.scrollTo(Self.end, anchor: .bottom) }
             }
+            .onChange(of: writing) {
+                if followsEnd, current == nil { proxy.scrollTo(Self.end, anchor: .bottom) }
+            }
             .onChange(of: current) { _, match in
                 if let match { proxy.scrollTo(match.block, anchor: .center) }
             }
@@ -100,7 +108,8 @@ private struct ConversationBlockRow: View {
     @Environment(\.panelTextScale) private var scale
 
     /// The margin's width: «приложение» in the small font.
-    private var margin: CGFloat { 88 * min(scale, 1.3) }
+    static func margin(_ scale: CGFloat) -> CGFloat { 88 * min(scale, 1.3) }
+    private var margin: CGFloat { Self.margin(scale) }
 
     var body: some View {
         switch block {
