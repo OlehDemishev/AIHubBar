@@ -426,12 +426,6 @@ impl Hub {
             return;
         };
         let offered = open.offer(sealed, now);
-        if offered.as_ref().is_ok_and(|request| request.platform.is_computer()) {
-            // Another computer links to the Mac only for now (SPEC-computers-relay; this hub has no controller side
-            // and no «и наоборот» yet): refused, the code stays as it was for a phone.
-            connection.close(close::PAIRING_REFUSED, Refusal::Shape.code());
-            return;
-        }
         self.code = Some(open.clone());
         let request = match offered {
             Ok(request) => request,
@@ -648,7 +642,7 @@ impl Hub {
 
     // Pushes
 
-    /// A push to every phone that is neither on the LAN nor on the relay now (README «Push»), sealed for its pairing,
+    /// A push to every phone (never to a computer: it tells by itself) that is neither on the LAN nor on the relay now (README «Push»), sealed for its pairing,
     /// unless that phone's `push.prefs` switched the kind off or it is in its quiet hours.
     pub fn push(&mut self, body: &PushBody) {
         let Some(relay) = self.relay.clone() else { return };
@@ -662,6 +656,7 @@ impl Hub {
             .sessions
             .values()
             .filter(|s| !on_lan.contains(s.record().pairing.as_str()))
+            .filter(|s| !Platform::parse(&s.record().phone.platform).is_some_and(Platform::is_computer))
             .filter(|s| s.record().push.as_ref().is_none_or(|prefs| prefs.allows(body.kind.as_str(), hour)))
             .collect();
         away.sort_by(|a, b| a.record().pairing.cmp(&b.record().pairing));

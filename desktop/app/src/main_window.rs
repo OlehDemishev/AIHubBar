@@ -55,7 +55,7 @@ pub fn take_main_section() -> Option<String> {
 #[derive(Serialize)]
 pub struct MainSessions {
     view: SessionsView,
-    /// «Можно продолжить»: this computer's closed sessions, Codex's too; gone on with from their conversation.
+    /// «Можно продолжить»: this computer's closed sessions, Codex's too, and the linked computers'; gone on with from their conversation.
     closed: Vec<SessionRow>,
     computer: String,
 }
@@ -64,7 +64,8 @@ pub struct MainSessions {
 #[tauri::command(async)]
 pub fn main_sessions(app: AppHandle) -> MainSessions {
     let view = crate::sessions::sessions_view(app.clone());
-    let closed = crate::sessions::closed_rows(&app).into_iter().filter(|row| !view.rows.iter().any(|shown| shown.id == row.id)).collect();
+    let mut closed: Vec<SessionRow> = crate::sessions::closed_rows(&app).into_iter().filter(|row| !view.rows.iter().any(|shown| shown.id == row.id)).collect();
+    closed.extend(crate::sessions::linked_closed_rows(&app));
     MainSessions { view, closed, computer: crate::phones::name() }
 }
 

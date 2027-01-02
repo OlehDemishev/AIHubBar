@@ -276,8 +276,8 @@ pub fn journal_answered(request: &Request, computer: Option<&str>, allow: bool) 
 }
 
 /// «Журнал»: a question answered by choosing (never the answers themselves).
-pub fn journal_chosen(request: &Request) {
-    journal_result(request, None, crate::journal::Outcome::Answered);
+pub fn journal_chosen(request: &Request, computer: Option<&str>) {
+    journal_result(request, computer, crate::journal::Outcome::Answered);
 }
 
 fn journal_result(request: &Request, computer: Option<&str>, outcome: crate::journal::Outcome) {

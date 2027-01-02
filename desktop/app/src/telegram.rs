@@ -340,7 +340,7 @@ fn handle_here(app: &AppHandle, token: &str, chat: &str, update: telegram::Updat
                         return;
                     }
                     eprintln!("telegram: question answered");
-                    approvals::journal_chosen(&asked);
+                    approvals::journal_chosen(&asked, None);
                     app.state::<Telegram>().state.lock().unwrap().answered.insert(request.clone(), true);
                     telegram::answer_press(token, callback, Some(texts.t("Ответ на вопрос")));
                     let _ = app.emit("sessions-changed", ());

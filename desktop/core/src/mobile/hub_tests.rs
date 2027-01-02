@@ -672,26 +672,29 @@ fn the_listener_keeps_four_sockets_a_host() {
     server.stop();
 }
 
+#[path = "link_tests.rs"]
+mod link_tests;
 #[path = "relay_tests.rs"]
 mod relay_tests;
 
-// Computers as controllers: on the Mac only for now
+// Computers as controllers (protocol README «Computers as controllers»)
 
 #[test]
-fn a_computer_is_refused_and_the_code_stays_for_a_phone() {
+fn a_computer_pairs_after_the_press_and_is_not_seen_back() {
     let fixture = Fixture::new();
     let mut hub = fixture.hub();
     let url = hub.new_code(&["192.168.1.20:47321".into()]).unwrap();
-    let computer = Phone::new(&url, "MacBook Air");
+    let mut computer = Phone::new(&url, "MacBook Air");
     let socket = FakeConnection::new();
     hub.received(computer.computer_request(fixture.now()).as_bytes(), &dynamic(&socket));
-    assert_eq!(socket.closed().map(|(_, reason)| reason), Some("shape".to_owned()));
-    assert!(!fixture.events().iter().any(|event| matches!(event, HubEvent::Pending(Some(_)))));
-    let phone = Phone::new(&url, "iPhone Олега");
-    let other = FakeConnection::new();
-    hub.received(phone.request(fixture.now()).0.as_bytes(), &dynamic(&other));
-    assert!(other.closed().is_none());
-    assert!(matches!(fixture.events().last(), Some(HubEvent::Pending(Some(_)))));
+    assert!(matches!(fixture.events().last(), Some(HubEvent::Pending(Some(pending))) if pending.platform == Platform::Macos));
+    assert!(hub.pairings().is_empty());
+    hub.decide(true);
+    let accept = computer.open(&socket.sent()[0]);
+    assert_eq!(accept.t, MessageType::PairAccept);
+    // It offered to be seen back (`reverse`); this hub doesn't say yes to that.
+    assert_eq!(accept.b.get("reverse"), None);
+    assert_eq!(hub.pairings()[0].phone.platform, "macos");
 }
 
 #[test]
