@@ -21,6 +21,14 @@
 - older checks, one by one: the journal entry «The header shortened» (2027-01-01)
 <!-- summary:end -->
 
+## 2027-01-02 — Windows: Antigravity's quota (branch `feat/desktop-antigravity-quota`)
+
+Done: line 6 of SPEC-windows §12. «Другие AI» asks Antigravity itself, `agy usage --json`, as the Mac does: only agy 1.5.28 or later
+and only signed in, so no sign-in page opens by itself. An answer missed leaves the last one, with its time once it is over ten minutes
+old. The Mac's status line, its fallback for an older agy, is not carried over: it is a shell script and a change in Antigravity's settings.
+Checked: on the laptop (Windows 11) `cargo test --workspace` on the head that holds this and the two entries around it: 427 core tests and the other crates passed; `keys_in_the_system_store` and `ipc_roundtrip` fail over SSH on `main` too and pass in CI. New test: agy's answer of 2026-12-25, a missed answer, old versions.
+Left: not tried with a real agy on Windows: there is none on the laptop.
+
 ## 2027-01-02 — Windows: the 1.0 main window «Пульт» (branch `feat/desktop-main-window`)
 
 Done: line 5 of SPEC-windows §12, in design D. «Сессии и задачи»: waiting, working, done and «Можно продолжить» with search, the
