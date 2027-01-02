@@ -139,19 +139,20 @@ impl PhoneState {
                 ]),
             ));
         }
+        let inboxes = app.state::<claudepult_core::inbox::Tokens>();
         let mut sessions: Collection = shown
             .iter()
             .map(|(session, s)| {
                 let context = if *s == claudepult_core::sessions::State::Ended { None } else { crate::sessions::context_of(session) };
-                (session.id.clone(), state::session(session, *s, context, id, transcript::log_rev(session), hosted.is_hosted(&session.id), crate::continue_session::device_can_resume(session, *s, &hosted)))
+                (session.id.clone(), state::session(session, *s, context, id, transcript::log_rev(session), hosted.is_hosted(&session.id), inboxes.takes(session, *s, &shown), crate::continue_session::device_can_resume(session, *s, &hosted)))
             })
             .collect();
         // Those closed a while ago stay within reach there (the Mac's `closedItems`).
         let ended = claudepult_core::sessions::State::Ended;
         sessions.extend(crate::sessions::closed().iter().map(|session| {
-            (session.id.clone(), state::session(session, ended, None, id, transcript::log_rev(session), hosted.is_hosted(&session.id), crate::continue_session::device_can_resume(session, ended, &hosted)))
+            (session.id.clone(), state::session(session, ended, None, id, transcript::log_rev(session), hosted.is_hosted(&session.id), false, crate::continue_session::device_can_resume(session, ended, &hosted)))
         }));
-        sessions.extend(remote_shown.iter().map(|(machine, session, s, entry)| (session.id.clone(), state::session(session, *s, entry.context, &ids.computer(&machine.id), None, false, false))));
+        sessions.extend(remote_shown.iter().map(|(machine, session, s, entry)| (session.id.clone(), state::session(session, *s, entry.context, &ids.computer(&machine.id), None, false, false, false))));
         let agent_of = |session_id: &str| {
             let local = shown.iter().find(|(s, _)| s.id == session_id).map(|(s, _)| s.agent.clone());
             let there = || remote_shown.iter().find(|(_, s, _, _)| s.id == session_id).map(|(_, s, _, _)| s.agent.clone());
@@ -636,6 +637,14 @@ impl PhoneState {
                 Some((MessageType::Reply, crate::continue_session::continue_session(app, &self.name, request, from)))
             }
             HubCommand::SessionLog { session, before, after } => Some(self.session_log(session, *before, *after)),
+            // A session open elsewhere on this computer: the person's message goes into its own inbox.
+            HubCommand::SessionSend { session, text } if !app.state::<crate::hosted::Hosted>().is_hosted(session) && crate::sessions::takes_messages(app, session) => {
+                let sent = crate::sessions::write_into(app, session, text).is_ok();
+                if sent {
+                    eprintln!("Mobile: typed into an open session from {from}");
+                }
+                Some((MessageType::Reply, state::reply(sent, (!sent).then_some("failed"), None, None)))
+            }
             HubCommand::SessionSend { session, text } => Some(self.into_session(session, from, false, true, |h| h.send_from_device(session, text))),
             HubCommand::SessionInterrupt { session } => Some(self.into_session(session, from, true, false, |h| h.interrupt(session))),
             HubCommand::SessionStart(task) => Some((MessageType::Reply, self.start_session(task, from))),

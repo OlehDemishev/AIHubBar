@@ -96,8 +96,12 @@ pub struct ConversationView {
     blocks: Option<Vec<Block>>,
     /// The session's agent keeps no file this app reads (or it isn't there yet).
     no_file: bool,
-    /// AI Hub Bar runs it: the field and «Отправить».
+    /// The field and «Отправить»: AI Hub Bar runs it, or it is open elsewhere and takes messages (`inbox`).
     writable: bool,
+    /// Open elsewhere: what the agent makes of a message from here. What is sent waits until the conversation shows it.
+    inbox: Option<String>,
+    /// It works now, wherever it runs.
+    running: bool,
     /// It answers now: «Стоп».
     answering: bool,
     /// Closed everywhere, by Claude Code, Codex or Antigravity: «Продолжить здесь».
@@ -133,7 +137,8 @@ pub fn conversation_view(app: AppHandle, id: String, known: Option<i64>, machine
     let request = crate::sessions::open_requests(&[(session.clone(), state)]).remove(&id).map(|r| crate::sessions::request_row(r, &texts));
     let resumable = crate::sessions::can_resume(&session, state, &hosted);
     // The same words for every agent: a session AI Hub Bar runs is written into here, one open elsewhere there.
-    let closed = match (answering.is_some() || resumable, state) {
+    let inbox = answering.is_none() && crate::sessions::takes_messages(&app, &id);
+    let closed = match (answering.is_some() || resumable || inbox, state) {
         (true, _) => None,
         (false, State::Ended) => (!std::path::Path::new(&session.cwd).is_dir()).then_some("Папки этой сессии уже нет."),
         (false, _) => Some("Сессия сейчас открыта в другом месте: пишите в неё там."),
@@ -145,13 +150,24 @@ pub fn conversation_view(app: AppHandle, id: String, known: Option<i64>, machine
         no_file: rev.is_none(),
         rev,
         blocks,
-        writable: answering.is_some(),
+        writable: answering.is_some() || inbox,
+        inbox: inbox.then(|| inbox_note(session.wt_session.is_some(), &texts)),
+        running: state == State::Running,
         answering: answering == Some(true),
         resumable,
         resumes_with_text: false,
         closed: closed.map(|text| texts.t(text).to_owned()),
         request,
     })
+}
+
+fn inbox_note(in_terminal: bool, texts: &claudepult_core::i18n::Strings) -> String {
+    let note = if in_terminal {
+        texts.t("Сессия открыта в Терминале. Агент получит текст как сообщение от AI Hub Bar: выполнит просьбу, но разрешением оно не считается, и команды со «/» не сработают.")
+    } else {
+        texts.t("Сессия открыта в другом месте. Агент получит текст как сообщение от AI Hub Bar: выполнит просьбу, но разрешением оно не считается, и команды со «/» не сработают.")
+    };
+    note.to_owned()
 }
 
 /// In the margin: the agent's short name.
@@ -188,6 +204,8 @@ fn linked_view(app: &AppHandle, machine: &str, id: &str, known: Option<i64>) -> 
         rev,
         blocks,
         writable: row.writable || row.resumable,
+        inbox: (row.writable && !row.hosted).then(|| inbox_note(false, &texts)),
+        running: row.state == State::Running,
         answering: row.hosted && row.state == State::Running,
         resumable: false,
         resumes_with_text: row.resumable,
@@ -204,7 +222,7 @@ pub fn close_conversation(window: tauri::WebviewWindow) {
     }
 }
 
-/// «Отправить»: a message into a session AI Hub Bar runs.
+/// «Отправить»: a message into a session AI Hub Bar runs, or into one open elsewhere that takes it.
 #[tauri::command(async)]
 pub fn conversation_send(app: AppHandle, id: String, text: String, machine: Option<String>) -> Result<(), String> {
     let text = text.trim();
@@ -215,6 +233,9 @@ pub fn conversation_send(app: AppHandle, id: String, text: String, machine: Opti
         return app.state::<crate::links::Links>().into_session(&app, &machine, &id, Some(text));
     }
     let hosted = app.state::<crate::hosted::Hosted>();
+    if !hosted.is_hosted(&id) && crate::sessions::local(&id).is_some_and(|(_, state)| state != State::Ended) {
+        return crate::sessions::write_into(&app, &id, text);
+    }
     if !hosted.send(&id, text) {
         return Err(strings(&app).t("Сессия завершена").to_owned());
     }

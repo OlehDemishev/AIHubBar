@@ -26,11 +26,16 @@ impl Hook {
     }
 
     fn spawn(&self, agent: &str, event: Value) -> std::process::Child {
+        self.spawn_with(agent, event, &[])
+    }
+
+    fn spawn_with(&self, agent: &str, event: Value, keys: &[(&str, &str)]) -> std::process::Child {
         let mut data = json!({"session_id": "s-1", "cwd": "/Users/me/Projects/Ambo/app", "transcript_path": "/t.jsonl"});
         data.as_object_mut().unwrap().extend(event.as_object().unwrap().clone());
         let mut child = Command::new(env!("CARGO_BIN_EXE_claudepult-hook"))
             .args(["--agent", agent, "--projects-dir", "/Users/me/Projects", "--sessions-dir"])
             .arg(self.dir.join("sessions"))
+            .envs(keys.iter().copied())
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
             .stderr(Stdio::piped())
@@ -107,6 +112,31 @@ fn todo_write(statuses: &[&str]) -> Value {
         .map(|(i, s)| json!({"content": format!("Шаг {}", i + 1), "status": s, "activeForm": format!("Делает шаг {}", i + 1)}))
         .collect();
     json!({"hook_event_name": "PostToolUse", "tool_name": "TodoWrite", "tool_input": {"todos": todos}})
+}
+
+#[test]
+fn the_permission_mode_is_kept_and_never_an_old_one() {
+    let hook = Hook::new("mode");
+    let mode = |events: Vec<Value>| hook.run(events).get("permission_mode").cloned();
+    assert_eq!(mode(vec![json!({"hook_event_name": "UserPromptSubmit", "prompt": "x", "permission_mode": "default"})]), Some(json!("default")));
+    // The same tool within a minute is not written again, a changed mode is.
+    let tool = |mode: &str| json!({"hook_event_name": "PostToolUse", "tool_name": "Bash", "tool_input": {"command": "ls"}, "permission_mode": mode});
+    assert_eq!(mode(vec![tool("default"), tool("bypassPermissions")]), Some(json!("bypassPermissions")));
+    let start = |source: &str| json!({"hook_event_name": "SessionStart", "source": source});
+    assert_eq!(mode(vec![start("compact")]), Some(json!("bypassPermissions")));
+    assert_eq!(mode(vec![start("resume")]), None, "it may run in another mode now");
+}
+
+#[test]
+fn a_session_s_token_is_written_nowhere() {
+    let hook = Hook::new("token");
+    let keys = [("CLAUDE_CODE_MESSAGING_SOCKET", r"\\.\pipe\LOCAL\cc-msg-test"), ("CLAUDE_CODE_MESSAGING_TOKEN", "very-secret-token")];
+    let output = hook.spawn_with("claude", json!({"hook_event_name": "UserPromptSubmit", "prompt": "x"}), &keys).wait_with_output().unwrap();
+    assert!(output.status.success() && output.stdout.is_empty() && output.stderr.is_empty());
+    for file in std::fs::read_dir(hook.dir.join("sessions")).unwrap().filter_map(Result::ok) {
+        let text = std::fs::read_to_string(file.path()).unwrap();
+        assert!(!text.contains("very-secret") && !text.contains("cc-msg"), "{text}");
+    }
 }
 
 #[test]
