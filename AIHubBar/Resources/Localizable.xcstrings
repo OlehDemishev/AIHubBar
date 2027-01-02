@@ -261082,6 +261082,82 @@
         }
       }
     },
+    "установленный agy 1.5.28 или новее, с входом": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "agy 1.5.28 أو أحدث مثبّت ومسجّل الدخول"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "installiertes und angemeldetes agy ab 1.5.28"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "agy 1.5.28 or later installed and signed in"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "agy 1.5.28 o posterior instalado y con sesión iniciada"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "agy 1.5.28 ou plus récent installé et connecté"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "agy 1.5.28 atau lebih baru terpasang dan sudah masuk"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "agy 1.5.28 o successivo installato e con accesso effettuato"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "サインイン済みの agy 1.5.28 以降"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "로그인된 agy 1.5.28 이상"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "zainstalowane agy 1.5.28 lub nowsze, z zalogowaniem"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "agy 1.5.28 ou mais recente instalado e conectado"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "встановлений agy 1.5.28 або новіший, із входом"
+          }
+        }
+      }
+    },
     "установленный codex с входом через ChatGPT": {
       "localizations": {
         "ar": {
