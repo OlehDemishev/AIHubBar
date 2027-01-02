@@ -220,6 +220,14 @@
             <input type="checkbox" class="switch" id="module-quick-prompt">
           </div>
         </section>
+        <section class="card" id="awake-claude-card" hidden>
+          <h3 data-t="Не спать"></h3>
+          <div class="row">
+            <label for="awake-claude" data-t="Пока работает Claude (сессия или фоновая задача)"></label>
+            <input type="checkbox" class="switch" id="awake-claude">
+          </div>
+          <p class="secondary" id="awake-claude-status"></p>
+        </section>
       </div>
 
       <div class="page" id="page-module.resources" data-switch="module-resources" role="tabpanel" hidden>
@@ -638,7 +646,12 @@
     ]);
     const areas = [...pages.keys()].filter((id) => !pages.get(id).parent);
     // A module's name and what it does are the texts of its row in «Что показывать».
-    for (const row of document.querySelectorAll(".show-open")) {
+    // One taken out of this version has neither a row nor a page: a link to it opens «Основные».
+    const { withdrawn } = await invoke("modules_view");
+    for (const opener of document.querySelectorAll("[data-open]")) {
+      if (withdrawn.some((kind) => opener.dataset.open === "module." + kind)) opener.parentElement.hidden = true;
+    }
+    for (const row of document.querySelectorAll(".show-row:not([hidden]) .show-open")) {
       pages.set(row.dataset.open, { title: row.querySelector("strong").textContent, subtitle: row.querySelector(".secondary").textContent, parent: "show" });
       row.nextElementSibling.setAttribute("aria-label", row.querySelector("strong").textContent);
     }
@@ -1265,6 +1278,9 @@
     function showModules(view) {
       modulesState = view;
       keepAwakeModule.checked = view.keepAwake;
+      document.getElementById("awake-claude-card").hidden = !view.withdrawn.includes("keepAwake");
+      document.getElementById("awake-claude").checked = view.whileClaude;
+      document.getElementById("awake-claude-status").textContent = view.status;
       document.getElementById("keep-awake-rules").hidden = !view.keepAwake;
       for (const box of document.querySelectorAll("[data-rule]")) box.checked = view.rules[box.dataset.rule];
       const apps = view.rules.whileApps;
@@ -1273,6 +1289,8 @@
       document.getElementById("keep-awake-clear").hidden = !apps.length;
     }
     const saveRules = async (change) => showModules(await invoke("set_keep_awake_rules", { rules: { ...modulesState.rules, ...change } }));
+    document.getElementById("awake-claude").onchange = async (event) => showModules(await invoke("set_awake_while_claude_works", { on: event.target.checked }));
+    window.__TAURI__.event.listen("keep-awake-changed", async () => showModules(await invoke("modules_view")));
     keepAwakeModule.onchange = async () => showModules(await invoke("set_module", { kind: "keepAwake", on: keepAwakeModule.checked }));
     for (const box of document.querySelectorAll("[data-rule]")) box.onchange = () => saveRules({ [box.dataset.rule]: box.checked });
     document.getElementById("keep-awake-choose").onclick = async () => showModules(await invoke("choose_keep_awake_apps"));

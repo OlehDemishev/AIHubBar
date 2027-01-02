@@ -1,8 +1,8 @@
 //! Limits and spend of AI services other than the Claude subscription (docs/specs/SPEC-hub.md), the Mac's `HubLimit`,
 //! `HubParse`, `HubFetch` and `HubForecast`. Each source turns on by itself when its tool is here or its key is
 //! saved; the formats come from third-party docs, so every parser is tolerant and a source that can't be read shows
-//! its error instead of numbers. Antigravity (its status line) and Cursor (its settings database, with consent) come
-//! later on Windows.
+//! its error instead of numbers. Cursor (its settings database, with consent) comes later on Windows; Antigravity's quota
+//! comes from its own command, without the Mac's status line.
 
 use crate::i18n::Strings;
 use chrono::{DateTime, Datelike, Duration as Days, NaiveDate, TimeZone, Utc};
@@ -23,6 +23,8 @@ pub enum Source {
     Copilot,
     #[serde(rename = "gemini")]
     Gemini,
+    #[serde(rename = "antigravity")]
+    Antigravity,
     #[serde(rename = "openAICosts")]
     OpenAiCosts,
     #[serde(rename = "anthropicCosts")]
@@ -30,7 +32,8 @@ pub enum Source {
 }
 
 /// The Mac's order.
-pub const SOURCES: [Source; 6] = [Source::Codex, Source::OpenRouter, Source::Copilot, Source::Gemini, Source::OpenAiCosts, Source::AnthropicCosts];
+pub const SOURCES: [Source; 7] =
+    [Source::Codex, Source::OpenRouter, Source::Copilot, Source::Gemini, Source::Antigravity, Source::OpenAiCosts, Source::AnthropicCosts];
 
 impl Source {
     /// The Mac's `HubLimit.Source` raw value (kept in `hub_disabled`).
@@ -40,6 +43,7 @@ impl Source {
             Source::OpenRouter => "openRouter",
             Source::Copilot => "copilot",
             Source::Gemini => "gemini",
+            Source::Antigravity => "antigravity",
             Source::OpenAiCosts => "openAICosts",
             Source::AnthropicCosts => "anthropicCosts",
         }
@@ -55,6 +59,7 @@ impl Source {
             Source::OpenRouter => "OpenRouter".into(),
             Source::Copilot => "GitHub Copilot".into(),
             Source::Gemini => "Gemini CLI".into(),
+            Source::Antigravity => "Antigravity".into(),
             Source::OpenAiCosts => s.t("OpenAI API").into(),
             Source::AnthropicCosts => s.t("Anthropic API").into(),
         }
@@ -67,6 +72,7 @@ impl Source {
             Source::OpenRouter => "OpenRouter",
             Source::Copilot => "Copilot",
             Source::Gemini => "Gemini",
+            Source::Antigravity => "Antigravity",
             Source::OpenAiCosts => "OpenAI",
             Source::AnthropicCosts => "Anthropic",
         }
@@ -98,6 +104,7 @@ impl Source {
             Source::OpenRouter => s.t("ключ OpenRouter"),
             Source::Copilot => s.t("установленный gh с входом в GitHub и Copilot"),
             Source::Gemini => s.t("установленный Gemini CLI"),
+            Source::Antigravity => s.t("установленный agy 1.5.28 или новее, с входом"),
             Source::OpenAiCosts => s.t("админский ключ организации OpenAI (sk-admin-…)"),
             Source::AnthropicCosts => s.t("админский ключ Anthropic (sk-ant-admin…)"),
         }
@@ -446,6 +453,7 @@ pub fn present(source: Source, home: &Path, has_key: bool) -> bool {
         Source::Codex => crate::agents::kind("codex").and_then(crate::agents::detect).is_some() || home.join(".codex/sessions").is_dir(),
         Source::Copilot => crate::command::find("gh").is_some(),
         Source::Gemini => home.join(".gemini").is_dir(),
+        Source::Antigravity => crate::agents::kind("antigravity").and_then(crate::agents::detect).is_some(),
         Source::OpenRouter | Source::OpenAiCosts | Source::AnthropicCosts => has_key,
     }
 }
@@ -470,6 +478,7 @@ pub fn read(source: Source, options: &Options, home: &Path, now: DateTime<Utc>, 
         Source::Gemini => {
             done(Ok(vec![gemini_requests(gemini_today_requests(home, now), options.gemini_daily_limit, now, s)]))
         }
+        Source::Antigravity => antigravity_limit(ask_agy().as_deref(), &crate::paths::data_dir().join("antigravity-usage.json"), now, s),
         Source::OpenAiCosts => match key {
             Some(key) => {
                 let start = month_start(now).timestamp();
@@ -487,6 +496,86 @@ pub fn read(source: Source, options: &Options, home: &Path, now: DateTime<Utc>, 
             None => done(Err(Error::Missing)),
         },
     }
+}
+
+/// Before this a bucket the service said nothing about came as «0 left» (Antigravity's changelog).
+const AGY_WITH_USAGE: [u32; 3] = [1, 5, 28];
+
+fn has_usage(version: &str) -> bool {
+    version.split(|c: char| !(c.is_ascii_digit() || c == '.')).any(|word| {
+        let parts: Vec<u32> = word.split('.').map_while(|part| part.parse().ok()).collect();
+        parts.len() >= 3 && parts[..3] >= AGY_WITH_USAGE[..]
+    })
+}
+
+/// `agy usage --json` (the Mac's `AntigravityUsage.askAgy`): no window has to be open and none of the quota is spent.
+/// Runs only an `agy` known to have the command — an older one could take «usage» for something else — and only signed
+/// in, so that no sign-in page opens by itself. None without an answer.
+fn ask_agy() -> Option<String> {
+    let agy = crate::agents::kind("antigravity").and_then(crate::agents::detect)?;
+    let run = |arguments: &[&str], seconds: u64| {
+        let mut command = crate::command::command(&agy);
+        // No project's own settings: it runs in this app's folder.
+        command.args(arguments).current_dir(crate::paths::data_dir());
+        crate::command::run(command, Duration::from_secs(seconds)).filter(|output| output.ok()).map(|output| output.stdout)
+    };
+    run(&["--version"], 15).filter(|version| has_usage(version))?;
+    run(&["login", "--status"], 15)?;
+    run(&["usage", "--json"], 40)
+}
+
+/// «Gemini · 5 ч», «другие · неделя» for the buckets `gemini-5h` and `3p-weekly`.
+fn antigravity_title(bucket: &str, s: &Strings) -> String {
+    let (family, period) = bucket.rsplit_once('-').map_or((bucket, None), |(family, period)| (family, Some(period)));
+    let name = match family {
+        "gemini" => "Gemini",
+        "3p" => s.t("другие"),
+        other => other,
+    };
+    let Some(period) = period else { return name.to_owned() };
+    let minutes = if period == "weekly" { Some(7.0 * 24.0 * 60.0) } else { period.strip_suffix('h').and_then(|hours| hours.parse::<f64>().ok()).map(|hours| hours * 60.0) };
+    format!("{name} · {}", minutes.map_or_else(|| period.to_owned(), |minutes| window_title(Some(minutes), s)))
+}
+
+/// `command.data.groups[].buckets[]`: `remaining_fraction` and `reset_time` (none while nothing is used). A bucket
+/// without `remaining_fraction` is one the service said nothing about, not an empty one. The fullest first.
+pub fn antigravity_usage(text: &str, now: DateTime<Utc>, s: &Strings) -> Option<Vec<Window>> {
+    let body: Value = serde_json::from_str(text).ok()?;
+    let mut windows: Vec<Window> = body["command"]["data"]["groups"]
+        .as_array()?
+        .iter()
+        .flat_map(|group| group["buckets"].as_array().into_iter().flatten())
+        .filter_map(|bucket| {
+            let left = number(&bucket["remaining_fraction"])?;
+            let reset = date(&bucket["reset_time"]);
+            if reset.is_some_and(|reset| reset <= now) {
+                return None;
+            }
+            Some(Window::new(antigravity_title(bucket["id"].as_str()?, s), Some((1.0 - left.clamp(0.0, 1.0)) * 100.0), None, reset))
+        })
+        .collect();
+    windows.sort_by(|a, b| b.percent.unwrap_or(0.0).total_cmp(&a.percent.unwrap_or(0.0)));
+    (!windows.is_empty()).then_some(windows)
+}
+
+/// The command's answer, or the last one kept, which says its time once it is more than ten minutes old.
+fn antigravity_limit(answer: Option<&str>, kept: &Path, now: DateTime<Utc>, s: &Strings) -> Limit {
+    let source = Source::Antigravity;
+    if let Some((text, windows)) = answer.and_then(|text| Some((text, antigravity_usage(text, now, s)?))) {
+        if let Err(error) = std::fs::write(kept, text) {
+            eprintln!("Antigravity's quota not kept: {error}");
+        }
+        return Limit { source, windows, error: None };
+    }
+    let old = std::fs::read_to_string(kept).ok().and_then(|text| antigravity_usage(&text, now, s));
+    let at = std::fs::metadata(kept).and_then(|file| file.modified()).ok().map(DateTime::<Utc>::from);
+    let (Some(windows), Some(at)) = (old, at) else { return Limit { source, windows: Vec::new(), error: Some(Error::Missing.text(s)) } };
+    let error = (now - at > Days::minutes(10)).then(|| {
+        let local = at.with_timezone(&chrono::Local);
+        let time = if now - at < Days::hours(20) { local.format("%H:%M").to_string() } else { s.weekday_time(&local) };
+        s.format("данные на %@ — Antigravity сейчас не отвечает", &[&time])
+    });
+    Limit { source, windows, error }
 }
 
 fn month_start(now: DateTime<Utc>) -> DateTime<Utc> {
@@ -622,6 +711,36 @@ mod tests {
         assert_eq!(anthropic[0].detail.as_deref(), Some("$12.35"));
         assert!(open_router(&json!({}), &s).is_none() && copilot(&json!({"x": 1}), &s).is_none());
         assert_eq!(Error::Http(401).text(&s), "ключ или вход не подходят (HTTP 401)");
+    }
+
+    /// The answer of agy 1.6.3, 2026-12-25, as the Mac's test has it.
+    #[test]
+    fn antigravity_s_own_command() {
+        let now = at("2026-12-25T05:10:00Z");
+        let usage = r#"{"status":"SUCCESS","command":{"name":"usage","data":{"groups":[
+            {"name":"Gemini","buckets":[{"id":"gemini-weekly","remaining_fraction":0.96,"reset_time":"2026-12-31T05:00:00Z"},{"id":"gemini-5h","remaining_fraction":0.85,"reset_time":"2026-12-25T08:32:34Z"}]},
+            {"name":"3p","buckets":[{"id":"3p-weekly","remaining_fraction":1},{"id":"3p-5h"}]}]}}}"#;
+        let windows = antigravity_usage(usage, now, &s()).unwrap();
+        let shown: Vec<_> = windows.iter().map(|w| (w.title.as_str(), w.percent.unwrap().round())).collect();
+        assert_eq!(shown, [("Gemini · 5 ч", 15.0), ("Gemini · неделя", 4.0), ("другие · неделя", 0.0)], "the fullest first; no figure, no limit");
+        assert_eq!((windows[0].resets_at, windows[2].resets_at), (Some(at("2026-12-25T08:32:34Z")), None));
+        assert_eq!(antigravity_usage(usage, now + Days::hours(6), &s()).unwrap().len(), 2, "a passed reset is no limit");
+        assert!(antigravity_usage(r#"{"status":"ERROR","response":"sign in"}"#, now, &s()).is_none() && antigravity_usage("not json", now, &s()).is_none());
+        assert!(["1.5.28\r\n", "1.6.4", "agy 1.10.0", "2.0.0"].into_iter().all(has_usage));
+        assert!(!["1.5.27", "1.4.99", "", "dev"].into_iter().any(has_usage));
+
+        let kept = std::env::temp_dir().join(format!("agy-usage-{}.json", std::process::id()));
+        let _ = std::fs::remove_file(&kept);
+        assert!(antigravity_limit(None, &kept, now, &s()).windows.is_empty(), "nothing yet");
+        assert_eq!(antigravity_limit(Some(usage), &kept, now, &s()).error, None);
+        // The file is written now; this answer's resets are in the past by then, so its time is moved instead.
+        let file = std::fs::File::options().write(true).open(&kept).unwrap();
+        file.set_modified((now - Days::minutes(5)).into()).unwrap();
+        let missed = antigravity_limit(None, &kept, now, &s());
+        assert_eq!((missed.windows.len(), missed.error), (3, None), "one missed answer, minutes old");
+        file.set_modified((now - Days::hours(1)).into()).unwrap();
+        assert!(antigravity_limit(None, &kept, now, &s()).error.is_some_and(|error| error.contains("Antigravity")));
+        std::fs::remove_file(kept).unwrap();
     }
 
     #[test]
