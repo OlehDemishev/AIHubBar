@@ -5,12 +5,12 @@
 **Updated:** 2027-01-02
 
 **Now:**
-- merged after 0.19.0, not released: limit history, pinning, the archive and deleting for paired devices (#1223, on the Mac mini as build 2987); a refused Telegram token and unreadable keys (#1224); conversations in the demo (#1225)
+- merged after 0.19.0, not released: limit history, pinning, the archive and deleting for paired devices (#1223, on the Mac mini as build 2987); a refused Telegram token and unreadable keys (#1224); conversations in the demo (#1225); the session window, stage 3 (#1237)
 
 **Next:**
 - the phone app's part of 1.0, in AIHubBar-mobile (its own session)
 - a release with the above, on Oleh's word; then 1.0 together with the phone app
-- Windows catches up with the Mac, in the order of SPEC-windows §12; stages 3–8 of SPEC-session-window wait for Oleh's yes
+- Windows catches up with the Mac, in the order of SPEC-windows §12; the session window (SPEC-session-window): stages 4–7 on the Mac, stage 8 with Windows
 
 **Needs Oleh:**
 - **Telegram:** the saved token of the separate bot for permission requests is refused. Настройки → «Сессии» → «Ответы из Telegram»: delete it, and see in «Telegram» that the shared bot is connected to your chat
@@ -20,6 +20,17 @@
 - **Accounts:** «Communication Notifications» for the App ID, APNs and Firebase keys, the stores' agreements, 2FA and alerts on Cloudflare, a deploy of the Telegram Worker, the privacy policy read
 - older checks, one by one: the journal entry «The header shortened» (2027-01-01)
 <!-- summary:end -->
+
+## 2027-01-02 — A session's conversation in the main part of the window (branch `feat/session-window-reading`)
+
+Done: stage 3 of SPEC-session-window; Oleh agreed to stages 3–8 on 2027-01-02 (recorded there). «Сессии и задачи» shows the
+list and the chosen session's whole conversation beside it: who wrote, from where and when in the margin, similar steps in
+one line, «К последнему», ⌘F over all of it with marks beside the scroller, the details (plan, context, changes) on a
+button. A permission or a question stands under the conversation with its keys. The sheet «Переписка» is gone. The lines
+sent to a phone say the same (`via`, `name`, `of`; AIHubBar-mobile#114). Texts in 13 languages.
+Checked: the new tests and those of the transcript, the inbox and the wire on the Mac mini; 40 real conversations read,
+their messages all with a place; the window drawn off screen in light and dark, wide and narrow. The whole suite: CI.
+Left: not opened on screen in a running copy; ⌘L was not pressed by hand.
 
 ## 2027-01-02 — Windows: the 1.0 main window «Пульт» (branch `feat/desktop-main-window`)
 
