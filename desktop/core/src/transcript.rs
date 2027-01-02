@@ -54,6 +54,10 @@ pub struct Line {
     pub tool: Option<String>,
     /// Goes on from the line before: one text longer than `MAX_TEXT`.
     pub cont: bool,
+    /// The agent's own id of a tool call (never on the wire).
+    pub call: Option<String>,
+    /// On a result: the `n` of the tool call it belongs to.
+    pub of: Option<usize>,
 }
 
 /// One part of a record, before it is numbered and split.
@@ -62,27 +66,42 @@ struct Part {
     kind: Kind,
     text: String,
     tool: Option<String>,
+    /// The agent's id of the tool call this is, or is the result of.
+    call: Option<String>,
 }
 
 impl Part {
     fn new(kind: Kind, text: impl Into<String>) -> Part {
-        Part { kind, text: text.into(), tool: None }
+        Part { kind, text: text.into(), tool: None, call: None }
+    }
+
+    fn of_call(mut self, id: Option<&str>) -> Part {
+        self.call = id.map(str::to_owned);
+        self
+    }
+
+    fn is_result(&self) -> bool {
+        matches!(self.kind, Kind::Result | Kind::Error)
     }
 }
 
 /// The wire's limit for one line's text, in characters.
 pub const MAX_TEXT: usize = 8000;
 
+/// How many lines back a result's tool call is looked for.
+const CALL_REACH: usize = 2000;
+
 /// The texts the reader writes itself, in the app's language.
 #[derive(Debug, Clone)]
 pub struct Labels {
     pub image: String,
     pub compacted: String,
+    pub stopped: String,
 }
 
 impl Labels {
     pub fn of(s: &Strings) -> Labels {
-        Labels { image: s.t("[изображение]").to_owned(), compacted: s.t("Контекст сжат").to_owned() }
+        Labels { image: s.t("[изображение]").to_owned(), compacted: s.t("Контекст сжат").to_owned(), stopped: s.t("Ответ остановлен").to_owned() }
     }
 }
 
@@ -107,8 +126,13 @@ fn append(record: &str, lines: &mut Vec<Line>, labels: &Labels) {
         if chunks.is_empty() {
             chunks.push(String::new());
         }
+        let of = part.call.as_ref().filter(|_| part.is_result()).and_then(|call| {
+            lines.iter().rev().take(CALL_REACH).find(|line| line.kind == Kind::Tool && !line.cont && line.call.as_ref() == Some(call)).map(|line| line.n)
+        });
+        let call = if part.is_result() { None } else { part.call.clone() };
         for (index, chunk) in chunks.into_iter().enumerate() {
-            lines.push(Line { n: lines.len(), kind: part.kind, at, text: chunk, tool: part.tool.clone(), cont: index > 0 });
+            let of = of.filter(|_| index == 0);
+            lines.push(Line { n: lines.len(), kind: part.kind, at, text: chunk, tool: part.tool.clone(), cont: index > 0, call: call.clone(), of });
         }
     }
 }
@@ -140,8 +164,9 @@ fn blocks(value: Option<&Value>) -> impl Iterator<Item = &Map<String, Value>> {
 // Claude Code
 
 fn claude_parts(record: &Map<String, Value>, labels: &Labels) -> Vec<Part> {
-    // A subagent's own conversation and the text Claude Code adds for itself are not the person's conversation.
-    if bool_of(record, "isSidechain") || bool_of(record, "isMeta") {
+    // A subagent's own conversation and the text Claude Code adds for itself (what it compacted, too) are not the
+    // person's conversation.
+    if bool_of(record, "isSidechain") || bool_of(record, "isMeta") || bool_of(record, "isCompactSummary") {
         return Vec::new();
     }
     let message = record.get("message").and_then(Value::as_object);
@@ -149,14 +174,14 @@ fn claude_parts(record: &Map<String, Value>, labels: &Labels) -> Vec<Part> {
     match str_of(record, "type") {
         Some("user") => {
             if let Some(text) = content.and_then(Value::as_str) {
-                return user_text(text).into_iter().collect();
+                return user_text(text, labels).into_iter().collect();
             }
             blocks(content)
                 .filter_map(|block| match str_of(block, "type") {
-                    Some("text") => str_of(block, "text").and_then(user_text),
+                    Some("text") => str_of(block, "text").and_then(|text| user_text(text, labels)),
                     Some("tool_result") => {
                         let text = result_text(block.get("content"), labels);
-                        Some(Part::new(if bool_of(block, "is_error") { Kind::Error } else { Kind::Result }, text))
+                        Some(Part::new(if bool_of(block, "is_error") { Kind::Error } else { Kind::Result }, text).of_call(str_of(block, "tool_use_id")))
                     }
                     Some("image") => Some(Part::new(Kind::User, labels.image.clone())),
                     _ => None,
@@ -172,7 +197,7 @@ fn claude_parts(record: &Map<String, Value>, labels: &Labels) -> Vec<Part> {
                 Some("tool_use") => {
                     let name = str_of(block, "name").unwrap_or("tool").to_owned();
                     let input = block.get("input").and_then(Value::as_object).cloned().unwrap_or_default();
-                    Some(Part { kind: Kind::Tool, text: tool_input(&input), tool: Some(name) })
+                    Some(Part { kind: Kind::Tool, text: tool_input(&input), tool: Some(name), call: str_of(block, "id").map(str::to_owned) })
                 }
                 _ => None, // thinking is not shown
             })
@@ -183,7 +208,7 @@ fn claude_parts(record: &Map<String, Value>, labels: &Labels) -> Vec<Part> {
 }
 
 /// The person's text, or what a slash command stands for; None for text Claude Code adds around commands.
-fn user_text(raw: &str) -> Option<Part> {
+fn user_text(raw: &str, labels: &Labels) -> Option<Part> {
     let text = raw.trim();
     if text.is_empty() {
         return None;
@@ -197,6 +222,9 @@ fn user_text(raw: &str) -> Option<Part> {
     if text.starts_with("<local-command-stdout>") {
         let output = between(text, "<local-command-stdout>", "</local-command-stdout>").unwrap_or_default();
         return (!output.is_empty()).then(|| Part::new(Kind::Result, output));
+    }
+    if text == "[Request interrupted by user]" || text == "[Request interrupted by user for tool use]" {
+        return Some(Part::new(Kind::Note, labels.stopped.clone()));
     }
     if text.starts_with("<local-command-caveat>") || text.starts_with("<system-reminder>") {
         return None;
@@ -245,6 +273,7 @@ fn shell_line(parts: &[&str]) -> String {
 // Codex
 
 fn codex_parts(payload: &Map<String, Value>) -> Vec<Part> {
+    let call = str_of(payload, "call_id");
     match str_of(payload, "type") {
         Some("message") => {
             let text = blocks(payload.get("content")).filter_map(|b| str_of(b, "text")).collect::<Vec<_>>().join("\n");
@@ -273,14 +302,14 @@ fn codex_parts(payload: &Map<String, Value>) -> Vec<Part> {
                 .and_then(|value| value.as_object().cloned())
                 .or_else(|| payload.get("action").and_then(Value::as_object).cloned())
                 .unwrap_or_default();
-            vec![Part { kind: Kind::Tool, text: tool_input(&arguments), tool: Some(name) }]
+            vec![Part { kind: Kind::Tool, text: tool_input(&arguments), tool: Some(name), call: call.map(str::to_owned) }]
         }
         Some("custom_tool_call") => {
             let input = str_of(payload, "input").unwrap_or("");
             // apply_patch's input is the whole patch: its first file line says what it is about.
             let line = input.split('\n').find(|l| l.starts_with("*** ") && !l.starts_with("*** Begin"));
             let tool = str_of(payload, "name").unwrap_or("tool").to_owned();
-            vec![Part { kind: Kind::Tool, text: line.unwrap_or(input).to_owned(), tool: Some(tool) }]
+            vec![Part { kind: Kind::Tool, text: line.unwrap_or(input).to_owned(), tool: Some(tool), call: call.map(str::to_owned) }]
         }
         Some("function_call_output" | "custom_tool_call_output") => {
             // A string (sometimes JSON with `output` inside), an object with `output`, or since 0.17x a list of text parts.
@@ -292,10 +321,27 @@ fn codex_parts(payload: &Map<String, Value>) -> Vec<Part> {
                 }
                 _ => String::new(),
             };
-            vec![Part::new(Kind::Result, text)]
+            let failed = codex_failed(payload.get("output"), &text);
+            vec![Part::new(if failed { Kind::Error } else { Kind::Result }, text).of_call(call)]
         }
         _ => Vec::new(), // reasoning is not shown
     }
+}
+
+/// Codex marks no output as failed: the command's exit code says it, in `metadata` or in the lines above the output.
+fn codex_failed(output: Option<&Value>, text: &str) -> bool {
+    let wrapped = match output {
+        Some(Value::String(raw)) if raw.starts_with('{') => serde_json::from_str::<Value>(raw).ok(),
+        other => other.cloned(),
+    };
+    if let Some(code) = wrapped.as_ref().and_then(|value| value.get("metadata")?.get("exit_code")?.as_i64()) {
+        return code != 0;
+    }
+    text.lines()
+        .take(6)
+        .take_while(|line| line.trim() != "Output:")
+        .find_map(|line| line.strip_prefix("Exit code: ").or_else(|| line.strip_prefix("Process exited with code "))?.trim().parse::<i64>().ok())
+        .is_some_and(|code| code != 0)
 }
 
 /// A tool's output, which Codex sometimes wraps as `{"output": …, "metadata": …}` in a string.
@@ -348,6 +394,7 @@ fn antigravity_parts(record: &Map<String, Value>) -> Vec<Part> {
                 kind: Kind::Tool,
                 text: call.get("args").and_then(Value::as_object).map(antigravity_input).unwrap_or_default(),
                 tool: Some(str_of(call, "name").unwrap_or("tool").to_owned()),
+                call: None,
             }));
             parts
         }
@@ -493,7 +540,7 @@ mod tests {
     use super::*;
 
     fn labels() -> Labels {
-        Labels { image: "[изображение]".into(), compacted: "Контекст сжат".into() }
+        Labels { image: "[изображение]".into(), compacted: "Контекст сжат".into(), stopped: "Ответ остановлен".into() }
     }
 
     fn kinds(lines: &[Line]) -> Vec<(&'static str, &str, Option<&str>)> {
@@ -562,6 +609,26 @@ mod tests {
                 ("assistant", "Готово", None),
             ]
         );
+    }
+
+    #[test]
+    fn a_result_names_its_call_and_a_failed_command_is_an_error() {
+        let text = [
+            r#"{"type":"response_item","payload":{"type":"function_call","call_id":"a","name":"shell_command","arguments":"{\"command\":\"ls\"}"}}"#,
+            r#"{"type":"response_item","payload":{"type":"function_call","call_id":"b","name":"shell_command","arguments":"{\"command\":\"npm test\"}"}}"#,
+            r#"{"type":"response_item","payload":{"type":"function_call_output","call_id":"b","output":"Exit code: 1\nWall time: 1 seconds\nOutput:\nfailed"}}"#,
+            r#"{"type":"response_item","payload":{"type":"function_call_output","call_id":"a","output":"Exit code: 0\nOutput:\nExit code: 5"}}"#,
+            r#"{"type":"response_item","payload":{"type":"function_call_output","call_id":"gone","output":"Output:\nExit code: 5"}}"#,
+        ]
+        .join("\n");
+        let lines = lines_of(&text, &labels());
+        assert_eq!(lines.iter().map(|l| (l.kind, l.of)).collect::<Vec<_>>(), [(Kind::Tool, None), (Kind::Tool, None), (Kind::Error, Some(1)), (Kind::Result, Some(0)), (Kind::Result, None)]);
+        let claude = [
+            r#"{"type":"user","isCompactSummary":true,"message":{"content":"This session is being continued"}}"#,
+            r#"{"type":"user","message":{"content":[{"type":"text","text":"[Request interrupted by user]"}]}}"#,
+        ]
+        .join("\n");
+        assert_eq!(kinds(&lines_of(&claude, &labels())), vec![("note", "Ответ остановлен", None)]);
     }
 
     #[test]

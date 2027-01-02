@@ -291,6 +291,8 @@ pub struct ProjectsView {
     rows: Vec<ProjectRow>,
     /// The other agents for «Открыть в…» in a git project.
     agents: Vec<crate::commands::ServiceChoice>,
+    /// Claude Code is installed: the project's tasks go to it, else to Codex.
+    claude: bool,
     /// A profile with folder projects: these rows instead of `rows`.
     folders: Option<FolderView>,
     /// Why the list is empty, when it is.
@@ -560,7 +562,7 @@ pub fn projects_view(app: AppHandle) -> ProjectsView {
         None => None,
     };
     let agents = crate::commands::agent_choices(&app);
-    ProjectsView { rows: state.projects.iter().map(|p| row(p, &words, now)).collect(), agents, folders: folder_rows, message, refreshing: state.refreshing }
+    ProjectsView { rows: state.projects.iter().map(|p| row(p, &words, now)).collect(), agents, claude: launch::find_claude().is_some(), folders: folder_rows, message, refreshing: state.refreshing }
 }
 
 #[tauri::command]
