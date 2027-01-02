@@ -10195,6 +10195,82 @@
         }
       }
     },
+    "Antigravity может действовать в этой сессии без вопросов: писать в неё можно только на компьютере, где она идёт.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يمكن لـ Antigravity التصرّف في هذه الجلسة دون سؤال: لا يمكن الكتابة فيها إلا من الكمبيوتر الذي تعمل عليه."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Antigravity darf in dieser Sitzung ohne Rückfrage handeln: Schreiben kann man nur auf dem Computer, auf dem sie läuft."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Antigravity may act in this session without asking: it can be written to only on the computer it runs on."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Antigravity puede actuar en esta sesión sin preguntar: solo se puede escribir en ella desde el ordenador donde se ejecuta."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Antigravity peut agir sans demander dans cette session : on ne peut y écrire que sur l’ordinateur où elle tourne."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Antigravity dapat bertindak di sesi ini tanpa bertanya: hanya bisa ditulisi dari komputer tempat sesi berjalan."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Antigravity può agire in questa sessione senza chiedere: si può scrivere solo dal computer su cui è in esecuzione."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このセッションでは Antigravity が確認なしで操作できるため、書き込めるのは実行中のコンピュータだけです。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 세션에서는 Antigravity가 묻지 않고 작업할 수 있으므로, 세션이 실행 중인 컴퓨터에서만 입력할 수 있습니다."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Antigravity może działać w tej sesji bez pytania: pisać do niej można tylko na komputerze, na którym trwa."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Antigravity pode agir nesta sessão sem perguntar: só dá para escrever nela no computador em que ela roda."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Antigravity може діяти в цій сесії без запитань: писати в неї можна лише на комп’ютері, де вона йде."
+          }
+        }
+      }
+    },
     "Antigravity может действовать здесь без вопросов: так он настроен на этом Mac. С телефона и других Mac писать в эту сессию нельзя.": {
       "localizations": {
         "ar": {
@@ -58569,6 +58645,82 @@
           "stringUnit": {
             "state": "translated",
             "value": "Для проєкту…"
+          }
+        }
+      }
+    },
+    "Для сессии нужны hooks: Настройки → «Сервисы AI» → Claude Code": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تحتاج الجلسة إلى hooks: الإعدادات ← «خدمات الذكاء الاصطناعي» ← Claude Code"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Sitzung braucht die Hooks: Einstellungen → „KI-Dienste“ → Claude Code"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A session needs the hooks: Settings → “AI Services” → Claude Code"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La sesión necesita los hooks: Ajustes → «Servicios de IA» → Claude Code"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La session a besoin des hooks : Réglages → « Services d’IA » → Claude Code"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sesi memerlukan hooks: Pengaturan → “Layanan AI” → Claude Code"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La sessione richiede gli hooks: Impostazioni → «Servizi IA» → Claude Code"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "セッションには hooks が必要です：設定 →「AI サービス」→ Claude Code"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "세션에는 hooks가 필요합니다: 설정 → “AI 서비스” → Claude Code"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sesja wymaga hooks: Ustawienia → „Usługi AI” → Claude Code"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A sessão precisa dos hooks: Ajustes → “Serviços de IA” → Claude Code"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Для сесії потрібні hooks: Налаштування → «Сервіси AI» → Claude Code"
           }
         }
       }
@@ -192011,6 +192163,82 @@
         }
       }
     },
+    "Сессия — агент работает внутри AI Hub Bar, писать ему можно в окне переписки": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جلسة — يعمل الوكيل داخل AI Hub Bar، ويمكنك الكتابة إليه في نافذة المحادثة"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sitzung – der Agent läuft in AI Hub Bar; schreiben Sie ihm im Gesprächsfenster"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Session — the agent runs inside AI Hub Bar; write to it in the conversation window"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sesión: el agente funciona dentro de AI Hub Bar; escríbele en la ventana de la conversación"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Session : l’agent tourne dans AI Hub Bar ; écrivez-lui dans la fenêtre de conversation"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sesi — agen berjalan di dalam AI Hub Bar; tulis kepadanya di jendela percakapan"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sessione: l’agente lavora dentro AI Hub Bar; scrivigli nella finestra della conversazione"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "セッション — エージェントは AI Hub Bar の中で動き、会話ウインドウから書き込めます"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "세션 — 에이전트가 AI Hub Bar 안에서 실행되며 대화 창에서 메시지를 쓸 수 있습니다"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sesja — agent działa w AI Hub Bar; pisz do niego w oknie rozmowy"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sessão — o agente roda dentro do AI Hub Bar; escreva para ele na janela da conversa"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сесія — агент працює всередині AI Hub Bar, писати йому можна у вікні листування"
+          }
+        }
+      }
+    },
     "Сессия, неделя, прогноз, другие AI": {
       "localizations": {
         "ar": {
@@ -262598,6 +262826,82 @@
           "stringUnit": {
             "state": "translated",
             "value": "встановлений Gemini CLI"
+          }
+        }
+      }
+    },
+    "установленный agy 1.5.28 или новее, с входом": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "agy 1.5.28 أو أحدث مثبّت ومسجّل الدخول"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "installiertes und angemeldetes agy ab 1.5.28"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "agy 1.5.28 or later installed and signed in"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "agy 1.5.28 o posterior instalado y con sesión iniciada"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "agy 1.5.28 ou plus récent installé et connecté"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "agy 1.5.28 atau lebih baru terpasang dan sudah masuk"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "agy 1.5.28 o successivo installato e con accesso effettuato"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "サインイン済みの agy 1.5.28 以降"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "로그인된 agy 1.5.28 이상"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "zainstalowane agy 1.5.28 lub nowsze, z zalogowaniem"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "agy 1.5.28 ou mais recente instalado e conectado"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "встановлений agy 1.5.28 або новіший, із входом"
           }
         }
       }

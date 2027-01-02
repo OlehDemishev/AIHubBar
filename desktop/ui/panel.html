@@ -19,7 +19,7 @@
     </header>
     <div class="search" id="search">
       <span class="glass" aria-hidden="true">🔍</span>
-      <input type="text" id="search-field" autocomplete="off" spellcheck="false" data-t-placeholder="Найти проект, сессию, команду…">
+      <input type="text" id="search-field" autocomplete="off" spellcheck="false" data-t-placeholder="Найти проект или сессию…">
       <button class="icon-button" id="search-clear" data-t-title="Очистить поиск (Esc)" hidden>✕</button>
     </div>
     <section class="card search-results" id="search-results" hidden></section>
@@ -1181,7 +1181,7 @@ ${command.hotKey}` : command.value;
     const searchField = document.getElementById("search-field");
     const searchResults = document.getElementById("search-results");
     const searchClear = document.getElementById("search-clear");
-    searchField.setAttribute("aria-label", t("Найти проект, сессию, команду…"));
+    searchField.setAttribute("aria-label", t("Найти проект или сессию…"));
     let found = [], foundAt = 0, searchTurn = 0;
     // A saved prompt was chosen: the list is now the projects to start it in.
     let promptStep = null;

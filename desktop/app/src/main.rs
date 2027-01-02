@@ -6,6 +6,7 @@
 // No console window behind the app in a release build on Windows.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod agent_connection;
 mod agent_tasks;
 mod remote_setup;
 mod assistant;
@@ -27,6 +28,7 @@ mod history;
 mod continue_session;
 mod conversation;
 mod hosted;
+mod hosted_antigravity;
 mod hosted_codex;
 mod hosted_list;
 mod journal;
@@ -664,7 +666,7 @@ fn main() {
             profiles::reset_projects_folder, profiles::profiles_view, profiles::select_profile, profiles::add_profile, profiles::profile_templates,
             profiles::rename_profile, profiles::delete_profile, profiles::profile_details, profiles::set_profile_field,
             profiles::export_settings, profiles::export_profile,
-            keep_awake::keep_awake_view, keep_awake::keep_seen_awake_view, keep_awake::set_keep_seen_awake, keep_awake::keep_awake_hold, keep_awake::keep_awake_release, keep_awake::modules_view,
+            keep_awake::keep_awake_view, keep_awake::keep_seen_awake_view, keep_awake::set_keep_seen_awake, keep_awake::keep_awake_hold, keep_awake::keep_awake_release, keep_awake::modules_view, keep_awake::set_awake_while_claude_works,
             keep_awake::set_module, keep_awake::set_keep_awake_rules, keep_awake::choose_keep_awake_apps,
             resources::resources_view, resources::open_task_manager, resources::resource_settings, resources::set_resource_alerts,
             quick_commands::quick_commands_view, quick_commands::run_quick_command, quick_commands::quick_commands_library,

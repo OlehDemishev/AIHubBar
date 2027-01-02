@@ -126,7 +126,7 @@ fn resumable_here() -> Vec<Session> {
 pub(crate) fn can_resume(session: &Session, state: State, hosted: &crate::hosted::Hosted) -> bool {
     let folder = Path::new(&session.cwd);
     state == State::Ended
-        && matches!(session.agent.as_deref(), None | Some("claude" | "codex"))
+        && matches!(session.agent.as_deref(), None | Some("claude" | "codex" | "antigravity"))
         && !session.cwd.is_empty()
         && !hosted.is_hosted(&session.id)
         && paths::is_session_folder(folder, &dirs::home_dir().unwrap_or_default())
@@ -1080,6 +1080,11 @@ fn hook_status(root: &Path) -> HookStatus {
         Ok(Some(settings)) => hooks::status(&settings, &command),
         _ => HookStatus::NotInstalled,
     }
+}
+
+/// Claude Code's hooks are there, be it of an earlier version.
+pub(crate) fn hooks_installed(app: &AppHandle) -> bool {
+    hook_status(&projects_root(app)) != HookStatus::NotInstalled
 }
 
 fn status_key(status: HookStatus) -> &'static str {

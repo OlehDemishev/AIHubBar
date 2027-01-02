@@ -224,7 +224,8 @@ h2.group { margin: 4px 2px -8px; }
 /* «Что показывать»: a module a row — its name and what it does open its page, the switch turns it on. */
 .show-list { padding: 4px 14px; }
 .show-row { display: flex; align-items: center; gap: 12px; }
-.show-row + .show-row { border-top: 1px solid var(--line); }
+/* A hidden row (taken out of this version) leaves no line above the first one shown. */
+.show-row:not([hidden]) ~ .show-row { border-top: 1px solid var(--line); }
 .show-open { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; border: none; background: none; padding: 9px 0; text-align: start; position: relative; padding-inline-end: 18px; }
 .show-open:hover { border: none; }
 .show-open:hover strong { color: var(--accent); }

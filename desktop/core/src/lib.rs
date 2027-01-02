@@ -5,6 +5,8 @@
 pub mod agent_hooks;
 pub mod agent_tasks;
 pub mod agents;
+pub mod agy_acp;
+pub mod agy_home;
 pub mod ai;
 pub mod assistant;
 pub mod batch;
