@@ -2689,6 +2689,259 @@
       },
       {
         "v": 1,
+        "t": "session.log",
+        "id": "31313131313131313131313131313131",
+        "re": null,
+        "at": 1764420000,
+        "b": {
+          "session": "6f1d0c4e-9d1b-4f43-8a52-1e4b2c3d4e5f",
+          "after": 130
+        }
+      },
+      {
+        "v": 1,
+        "t": "session.log",
+        "id": "32323232323232323232323232323232",
+        "re": "31313131313131313131313131313131",
+        "at": 1764420000,
+        "b": {
+          "session": "6f1d0c4e-9d1b-4f43-8a52-1e4b2c3d4e5f",
+          "rev": 12,
+          "more": false,
+          "lines": [
+            {
+              "n": 131,
+              "kind": "tool",
+              "at": 1764420000,
+              "text": "/Users/demo/Projects/Calendar/src/grid.ts",
+              "tool": "Edit"
+            },
+            {
+              "n": 132,
+              "kind": "result",
+              "at": 1764420000,
+              "text": "The file has been updated.",
+              "of": 131,
+              "diff": [
+                {
+                  "path": "src/grid.ts",
+                  "added": 2,
+                  "removed": 1,
+                  "text": "@@ -41,3 +41,4 @@\n const week = days(event);\n-const bars = splitByDay(event);\n+const bar = place(event, week);\n+const bars = [bar];"
+                }
+              ]
+            },
+            {
+              "n": 133,
+              "kind": "tool",
+              "at": 1764420000,
+              "text": "*** Update File: src/a.ts",
+              "tool": "apply_patch",
+              "diff": [
+                {
+                  "path": "src/a.ts",
+                  "added": 900,
+                  "removed": 0,
+                  "text": "@@ -0,0 +1,900 @@\n+// …",
+                  "cut": true
+                },
+                {
+                  "path": "src/b.ts",
+                  "added": 0,
+                  "removed": 12
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "v": 1,
+        "t": "session.work",
+        "id": "33333333333333333333333333333333",
+        "re": null,
+        "at": 1764420000,
+        "b": {
+          "session": "6f1d0c4e-9d1b-4f43-8a52-1e4b2c3d4e5f"
+        }
+      },
+      {
+        "v": 1,
+        "t": "session.work",
+        "id": "34343434343434343434343434343434",
+        "re": "33333333333333333333333333333333",
+        "at": 1764420000,
+        "b": {
+          "session": "6f1d0c4e-9d1b-4f43-8a52-1e4b2c3d4e5f",
+          "todos": [
+            {
+              "text": "Раскладка событий",
+              "state": "completed"
+            },
+            {
+              "text": "Полоса на два дня",
+              "state": "in_progress"
+            },
+            {
+              "text": "Тест на високосный год",
+              "state": "pending"
+            }
+          ],
+          "work": [
+            {
+              "id": "task-1",
+              "kind": "agent",
+              "title": "Ищет, где рвётся полоса",
+              "since": 1764419910,
+              "stoppable": true
+            },
+            {
+              "id": "shell-2",
+              "kind": "command",
+              "title": "npm run dev"
+            }
+          ]
+        }
+      },
+      {
+        "v": 1,
+        "t": "session.work",
+        "id": "35353535353535353535353535353535",
+        "re": null,
+        "at": 1764420000,
+        "b": {
+          "session": "6f1d0c4e-9d1b-4f43-8a52-1e4b2c3d4e5f"
+        }
+      },
+      {
+        "v": 1,
+        "t": "session.work",
+        "id": "36363636363636363636363636363636",
+        "re": "35353535353535353535353535353535",
+        "at": 1764420000,
+        "b": {
+          "session": "6f1d0c4e-9d1b-4f43-8a52-1e4b2c3d4e5f",
+          "todos": [],
+          "work": []
+        }
+      },
+      {
+        "v": 1,
+        "t": "session.stop_work",
+        "id": "37373737373737373737373737373737",
+        "re": null,
+        "at": 1764420000,
+        "b": {
+          "session": "6f1d0c4e-9d1b-4f43-8a52-1e4b2c3d4e5f",
+          "id": "task-1"
+        }
+      },
+      {
+        "v": 1,
+        "t": "reply",
+        "id": "38383838383838383838383838383838",
+        "re": "37373737373737373737373737373737",
+        "at": 1764420000,
+        "b": {
+          "ok": true,
+          "note": null
+        }
+      },
+      {
+        "v": 1,
+        "t": "session.stop_work",
+        "id": "39393939393939393939393939393939",
+        "re": null,
+        "at": 1764420000,
+        "b": {
+          "session": "6f1d0c4e-9d1b-4f43-8a52-1e4b2c3d4e5f",
+          "id": "shell-2"
+        }
+      },
+      {
+        "v": 1,
+        "t": "reply",
+        "id": "3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a",
+        "re": "39393939393939393939393939393939",
+        "at": 1764420000,
+        "b": {
+          "ok": false,
+          "error": {
+            "code": "not_allowed"
+          }
+        }
+      },
+      {
+        "v": 1,
+        "t": "patch",
+        "id": "3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b",
+        "re": null,
+        "at": 1764420000,
+        "b": {
+          "rev": 53,
+          "base": 52,
+          "ops": [
+            {
+              "op": "put",
+              "c": "sessions",
+              "v": {
+                "id": "6f1d0c4e-9d1b-4f43-8a52-1e4b2c3d4e5f",
+                "computer": "C0FFEE00-0000-4000-8000-000000000001",
+                "agent": "claude",
+                "project": "ClaudePult",
+                "worktree": null,
+                "state": "running",
+                "task": "Почини календарь",
+                "doing": "Bash npm test",
+                "context_percent": 12,
+                "changed_files": 1,
+                "started_at": 1764419400,
+                "updated_at": 1764420000,
+                "log_rev": 12,
+                "inbox": true,
+                "stops_after_step": true
+              }
+            }
+          ]
+        }
+      },
+      {
+        "v": 1,
+        "t": "patch",
+        "id": "3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c",
+        "re": null,
+        "at": 1764420000,
+        "b": {
+          "rev": 54,
+          "base": 53,
+          "ops": [
+            {
+              "op": "put",
+              "c": "sessions",
+              "v": {
+                "id": "6f1d0c4e-9d1b-4f43-8a52-1e4b2c3d4e5f",
+                "computer": "C0FFEE00-0000-4000-8000-000000000001",
+                "agent": "claude",
+                "project": "ClaudePult",
+                "worktree": null,
+                "state": "running",
+                "task": "Почини календарь",
+                "doing": "Bash npm test",
+                "context_percent": 12,
+                "changed_files": 1,
+                "started_at": 1764419400,
+                "updated_at": 1764420000,
+                "log_rev": 12,
+                "inbox": true,
+                "stops_after_step": true,
+                "stopping": true
+              }
+            }
+          ]
+        }
+      },
+      {
+        "v": 1,
         "t": "limits.history",
         "id": "51515151515151515151515151515151",
         "re": null,
@@ -3340,6 +3593,265 @@
           "at": 1764420000,
           "b": {
             "mode": "plan"
+          }
+        }
+      },
+      {
+        "why": "a step's change without its path",
+        "code": "shape",
+        "envelope": false,
+        "message": {
+          "v": 1,
+          "t": "session.log",
+          "id": "3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d",
+          "re": null,
+          "at": 1764420000,
+          "b": {
+            "session": "6f1d0c4e-9d1b-4f43-8a52-1e4b2c3d4e5f",
+            "lines": [
+              {
+                "n": 1,
+                "kind": "result",
+                "text": "ok",
+                "diff": [
+                  {
+                    "added": 1,
+                    "removed": 0
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "why": "a step's change with too long a text",
+        "code": "shape",
+        "envelope": false,
+        "message": {
+          "v": 1,
+          "t": "session.log",
+          "id": "3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e",
+          "re": null,
+          "at": 1764420000,
+          "b": {
+            "session": "6f1d0c4e-9d1b-4f43-8a52-1e4b2c3d4e5f",
+            "lines": [
+              {
+                "n": 1,
+                "kind": "result",
+                "text": "ok",
+                "diff": [
+                  {
+                    "path": "a.ts",
+                    "added": 1,
+                    "removed": 0,
+                    "text": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "why": "a step with six changes",
+        "code": "shape",
+        "envelope": false,
+        "message": {
+          "v": 1,
+          "t": "session.log",
+          "id": "3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f",
+          "re": null,
+          "at": 1764420000,
+          "b": {
+            "session": "6f1d0c4e-9d1b-4f43-8a52-1e4b2c3d4e5f",
+            "lines": [
+              {
+                "n": 1,
+                "kind": "result",
+                "text": "ok",
+                "diff": [
+                  {
+                    "path": "a.ts",
+                    "added": 1,
+                    "removed": 0
+                  },
+                  {
+                    "path": "a.ts",
+                    "added": 1,
+                    "removed": 0
+                  },
+                  {
+                    "path": "a.ts",
+                    "added": 1,
+                    "removed": 0
+                  },
+                  {
+                    "path": "a.ts",
+                    "added": 1,
+                    "removed": 0
+                  },
+                  {
+                    "path": "a.ts",
+                    "added": 1,
+                    "removed": 0
+                  },
+                  {
+                    "path": "a.ts",
+                    "added": 1,
+                    "removed": 0
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "why": "a step's change with fewer than no lines",
+        "code": "shape",
+        "envelope": false,
+        "message": {
+          "v": 1,
+          "t": "session.log",
+          "id": "40404040404040404040404040404040",
+          "re": null,
+          "at": 1764420000,
+          "b": {
+            "session": "6f1d0c4e-9d1b-4f43-8a52-1e4b2c3d4e5f",
+            "lines": [
+              {
+                "n": 1,
+                "kind": "result",
+                "text": "ok",
+                "diff": [
+                  {
+                    "path": "a.ts",
+                    "added": -1,
+                    "removed": 0
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "why": "a task of an unknown state",
+        "code": "shape",
+        "envelope": false,
+        "message": {
+          "v": 1,
+          "t": "session.work",
+          "id": "41414141414141414141414141414141",
+          "re": null,
+          "at": 1764420000,
+          "b": {
+            "session": "6f1d0c4e-9d1b-4f43-8a52-1e4b2c3d4e5f",
+            "todos": [
+              {
+                "text": "Тест",
+                "state": "blocked"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "why": "work of an unknown kind",
+        "code": "shape",
+        "envelope": false,
+        "message": {
+          "v": 1,
+          "t": "session.work",
+          "id": "42424242424242424242424242424242",
+          "re": null,
+          "at": 1764420000,
+          "b": {
+            "session": "6f1d0c4e-9d1b-4f43-8a52-1e4b2c3d4e5f",
+            "work": [
+              {
+                "id": "task-1",
+                "kind": "server",
+                "title": "npm run dev"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "why": "work without its id",
+        "code": "shape",
+        "envelope": false,
+        "message": {
+          "v": 1,
+          "t": "session.work",
+          "id": "43434343434343434343434343434343",
+          "re": null,
+          "at": 1764420000,
+          "b": {
+            "session": "6f1d0c4e-9d1b-4f43-8a52-1e4b2c3d4e5f",
+            "work": [
+              {
+                "kind": "agent",
+                "title": "Ищет"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "why": "stopping work without saying which",
+        "code": "shape",
+        "envelope": false,
+        "message": {
+          "v": 1,
+          "t": "session.stop_work",
+          "id": "44444444444444444444444444444444",
+          "re": null,
+          "at": 1764420000,
+          "b": {
+            "session": "6f1d0c4e-9d1b-4f43-8a52-1e4b2c3d4e5f"
+          }
+        }
+      },
+      {
+        "why": "stopping not a boolean",
+        "code": "shape",
+        "envelope": false,
+        "message": {
+          "v": 1,
+          "t": "patch",
+          "id": "45454545454545454545454545454545",
+          "re": null,
+          "at": 1764420000,
+          "b": {
+            "rev": 55,
+            "base": 54,
+            "ops": [
+              {
+                "op": "put",
+                "c": "sessions",
+                "v": {
+                  "id": "6f1d0c4e-9d1b-4f43-8a52-1e4b2c3d4e5f",
+                  "computer": "C0FFEE00-0000-4000-8000-000000000001",
+                  "agent": "claude",
+                  "project": "ClaudePult",
+                  "worktree": null,
+                  "state": "running",
+                  "task": "Почини календарь",
+                  "doing": "Bash npm test",
+                  "context_percent": 12,
+                  "changed_files": 1,
+                  "started_at": 1764419400,
+                  "updated_at": 1764420000,
+                  "log_rev": 12,
+                  "inbox": true,
+                  "stopping": "yes"
+                }
+              }
+            ]
           }
         }
       },
