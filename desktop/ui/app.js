@@ -135,3 +135,30 @@ export function buildQuestionCard(view, machine = null) {
   update();
   return box;
 }
+
+// A permission an agent asks for: what it wants to do and «Разрешить» / «Отклонить», the same for every agent, in the
+// panel and in «Переписка». The agent's own dialog is on screen too; the first answer applies. `machine` — a request on
+// another computer.
+export function buildPermissionCard(view, machine = null) {
+  const box = element("div", "request");
+  box.title = `${view.title}: ${view.text}`;
+  const error = element("p", "error");
+  error.hidden = true;
+  const button = (className, title, allow) => {
+    const node = element("button", className, title);
+    node.onclick = async () => {
+      buttons.forEach((b) => (b.disabled = true));
+      try {
+        await invoke("decide_request", { id: view.id, allow, machine });
+      } catch (problem) {
+        error.textContent = String(problem);
+        error.hidden = false;
+        buttons.forEach((b) => (b.disabled = false));
+      }
+    };
+    return node;
+  };
+  const buttons = [button("allow", t("Разрешить"), true), button("deny", t("Отклонить"), false)];
+  box.append(element("span", "secondary text", view.text), ...buttons, error);
+  return box;
+}

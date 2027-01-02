@@ -163,7 +163,7 @@
       launch() {
         const permissionText = { code: t("Чтение и правка файлов, git (без push в main и удаления истории), проверки и сборки, pull request."), filesOnly: t("Читать и писать только внутри папки проекта. Без терминала и интернета."), filesAndWeb: t("Файлы проекта плюс поиск и чтение страниц в интернете. Без терминала.") };
         return [
-          el("p", { className: "label", textContent: t("Где запускать Claude") }),
+          el("p", { className: "label", textContent: t("Где запускать агента") }),
           radios("launch", [[null, t("Спрашивать каждый раз")], ["background", t("В фоне — результат придёт уведомлением")], ["terminal", t("В Терминале — видно, что он делает")]], draft.launchMode ?? null, (value) => { if (value) draft.launchMode = value; else delete draft.launchMode; render(); }),
           el("p", { className: "label", textContent: t("Что разрешить в фоне") }),
           radios("permissions", [["code", t("Код: git, сборки, PR")], ["filesOnly", t("Только файлы проекта")], ["filesAndWeb", t("Файлы + поиск в интернете")]], draft.permissions ?? "filesOnly", (value) => { draft.permissions = value; render(); }),

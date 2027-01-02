@@ -55,6 +55,10 @@
         <div id="hub-rows"></div>
       </div>
       <p class="error" id="limits-error" hidden></p>
+      <div id="no-limits" hidden>
+        <p class="secondary" data-t="Лимитов пока нет"></p>
+        <p style="margin-top: 6px"><button id="limits-settings" data-t="Настройки…"></button></p>
+      </div>
       <p class="outage" id="limits-outage" hidden><span id="limits-outage-text"></span> <button class="link" id="limits-outage-more" data-t="Подробнее"></button></p>
       <details id="spend">
         <summary class="secondary" data-t="Подробнее"></summary>
@@ -74,7 +78,7 @@
     </section>
     <section class="card sessions">
       <div class="sessions-head">
-        <h2 data-t="Сессии Claude Code"></h2>
+        <h2 data-t="Сессии агентов"></h2>
         <span class="sessions-actions">
           <button class="small stop-all" id="stop-all" data-t-title="Остановить все фоновые задачи" hidden></button>
           <button class="small" id="start-remote" data-t-title="Новая сессия на другом компьютере: Терминал откроет ssh в выбранной папке и запустит агента там" hidden>＋</button>
@@ -90,9 +94,9 @@
         <div id="resumable-rows"></div>
         <p class="error" id="resumable-error" hidden></p>
       </details>
-      <p class="secondary" id="no-sessions" data-t="Сессий Claude Code сейчас нет" hidden></p>
+      <p class="secondary" id="no-sessions" data-t="Сессий сейчас нет" hidden></p>
       <div id="no-hooks" hidden>
-        <p class="secondary" data-t="Сессии Claude не отслеживаются: hooks не установлены."></p>
+        <p class="secondary" id="no-hooks-text"></p>
         <p style="margin-top: 6px"><button id="hooks-settings" data-t="Настройки…"></button></p>
       </div>
     </section>
@@ -211,7 +215,7 @@
     <p class="secondary" id="version"></p>
   </main>
   <script type="module">
-    import { loadTexts, invoke, t, buildQuestionCard } from "./app.js";
+    import { loadTexts, invoke, t, buildPermissionCard, buildQuestionCard } from "./app.js";
     const ui = await loadTexts();
     // The version line turns into «Доступна версия …» when a check finds one; a click opens Settings.
     const versionLine = document.getElementById("version");
@@ -338,6 +342,7 @@
       forecastLine.textContent = forecast ?? "";
       const errorLine = document.getElementById("limits-error");
       errorLine.hidden = !error;
+      document.getElementById("no-limits").hidden = Boolean(error) || rings.length > 0 || services.length > 0;
       errorLine.textContent = error ?? "";
       // Anthropic's status page reports trouble: the failure is theirs, not this computer's.
       document.getElementById("limits-outage").hidden = !claudeView.outage;
@@ -346,6 +351,7 @@
       document.getElementById("hub").hidden = services.length === 0;
       document.getElementById("hub-rows").replaceChildren(...services.map(serviceRow));
     }
+    document.getElementById("limits-settings").onclick = () => invoke("open_settings", { page: "services" });
     async function showHub() {
       hubView = await invoke("hub_view");
       drawLimits();
@@ -521,32 +527,9 @@
       window.__TAURI__.event.listen("limits-changed", load);
     }
 
-    // A permission request under its session: what is asked and «Разрешить» / «Отклонить», as in the Mac panel.
-    // Claude's own dialog is on screen too; the first answer applies. `machine` — a request on another computer.
+    // What an agent asks, under its session: a permission or a question.
     function request(view, machine) {
-      if (view.questions) return questionCard(view, machine ?? null);
-      const box = document.createElement("div");
-      box.className = "request";
-      box.innerHTML = `<span class="secondary text"></span><button class="allow"></button><button class="deny"></button><p class="error" hidden></p>`;
-      box.querySelector(".text").textContent = view.text;
-      box.title = `${view.title}: ${view.text}`;
-      const buttons = [box.querySelector(".allow"), box.querySelector(".deny")];
-      buttons[0].textContent = t("Разрешить");
-      buttons[1].textContent = t("Отклонить");
-      buttons.forEach((button, index) => {
-        button.onclick = async () => {
-          buttons.forEach((b) => (b.disabled = true));
-          try {
-            await invoke("decide_request", { id: view.id, allow: index === 0, machine: machine ?? null });
-          } catch (error) {
-            const message = box.querySelector(".error");
-            message.textContent = String(error);
-            message.hidden = false;
-            buttons.forEach((b) => (b.disabled = false));
-          }
-        };
-      });
-      return box;
+      return view.questions ? questionCard(view, machine ?? null) : buildPermissionCard(view, machine ?? null);
     }
 
     // A question with options the agent asks (`AskUserQuestion` in a session AI Hub Bar runs), as the Mac's
@@ -959,7 +942,7 @@
       }));
       if (managing && ![...view.rows, ...view.resumable].some((row) => row.manage && row.id === managing.id)) managing = null;
       showHiddenSessions(view.hidden);
-      // «Недавно завершённые»: a click continues the session in a terminal (`claude --resume`).
+      // «Недавно завершённые»: a click continues the session in a terminal (`claude --resume`, `codex resume`, `agy --conversation`).
       const finished = document.getElementById("resumable");
       finished.hidden = view.resumable.length === 0;
       document.getElementById("resumable-rows").replaceChildren(...view.resumable.flatMap((row) => {
@@ -998,8 +981,9 @@
         item.append(clock, text, action(t("Отменить"), () => invoke("cancel_queued", { id: waiting.id })));
         return item;
       }));
-      document.getElementById("no-hooks").hidden = view.hooks === "installed";
-      document.getElementById("no-sessions").hidden = view.rows.length > 0 || queued.length > 0 || view.hooks !== "installed";
+      document.getElementById("no-hooks").hidden = !view.untracked;
+      document.getElementById("no-hooks-text").textContent = view.untracked === "claude" ? t("Сессии Claude не отслеживаются: hooks не установлены.") : t("Сессии агентов не отслеживаются. Подключите своего агента: Claude Code, Codex или Copilot.");
+      document.getElementById("no-sessions").hidden = view.rows.length > 0 || queued.length > 0 || !!view.untracked;
     }
     document.getElementById("hooks-settings").onclick = () => invoke("open_settings", { page: "services" });
     await showSessions();
@@ -1507,7 +1491,11 @@ ${command.hotKey}` : command.value;
       const box = element("div", "claude");
       const state = launches.get(row.path) ?? {};
       const buttons = element("div", "actions");
-      const start = async (command, task, allowBusy = false, mode = null, remember = false, agent = null, skipLimit = false) => {
+      const codex = otherAgents.some((agent) => agent.id === "codex");
+      // Without Claude Code the same buttons give the work to Codex, in the background.
+      const only = !claudeHere && codex ? "codex" : null;
+      const start = async (command, task, allowBusy = false, mode = null, remember = false, agent = only, skipLimit = false) => {
+        if (only) [agent, mode] = [only, "background"];
         launches.set(row.path, { working: true });
         showProjects();
         let next;
@@ -1523,7 +1511,7 @@ ${command.hotKey}` : command.value;
         showProjects();
       };
       // «На ночь» and «После сброса»: the run waits in the queue, the row in «Сессии» can cancel it.
-      const later = async (command, task, when, agent = null) => {
+      const later = async (command, task, when, agent = only) => {
         launches.set(row.path, { working: true });
         showProjects();
         let next;
@@ -1551,7 +1539,7 @@ ${command.hotKey}` : command.value;
       postpone.add(new Option(t("После сброса лимита"), "reset"));
       postpone.onchange = () => { const when = postpone.value; postpone.value = ""; if (when) later("next", null, when); };
       for (const button of [nextStep, custom, finish, postpone]) button.disabled = !!state.working;
-      buttons.append(element("span", "bullets-title", "Claude"), nextStep, custom, finish, postpone);
+      buttons.append(element("span", "bullets-title", only ? "Codex" : "Claude"), nextStep, custom, finish, postpone);
       // «Открыть в…»: another installed agent in a terminal, in the project folder.
       if (otherAgents.length) {
         const open = element("select", "service-choice");
@@ -1575,14 +1563,13 @@ ${command.hotKey}` : command.value;
         field.oninput = () => { state.draft = field.value; launches.set(row.path, state); for (const button of [go, night, afterReset]) button.disabled = !field.value.trim(); };
         const cancel = action(t("Отмена"), () => { launches.set(row.path, {}); showProjects(); });
         // Who does it: Claude Code (where the profile says), or Codex in the background when it is installed.
-        const codex = otherAgents.some((agent) => agent.id === "codex");
         const agent = element("select", "service-choice");
         agent.setAttribute("aria-label", t("Агент"));
-        agent.add(new Option("Claude Code", ""));
+        if (!only) agent.add(new Option("Claude Code", ""));
         if (codex) agent.add(new Option(t("Codex в фоне"), "codex"));
         // The same task to both at once, each in its own worktree; one notification when both are done.
-        if (codex) agent.add(new Option(t("И в Codex — сравнить"), "both"));
-        agent.value = codex && ["codex", "both"].includes(state.agent) ? state.agent : "";
+        if (codex && !only) agent.add(new Option(t("И в Codex — сравнить"), "both"));
+        agent.value = codex && ["codex", "both"].includes(state.agent) ? state.agent : only ?? "";
         const note = element("p", "secondary agent-note", t("Codex работает в фоне в своей песочнице: пишет в папке проекта, итог — уведомлением. Закрыта ли при этом сеть, на Windows зависит от того, как настроена песочница Codex."));
         note.hidden = agent.value !== "codex";
         agent.onchange = () => { state.agent = agent.value; launches.set(row.path, state); note.hidden = agent.value !== "codex"; };
@@ -1644,10 +1631,10 @@ ${command.hotKey}` : command.value;
             action(t("Запустить после сброса"), () => later(waiting.command, waiting.task, "reset")),
             action(t("Запустить сейчас"), () => start(waiting.command, waiting.task, waiting.allowBusy, "background", false, null, true)),
           );
-          if (otherAgents.some((agent) => agent.id === "codex")) {
-            const codex = action(t("В %@", "Codex"), () => start(waiting.command, waiting.task, waiting.allowBusy, "background", false, "codex"));
-            codex.title = t("Claude близок к лимиту: ту же задачу выполнит Codex в фоне");
-            line.append(codex);
+          if (codex && !only) {
+            const other = action(t("В %@", "Codex"), () => start(waiting.command, waiting.task, waiting.allowBusy, "background", false, "codex"));
+            other.title = t("Claude близок к лимиту: ту же задачу выполнит Codex в фоне");
+            line.append(other);
           }
         }
         line.append(action(t("Скрыть"), () => { launches.delete(row.path); showProjects(); }));
@@ -2125,9 +2112,11 @@ ${command.hotKey}` : command.value;
     window.addEventListener("focus", showUpcoming);
 
     let otherAgents = [];
+    let claudeHere = true;
     async function showProjects() {
       const view = await invoke("projects_view");
       otherAgents = view.agents ?? [];
+      claudeHere = view.claude ?? true;
       (window.searchData ??= {}).folders = !!view.folders;
       (window.searchData ??= {}).projects = view.folders
         ? view.folders.rows.map((row) => ({ id: row.path, name: row.name, detail: "" }))

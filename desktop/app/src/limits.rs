@@ -377,7 +377,12 @@ impl Limits {
                 texts,
                 &UsageForecast::make(&state.history, snapshot.and_then(|s| s.session()), now),
             ),
-            error: state.error.as_ref().map(|e| texts::error_text(texts, e)),
+            // Who doesn't use Claude is not told to sign in to it.
+            error: state
+                .error
+                .as_ref()
+                .filter(|e| !matches!(e, UsageError::NoCredentials) || claudepult_core::launch::find_claude().is_some())
+                .map(|e| texts::error_text(texts, e)),
             outage: state.outage.as_ref().filter(|_| state.error.is_some()).map(|outage| texts.format("Сбой у Anthropic: %@", &[outage])),
             style: "bars",
         }

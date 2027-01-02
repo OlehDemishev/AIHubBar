@@ -19,6 +19,7 @@ pub mod clipboard;
 pub mod codex_server;
 pub mod command;
 pub mod commands;
+pub mod conversation;
 pub mod crash;
 pub mod discovery;
 #[cfg(windows)]
