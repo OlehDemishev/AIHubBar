@@ -98,6 +98,27 @@ pub(crate) fn local(id: &str) -> Option<(Session, State)> {
     })
 }
 
+/// This session is open outside AI Hub Bar and takes the person's message there (`inbox`).
+pub(crate) fn takes_messages(app: &AppHandle, id: &str) -> bool {
+    let (shown, hidden) = marked();
+    let all: Vec<_> = shown.into_iter().chain(hidden).collect();
+    !app.state::<crate::hosted::Hosted>().is_hosted(id)
+        && all.iter().find(|(s, _)| s.id == id).is_some_and(|(session, state)| app.state::<claudepult_core::inbox::Tokens>().takes(session, *state, &all))
+}
+
+/// The person's own message into such a session. Only what a person sent comes here: nothing in the app writes by itself.
+pub(crate) fn write_into(app: &AppHandle, id: &str, text: &str) -> Result<(), String> {
+    let texts = strings(app);
+    // Asked again, right before: the session may have changed since the field was drawn.
+    let sent = takes_messages(app, id) && app.state::<claudepult_core::inbox::Tokens>().send(id, text).is_ok();
+    if !sent {
+        return Err(texts.t("Сообщение не отправлено: сессия там закрылась или не отвечает.").to_owned());
+    }
+    let project = local(id).map(|(s, _)| s.display_project()).unwrap_or_default();
+    record_other(id, &project, texts.t("Сообщение в открытую сессию").to_owned());
+    Ok(())
+}
+
 fn all_closed() -> Vec<Session> {
     sessions::load_closed(&paths::sessions_dir(), Utc::now(), process::is_alive)
 }
@@ -351,6 +372,7 @@ impl Sessions {
         std::thread::spawn(move || loop {
             // The hooks wait for an answer only while this is fresh.
             approvals::touch_alive(&paths::approvals_dir());
+            app.state::<claudepult_core::inbox::Tokens>().prune();
             let shown = shown();
             let open = open_requests(&shown);
             let seen: Seen = shown

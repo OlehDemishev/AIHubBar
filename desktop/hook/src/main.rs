@@ -247,7 +247,23 @@ fn skip_repeat(record: &Map<String, Value>, data: &Value) -> bool {
     let (tool, target) = action_of(data);
     let same = record.get("last_tool").and_then(Value::as_str) == Some(tool.as_str())
         && record.get("last_target").and_then(Value::as_str) == Some(target.as_str());
+    // A change of the permission mode is always written: it says whether the session takes messages (`inbox`).
+    let mode = mode_of(data);
+    let same = same && (mode.is_none() || record.get("permission_mode").and_then(Value::as_str) == mode.as_deref());
     same && (Local::now().fixed_offset() - updated).num_seconds() < 60
+}
+
+fn mode_of(data: &Value) -> Option<String> {
+    data.get("permission_mode").and_then(Value::as_str).map(|mode| mode.chars().take(40).collect())
+}
+
+/// Gives the running app the way into this session: its pipe and token, which only Claude Code's own children are told.
+/// Nothing of it is written anywhere (`claudepult_core::inbox`).
+fn hand_over(session_id: &str) {
+    let (Ok(pipe), Ok(token)) = (std::env::var("CLAUDE_CODE_MESSAGING_SOCKET"), std::env::var("CLAUDE_CODE_MESSAGING_TOKEN")) else { return };
+    if let Some(handover) = process::agent_pid("claude").and_then(|pid| claudepult_core::inbox::Handover::new(session_id, pid, &pipe, token)) {
+        claudepult_core::inbox::hand_over(&handover);
+    }
 }
 
 fn run() -> Option<()> {
@@ -268,13 +284,15 @@ fn run() -> Option<()> {
     let path = directory.join(format!("{session_id}.json"));
     let projects_dir = arg(&args, "--projects-dir");
 
+    let hosted = std::env::var_os(claudepult_core::hosted::ENVIRONMENT_KEY).is_some();
+
     // The request goes first, so the app sees it together with the «waiting» state.
     let approvals_dir = directory.parent().map(|p| p.join("approvals")).unwrap_or_else(|| directory.join("approvals"));
     let request = (data.get("hook_event_name").and_then(Value::as_str) == Some("PermissionRequest")
         && matches!(agent.as_str(), "claude" | "codex")
         // A session AI Hub Bar runs itself asks its permissions on its own stream (`hosted.rs`): a card from here would
         // be a second one for the same request.
-        && std::env::var_os(claudepult_core::hosted::ENVIRONMENT_KEY).is_none())
+        && !hosted)
     .then(|| {
         let cwd = data.get("cwd").and_then(Value::as_str);
         let project = match project_of(cwd, projects_dir.as_deref()).0 {
@@ -286,6 +304,11 @@ fn run() -> Option<()> {
     .flatten();
 
     write_record(&directory, &path, &session_id, &data, projects_dir.as_deref(), &agent)?;
+
+    // After the record: the app reads the permission mode there before it writes into a session.
+    if cfg!(windows) && agent == "claude" && !hosted && data.get("hook_event_name").and_then(Value::as_str) != Some("SessionEnd") {
+        hand_over(&session_id);
+    }
 
     if let Some(id) = request {
         let behavior = approvals::wait(&approvals_dir, &id, &path)?;
@@ -330,6 +353,18 @@ fn write_record(directory: &Path, path: &Path, session_id: &str, data: &Value, p
         record.insert("entrypoint".into(), entrypoint.map(Value::from).unwrap_or(Value::Null));
     }
     record.insert("agent".into(), json!(agent));
+    let event = data.get("hook_event_name").and_then(Value::as_str);
+    match mode_of(data) {
+        Some(mode) => {
+            record.insert("permission_mode".into(), json!(mode));
+        }
+        // SessionStart doesn't name the mode, and the one before may be another: a session that skips prompts must not
+        // pass for one that asks.
+        None if event == Some("SessionStart") && data.get("source").and_then(Value::as_str) != Some("compact") => {
+            record.remove("permission_mode");
+        }
+        None => {}
+    }
     apply(&mut record, data);
 
     let tmp = path.with_extension("json.tmp");

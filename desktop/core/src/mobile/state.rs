@@ -56,10 +56,11 @@ fn tenth(value: f64) -> Out {
 }
 
 /// One session row; `log_rev` only for a conversation this computer can read (`session.log`).
-/// `writable` only on a session the hub runs itself (`session.send` goes in); `resumable` on a closed one that
+/// `writable` only on a session the hub runs itself, `inbox` on one open elsewhere that takes a message (`session.send`
+/// goes into both); `resumable` on a closed one that
 /// `session.resume` goes on with there.
 #[allow(clippy::too_many_arguments)]
-pub fn session(session: &Session, state: State, context: Option<f64>, computer: &str, log_rev: Option<i64>, writable: bool, resumable: bool) -> Out {
+pub fn session(session: &Session, state: State, context: Option<f64>, computer: &str, log_rev: Option<i64>, writable: bool, inbox: bool, resumable: bool) -> Out {
     let state = match state {
         State::Running | State::Unknown => "running",
         State::Waiting => "waiting",
@@ -89,6 +90,8 @@ pub fn session(session: &Session, state: State, context: Option<f64>, computer: 
     }
     if let (true, Out::Object(fields)) = (writable, &mut row) {
         fields.push(("writable".to_owned(), Out::Bool(true)));
+    } else if let (true, Out::Object(fields)) = (inbox, &mut row) {
+        fields.push(("inbox".to_owned(), Out::Bool(true)));
     } else if let (true, Out::Object(fields)) = (resumable, &mut row) {
         fields.push(("resumable".to_owned(), Out::Bool(true)));
     }
@@ -513,6 +516,9 @@ pub fn session_log(session: &str, lines: &[crate::transcript::Line], rev: i64, b
         if line.cont {
             fields.push(("cont", Out::Bool(true)));
         }
+        if line.hub {
+            fields.push(("via", Out::str("hub")));
+        }
         if let Some(of) = line.of {
             fields.push(("of", Out::Integer(of as i64)));
         }
@@ -598,7 +604,7 @@ mod tests {
 
     fn transcript_lines(count: usize, text: &str) -> Vec<crate::transcript::Line> {
         (0..count)
-            .map(|n| crate::transcript::Line { n, kind: crate::transcript::Kind::User, at: None, text: text.to_owned(), tool: None, cont: false, call: None, of: None })
+            .map(|n| crate::transcript::Line { n, kind: crate::transcript::Kind::User, at: None, text: text.to_owned(), tool: None, cont: false, call: None, of: None, hub: false })
             .collect()
     }
 
@@ -619,15 +625,17 @@ mod tests {
     }
 
     fn session_row(found: &Session) -> Out {
-        session(found, State::Done, None, "m1", None, false, false)
+        session(found, State::Done, None, "m1", None, false, false, false)
     }
 
     #[test]
     fn a_closed_session_says_it_can_go_on_unless_it_runs_here() {
         let found = Session::parse(r#"{"session_id":"s1","state":"ended"}"#).unwrap();
-        let row = |writable, resumable| serde_json::from_str::<serde_json::Value>(&session(&found, State::Ended, None, "m1", None, writable, resumable).text()).unwrap();
+        let row = |writable, resumable| serde_json::from_str::<serde_json::Value>(&session(&found, State::Ended, None, "m1", None, writable, false, resumable).text()).unwrap();
         assert_eq!(row(false, true)["resumable"], true);
         assert!(row(false, false).get("resumable").is_none());
+        let inbox: serde_json::Value = serde_json::from_str(&session(&found, State::Done, None, "m1", None, false, true, false).text()).unwrap();
+        assert!(inbox["inbox"] == true && inbox.get("writable").is_none());
         assert!(row(true, true).get("resumable").is_none() && row(true, true)["writable"] == true);
     }
 
