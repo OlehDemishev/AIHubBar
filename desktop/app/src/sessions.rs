@@ -126,7 +126,7 @@ fn resumable_here() -> Vec<Session> {
 pub(crate) fn can_resume(session: &Session, state: State, hosted: &crate::hosted::Hosted) -> bool {
     let folder = Path::new(&session.cwd);
     state == State::Ended
-        && matches!(session.agent.as_deref(), None | Some("claude" | "codex"))
+        && matches!(session.agent.as_deref(), None | Some("claude" | "codex" | "antigravity"))
         && !session.cwd.is_empty()
         && !hosted.is_hosted(&session.id)
         && paths::is_session_folder(folder, &dirs::home_dir().unwrap_or_default())

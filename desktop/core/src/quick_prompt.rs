@@ -97,10 +97,14 @@ pub fn contains_word(name: &str, text: &str) -> bool {
 }
 
 /// Claude Code and Codex run in the background (`claude -p`, `codex exec`) or as a session in AI Hub Bar (the Mac's
-/// «Сессия»); the others open in a terminal until their
-/// unattended modes are checked live.
+/// «Сессия»), Antigravity as a session (`agy acp`); the others open in a terminal until their unattended modes are
+/// checked live.
 pub fn modes(agent: &str) -> &'static [&'static str] {
-    if agent == "claude-code" || agent == "codex" { &["background", "session", "terminal"] } else { &["terminal"] }
+    match agent {
+        "claude-code" | "codex" => &["background", "session", "terminal"],
+        "antigravity" => &["session", "terminal"],
+        _ => &["terminal"],
+    }
 }
 
 /// The mode the window starts with for an agent: the last one if the agent can, else the profile's, else the first.
