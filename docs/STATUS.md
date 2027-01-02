@@ -6,7 +6,7 @@
 
 **Now:**
 - merged after 0.19.0, not released: limit history, pinning, the archive and deleting for paired devices (#1223, on the Mac mini as build 2987); a refused Telegram token and unreadable keys (#1224); conversations in the demo (#1225); the session window on the Mac, stage 3
-- Windows is level with the Mac by SPEC-windows §12, all ten lines merged 2027-01-02 (#1227–#1230, #1232–#1236, #1238), and its sessions are alike for every agent; not released
+- Windows is level with the Mac by SPEC-windows §12, all ten lines merged 2027-01-02 (#1227–#1230, #1232–#1236, #1238), and its sessions are alike for every agent; a message goes into a Claude Code session open elsewhere on Windows too; not released
 
 **Next:**
 - the phone app's part of 1.0, in AIHubBar-mobile (its own session)
@@ -17,8 +17,8 @@
 **Needs Oleh:**
 - **Telegram:** the saved token of the separate bot for permission requests is refused. Настройки → «Сессии» → «Ответы из Telegram»: delete it, and see in «Telegram» that the shared bot is connected to your chat
 - **Try by hand** (0.19.0, both Macs): the Mac mini ↔ Air ↔ iPhone from the phone's hotspot; a message from the iPhone into an open Claude and an open Codex session; «Trust all and continue» once in a new `codex` window; Lumen: a question by voice, «открой лимиты», «Пока вас не было»; a second Mac added to the bot with «Добавить»
-- **Decide:** may paired phones always start tasks; does «Журнал» keep the texts of tasks and messages; writing into open sessions on Windows: the hook hands the session's token to the running app, kept in memory only (way C in SPEC-session-window, «Windows: how the token gets to the app»), or leave it out of Windows
-- **Windows laptop:** run `claude auth login` (its sign-in has run out), then with a build of `main` try once: «Пульт» and its pages, «Сессия» in «Быстрый запрос», pinning and hiding, the limits' chart; linking with a Mac in both directions (shown with `"mobile_phones": true` in the settings file); Antigravity's sessions and quota, if you install `agy`
+- **Decide:** may paired phones always start tasks; does «Журнал» keep the texts of tasks and messages
+- **Windows laptop:** run `claude auth login` (its sign-in has run out), then with a build of `main` try once: «Пульт» and its pages, «Сессия» in «Быстрый запрос», pinning and hiding, the limits' chart; linking with a Mac in both directions (shown with `"mobile_phones": true` in the settings file); Antigravity's sessions and quota, if you install `agy`; a message from «Переписка» into a Claude Code session open in Terminal, after its first prompt
 - **Accounts:** «Communication Notifications» for the App ID, APNs and Firebase keys, the stores' agreements, 2FA and alerts on Cloudflare, a deploy of the Telegram Worker, the privacy policy read
 - older checks, one by one: the journal entry «The header shortened» (2027-01-01)
 <!-- summary:end -->
@@ -33,6 +33,20 @@ sent to a phone say the same (`via`, `name`, `of`; AIHubBar-mobile#114). Texts i
 Checked: the new tests and those of the transcript, the inbox and the wire on the Mac mini; 40 real conversations read,
 their messages all with a place; the window drawn off screen in light and dark, wide and narrow. The whole suite: CI.
 Left: not opened on screen in a running copy; ⌘L was not pressed by hand.
+
+## 2027-01-02 — Windows: writing into an open Claude Code session (branch `feat/desktop-open-session-inbox`)
+
+Done: way C of SPEC-session-window, on Oleh's «Да, делай способ C». The hook hands the session's pipe and token to the running app over a
+pipe of this user only; each side checks the other's program first, the token stays in memory and goes with its process
+(`core/src/inbox.rs`). «Переписка» of such a session has the field with the Mac's sentence, «Отправлено» until the message shows, and
+marks it «AI Hub Bar»; paired phones and computers get `inbox` and `via` as from the Mac. Not for sessions that skip permission prompts
+or whose mode isn't known yet (before the first prompt), nor for Codex. The hook now keeps the permission mode in the session's record.
+Checked: on the laptop (Windows 11) every crate's tests: 455 core, 22 app, 10 hook pass; `keys_in_the_system_store` and
+`request_and_reply` fail over SSH on `main` too and pass in CI. Live with Claude Code 2.1.318 in a throwaway session: the real hook handed
+the token to a stand-in of the app, the message arrived and is in the session's file; no token and a wrong one are refused. The
+field and the waiting line seen in a browser with stand-in data. `strings-check.py`: 0 problems.
+Left: not seen in the running app, nor an agent's answer (Claude Code on the laptop is signed out). The hooks there are the installed
+version's until the app is updated. After a restart of the app a session takes messages again at its next hook. `codex queue` on Windows.
 
 ## 2027-01-02 — Windows: every agent's session alike (branch `feat/desktop-sessions-alike`)
 

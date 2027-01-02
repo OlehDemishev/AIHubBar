@@ -251,6 +251,7 @@ pub fn log_page(message: &Message) -> Option<LogPage> {
                 cont: flag(item, "cont"),
                 call: None,
                 of: number("of").filter(|of| *of < n),
+                hub: text(item, "via") == Some("hub"),
             })
         })
         .collect();

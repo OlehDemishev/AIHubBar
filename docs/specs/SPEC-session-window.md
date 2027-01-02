@@ -267,7 +267,7 @@ the agents' own. (The Mac's columns belong beside these.)
 | Permission and question cards above the field | yes | yes | yes |
 | Permission of a session open elsewhere | yes, through the hook | yes, through the hook | no: agy has no hook this app uses, answer in agy |
 | Plan: approve / return | no card yet (stage 4) | no plan to approve | no plan to approve |
-| Writing into a session open elsewhere | no, «пишите в неё там» (stage 8 waits for Oleh) | the same words | the same words |
+| Writing into a session open elsewhere | yes (stage 8), once its hook has spoken and its permission mode is known; never with prompts skipped | the same words | the same words |
 | A session open elsewhere stands in the list | with its hooks | with its hooks | no, only those run here |
 | Project tasks («Следующий шаг», «Завершить», later) | yes | yes, in the background; the only choice without Claude Code | in a terminal |
 | A new task on another computer | yes | over the internet, as that computer offers | no |
@@ -444,7 +444,7 @@ Left, and not closed:
   that the Claude app can't show.
 - The model rule: Opus plans and checks the security of stages 1, 2, 4 and 7; Sonnet writes the code from this plan.
 
-### Windows: how the token gets to the app (proposal, 2027-01-02; waits for Oleh, nothing built)
+### Windows: how the token gets to the app (way C, Oleh's yes and built 2027-01-02)
 
 On Windows a session's inbox is a named pipe, and a message needs the session's token
 (`CLAUDE_CODE_MESSAGING_TOKEN`). Claude Code gives it to what it starts, so the hook has it and AI Hub Bar does not.
@@ -460,7 +460,7 @@ Whoever holds it can write into that open session as «another session» — no 
 | E. No token: the hook itself brings the waiting text in its answer | The token stays where it is | Works only while the agent is busy; an idle session, the usual case, never gets it |
 | F. Claude Code's own `*.key` file beside its registry of processes (seen on the laptop, never opened) | No hook | Undocumented, someone else's secret, may change any day. **No** |
 
-**Proposed: C**, with these rules:
+**Chosen: C**, with these rules (`desktop/core/src/inbox.rs`, the hook's `hand_over`):
 
 1. A pipe of its own, `\\.\pipe\AIHubBar-inbox-<user's SID>`, made with `FILE_FLAG_FIRST_PIPE_INSTANCE` (nobody can
    have taken the name first; if somebody did, the feature is off and says so), an access list with this user only, and
@@ -478,8 +478,20 @@ Whoever holds it can write into that open session as «another session» — no 
 What this does not protect from: a program already running as the same Windows user can start a debugger on Claude
 itself. B would not stop it either, and it could read more there than the token.
 
-First on the laptop, before the code: that hooks on Windows get the variable at all, and the shape of the message.
-**Oleh decides:** C as above, or leave writing into open sessions out of Windows.
+Found on the laptop (Claude Code 2.1.318, a throwaway session with its own config folder): hooks get both variables
+already at `SessionStart`; the pipe is `\\.\pipe\LOCAL\cc-msg-<32 hex>`, the token 32 characters. The first line must be
+`{"type":"auth","token":"…"}`, then the message as on the Mac. Without that line, or with a wrong token, Claude Code
+closes the pipe at once; with the right one it stays open and says nothing, which is how AI Hub Bar tells them apart.
+
+What follows from it:
+
+- With the token Claude Code takes the message for one of the session's own children and would not hold it for approval
+  in a session that skips permission prompts. So AI Hub Bar itself refuses such sessions, and those whose mode isn't
+  known: the hook keeps `permission_mode` in the record (as the Mac's) and forgets it at a new `SessionStart`, which
+  doesn't name it. A session just opened therefore takes messages from its first prompt on. A mode switched with
+  Shift+Tab is known at the next hook, as on the Mac.
+- The app holds the Claude process open while it keeps its token, so the process's number can't pass to another one.
+- The pipe takes no program of lowered trust (a browser's sandbox).
 
 ## Stages, each its own PR
 
@@ -500,8 +512,8 @@ What a stage needs on the wire goes first, as a PR in the phone's repository; th
 6. **Work in sight**: diffs under steps, the task strip, subagents and background commands.
 7. **Stop after a step** in open sessions.
 8. **Windows** catches up in sessions on the laptop. Its inbox is a named pipe that requires the token, so stage 1 there
-   needs a security decision of its own: how the token gets from the hook to the app without being written in the open: proposed in
-   «Windows: how the token gets to the app», not built before Oleh agrees.
+   needed a security decision of its own, how the token gets from the hook to the app without being written in the open:
+   «Windows: how the token gets to the app». Built 2027-01-02.
 
 **Right after 0.18.0** (Oleh, 2026-12-25: later, but in the next plan), before the rest of the list:
 
