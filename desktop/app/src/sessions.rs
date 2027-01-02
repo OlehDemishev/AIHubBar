@@ -205,13 +205,25 @@ pub fn session_hide(app: AppHandle, id: String) -> Result<(), String> {
     hide(&app, &id).then_some(()).ok_or_else(|| strings(&app).t("Не получилось").to_owned())
 }
 
+/// «Закрепить» / «Открепить».
+#[tauri::command]
+pub fn session_pin(app: AppHandle, id: String, pinned: bool) -> Result<(), String> {
+    pin(&app, &id, pinned).then_some(()).ok_or_else(|| strings(&app).t("Не получилось").to_owned())
+}
+
+/// «Вернуть»: one hidden session back in the lists.
+#[tauri::command]
+pub fn session_restore(app: AppHandle, id: String) -> Result<(), String> {
+    restore(&app, &id).then_some(()).ok_or_else(|| strings(&app).t("Не получилось").to_owned())
+}
+
 /// «Завершить»: a session AI Hub Bar runs ends; its conversation stays.
 #[tauri::command]
 pub fn session_end(app: AppHandle, id: String) {
     app.state::<crate::hosted::Hosted>().end(&id);
 }
 
-/// «Показать скрытые»: every hidden session back in the lists.
+/// «Вернуть все»: every hidden session back in the lists.
 #[tauri::command]
 pub fn sessions_show_hidden(app: AppHandle) -> Result<(), String> {
     change_marks(|marks| marks.hidden.clear())?;
@@ -523,6 +535,19 @@ pub struct ManageRow {
     end: bool,
     /// «Удалить переписку…»: ended, not run here, with a conversation file.
     delete: bool,
+    /// Above the others: «Открепить» instead of «Закрепить».
+    pinned: bool,
+}
+
+/// One hidden session, with «Вернуть».
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct HiddenRow {
+    id: String,
+    project: String,
+    /// Its title, or what it was asked.
+    detail: Option<String>,
+    ago: String,
 }
 
 #[derive(Serialize)]
@@ -603,6 +628,8 @@ pub struct ResumableRow {
     ago: String,
     /// The task and «Продолжить в Терминале · folder».
     hint: String,
+    title: Option<String>,
+    manage: ManageRow,
 }
 
 #[derive(Serialize)]
@@ -615,14 +642,13 @@ pub struct SessionsView {
     /// Background tasks running now, paused ones included: «Остановить все» from two on.
     running_runs: usize,
     /// «Показать скрытые · N».
-    hidden: usize,
+    hidden: Vec<HiddenRow>,
 }
 
 #[tauri::command]
 pub fn sessions_view(app: AppHandle) -> SessionsView {
     let texts = strings(&app);
     let shown = shown();
-    let hidden = hidden().len();
     let mut open = open_requests(&shown);
     let hosted = app.state::<crate::hosted::Hosted>();
     let runs = app.state::<Runs>().list();
@@ -634,7 +660,7 @@ pub fn sessions_view(app: AppHandle) -> SessionsView {
             let conversation = claudepult_core::transcript::file_of(&session).is_some();
             let running_here = hosted.is_hosted(&session.id);
             SessionRow {
-            manage: Some(ManageRow { end: running_here && state != State::Ended, delete: state == State::Ended && !running_here && conversation }),
+            manage: Some(ManageRow { end: running_here && state != State::Ended, delete: state == State::Ended && !running_here && conversation, pinned: session.pinned }),
             title: session.title.clone(),
             conversation,
             context: context.map(|part| texts.format("контекст %lld %%", &[&((part * 100.0).round() as i64).to_string()])),
@@ -728,9 +754,15 @@ pub fn sessions_view(app: AppHandle) -> SessionsView {
                 id: session.id.clone(),
                 project: session.display_project(),
                 ago: claudepult_core::projects::ago(&texts, session.updated_at, now),
+                manage: ManageRow { end: false, delete: claudepult_core::transcript::file_of(&session).is_some(), pinned: session.pinned },
+                title: session.title,
                 task: session.task,
             }
         })
+        .collect();
+    let hidden = hidden()
+        .into_iter()
+        .map(|(session, _)| HiddenRow { id: session.id.clone(), project: session.display_project(), ago: claudepult_core::projects::ago(&texts, session.updated_at, now), detail: session.title.or(session.task) })
         .collect();
     SessionsView { resumable, rows, hooks: status_key(hook_status(&projects_root(&app))), running_runs: runs.iter().filter(|run| run.is_running()).count(), hidden }
 }

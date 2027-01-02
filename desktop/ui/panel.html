@@ -82,7 +82,8 @@
       <div class="start-remote" id="start-remote-box" hidden></div>
       <p class="error" id="start-remote-error" hidden></p>
       <div id="session-rows"></div>
-      <button class="link" id="show-hidden" hidden></button>
+      <button class="link" id="show-hidden" aria-controls="hidden-rows" hidden></button>
+      <div id="hidden-rows" hidden></div>
       <details id="resumable" hidden>
         <summary class="secondary" data-t="Недавно завершённые"></summary>
         <div id="resumable-rows"></div>
@@ -787,6 +788,7 @@
         requestAnimationFrame(() => { if (!box.contains(document.activeElement)) field.focus(); });
       } else {
         const buttons = element("div", "actions");
+        buttons.append(action(row.manage.pinned ? t("Открепить") : t("Закрепить"), () => run("session_pin", { pinned: !row.manage.pinned })));
         buttons.append(action(t("Переименовать…"), () => { managing.renaming = true; showSessions(); }));
         if (row.manage.end) buttons.append(action(t("Завершить"), () => run("session_end")));
         buttons.append(action(t("Скрыть"), () => run("session_hide")));
@@ -799,6 +801,52 @@
       }
       box.append(problem);
       return box;
+    }
+
+    // «⋯»: «Закрепить», «Переименовать…», «Завершить», «Скрыть», «Удалить переписку…» for this computer's sessions.
+    function manageButton(row) {
+      const more = action("⋯", () => {
+        managing = managing?.id === row.id ? null : { id: row.id, renaming: false, text: row.title ?? "" };
+        showSessions();
+      });
+      more.classList.add("manage-open");
+      more.setAttribute("aria-expanded", String(managing?.id === row.id));
+      more.title = `${row.manage.pinned ? t("Открепить") : t("Закрепить")} · ${t("Переименовать…")} · ${t("Скрыть")}`;
+      return more;
+    }
+    function pinMark() {
+      const pin = element("span", "pin-mark", "📌");
+      pin.setAttribute("role", "img");
+      pin.setAttribute("aria-label", t("Закреплено"));
+      pin.title = t("Закреплено");
+      return pin;
+    }
+
+    // «Показать скрытые · N»: each hidden session with «Вернуть», and all of them at once.
+    let hiddenOpen = false;
+    function showHiddenSessions(hidden) {
+      const toggle = document.getElementById("show-hidden");
+      const list = document.getElementById("hidden-rows");
+      if (hidden.length === 0) hiddenOpen = false;
+      toggle.hidden = hidden.length === 0;
+      toggle.textContent = t("Показать скрытые · %lld", hidden.length);
+      toggle.title = t("Скрытые сессии возвращаются и сами, когда снова работают или ждут вас");
+      toggle.setAttribute("aria-expanded", String(hiddenOpen));
+      toggle.onclick = () => { hiddenOpen = !hiddenOpen; showHiddenSessions(hidden); };
+      list.hidden = !hiddenOpen;
+      if (!hiddenOpen) return list.replaceChildren();
+      const problem = element("p", "error");
+      problem.hidden = true;
+      const run = (command, args) => invoke(command, args).then(showSessions, (error) => { problem.textContent = String(error); problem.hidden = false; });
+      const rows = hidden.map((row) => {
+        const line = element("div", "hidden-row");
+        const detail = element("span", "secondary detail", row.detail ?? "");
+        detail.title = row.detail ?? "";
+        line.append(element("span", "project", row.project), detail, element("span", "secondary ago", row.ago), action(t("Вернуть"), () => run("session_restore", { id: row.id })));
+        return line;
+      });
+      const all = hidden.length > 1 ? [action(t("Вернуть все"), () => run("sessions_show_hidden"))] : [];
+      list.replaceChildren(...rows, ...all, problem);
     }
 
     async function showSessions() {
@@ -854,17 +902,8 @@
           open.classList.add("conversation-open");
           item.append(open);
         }
-        // «⋯»: «Переименовать…», «Завершить», «Скрыть», «Удалить переписку…» for this computer's sessions.
-        if (row.manage) {
-          const more = action("⋯", () => {
-            managing = managing?.id === row.id ? null : { id: row.id, renaming: false, text: row.title ?? "" };
-            showSessions();
-          });
-          more.classList.add("manage-open");
-          more.setAttribute("aria-expanded", String(managing?.id === row.id));
-          more.title = t("Переименовать…") + " · " + t("Скрыть");
-          item.append(more);
-        }
+        if (row.manage) item.append(manageButton(row));
+        if (row.manage?.pinned) item.querySelector(".project").before(pinMark());
         item.querySelector(".progress").textContent = row.progress ?? "";
         item.title = `${row.project}${row.title ? " · " + row.title : ""}${row.machine ? " · " + row.machine : ""}${row.worktree ? " ⎇ " + row.worktree : ""} · ${row.stateTitle}${row.detail ? " · " + row.detail : ""}`;
         const before = [];
@@ -895,25 +934,19 @@
         const manage = row.manage && managing?.id === row.id ? [manageBox(row)] : [];
         return [...before, item, ...manage, ...extra, ...(row.request ? [request(row.request, row.machineId)] : [])];
       }));
-      if (managing && !view.rows.some((row) => row.manage && row.id === managing.id)) managing = null;
-      const showHidden = document.getElementById("show-hidden");
-      showHidden.hidden = view.hidden === 0;
-      showHidden.textContent = t("Показать скрытые · %lld", view.hidden);
-      showHidden.onclick = () => invoke("sessions_show_hidden").then(showSessions);
-      if (typing?.isConnected) {
-        typing.focus();
-        if (caret) typing.setSelectionRange(...caret);
-      }
+      if (managing && ![...view.rows, ...view.resumable].some((row) => row.manage && row.id === managing.id)) managing = null;
+      showHiddenSessions(view.hidden);
       // «Недавно завершённые»: a click continues the session in a terminal (`claude --resume`).
       const finished = document.getElementById("resumable");
       finished.hidden = view.resumable.length === 0;
-      document.getElementById("resumable-rows").replaceChildren(...view.resumable.map((row) => {
+      document.getElementById("resumable-rows").replaceChildren(...view.resumable.flatMap((row) => {
         const item = document.createElement("button");
         item.className = "resumable";
         item.title = row.hint;
         item.innerHTML = `<span aria-hidden="true">↩</span><span class="project"></span><span class="secondary detail"></span><span class="secondary ago"></span>`;
         item.querySelector(".project").textContent = row.project;
-        item.querySelector(".detail").textContent = row.task ?? "";
+        item.querySelector(".detail").textContent = row.title ?? row.task ?? "";
+        if (row.manage.pinned) item.querySelector(".project").before(pinMark());
         item.querySelector(".ago").textContent = row.ago;
         item.onclick = async () => {
           const error = document.getElementById("resumable-error");
@@ -924,9 +957,13 @@
         const line = element("div", "resumable-line");
         const open = action(t("Переписка"), () => invoke("open_conversation", { id: row.id }).catch((problem) => { item.title = String(problem); }));
         open.classList.add("conversation-open");
-        line.append(item, open);
-        return line;
+        line.append(item, open, manageButton(row));
+        return managing?.id === row.id ? [line, manageBox(row)] : [line];
       }));
+      if (typing?.isConnected) {
+        typing.focus();
+        if (caret) typing.setSelectionRange(...caret);
+      }
       // Runs put off for the night or until the limit resets, each with «Отменить».
       const queued = await invoke("queued_view");
       rows.append(...queued.map((waiting) => {
