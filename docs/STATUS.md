@@ -21,6 +21,15 @@
 - older checks, one by one: the journal entry «The header shortened» (2027-01-01)
 <!-- summary:end -->
 
+## 2027-01-02 — Windows: limit history of the other services (branch `feat/desktop-limit-history`)
+
+Done: line 4 of SPEC-windows §12. The other services' readings are kept for 8 days in `limit-history.json`, in the Mac's format
+(`limit_history.rs`), so a forecast survives a restart; before, it was counted anew from each start. A service has «Подробнее»
+with its week by day, and a paired device gets real points for `limits.history`.
+Checked: on the laptop `cargo test --workspace`, all but the two tests that can't run over SSH there; tests for the Mac's file, the
+week after a reset and the answer's size. The panel's page was opened in a browser with stand-in data, not inside the app.
+Left: Codex's notes (plan, credits) and tokens per project are not read on Windows, so those two lists stay empty.
+
 ## 2027-01-02 — Windows: pin a session, bring back one hidden (branch `feat/desktop-pin-hidden`)
 
 Done: line 3 of SPEC-windows §12. «⋯» on a session of this computer has «Закрепить» / «Открепить», and a pinned one carries a pin;

@@ -307,17 +307,7 @@ impl Limits {
         ];
         let week = snapshot.and_then(|s| s.week()).and_then(|w| Some((w.utilization, w.resets_at?))).map(|(used, resets_at)| {
             let week = token_usage::WeekUsage::make(records, used, resets_at, now);
-            WeekView {
-                days: week.days.iter().map(|day| WeekDayView { day: day.day.clone(), percent: day.percent, today: day.is_today }).collect(),
-                forecast: match week.forecast {
-                    token_usage::WeekForecast::RunsOutAt(at) => {
-                        let local = at.with_timezone(&chrono::Local);
-                        let when = if (at - now).num_hours() < 20 { local.format("%H:%M").to_string() } else { texts.weekday_time(&local) };
-                        Some(texts.format("неделя кончится %@ при таком темпе", &[&when]))
-                    }
-                    _ => None,
-                },
-            }
+            WeekView::of(&texts, &week, now)
         });
         let other = texts.t("Другое");
         SpendView {
@@ -461,6 +451,22 @@ pub struct WeekView {
     days: Vec<WeekDayView>,
     /// «неделя кончится Чт 14:30 при таком темпе», when it would end before its reset.
     forecast: Option<String>,
+}
+
+impl WeekView {
+    pub(crate) fn of(texts: &claudepult_core::i18n::Strings, week: &token_usage::WeekUsage, now: chrono::DateTime<Utc>) -> WeekView {
+        WeekView {
+            days: week.days.iter().map(|day| WeekDayView { day: day.day.clone(), percent: day.percent, today: day.is_today }).collect(),
+            forecast: match week.forecast {
+                token_usage::WeekForecast::RunsOutAt(at) => {
+                    let local = at.with_timezone(&chrono::Local);
+                    let when = if (at - now).num_hours() < 20 { local.format("%H:%M").to_string() } else { texts.weekday_time(&local) };
+                    Some(texts.format("неделя кончится %@ при таком темпе", &[&when]))
+                }
+                _ => None,
+            },
+        }
+    }
 }
 
 /// «Расход по проектам»: counted off the panel's thread — the first read goes through a week of journals.

@@ -620,7 +620,7 @@ impl PhoneState {
             }
             HubCommand::RunFetchBranch { id } => Some((MessageType::Reply, self.fetch_branch(id, from))),
             HubCommand::EconomicsGet { size } => Some((MessageType::Economics, self.economics(size))),
-            HubCommand::LimitsHistory { service } => Some((MessageType::LimitsHistory, state::limits_history(service))),
+            HubCommand::LimitsHistory { service } => Some((MessageType::LimitsHistory, self.app.state::<crate::hub::Hub>().history_for(service))),
             // `push.prefs` is kept by the hub itself.
             HubCommand::SessionContinue(request) => {
                 // Another computer's session goes on there; that is not done through this computer yet.

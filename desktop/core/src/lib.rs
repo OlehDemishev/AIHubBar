@@ -38,6 +38,7 @@ pub mod keep_awake;
 pub mod keys;
 pub mod later_continues;
 pub mod launch;
+pub mod limit_history;
 pub mod local_servers;
 pub mod mcp;
 pub mod mobile;

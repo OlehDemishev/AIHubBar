@@ -4,7 +4,8 @@
 
 use crate::{save, strings, AppState};
 use chrono::{Local, Utc};
-use claudepult_core::hub::{self, History, Limit, Main, Options, Source, SOURCES};
+use claudepult_core::hub::{self, Limit, Main, Options, Source, SOURCES};
+use claudepult_core::limit_history::{self, LimitHistory};
 use claudepult_core::{keys, texts};
 use serde::Serialize;
 use std::collections::HashSet;
@@ -15,12 +16,17 @@ use tauri::{AppHandle, Emitter, Manager};
 use tauri_plugin_notification::NotificationExt;
 
 
-#[derive(Default)]
 struct State {
     limits: Vec<Limit>,
     available: HashSet<Source>,
-    history: History,
+    history: LimitHistory,
     notified: HashSet<String>,
+}
+
+impl Default for State {
+    fn default() -> State {
+        State { limits: Vec::new(), available: HashSet::new(), history: LimitHistory::load(&limit_history::file()), notified: HashSet::new() }
+    }
 }
 
 #[derive(Clone, Default)]
@@ -73,6 +79,9 @@ impl Hub {
                 history.apply(limit, now);
                 alerts.extend(hub::alerts(limit, &thresholds, notified, &texts, now));
             }
+            if let Err(error) = state.history.save(&limit_history::file()) {
+                eprintln!("limit history not saved: {error}");
+            }
             state.limits = limits;
             state.available = available;
         }
@@ -84,6 +93,12 @@ impl Hub {
         self.refreshing.store(false, Ordering::SeqCst);
         let _ = app.emit("hub-changed", ());
         app.state::<crate::limits::Limits>().update_tray(app);
+    }
+
+    /// `limits.history` for a paired device.
+    pub fn history_for(&self, service: &str) -> claudepult_core::mobile::encoding::Out {
+        let state = self.state.lock().unwrap();
+        claudepult_core::mobile::state::limits_history(service, state.limits.iter().find(|l| l.source.id() == service), &state.history, Utc::now())
     }
 
     /// Whose limits lead: the setting, Claude's limits and the others' (the Mac's `MainService.current`).
@@ -174,6 +189,8 @@ pub struct ServiceView {
     pub(crate) title: String,
     pub(crate) windows: Vec<WindowView>,
     pub(crate) error: Option<String>,
+    /// «Подробнее»: the longer limit's last seven days; None until the readings cover half a day.
+    pub(crate) week: Option<crate::limits::WeekView>,
 }
 
 fn color(percent: f64) -> String {
@@ -199,13 +216,15 @@ pub fn hub_view(app: AppHandle) -> HubView {
         Some(Main::Hub(source)) => source.id(),
         _ => hub::CLAUDE,
     };
-    let state = hub.state.lock().unwrap().limits.clone();
+    let state = hub.state.lock().unwrap();
     let services = state
-        .into_iter()
+        .limits
+        .iter()
         .map(|limit| ServiceView {
             id: limit.source.id().to_owned(),
             title: limit.source.title(&texts),
             error: limit.error.clone(),
+            week: state.history.service_week(limit, now).map(|week| crate::limits::WeekView::of(&texts, &week, now)),
             windows: limit
                 .windows
                 .iter()
@@ -221,6 +240,7 @@ pub fn hub_view(app: AppHandle) -> HubView {
                 .collect(),
         })
         .collect::<Vec<_>>();
+    drop(state);
     // Other Claude accounts first, as the Mac puts them right under Claude.
     let mut all = app.state::<crate::accounts::Accounts>().services(&app, &texts, now);
     all.extend(services);

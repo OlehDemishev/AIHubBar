@@ -39,7 +39,7 @@ pub fn to_reference(at: DateTime<Utc>) -> f64 {
     at.timestamp_millis() as f64 / 1000.0 - REFERENCE
 }
 
-fn from_reference(seconds: f64) -> DateTime<Utc> {
+pub(crate) fn from_reference(seconds: f64) -> DateTime<Utc> {
     Utc.timestamp_millis_opt(((seconds + REFERENCE) * 1000.0) as i64).single().unwrap_or(DateTime::<Utc>::MIN_UTC)
 }
 
