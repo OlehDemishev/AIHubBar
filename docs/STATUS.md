@@ -21,6 +21,15 @@
 - older checks, one by one: the journal entry «The header shortened» (2027-01-01)
 <!-- summary:end -->
 
+## 2027-01-02 — Windows: only what is about AI (branch `feat/desktop-ai-only`)
+
+Done: line 8 of SPEC-windows §12. «Ресурсы компьютера», «Не спать», «Быстрые команды», «Быстрые переключатели», «История буфера» and
+«Заметки» are taken out of the Windows app as they are on the Mac: no rows, pages, blocks, keys, help topic or background work. What was
+chosen and written in them is kept; `settings::TOOLS_RELEASED` brings them back. «Пока работает Claude» stays as one switch in «Что
+показывать», on only for whoever had it on, and the rule for phones stays in «Компьютеры».
+Checked: on the laptop (Windows 11) `cargo test --workspace` on the head that holds this and the two entries around it: 427 core tests and the other crates passed; `keys_in_the_system_store` and `ipc_roundtrip` fail over SSH on `main` too and pass in CI. New test: what works with everything switched on. «Что показывать» seen in a browser with stand-in data.
+Left: not seen in the running app.
+
 ## 2027-01-02 — Windows: Antigravity's quota (branch `feat/desktop-antigravity-quota`)
 
 Done: line 6 of SPEC-windows §12. «Другие AI» asks Antigravity itself, `agy usage --json`, as the Mac does: only agy 1.5.28 or later
