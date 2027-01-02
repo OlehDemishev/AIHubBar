@@ -10,15 +10,29 @@
 **Next:**
 - the phone app's part of 1.0, in AIHubBar-mobile (its own session)
 - a release with the above, on Oleh's word; then 1.0 together with the phone app
-- Windows catches up on the laptop; stages 3–8 of SPEC-session-window wait for Oleh's yes
+- Windows catches up with the Mac, in the order of SPEC-windows §12; stages 3–8 of SPEC-session-window wait for Oleh's yes
 
 **Needs Oleh:**
 - **Telegram:** the saved token of the separate bot for permission requests is refused. Настройки → «Сессии» → «Ответы из Telegram»: delete it, and see in «Telegram» that the shared bot is connected to your chat
 - **Try by hand** (0.19.0, both Macs): the Mac mini ↔ Air ↔ iPhone from the phone's hotspot; a message from the iPhone into an open Claude and an open Codex session; «Trust all and continue» once in a new `codex` window; Lumen: a question by voice, «открой лимиты», «Пока вас не было»; a second Mac added to the bot with «Добавить»
 - **Decide:** may paired phones always start tasks; does «Журнал» keep the texts of tasks and messages
+- **Windows laptop:** run `claude auth login` there: its Claude Code sign-in has run out
 - **Accounts:** «Communication Notifications» for the App ID, APNs and Firebase keys, the stores' agreements, 2FA and alerts on Cloudflare, a deploy of the Telegram Worker, the privacy policy read
 - older checks, one by one: the journal entry «The header shortened» (2027-01-01)
 <!-- summary:end -->
+
+## 2027-01-02 — Windows: closed sessions go on, safely (branch `feat/desktop-session-resume`)
+
+Done: what Windows lacks against the Mac, by code, is the table in SPEC-windows §12; this is its first line.
+`open_sessions` asks Claude Code's registry of live processes, the hook's record and Codex's thread lock before a
+session goes on in AI Hub Bar: one open elsewhere is refused with the Mac's words, at launch and after a crash too, and
+one that somebody opens elsewhere while it runs here is let go within seconds. Another account's session gets its own
+`CLAUDE_CONFIG_DIR`. Phones and other computers get the sessions closed in the last week (ten of each agent, the pinned
+ones above) with `resumable`, and `session.resume` works. «Недавно завершённые» has «Переписка». Titles and pins of closed
+sessions are no longer dropped, and a pinned session's file is not deleted after a week.
+Checked: on the laptop (Windows 11) `cargo test --workspace`: all but `keys_in_the_system_store` and `ipc_roundtrip`, which fail
+on `main` there too (no Credential Manager over SSH; the installed app holds the pipe) and pass in CI.
+Left: not tried with a live Claude session: the laptop's Claude Code needs a new sign-in.
 
 ## 2027-01-02 — The tests leave no preferences files behind (branch `fix/test-preferences-leftovers`)
 

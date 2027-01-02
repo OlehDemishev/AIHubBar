@@ -4,6 +4,7 @@
 use crate::i18n::Strings;
 use chrono::{DateTime, Duration, Utc};
 use serde_json::Value;
+use std::collections::BTreeSet;
 use std::path::Path;
 
 /// No events for this long and no live process: stale, hidden.
@@ -202,7 +203,6 @@ pub fn last_turn(session: &Session) -> DateTime<Utc> {
 }
 
 /// The sessions to show, read from the folder. `alive` tells whether a process still runs (None: unknown).
-/// Files older than a week are deleted on the way.
 pub fn load(dir: &Path, now: DateTime<Utc>, alive: impl Fn(u32) -> Option<bool>) -> Vec<(Session, State)> {
     let mut shown = Vec::new();
     for entry in std::fs::read_dir(dir).into_iter().flatten().flatten() {
@@ -211,10 +211,6 @@ pub fn load(dir: &Path, now: DateTime<Utc>, alive: impl Fn(u32) -> Option<bool>)
             continue;
         }
         let Some(session) = std::fs::read_to_string(&path).ok().and_then(|t| Session::parse(&t)) else { continue };
-        if now - session.updated_at > Duration::days(DELETE_AFTER_DAYS) {
-            let _ = std::fs::remove_file(&path);
-            continue;
-        }
         let is_alive = session.claude_pid.and_then(&alive);
         if is_visible(&session, is_alive, now) {
             let state = effective_state(&session, is_alive);
@@ -225,12 +221,40 @@ pub fn load(dir: &Path, now: DateTime<Utc>, alive: impl Fn(u32) -> Option<bool>)
     shown
 }
 
+/// Session files older than a week go, but for the pinned ones.
+pub fn delete_old(dir: &Path, now: DateTime<Utc>, pinned: &BTreeSet<String>) {
+    for entry in std::fs::read_dir(dir).into_iter().flatten().flatten() {
+        let path = entry.path();
+        if path.extension().and_then(|e| e.to_str()) != Some("json") {
+            continue;
+        }
+        let Some(session) = std::fs::read_to_string(&path).ok().and_then(|t| Session::parse(&t)) else { continue };
+        if now - session.updated_at > Duration::days(DELETE_AFTER_DAYS) && !pinned.contains(&session.id) {
+            let _ = std::fs::remove_file(&path);
+        }
+    }
+}
+
+/// The ids of every session recorded, shown or not.
+pub fn recorded(dir: &Path) -> std::collections::HashSet<String> {
+    std::fs::read_dir(dir)
+        .into_iter()
+        .flatten()
+        .flatten()
+        .filter(|entry| entry.path().extension().and_then(|e| e.to_str()) == Some("json"))
+        .filter_map(|entry| Session::parse(&std::fs::read_to_string(entry.path()).ok()?))
+        .map(|session| session.id)
+        .collect()
+}
+
 /// How many finished sessions the panel offers to continue.
 pub const RESUMABLE_COUNT: usize = 5;
+/// How many of each agent the other devices get.
+pub const CLOSED_COUNT: usize = 10;
 
-/// «Недавно завершённые»: finished Claude Code sessions that have left the list and can still be continued with
-/// `claude --resume` — the folder is there and nothing runs them. Newest first.
-pub fn load_resumable(dir: &Path, now: DateTime<Utc>, alive: impl Fn(u32) -> Option<bool>) -> Vec<Session> {
+/// Finished Claude Code and Codex sessions that have left the list and can still be continued — the
+/// folder is there and nothing runs them. Newest first.
+pub fn load_closed(dir: &Path, now: DateTime<Utc>, alive: impl Fn(u32) -> Option<bool>) -> Vec<Session> {
     let mut found: Vec<Session> = std::fs::read_dir(dir)
         .into_iter()
         .flatten()
@@ -243,13 +267,12 @@ pub fn load_resumable(dir: &Path, now: DateTime<Utc>, alive: impl Fn(u32) -> Opt
         })
         .collect();
     found.sort_by(|a, b| b.updated_at.cmp(&a.updated_at));
-    found.truncate(RESUMABLE_COUNT);
     found
 }
 
 pub fn is_resumable(session: &Session, alive: Option<bool>, now: DateTime<Utc>, folder_exists: bool) -> bool {
-    let claude = matches!(session.agent.as_deref(), None | Some("claude"));
-    folder_exists && alive != Some(true) && claude && !session.cwd.is_empty() && !is_visible(session, alive, now)
+    let known = matches!(session.agent.as_deref(), None | Some("claude" | "codex"));
+    folder_exists && alive != Some(true) && known && !session.cwd.is_empty() && !is_visible(session, alive, now)
 }
 
 /// `cb-fix` of `…/.claude/worktrees/cb-fix/src`, with either slash.
@@ -310,7 +333,11 @@ mod tests {
         sort(&mut sessions);
         let order: Vec<&str> = sessions.iter().map(|(s, _)| s.id.as_str()).collect();
         assert_eq!(order, ["waiting-9", "waiting-3", "running-2", "done-1"]);
-        assert!(!dir.join("e.json").exists(), "older than a week: deleted");
+        assert!(dir.join("e.json").exists());
+        delete_old(&dir, now, &BTreeSet::from(["done-11520".to_owned()]));
+        assert!(dir.join("e.json").exists(), "older than a week, but pinned");
+        delete_old(&dir, now, &BTreeSet::new());
+        assert!(!dir.join("e.json").exists() && dir.join("a.json").exists(), "older than a week: deleted");
         std::fs::remove_dir_all(dir).unwrap();
     }
 
@@ -341,7 +368,8 @@ mod tests {
         assert!(!is_resumable(&session("ended", 5, None), None, now, true), "still in the list");
         assert!(!is_resumable(&session("ended", 20, None), None, now, false), "its folder is gone");
         assert!(!is_resumable(&session("running", 60 * 30, None), Some(true), now, true), "something runs it");
-        assert!(!is_resumable(&session("ended", 20, Some("codex")), None, now, true), "other agents have their own way");
+        assert!(is_resumable(&session("ended", 20, Some("codex")), None, now, true));
+        assert!(!is_resumable(&session("ended", 20, Some("copilot")), None, now, true), "other agents have their own way");
         assert!(is_resumable(&session("ended", 20, Some("claude")), Some(false), now, true));
     }
 

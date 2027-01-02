@@ -694,7 +694,7 @@ fn main() {
             build_tray(&handle)?;
             handle.state::<Limits>().start(handle.clone());
             handle.state::<Sessions>().start(handle.clone());
-            handle.state::<hosted::Hosted>().restore();
+            handle.state::<hosted::Hosted>().restore(&handle);
             handle.state::<agent_tasks::AgentTasks>().start(handle.clone());
             handle.state::<remote::Remote>().start(handle.clone());
             remote::schedule_new_computer_hint(handle.clone());

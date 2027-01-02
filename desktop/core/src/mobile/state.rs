@@ -55,8 +55,10 @@ fn tenth(value: f64) -> Out {
 }
 
 /// One session row; `log_rev` only for a conversation this computer can read (`session.log`).
-/// `writable` only on a session the hub runs itself (`session.send` goes in).
-pub fn session(session: &Session, state: State, context: Option<f64>, computer: &str, log_rev: Option<i64>, writable: bool) -> Out {
+/// `writable` only on a session the hub runs itself (`session.send` goes in); `resumable` on a closed one that
+/// `session.resume` goes on with there.
+#[allow(clippy::too_many_arguments)]
+pub fn session(session: &Session, state: State, context: Option<f64>, computer: &str, log_rev: Option<i64>, writable: bool, resumable: bool) -> Out {
     let state = match state {
         State::Running | State::Unknown => "running",
         State::Waiting => "waiting",
@@ -86,6 +88,8 @@ pub fn session(session: &Session, state: State, context: Option<f64>, computer: 
     }
     if let (true, Out::Object(fields)) = (writable, &mut row) {
         fields.push(("writable".to_owned(), Out::Bool(true)));
+    } else if let (true, Out::Object(fields)) = (resumable, &mut row) {
+        fields.push(("resumable".to_owned(), Out::Bool(true)));
     }
     if let (Some(title), Out::Object(fields)) = (&session.title, &mut row) {
         fields.push(("title".to_owned(), Out::str(prefix(title, crate::session_marks::TITLE_LIMIT))));
@@ -561,7 +565,16 @@ mod tests {
     }
 
     fn session_row(found: &Session) -> Out {
-        session(found, State::Done, None, "m1", None, false)
+        session(found, State::Done, None, "m1", None, false, false)
+    }
+
+    #[test]
+    fn a_closed_session_says_it_can_go_on_unless_it_runs_here() {
+        let found = Session::parse(r#"{"session_id":"s1","state":"ended"}"#).unwrap();
+        let row = |writable, resumable| serde_json::from_str::<serde_json::Value>(&session(&found, State::Ended, None, "m1", None, writable, resumable).text()).unwrap();
+        assert_eq!(row(false, true)["resumable"], true);
+        assert!(row(false, false).get("resumable").is_none());
+        assert!(row(true, true).get("resumable").is_none() && row(true, true)["writable"] == true);
     }
 
     #[test]

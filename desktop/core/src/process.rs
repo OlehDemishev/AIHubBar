@@ -82,9 +82,45 @@ pub fn is_same_process(pid: u32, started: std::time::SystemTime) -> bool {
     }
 }
 
+/// Whether `pid` is `ancestor` or a process it started, at any depth.
+#[cfg(windows)]
+pub fn is_descendant(pid: u32, ancestor: u32) -> bool {
+    pid == ancestor || windows_tree::descendants(ancestor).contains(&pid)
+}
+
+#[cfg(unix)]
+pub fn is_descendant(pid: u32, ancestor: u32) -> bool {
+    let mut current = pid;
+    for _ in 0..8 {
+        if current == ancestor {
+            return true;
+        }
+        let asked = std::process::Command::new("ps").args(["-o", "ppid=", "-p", &current.to_string()]).output();
+        match asked.ok().and_then(|o| String::from_utf8_lossy(&o.stdout).trim().parse().ok()) {
+            Some(parent) if parent > 1 => current = parent,
+            _ => return false,
+        }
+    }
+    false
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_child_is_of_this_process_and_not_the_other_way() {
+        let mut child = std::process::Command::new(if cfg!(windows) { "ping" } else { "sleep" })
+            .args(if cfg!(windows) { &["-n", "3", "127.0.0.1"][..] } else { &["2"][..] })
+            .stdout(std::process::Stdio::null())
+            .spawn()
+            .unwrap();
+        let (me, other) = (std::process::id(), child.id());
+        let found = (is_descendant(other, me), is_descendant(me, me), is_descendant(me, other));
+        child.kill().unwrap();
+        child.wait().unwrap();
+        assert_eq!(found, (true, true, false));
+    }
 
     #[test]
     fn start_times() {
