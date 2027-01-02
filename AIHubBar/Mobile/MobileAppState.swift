@@ -1192,7 +1192,7 @@ final class MobileAppState: Mobile.HubHandler {
         guard let item = listed(id), item.session.machine.map({ shown.contains($0.id) }) ?? true else {
             return (.reply, Mobile.reply(ok: false, error: "not_found"))
         }
-        guard SessionTranscript.file(of: item.session) != nil else { return (.reply, Mobile.reply(ok: false, error: "not_allowed")) }
+        // No transcript yet, as right after the start: nothing to list, not a refusal — a phone does not ask again after one.
         let listed = item.session.todos.isEmpty ? await beside(item)?.todos ?? [] : item.session.todos
         return (.sessionWork, Mobile.sessionWork(session: id, todos: listed, work: await running(in: item), stoppable: hosted.isHosted(id)))
     }

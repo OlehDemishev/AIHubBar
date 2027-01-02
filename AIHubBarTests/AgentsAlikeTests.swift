@@ -332,6 +332,12 @@ import Testing
         let read = MobileLinks.field(Mobile.Message(t: .sessionField, id: "m2", re: nil, at: 0, b: body))
         #expect(read.field.models.count == 2 && read.field.sign == (agent == .codex ? "$" : "/"))
 
+        // Nothing was said yet: an empty list, not a refusal.
+        mac.sessions.reload()
+        await wait { mac.sessions.items.contains { $0.id == id } }
+        let work = try await answer(.sessionWork(session: id), on: mac)
+        #expect(work.0 == .sessionWork && (work.1["work"]?.array ?? []).isEmpty, "\(work.1)")
+
         // A device chooses between asking and planning, as before.
         #expect(try await answer(.sessionSet(session: id, .mode("acceptEdits")), on: mac).1["ok"]?.bool == false)
         #expect(try await answer(.sessionSet(session: id, .mode("plan")), on: mac).1["ok"]?.bool == true)
