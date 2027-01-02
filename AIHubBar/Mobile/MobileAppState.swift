@@ -672,7 +672,7 @@ final class MobileAppState: Mobile.HubHandler {
     private func isResumable(_ item: SessionStore.Item) -> Bool {
         let session = item.session
         var isFolder: ObjCBool = false
-        return session.machine == nil && [.claudeCode, .codex, .antigravity].contains(session.agent) && item.state == .ended
+        return session.machine == nil && [.claudeCode, .codex, .antigravity].contains(session.agent) && item.state == .ended && !session.isInAntigravityApp
             && !hosted.holds(item.id) && !session.cwd.isEmpty && SessionFolderFiles.isSessionFolder(session.cwd)
             && FileManager.default.fileExists(atPath: session.cwd, isDirectory: &isFolder) && isFolder.boolValue
     }

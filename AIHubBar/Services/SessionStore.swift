@@ -116,11 +116,11 @@ final class SessionStore {
         let directory = directory, windows = codexWindows, antigravity = antigravityHome
         Task {
             var look = windows.look
-            var (loaded, finished, requests) = await Task.detached(priority: .utility) { [look] in
+            var (loaded, finished, requests, open) = await Task.detached(priority: .utility) { [look] in
                 let finished = SessionStore.loadResumable(from: directory, now: .now)
                     + (antigravity?.closedSessions(ran: SessionStore.antigravityRan(in: directory)) ?? [])
                 return (SessionStore.loadItems(from: directory, now: .now, codex: look),
-                        finished.sorted { $0.updatedAt > $1.updatedAt }, ApprovalFiles.requests())
+                        finished.sorted { $0.updatedAt > $1.updatedAt }, ApprovalFiles.requests(), antigravity?.openSessions() ?? [])
             }.value
             // Asked before the list is shown where the last word can't tell: else a closed window's session shows open for a
             // moment — the first list after a launch, or a hook of an answer the service finishes with no window.
@@ -134,6 +134,7 @@ final class SessionStore {
             if loaded.contains(where: Self.needsCodex) {
                 Task { if await windows.refreshIfDue(Self.codexPoll) { reload() } }
             }
+            loaded = Self.adding(open, to: loaded)
             loadedClosed = finished
             // Read after the wait: a snapshot that came meanwhile is not lost to an older one.
             // A session of this Mac is asked for by this Mac only, whatever another computer reports.
@@ -142,6 +143,18 @@ final class SessionStore {
             apply(Self.merged(local: loaded, remote: remoteEntries + linkedEntries, now: .now),
                   requests: ApprovalFiles.bySession(requests + others.filter { !here.contains($0.sessionID) }))
         }
+    }
+
+    /// Antigravity conversations open outside AI Hub Bar, beside the sessions with a row of their own: one it ran and let go
+    /// shows as it is now.
+    nonisolated static func adding(_ open: [Session], to loaded: [Item]) -> [Item] {
+        let going = Set(loaded.filter { $0.state != .ended }.map(\.id))
+        let added = open.filter { !going.contains($0.id) }
+        guard !added.isEmpty else { return loaded }
+        let ids = Set(added.map(\.id))
+        let all = loaded.filter { !ids.contains($0.id) } + added.map { Item(session: $0, state: $0.state) }
+        let byID = Dictionary(all.map { ($0.id, $0) }) { first, _ in first }
+        return SessionRules.sorted(all.map { ($0.session, $0.state) }).compactMap { byID[$0.session.id] }
     }
 
     /// What the other computers show now (`RemoteMachines`); an empty list when none is connected.
@@ -326,7 +339,7 @@ final class SessionStore {
     /// confirmed it first, here or on the paired device that asked: `session.delete`).
     func deleteConversation(_ id: String) throws {
         guard let item = local(id) else { throw DeleteRefusal.notHere }
-        guard item.state == .ended else { throw DeleteRefusal.running }
+        guard item.state == .ended, !item.session.isInAntigravityApp else { throw DeleteRefusal.running }
         if let transcript = SessionTranscript.file(of: item.session) {
             try FileManager.default.trashItem(at: transcript, resultingItemURL: nil)
         }
@@ -719,6 +732,15 @@ enum SessionActions {
                     NSWorkspace.shared.openApplication(at: claude, configuration: NSWorkspace.OpenConfiguration(), completionHandler: nil)
                 }
                 return
+            }
+            if session.isInAntigravityApp {
+                // The one that is running; both keep the same conversations.
+                let apps = ["com.google.GeminiMacOS", "com.google.antigravity"]
+                let id = apps.first { !NSRunningApplication.runningApplications(withBundleIdentifier: $0).isEmpty } ?? apps[1]
+                if let app = NSWorkspace.shared.urlForApplication(withBundleIdentifier: id) {
+                    NSWorkspace.shared.openApplication(at: app, configuration: NSWorkspace.OpenConfiguration(), completionHandler: nil)
+                    return
+                }
             }
             ProjectActions.openInFinder(session.cwd)
         }

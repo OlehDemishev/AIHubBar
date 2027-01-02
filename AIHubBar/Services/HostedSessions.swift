@@ -213,7 +213,7 @@ final class HostedSessions {
         let id = session.id
         if isHosted(id) { return try into(id, text) }
         // Another computer's session goes on there.
-        guard session.machine == nil, [.claudeCode, .codex, .antigravity].contains(session.agent) else { throw Refusal.open }
+        guard session.machine == nil, [.claudeCode, .codex, .antigravity].contains(session.agent), !session.isInAntigravityApp else { throw Refusal.open }
         var isFolder: ObjCBool = false
         guard !session.cwd.isEmpty, FileManager.default.fileExists(atPath: session.cwd, isDirectory: &isFolder), isFolder.boolValue else {
             throw Refusal.gone
