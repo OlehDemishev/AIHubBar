@@ -133,7 +133,9 @@ extension Mobile {
             fields.append(("text", .string(line.text)))
             if let tool = line.tool { fields.append(("tool", .string(String(tool.prefix(64))))) }
             if line.cont { fields.append(("cont", .bool(true))) }
-            if line.via == .hub { fields.append(("via", .string("hub"))) }
+            if let via = line.via { fields.append(("via", .string(via.rawValue))) }
+            if let name = line.name { fields.append(("name", .string(String(name.prefix(SessionTranscript.nameLimit))))) }
+            if let of = line.of { fields.append(("of", .integer(Int64(of)))) }
             return .object(fields)
         }
         var page: [JSONOut] = []
@@ -770,7 +772,7 @@ final class MobileAppState: Mobile.HubHandler {
                 return (.reply, await intoOpenSession(item, text: text, from: from))
             }
             if let refused = unaskedAgent(id) { return (.reply, refused) }
-            return (.reply, intoSession(id, from: from) { hosted.send(id, text, fromDevice: true) })
+            return (.reply, intoSession(id, from: from) { hosted.send(id, text, fromDevice: true, device: from) })
         case let .sessionInterrupt(id):
             return (.reply, intoSession(id, from: from, interrupt: true) { hosted.interrupt(id) })
         case let .sessionRename(id, title):
@@ -902,7 +904,7 @@ final class MobileAppState: Mobile.HubHandler {
     private func intoOpenSession(_ item: SessionStore.Item, text: String, from: String) async -> Mobile.JSONOut {
         // Only spaces: taken, as a session the hub runs takes it, with nothing to write.
         guard SessionInbox.message(text) != nil else { return Mobile.reply(ok: true) }
-        guard await hosted.write(text, into: item.id, in: sessions, fromThisMac: false) == nil else {
+        guard await hosted.write(text, into: item.id, in: sessions, fromThisMac: false, device: from) == nil else {
             return Mobile.reply(ok: false, error: "failed")
         }
         let project = item.session.displayProject
@@ -1025,7 +1027,7 @@ final class MobileAppState: Mobile.HubHandler {
         guard let item = listed(id) else { return Mobile.reply(ok: false, error: "not_found") }
         guard item.session.machine == nil else { return Mobile.reply(ok: false, error: "not_allowed") }
         if hosted.isHosted(id) {
-            return unaskedAgent(id) ?? intoSession(id, from: from) { hosted.send(id, request.text, fromDevice: true) }
+            return unaskedAgent(id) ?? intoSession(id, from: from) { hosted.send(id, request.text, fromDevice: true, device: from) }
         }
         guard [.claudeCode, .codex].contains(item.session.agent), !item.session.cwd.isEmpty,
               SessionFolderFiles.isSessionFolder(item.session.cwd) else { return Mobile.reply(ok: false, error: "not_allowed") }
@@ -1060,7 +1062,7 @@ final class MobileAppState: Mobile.HubHandler {
         }
         guard let url = SessionTranscript.file(of: item.session) else { return (.reply, Mobile.reply(ok: false, error: "not_allowed")) }
         let read = await SessionTranscriptCache.shared.lines(of: url)
-        return (.sessionLog, Mobile.sessionLog(session: id, lines: read.lines, rev: read.rev, before: before, after: after))
+        return (.sessionLog, Mobile.sessionLog(session: id, lines: hosted.sent.known.marked(read.lines, session: id), rev: read.rev, before: before, after: after))
     }
 
     /// `task.start` the way the Telegram bot starts a task: the launcher's background rules, its limit guard and its

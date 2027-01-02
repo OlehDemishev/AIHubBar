@@ -87,8 +87,8 @@ enum SessionPick: Hashable {
 }
 
 /// «Сессии и задачи» in variant D (chosen 2026-11-30): a search bar, the list in three parts — waiting for you,
-/// working, done — the chosen item on the right, and its actions with their keys at the bottom. ↑ ↓ move through
-/// the list, ⌘K finds, ⌘N starts a new session.
+/// working, done — the chosen session's conversation beside it (SPEC-session-window, stage 3), and its actions with their
+/// keys at the bottom. ↑ ↓ move through the list, ⌘K finds, ⌘N starts a new session, ⌘L goes to the field.
 struct MainSessionsView: View {
     @Environment(SessionStore.self) private var sessions
     @Environment(RunStore.self) private var runs
@@ -103,8 +103,8 @@ struct MainSessionsView: View {
     @State private var picked: SessionPick?
     /// A linked computer's task whose log is open, with the link it came through.
     @State private var linkedLog: LinkedLog?
-    /// A local session whose conversation is open.
-    @State private var conversation: ConversationTarget?
+    /// The session the main part shows: its row may turn into a request and back, and stays chosen.
+    @State private var shown: String?
     /// A session's menu waiting on a title, a confirmation or a refusal.
     @State private var manageAsk: SessionManageAsk?
     /// «Новая сессия» is open.
@@ -221,7 +221,8 @@ struct MainSessionsView: View {
         parts.done = SessionRules.pinnedFirst(parts.done, waits: { _ in false }, pinned: Self.pinned)
         let listed = Set(sessions.items.map(\.id)).union(runIDs).union(remoteRunIDs).union(asking)
         parts.closed = Self.closed(local: sessions.closedItems,
-                                   linked: links.links.filter { !$0.viaSSH }.flatMap { links.closed(on: $0.id) }, listed: listed)
+                                   linked: links.links.filter { !$0.viaSSH }.flatMap { links.closed(on: $0.id) }, listed: listed,
+                                   keeping: [shown, MainRoute.shared.conversation].compactMap { $0 })
             .filter { matches($0.session.displayProject, $0.session.task, $0.session.worktreeName) }
             .map { item in
                 let machine = item.session.machine
@@ -231,12 +232,14 @@ struct MainSessionsView: View {
     }
 
     /// «Можно продолжить»: this Mac's closed sessions and the linked computers', those already in the list left out,
-    /// newest first.
-    static func closed(local: [SessionStore.Item], linked: [RemoteSnapshot.Entry], listed: Set<String>) -> [SessionStore.Item] {
+    /// newest first. `keeping` — the one being read or asked for stays however old it is.
+    static func closed(local: [SessionStore.Item], linked: [RemoteSnapshot.Entry], listed: Set<String>, keeping: [String] = []) -> [SessionStore.Item] {
         let all = local + linked.map { SessionStore.Item(session: $0.session, state: .ended) }
         var seen = listed
         let newest = all.sorted { $0.session.updatedAt > $1.session.updatedAt }.filter { seen.insert($0.id).inserted }
-        return newest.filter(\.session.pinned) + newest.filter { !$0.session.pinned }.prefix(SessionRules.closedCount)
+        let rest = newest.filter { !$0.session.pinned }
+        return newest.filter(\.session.pinned) + rest.prefix(SessionRules.closedCount)
+            + rest.dropFirst(SessionRules.closedCount).filter { keeping.contains($0.id) }
     }
 
     static func pinned(_ row: Row) -> Bool {
@@ -269,16 +272,15 @@ struct MainSessionsView: View {
                 }
                 HStack(spacing: 0) {
                     list(parts, chosen: chosen, now: now)
-                        .frame(maxWidth: .infinity)
-                    PaneDivider(side: .trailing)
-                    SessionInspector(row: chosen, now: now, openConversation: { conversation = $0 }, manage: { manageAsk = $0 })
-                        .sidePaneFrame()
+                        .frame(width: Self.listWidth * min(scale, 1.2))
+                    Rectangle().fill(Design.Base.separator.color).frame(width: 1)
+                    main(chosen)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
                 }
-                .sidePaneRow()
-                .sheet(item: $conversation) { SessionConversationView(target: $0) }
+                .onChange(of: chosen?.pick, initial: true) { stay(on: chosen) }
                 .sheet(isPresented: $startsNew) { NewSessionView() }
-                .onChange(of: MainRoute.shared.conversation, initial: true) { openAsked() }
-                .onChange(of: sessions.items.contains { $0.id == MainRoute.shared.conversation }) { openAsked() }
+                .onChange(of: MainRoute.shared.conversation, initial: true) { openAsked(in: parts) }
+                .onChange(of: parts.all.map(\.pick)) { openAsked(in: parts) }
                 ActionBar(note: note(for: chosen), actions: actions(for: chosen))
             }
             .background {
@@ -294,6 +296,44 @@ struct MainSessionsView: View {
                     now = Date()
                 }
             }
+    }
+
+    /// The list's width (SPEC-session-window, «Layout»).
+    private static let listWidth: CGFloat = 292
+
+    /// The session a row is about, with its conversation; nil for a task and for a session this Mac can't read.
+    private func conversation(of row: Row?) -> (item: SessionStore.Item, target: ConversationTarget)? {
+        let item: SessionStore.Item? = switch row?.kind {
+        case .session(let item): item
+        case .request(let request): sessions.items.first { $0.id == request.sessionID }
+        default: nil
+        }
+        guard let item, let target = ConversationTarget.of(item.session, links: links) else { return nil }
+        return (item, target)
+    }
+
+    @ViewBuilder private func main(_ row: Row?) -> some View {
+        if let row, let open = conversation(of: row) {
+            ConversationPane(target: open.target, item: open.item, computer: row.computer, now: now) { manageAsk = $0 }
+                .id(open.target.id)
+        } else {
+            SessionInspector(row: row, now: now, manage: { manageAsk = $0 })
+        }
+    }
+
+    /// What is read stays on screen while the list moves under it: the first choice is kept until the person's own.
+    private func stay(on row: Row?) {
+        guard let row else { return }
+        picked = row.pick
+        shown = Self.session(of: row)
+    }
+
+    static func session(of row: Row) -> String? {
+        switch row.kind {
+        case .session(let item): item.id
+        case .request(let request): request.sessionID
+        default: nil
+        }
     }
 
     private func list(_ parts: Parts, chosen: Row?, now: Date) -> some View {
@@ -369,6 +409,8 @@ struct MainSessionsView: View {
     /// The one picked; else what waits for you, else the first working one, else the newest.
     private func chosenRow(in parts: Parts) -> Row? {
         if let picked, let row = parts.all.first(where: { $0.pick == picked }) { return row }
+        // Its session asked something, or was answered: the same conversation under another row.
+        if let shown, let row = parts.all.first(where: { Self.session(of: $0) == shown }) { return row }
         return parts.waiting.first ?? parts.working.first ?? parts.done.first ?? parts.closed.first
     }
 
@@ -382,13 +424,16 @@ struct MainSessionsView: View {
         }
     }
 
-    /// A conversation asked from outside the window (`MainRoute`), once its session is in the list.
-    private func openAsked() {
-        guard let id = MainRoute.shared.conversation,
-              let item = sessions.items.first(where: { $0.id == id }) ?? sessions.closedItems.first(where: { $0.id == id }),
-              let target = ConversationTarget.of(item.session, links: links) else { return }
+    /// A conversation asked from outside (`MainRoute`), once its session is in the list.
+    private func openAsked(in parts: Parts) {
+        guard let id = MainRoute.shared.conversation else { return }
+        // A search would hide it.
+        if !search.isEmpty { search = "" }
+        guard let row = parts.all.first(where: { Self.session(of: $0) == id }) else { return }
         MainRoute.shared.conversation = nil
-        conversation = target
+        picked = row.pick
+        shown = id
+        ConversationDrafts.shared.focus = id
     }
 
     private func note(for row: Row?) -> String {
@@ -404,11 +449,39 @@ struct MainSessionsView: View {
         }
     }
 
+    private func sessionActions(_ item: SessionStore.Item) -> [BarAction] {
+        var list: [BarAction] = []
+        if item.session.machine == nil {
+            list.append(BarAction(id: "finder", title: String(localized: "Показать в Finder"), keys: ["⇧", "⌘", "R"],
+                                  shortcut: KeyboardShortcut("r", modifiers: [.command, .shift])) {
+                NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: item.session.cwd)])
+            })
+        }
+        let target = ConversationTarget.of(item.session, links: links)
+        let goesOn = item.state == .ended && target.map(goesOn) == true
+        let writes = goesOn || target?.writing(hosted: hosted, sessions: sessions, links: links) ?? .none != .none
+        // A session AI Hub Bar runs has no terminal; an open one is worked in where it is open.
+        if item.session.machine != nil || !hosted.isHosted(item.id) {
+            list.append(BarAction(id: "terminal", title: String(localized: "Открыть в Терминале"), keys: ["⌘", "T"],
+                                  shortcut: KeyboardShortcut("t", modifiers: .command), isMain: !writes) { SessionActions.show(item.session) })
+        }
+        if writes {
+            list.append(BarAction(id: "write", title: goesOn ? String(localized: "Продолжить") : String(localized: "Написать"),
+                                  keys: ["⌘", "L"], shortcut: KeyboardShortcut("l", modifiers: .command), isMain: true) {
+                ConversationDrafts.shared.focus = item.id
+            })
+        }
+        return list
+    }
+
     private func actions(for row: Row?) -> [BarAction] {
         guard let row else { return [] }
         switch row.kind {
+        case .request where conversation(of: row) != nil:
+            // Answered on the card under the conversation, which has the keys.
+            return conversation(of: row).map { sessionActions($0.item) } ?? []
         case .request(let request) where request.questions != nil:
-            // Answered on the card in the side pane; the bar only declines.
+            // Answered on the card in the main part; the bar only declines.
             return [
                 BarAction(id: "deny", title: String(localized: "Отклонить"), keys: ["⌘", "⌫"], shortcut: KeyboardShortcut(.delete, modifiers: .command),
                           isDestructive: true) { sessions.decide(requestID: request.id, allow: false) },
@@ -420,36 +493,7 @@ struct MainSessionsView: View {
                 BarAction(id: "allow", title: String(localized: "Разрешить"), keys: ["⌘", "↩"], shortcut: KeyboardShortcut(.return, modifiers: .command),
                           isMain: true) { sessions.decide(requestID: request.id, allow: true) },
             ]
-        case .session(let item) where item.session.machine == nil && hosted.isHosted(item.id):
-            // A session AI Hub Bar runs has no terminal: its conversation is where it is written to.
-            var list = [BarAction(id: "finder", title: String(localized: "Показать в Finder"), keys: ["⇧", "⌘", "R"],
-                                  shortcut: KeyboardShortcut("r", modifiers: [.command, .shift])) {
-                NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: item.session.cwd)])
-            }]
-            if let target = ConversationTarget.of(item.session, links: links) {
-                list.append(BarAction(id: "conversation", title: String(localized: "Переписка"), keys: ["⌘", "L"],
-                                      shortcut: KeyboardShortcut("l", modifiers: .command), isMain: true) { conversation = target })
-            }
-            return list
-        case .session(let item):
-            let target = ConversationTarget.of(item.session, links: links)
-            // A closed one goes on from its conversation; an open one is worked in where it is open.
-            let goesOn = item.state == .ended && target.map(goesOn) == true
-            var list = [BarAction(id: "terminal", title: String(localized: "Открыть в Терминале"), keys: ["⌘", "T"],
-                                  shortcut: KeyboardShortcut("t", modifiers: .command), isMain: !goesOn) { SessionActions.show(item.session) }]
-            if item.session.machine == nil {
-                list.insert(BarAction(id: "finder", title: String(localized: "Показать в Finder"), keys: ["⇧", "⌘", "R"],
-                                      shortcut: KeyboardShortcut("r", modifiers: [.command, .shift])) {
-                    NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: item.session.cwd)])
-                }, at: 0)
-            }
-            if let target {
-                list.insert(BarAction(id: "conversation", title: goesOn ? String(localized: "Продолжить") : String(localized: "Переписка"),
-                                      keys: ["⌘", "L"], shortcut: KeyboardShortcut("l", modifiers: .command), isMain: goesOn) {
-                    conversation = target
-                }, at: goesOn ? list.count : list.count - 1)
-            }
-            return list
+        case .session(let item): return sessionActions(item)
         case .run(let run):
             var list: [BarAction] = []
             if run.state == .running {
@@ -519,7 +563,6 @@ struct MainSessionsView: View {
     }
 }
 
-/// One row: its tile, what it is, the computer, how far along, when.
 /// A pinned session's mark in a list.
 struct PinMark: View {
     var body: some View {
@@ -528,80 +571,25 @@ struct PinMark: View {
     }
 }
 
+/// A session or a task in the list beside the conversation: its name and when, under it what it does and where.
 private struct PultSessionRow: View {
     let row: MainSessionsView.Row
     let isSelected: Bool
     let now: Date
-    @Environment(SessionStore.self) private var sessions
     @Environment(\.panelTextScale) private var scale
 
-    /// The name in bold, then the rest in one line that ends in «…» when it runs out of room (separate pieces each
-    /// squeezed to a few points showed broken letters at large scales).
-    /// `branch` is the worktree, quieter than the rest; `mono` is a command, the only thing in the fixed-width font.
-    private func nameLine(_ name: String, branch: String? = nil, mono: String? = nil, rest: String) -> some View {
-        var text = Text(verbatim: name).fontWeight(.semibold).foregroundColor(Design.Base.text.color)
-        if let branch, !branch.isEmpty {
-            text = text + Text(verbatim: " / " + branch).foregroundColor(Design.Base.secondary.color.opacity(0.7))
-        }
-        if let mono, !mono.isEmpty {
-            text = text + Text(verbatim: "  " + mono).font(.system(size: (12 * scale).rounded(), design: .monospaced))
-                .foregroundColor(Design.Base.secondary.color)
-        }
-        if !rest.isEmpty { text = text + Text(verbatim: "  " + rest).foregroundColor(Design.Base.secondary.color) }
-        // The figures and the computer's tag are laid out first; the name keeps a few letters whatever is left.
-        return text.lineLimit(1).truncationMode(.tail)
-            .frame(minWidth: 56 * scale, maxWidth: .infinity, alignment: .leading)
-            .layoutPriority(-1)
-    }
-
-    /// Another computer's name on its colour; nothing for this Mac, which most rows are.
-    @ViewBuilder private var computer: some View {
-        // Its own width, up to the tag's limit: the tag alone would take the whole limit from the text beside it.
-        // In a narrow row only its colour, the dot the sidebar shows beside the computer, instead of pushing the
-        // time out of the row.
-        if row.colorIndex != 0 {
-            ViewThatFits(in: .horizontal) {
-                ComputerTag(name: row.computer, colorIndex: row.colorIndex).fixedSize()
-                Circle().fill(Design.computer(row.colorIndex)).frame(width: 8 * scale, height: 8 * scale)
-                    .help(row.computer)
-                    .accessibilityLabel(Text(verbatim: row.computer))
-            }
-        }
-    }
-
-    /// The trailing columns, the same width in every row so the figures and the times stand under each other.
-    private func metric(_ text: String, tint: Color? = nil, help: String? = nil) -> some View {
-        Text(verbatim: text).scaledFont(size: 12, weight: tint == nil ? .regular : .medium).monospacedDigit()
-            .foregroundStyle(tint ?? Design.Base.secondary.color)
-            .lineLimit(1)
-            .frame(width: 64 * scale, alignment: .trailing)
-            .help(help ?? "")
-    }
-
-    private func time(_ text: String) -> some View {
-        Text(verbatim: text).scaledFont(size: 12).monospacedDigit()
-            .foregroundStyle(Design.Base.secondary.color)
-            .lineLimit(1)
-            .frame(width: 88 * scale, alignment: .trailing)
-    }
-
     var body: some View {
-        ListRowFrame(isSelected: isSelected) {
+        ListRowFrame(isSelected: isSelected, height: 52) {
             switch row.kind {
             case .request(let request):
                 GlassTile.state(.waiting)
-                nameLine(request.project ?? request.tool, mono: request.summary.isEmpty ? request.tool : request.summary, rest: "")
-                computer
-                Text("\(minutesLeft(request)) мин").scaledFont(size: 12).monospacedDigit().foregroundStyle(Design.Base.secondary.color)
-                    .frame(width: 88 * scale, alignment: .trailing)
+                lines(request.project ?? request.tool, time: String(localized: "\(minutesLeft(request)) мин"),
+                      second: request.summary.isEmpty ? request.tool : request.summary, mono: !request.summary.isEmpty)
             case .session(let item):
-                let state = MainState.of(item, now: now)
-                GlassTile.state(state)
-                if item.session.pinned { PinMark() }
-                nameLine(item.session.displayProject, branch: item.session.worktreeName, rest: subtitle(item))
-                computer
-                metric(item.context.map { "\(Int(($0 * 100).rounded())) %" } ?? "", help: item.context == nil ? nil : String(localized: "Контекст"))
-                time(RelativeTime.ago(item.session.updatedAt, now: now))
+                GlassTile.state(MainState.of(item, now: now))
+                lines(item.session.displayProject, branch: item.session.worktreeName, pinned: item.session.pinned,
+                      time: RelativeTime.ago(item.session.updatedAt, now: now), second: subtitle(item),
+                      metric: item.context.map { "\(Int(($0 * 100).rounded())) %" }, help: String(localized: "Контекст"))
             case .run(let run):
                 runCells(project: run.project, task: run.task, state: MainState.of(run), paused: run.isPaused,
                          date: run.finishedAt ?? run.startedAt)
@@ -615,12 +603,39 @@ private struct PultSessionRow: View {
         }
     }
 
-    @ViewBuilder private func runCells(project: String, task: String, state: Design.State, paused: Bool, date: Date) -> some View {
-        GlassTile(symbol: "moon.zzz.fill", top: Color(white: 0.32), bottom: Color(white: 0.2))
-        nameLine(project, rest: String(localized: "в фоне") + (task.isEmpty ? "" : " · " + task))
-        computer
-        metric(paused ? String(localized: "на паузе") : MainState.title(state), tint: state.tint.color)
-        time(RelativeTime.ago(date, now: now))
+    private func lines(_ name: String, branch: String? = nil, pinned: Bool = false, time: String, second: String, mono: Bool = false,
+                       metric: String? = nil, tint: Color? = nil, help: String = "") -> some View {
+        var title = Text(verbatim: name).fontWeight(.semibold).foregroundColor(Design.Base.text.color)
+        if let branch, !branch.isEmpty {
+            title = title + Text(verbatim: " / " + branch).foregroundColor(Design.Base.secondary.color.opacity(0.7))
+        }
+        return VStack(alignment: .leading, spacing: 3) {
+            HStack(spacing: 6) {
+                if pinned { PinMark() }
+                title.lineLimit(1).truncationMode(.tail).frame(maxWidth: .infinity, alignment: .leading)
+                Text(verbatim: time).scaledFont(size: 11.5).monospacedDigit().foregroundStyle(Design.Base.secondary.color)
+                    .lineLimit(1).fixedSize()
+            }
+            HStack(spacing: 6) {
+                Text(verbatim: second).scaledFont(size: 12, design: mono ? .monospaced : .default)
+                    .foregroundStyle(Design.Base.secondary.color)
+                    .lineLimit(1).truncationMode(.tail).frame(maxWidth: .infinity, alignment: .leading)
+                // Another computer's name on its colour; nothing for this Mac, which most rows are.
+                if row.colorIndex != 0 { ComputerTag(name: row.computer, colorIndex: row.colorIndex).fixedSize().frame(maxWidth: 110 * scale) }
+                if let metric {
+                    Text(verbatim: metric).scaledFont(size: 11.5, weight: tint == nil ? .regular : .medium).monospacedDigit()
+                        .foregroundStyle(tint ?? Design.Base.secondary.color).lineLimit(1).fixedSize().help(help)
+                }
+            }
+        }
+    }
+
+    private func runCells(project: String, task: String, state: Design.State, paused: Bool, date: Date) -> some View {
+        Group {
+            GlassTile(symbol: "moon.zzz.fill", top: Color(white: 0.32), bottom: Color(white: 0.2))
+            lines(project, time: RelativeTime.ago(date, now: now), second: String(localized: "в фоне") + (task.isEmpty ? "" : " · " + task),
+                  metric: paused ? String(localized: "на паузе") : MainState.title(state), tint: state.tint.color)
+        }
     }
 
     private func subtitle(_ item: SessionStore.Item) -> String {
@@ -633,314 +648,5 @@ private struct PultSessionRow: View {
 
     private func minutesLeft(_ request: ApprovalRequest) -> Int {
         max(0, Int((request.created + Double(ApprovalFiles.waitSeconds) - now.timeIntervalSince1970) / 60))
-    }
-}
-
-/// The chosen item, on the right: what it is, what it does now, its plan, its context and changes.
-private struct SessionInspector: View {
-    let row: MainSessionsView.Row?
-    let now: Date
-    /// Opens a local session's whole conversation.
-    var openConversation: (ConversationTarget) -> Void = { _ in }
-    /// A session's menu asks the window for a title, a confirmation or shows a refusal.
-    var manage: (SessionManageAsk) -> Void = { _ in }
-    @Environment(SessionStore.self) private var sessions
-    @Environment(SessionChangesStore.self) private var changesStore
-    @Environment(RemoteMachines.self) private var remote
-    @Environment(MobileLinks.self) private var links
-
-    var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
-                if let row {
-                    switch row.kind {
-                    case .request(let request): requestDetail(request, row: row)
-                    case .session(let item): sessionDetail(item, row: row)
-                    case .run(let run):
-                        runDetail(project: run.project, task: run.task, summary: run.summary, state: MainState.of(run),
-                                  started: run.startedAt, finished: run.finishedAt, branch: run.worktreeBranch, row: row, failure: nil)
-                    case .remoteRun(let run, _):
-                        let failure: String? = if case .failed(let text)? = remote.fetched[run.id] { text } else { nil }
-                        runDetail(project: run.project, task: run.task ?? "", summary: run.summary, state: MainState.of(run),
-                                  started: run.started, finished: run.finished, branch: run.branch, row: row, failure: failure)
-                    case .linkedRun(let run, _):
-                        let failure: String? = if case .failed(let text)? = links.fetches[run.id] { text } else { nil }
-                        runDetail(project: run.project, task: run.task, summary: run.summary, state: LinkedComputerView.state(run),
-                                  started: run.started, finished: run.finished, branch: run.branch, row: row, failure: failure)
-                    }
-                } else {
-                    ContentUnavailableView(String(localized: "Выберите сессию"), systemImage: "sidebar.right")
-                        .padding(.top, 80)
-                }
-            }
-            .padding(.horizontal, 24)
-            .padding(.vertical, 22)
-            .frame(maxWidth: .infinity, alignment: .leading)
-        }
-        .background(Design.Base.text.color.opacity(0.015))
-    }
-
-    private func stateLine(_ text: String, _ state: Design.State, live: Bool) -> some View {
-        HStack(spacing: 8) {
-            Circle().fill(state.tint.color).frame(width: 7, height: 7).liveGlow(state.tint.color, on: live)
-            Text(verbatim: text)
-        }
-        .scaledFont(size: 12, weight: .semibold)
-        .foregroundStyle(state == .ended ? Design.Base.secondary.color : state.chipText.color)
-    }
-
-    private func title(_ text: String) -> some View {
-        Text(verbatim: text).scaledFont(size: 21, weight: .semibold).tracking(-0.4).fixedSize(horizontal: false, vertical: true)
-    }
-
-    private func mono(_ text: String) -> some View {
-        Text(verbatim: text)
-            .scaledFont(size: 12.5, design: .monospaced)
-            .textSelection(.enabled)
-            .padding(.horizontal, 14)
-            .padding(.vertical, 11)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Design.Base.window.color.opacity(0.7)))
-            .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).strokeBorder(Design.Base.text.color.opacity(0.06)))
-    }
-
-    private func caption(_ text: String) -> some View {
-        Text(verbatim: text).sectionCaption()
-    }
-
-    private func meta(_ parts: [String]) -> some View {
-        Text(verbatim: parts.filter { !$0.isEmpty }.joined(separator: " · "))
-            .scaledFont(size: 12, design: .monospaced)
-            .foregroundStyle(Design.Base.secondary.color)
-    }
-
-    @ViewBuilder private func requestDetail(_ request: ApprovalRequest, row: MainSessionsView.Row) -> some View {
-        let left = max(0, Int((request.created + Double(ApprovalFiles.waitSeconds) - now.timeIntervalSince1970) / 60))
-        VStack(alignment: .leading, spacing: 8) {
-            stateLine(String(localized: "Ждёт вашего ответа · осталось \(left) мин"), .waiting, live: true)
-            title("\(request.project ?? request.tool) — \(request.questions == nil ? request.asksTitle : request.asksQuestionTitle)")
-            meta([request.tool, row.computer])
-        }
-        if request.questions != nil {
-            QuestionCard(request: request,
-                         onAnswer: { sessions.answer(requestID: request.id, answers: $0) },
-                         onDecline: { sessions.decide(requestID: request.id, allow: false) })
-                .id(request.id)
-        } else if !request.summary.isEmpty {
-            mono(request.summary)
-        }
-        if let item = sessions.items.first(where: { $0.id == request.sessionID }) {
-            if let task = item.session.task {
-                VStack(alignment: .leading, spacing: 6) {
-                    caption(String(localized: "Задача сессии"))
-                    Text(verbatim: task).scaledFont(size: 13).foregroundStyle(Design.Base.secondary.color).lineLimit(4)
-                }
-            }
-            plan(item)
-        }
-    }
-
-    @ViewBuilder private func sessionDetail(_ item: SessionStore.Item, row: MainSessionsView.Row) -> some View {
-        let state = MainState.of(item, now: now)
-        VStack(alignment: .leading, spacing: 8) {
-            stateLine(MainState.title(state) + (MainState.time(state, started: item.session.startedAt,
-                                                             stopped: item.session.updatedAt == .distantPast ? nil : item.session.updatedAt,
-                                                             now: now).map { " · " + $0 } ?? ""), state,
-                      live: state == .running || state == .waiting)
-            HStack(alignment: .firstTextBaseline) {
-                title(item.session.displayProject)
-                Spacer(minLength: 8)
-                if SessionManageItems.manageable(item, links: links) {
-                    Menu {
-                        SessionManageItems(item: item, ask: manage)
-                    } label: {
-                        Image(systemName: "ellipsis.circle").accessibilityLabel(Text("Действия с сессией"))
-                    }
-                    .menuStyle(.borderlessButton)
-                    .menuIndicator(.hidden)
-                    .fixedSize()
-                    .help("Переименовать, завершить, скрыть")
-                }
-            }
-            meta([item.session.worktreeName ?? "", item.session.agent.title, row.computer])
-        }
-        if let task = item.session.task {
-            Text(verbatim: task).scaledFont(size: 13.5).foregroundStyle(Design.Base.secondary.color).lineLimit(5)
-                .textSelection(.enabled)
-        }
-        if (item.state == .running || item.state == .unknown), let action = item.session.actionText {
-            VStack(alignment: .leading, spacing: 6) {
-                caption(String(localized: "Сейчас"))
-                mono(action)
-            }
-        }
-        if let target = ConversationTarget.of(item.session, links: links) {
-            ConversationPreview(target: target) { openConversation(target) }
-                .id(item.id)
-        }
-        plan(item)
-        let changes = changes(of: item)
-        HStack(spacing: 10) {
-            DetailTile(title: "Контекст") {
-                Text(verbatim: item.context.map { "\(Int(($0 * 100).rounded())) %" } ?? "—")
-                    .scaledFont(size: 18, weight: .semibold).monospacedDigit()
-                ThinBar(fraction: item.context ?? 0)
-            }
-            DetailTile(title: "Изменения") {
-                if let changes, !changes.isEmpty {
-                    let added = changes.files.compactMap(\.added).reduce(0, +)
-                    let removed = changes.files.compactMap(\.removed).reduce(0, +)
-                    // One line in a narrow pane: smaller figures rather than «+21» over «9».
-                    (Text(verbatim: "+\(added)").foregroundColor(Design.State.done.tint.color)
-                        + Text(verbatim: "  −\(removed)").foregroundColor(Design.State.error.tint.color))
-                        .scaledFont(size: 18, weight: .semibold).monospacedDigit()
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.6)
-                    Text("файлов: \(changes.files.count)").scaledFont(size: 11.5).foregroundStyle(Design.Base.secondary.color)
-                } else {
-                    Text(verbatim: "—").scaledFont(size: 18, weight: .semibold)
-                }
-            }
-        }
-        if let changes, !changes.isEmpty {
-            VStack(alignment: .leading, spacing: 6) {
-                ForEach(changes.files.prefix(8)) { file in
-                    HStack {
-                        Text(verbatim: (file.path as NSString).lastPathComponent).lineLimit(1)
-                        Spacer()
-                        if file.isNew {
-                            Text("новый").foregroundStyle(Design.State.done.tint.color)
-                        } else {
-                            Text(verbatim: "+\(file.added ?? 0)").foregroundStyle(Design.State.done.tint.color)
-                            Text(verbatim: "−\(file.removed ?? 0)").foregroundStyle(Design.State.error.tint.color)
-                        }
-                    }
-                    .scaledFont(size: 12, design: .monospaced)
-                }
-                if changes.files.count > 8 {
-                    Text("и ещё \(changes.files.count - 8)").scaledFont(size: 12).foregroundStyle(Design.Base.secondary.color)
-                }
-            }
-        }
-        Color.clear.frame(height: 0)
-            .task(id: item.id) {
-                if item.session.machine == nil, item.state != .ended {
-                    await changesStore.refresh(folder: item.session.cwd, since: item.session.startedAt)
-                }
-            }
-    }
-
-    /// Claude's own plan for the session (its todo list), as a line of steps: done, under way, still to do.
-    @ViewBuilder private func plan(_ item: SessionStore.Item) -> some View {
-        if !item.session.todos.isEmpty {
-            VStack(alignment: .leading, spacing: 8) {
-                caption(String(localized: "План сессии"))
-                VStack(alignment: .leading, spacing: 0) {
-                    ForEach(Array(item.session.todos.prefix(8).enumerated()), id: \.offset) { index, todo in
-                        HStack(alignment: .top, spacing: 12) {
-                            VStack(spacing: 0) {
-                                planDot(todo.status)
-                                if index < min(item.session.todos.count, 8) - 1 {
-                                    Rectangle().fill(Design.Base.text.color.opacity(0.08)).frame(width: 1).frame(maxHeight: .infinity)
-                                }
-                            }
-                            .frame(width: 10)
-                            Text(verbatim: todo.content)
-                                .scaledFont(size: 12.5)
-                                .foregroundStyle(todo.status == .completed ? Design.Base.secondary.color : Design.Base.text.color)
-                                .strikethrough(todo.status == .completed, color: Design.Base.secondary.color.opacity(0.6))
-                                .padding(.bottom, 10)
-                                .fixedSize(horizontal: false, vertical: true)
-                        }
-                    }
-                }
-            }
-        }
-    }
-
-    private func planDot(_ status: SessionTodo.Status) -> some View {
-        Group {
-            switch status {
-            case .completed: Circle().fill(Design.State.done.tint.color)
-            case .inProgress: Circle().fill(Design.State.running.tint.color).liveGlow(Design.State.running.tint.color)
-            case .pending: Circle().strokeBorder(Design.Base.secondary.color, lineWidth: 1.5)
-            }
-        }
-        .frame(width: 9, height: 9)
-        .padding(.top, 4)
-    }
-
-    @ViewBuilder private func runDetail(project: String, task: String, summary: String?, state: Design.State, started: Date?, finished: Date?,
-                                        branch: String?, row: MainSessionsView.Row, failure: String?) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
-            stateLine(MainState.title(state) + (MainState.time(state, started: started, stopped: finished, now: now).map { " · " + $0 } ?? ""),
-                      state, live: state == .running)
-            title(project)
-            meta([String(localized: "фоновая задача"), branch ?? "", row.computer])
-        }
-        if !task.isEmpty {
-            Text(verbatim: task).scaledFont(size: 13.5).foregroundStyle(Design.Base.secondary.color).lineLimit(6).textSelection(.enabled)
-        }
-        if let summary, !summary.isEmpty {
-            VStack(alignment: .leading, spacing: 6) {
-                caption(String(localized: "Итог"))
-                Text(verbatim: summary).scaledFont(size: 13).textSelection(.enabled)
-            }
-        }
-        if let failure {
-            Text(verbatim: failure).scaledFont(size: 12).foregroundStyle(Design.State.error.tint.color)
-        }
-    }
-
-    private func changes(of item: SessionStore.Item) -> SessionChanges? {
-        if item.session.machine != nil { return item.remoteChanges }
-        return changesStore.changes(folder: item.session.cwd, since: item.session.startedAt)
-    }
-}
-
-/// The end of a local session's conversation in the inspector: the last things said, and the way to all of it.
-private struct ConversationPreview: View {
-    let target: ConversationTarget
-    let open: () -> Void
-    @Environment(MobileLinks.self) private var links
-    @State private var feed = ConversationFeed()
-
-    private var last: [SessionTranscript.Entry] {
-        Array(feed.entries.filter { $0.kind == .user || $0.kind == .assistant }.suffix(2))
-    }
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack {
-                Text("Переписка").sectionCaption()
-                Spacer()
-                Button(action: open) {
-                    HStack(spacing: 4) {
-                        Text("Вся переписка")
-                        Text(verbatim: "⌘L").foregroundStyle(Design.Base.secondary.color)
-                    }
-                    .scaledFont(size: 12, weight: .medium)
-                }
-                .buttonStyle(.plain)
-                .foregroundStyle(Design.Base.action.color)
-            }
-            if last.isEmpty {
-                Text(verbatim: feed.problem ?? String(localized: "Пока ничего не сказано"))
-                    .scaledFont(size: 12.5).foregroundStyle(Design.Base.secondary.color)
-            }
-            ForEach(last) { entry in
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(entry.kind == .user ? "Вы" : "Агент").sectionCaption()
-                    Text(verbatim: entry.text)
-                        .scaledFont(size: 12.5)
-                        .foregroundStyle(entry.kind == .user ? Design.Base.text.color : Design.Base.secondary.color)
-                        .lineLimit(4)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-            }
-        }
-        .contentShape(Rectangle())
-        .onTapGesture(count: 2, perform: open)
-        .task(id: target.id) { await feed.follow(target, links: links, whole: false, every: .seconds(2)) }
     }
 }

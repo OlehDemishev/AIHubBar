@@ -150,14 +150,15 @@ extension HostedSessions {
     /// Code) or the queue (Codex) of one open elsewhere on this Mac. It never opens a closed one. Nil once sent, else why
     /// not, in words. `fromThisMac` false — a device asked, and the hub writes its own «Журнал» lines.
     @discardableResult
-    func write(_ text: String, into id: String, in store: SessionStore, fromThisMac: Bool = true) async -> String? {
+    func write(_ text: String, into id: String, in store: SessionStore, fromThisMac: Bool = true, device: String? = nil) async -> String? {
         let closed = String(localized: "Сообщение не отправлено: сессия там закрылась или не отвечает.")
-        if isHosted(id) { return send(id, text) ? nil : closed }
+        if isHosted(id) { return send(id, text, device: device) ? nil : closed }
         let known = store.items + store.hiddenItems
         // Which window shows a Codex thread is asked anew: the last word may be a poll old.
         if store.items.contains(where: { $0.id == id && $0.session.agent == .codex }) { await askCodexIfOlder(than: 5) }
         guard let item = store.items.first(where: { $0.id == id }), takesMessage(item, among: known),
               let pid = item.session.claudePID else { return closed }
+        sent.record(text, into: id, device: device)
         if item.session.agent == .codex {
             // A device's request is checked again against the file as it is now, not as the row saw it.
             if !fromThisMac, await codexAccessNow(of: item.session) != .limited {

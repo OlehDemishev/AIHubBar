@@ -7,7 +7,7 @@ enum ConversationSource: Equatable, Sendable {
     case link(pairing: String)
 }
 
-/// What the conversation sheet shows: a session and where its conversation comes from.
+/// A session and where its conversation comes from.
 struct ConversationTarget: Identifiable {
     let session: Session
     let source: ConversationSource
@@ -22,13 +22,42 @@ struct ConversationTarget: Identifiable {
     }
 }
 
+extension ConversationTarget {
+    /// How the session is written into from here.
+    enum Writing: Equatable {
+        case none
+        /// AI Hub Bar runs it; `answering` — «Стоп» shows.
+        case hosted(answering: Bool)
+        /// Open elsewhere (`SessionInbox`, `CodexQueue`).
+        case inbox
+    }
+
+    @MainActor func writing(hosted: HostedSessions, sessions: SessionStore, links: MobileLinks) -> Writing {
+        switch source {
+        case .file:
+            if let info = hosted.sessions[session.id] { return .hosted(answering: info.answering) }
+            guard let item = sessions.items.first(where: { $0.id == session.id }),
+                  hosted.takesMessage(item, among: sessions.items + sessions.hiddenItems) else { return .none }
+            return .inbox
+        case .link(let pairing):
+            guard let row = links.sessionRow(session.id, on: pairing) else { return .none }
+            if row.writable { return .hosted(answering: row.running) }
+            return row.inbox ? .inbox : .none
+        }
+    }
+}
+
 /// A conversation kept up to date: a local file through `SessionTranscriptCache`; a linked computer's session through
 /// `session.log` — the whole of it at once, newest page first (decision 2 of SPEC-remote-sessions), then what it adds
 /// whenever its `log_rev` moves.
 @MainActor
 @Observable
 final class ConversationFeed {
-    private(set) var entries: [SessionTranscript.Entry] = []
+    private(set) var entries: [SessionTranscript.Entry] = [] {
+        didSet { blocks = ConversationBlock.blocks(entries) }
+    }
+    /// The same as it is drawn.
+    private(set) var blocks: [ConversationBlock] = []
     private(set) var loaded = false
     /// Why a linked computer's conversation isn't shown.
     private(set) var problem: String?
@@ -36,11 +65,12 @@ final class ConversationFeed {
     @ObservationIgnored private var count = 0
 
     /// Runs until cancelled. `whole` false reads only the newest page of a linked session (the inspector's preview).
-    func follow(_ target: ConversationTarget, links: MobileLinks, whole: Bool = true, every: Duration = .seconds(1.5)) async {
+    func follow(_ target: ConversationTarget, links: MobileLinks, sent: SentMessages, whole: Bool = true, every: Duration = .seconds(1.5)) async {
         switch target.source {
         case .file(let url):
             while !Task.isCancelled {
-                if let read = await SessionTranscriptCache.shared.entries(of: url, known: count) {
+                if let read = await SessionTranscriptCache.shared.entries(of: url, known: count, session: target.session.id,
+                                                                            sent: sent.known) {
                     count = read.count
                     entries = read.entries
                 }
@@ -104,211 +134,21 @@ final class ConversationFeed {
     }
 }
 
-/// A session's whole conversation, read from the agent's own file and followed live (docs/specs/SPEC-remote-sessions.md,
-/// stage 1). Under it the field to write into it: a session AI Hub Bar runs itself (stage 2), or a Claude Code or Codex
-/// session open elsewhere (SPEC-session-window stage 1 and «Codex»).
-struct SessionConversationView: View {
-    let target: ConversationTarget
-    @Environment(\.dismiss) private var dismiss
-    @Environment(MobileLinks.self) private var links
-    @Environment(SessionStore.self) private var sessions
-    @Environment(HostedSessions.self) private var hosted
-    @State private var feed = ConversationFeed()
-    /// The conversation, or the session's files beside it (stage 4).
-    @State private var showsFiles = false
-
-    var body: some View {
-        VStack(spacing: 0) {
-            header
-            Rectangle().fill(Design.Base.separator.color).frame(height: 1)
-            if showsFiles, let source = FilesSource.of(target.session, links: links) {
-                SessionFilesPane(session: target.session, source: source)
-            } else {
-                conversation
-            }
-        }
-        .frame(minWidth: 620, idealWidth: 760, minHeight: 460, idealHeight: 700)
-        .sectionBackground()
-        .task(id: target.id) { await feed.follow(target, links: links) }
-    }
-
-    @ViewBuilder private var conversation: some View {
-            if feed.entries.isEmpty, let problem = feed.problem {
-                ContentUnavailableView(problem, systemImage: "exclamationmark.bubble")
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-            } else if feed.loaded, feed.entries.isEmpty {
-                ContentUnavailableView(String(localized: "В переписке пока ничего нет"), systemImage: "text.bubble")
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-            } else if !feed.loaded {
-                ProgressView().controlSize(.small).frame(maxWidth: .infinity, maxHeight: .infinity)
-            } else {
-                ConversationList(entries: feed.entries)
-            }
-            if let request = sessions.approvals[target.session.id], request.questions != nil {
-                // Where the agent asked it, above the field (SPEC-remote-sessions stage 2).
-                VStack(alignment: .leading, spacing: 0) {
-                    Rectangle().fill(Design.Base.separator.color).frame(height: 1)
-                    ScrollView {
-                        QuestionCard(request: request,
-                                     onAnswer: { sessions.answer(requestID: request.id, answers: $0) },
-                                     onDecline: { sessions.decide(requestID: request.id, allow: false) })
-                            .padding(.horizontal, 20).padding(.vertical, 14)
-                    }
-                    .frame(maxHeight: 360)
-                    .fixedSize(horizontal: false, vertical: true)
-                }
-                .id(request.id)
-            }
-            ConversationComposer(target: target, feed: feed)
-    }
-
-    private var header: some View {
-        HStack(alignment: .center, spacing: 12) {
-            VStack(alignment: .leading, spacing: 3) {
-                Text(showsFiles ? "Файлы" : "Переписка").sectionCaption()
-                Text(verbatim: target.session.displayProject)
-                    .scaledFont(size: 17, weight: .semibold).tracking(-0.2).lineLimit(1)
-                Text(verbatim: [target.session.machine?.name, target.session.worktreeName, target.session.agent.title].compactMap { $0 }
-                    .joined(separator: " · "))
-                    .scaledFont(size: 12, design: .monospaced)
-                    .foregroundStyle(Design.Base.secondary.color)
-            }
-            Spacer()
-            if FilesSource.of(target.session, links: links) != nil {
-                Picker("Показать", selection: $showsFiles) {
-                    Text("Переписка").tag(false)
-                    Text("Файлы").tag(true)
-                }
-                .pickerStyle(.segmented)
-                .labelsHidden()
-                .fixedSize()
-            }
-            // A session AI Hub Bar runs has no terminal: it is written to here.
-            if target.session.machine == nil, !hosted.isHosted(target.session.id) {
-                Button("Открыть в Терминале") { SessionActions.show(target.session) }
-                    .help("Продолжить эту сессию там, где она идёт")
-            }
-            Button("Готово") { dismiss() }.keyboardShortcut(.defaultAction)
-        }
-        .padding(.horizontal, 20)
-        .padding(.vertical, 14)
-    }
-}
-
-/// The conversation as a column of texts; it follows the end while it is scrolled there.
-struct ConversationList: View {
-    let entries: [SessionTranscript.Entry]
-    @State private var followsEnd = true
-    @State private var placed = false
-
-    var body: some View {
-        ScrollViewReader { proxy in
-            ScrollView {
-                LazyVStack(alignment: .leading, spacing: 14) {
-                    ForEach(entries) { entry in
-                        ConversationRow(entry: entry).id(entry.id)
-                    }
-                    // On screen only while the conversation is scrolled to its end.
-                    Color.clear.frame(height: 1)
-                        .onAppear { followsEnd = true }
-                        .onDisappear { followsEnd = false }
-                }
-                .padding(.horizontal, 24)
-                .padding(.vertical, 18)
-                .frame(maxWidth: 820, alignment: .leading)
-                .frame(maxWidth: .infinity)
-                .textSelection(.enabled)
-            }
-            .onAppear {
-                // Opened at its end: the latest is what one comes for.
-                if let last = entries.last { proxy.scrollTo(last.id, anchor: .bottom) }
-                placed = true
-            }
-            .onChange(of: entries.count) {
-                if followsEnd || !placed, let last = entries.last { proxy.scrollTo(last.id, anchor: .bottom) }
-                placed = true
-            }
-        }
-    }
-}
-
-/// One text of the conversation, drawn by who wrote it.
-struct ConversationRow: View {
-    let entry: SessionTranscript.Entry
-    @State private var open = false
-
-    var body: some View {
-        switch entry.kind {
+extension SessionTranscript.Entry {
+    /// Who wrote it and from where, for the margin: «Вы» over «Терминал», another session's name.
+    func authorLines(agent: String) -> (who: String, place: String?) {
+        switch kind {
         case .user:
-            VStack(alignment: .leading, spacing: 5) {
-                HStack(spacing: 6) {
-                    Text("Вы").sectionCaption()
-                    if entry.via == .hub { Text(verbatim: "· AI Hub Bar").sectionCaption() }
-                    if let at = entry.at { Text(verbatim: at.formatted(date: .omitted, time: .shortened)).sectionCaption() }
-                }
-                Text(verbatim: entry.text).scaledFont(size: 13.5).fixedSize(horizontal: false, vertical: true)
+            let place: String? = switch via {
+            case .hub: name ?? "AI Hub Bar"
+            case .app: String(localized: "приложение Claude")
+            case .terminal: String(localized: "Терминал")
+            case .session, nil: nil
             }
-            .padding(.horizontal, 14)
-            .padding(.vertical, 11)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Design.Base.action.color.opacity(0.07)))
-            .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(Design.Base.action.color.opacity(0.14)))
-            .padding(.top, 6)
-        case .assistant:
-            Text(MarkdownText.attributed(entry.text))
-                .scaledFont(size: 13.5)
-                .lineSpacing(2)
-                .fixedSize(horizontal: false, vertical: true)
-        case .tool:
-            HStack(alignment: .firstTextBaseline, spacing: 8) {
-                Image(systemName: "chevron.right.2").imageScale(.small)
-                Text(verbatim: entry.tool ?? "").fontWeight(.semibold)
-                Text(verbatim: entry.text).lineLimit(3).truncationMode(.middle)
-            }
-            .scaledFont(size: 12, design: .monospaced)
-            .foregroundStyle(Design.Base.secondary.color)
-        case .result, .error:
-            output
-        case .note:
-            HStack(spacing: 10) {
-                Rectangle().fill(Design.Base.separator.color).frame(height: 1)
-                Text(verbatim: entry.text).scaledFont(size: 11.5).foregroundStyle(Design.Base.secondary.color).lineLimit(1).fixedSize()
-                Rectangle().fill(Design.Base.separator.color).frame(height: 1)
-            }
+            return (String(localized: "Вы"), place)
+        case .note: return (name ?? String(localized: "другая сессия"), name == nil ? nil : String(localized: "другая сессия"))
+        default: return (agent, nil)
         }
-    }
-
-    /// A tool's output: folded to its first line, an error in red; open shows all of it.
-    private var output: some View {
-        let failed = entry.kind == .error
-        let tint = failed ? Color.failure : Design.Base.secondary.color
-        let first = entry.text.split(separator: "\n", maxSplits: 1).first.map(String.init) ?? ""
-        let more = entry.text.contains("\n") || first.count > 140
-        return VStack(alignment: .leading, spacing: 6) {
-            Button {
-                withAnimation(.snappy(duration: 0.2)) { open.toggle() }
-            } label: {
-                HStack(alignment: .firstTextBaseline, spacing: 8) {
-                    Image(systemName: more ? (open ? "chevron.down" : "chevron.right") : (failed ? "xmark" : "checkmark"))
-                        .imageScale(.small).frame(width: 12)
-                    Text(verbatim: first.isEmpty ? String(localized: "пусто") : first).lineLimit(1)
-                }
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .disabled(!more)
-            if open {
-                Text(verbatim: entry.text)
-                    .padding(.horizontal, 12)
-                    .padding(.vertical, 9)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(Design.Base.text.color.opacity(0.03)))
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-        }
-        .scaledFont(size: 12, design: .monospaced)
-        .foregroundStyle(tint)
-        .padding(.leading, 20)
     }
 }
 
@@ -365,10 +205,20 @@ struct ConversationComposer: View {
     @Environment(HostedSessions.self) private var hosted
     @Environment(SessionStore.self) private var sessions
     @Environment(MobileLinks.self) private var links
-    @State private var text = ""
+    /// Kept by session: going through the list loses nothing (`ConversationDrafts`).
+    private var text: String {
+        get { drafts.texts[session.id] ?? "" }
+        nonmutating set { drafts.texts[session.id] = newValue.isEmpty ? nil : newValue }
+    }
+    private var pending: PendingMessages {
+        get { drafts.pending[session.id] ?? PendingMessages() }
+        nonmutating set { drafts.pending[session.id] = newValue }
+    }
+    private var drafts: ConversationDrafts { .shared }
+    private var typed: Binding<String> { Binding { text } set: { text = $0 } }
+    @FocusState private var focused: Bool
     @State private var problem: String?
     @State private var sending = false
-    @State private var pending = PendingMessages()
     /// Held for Codex and handed to it since (`heldChanged`), and those cancelled here.
     @State private var handedOver: Set<UUID> = []
     @State private var cancelled: Set<UUID> = []
@@ -383,28 +233,7 @@ struct ConversationComposer: View {
 
     private var session: Session { target.session }
 
-    /// How the session is written into from here.
-    private enum Writing: Equatable {
-        case none
-        /// AI Hub Bar runs it; `answering` — «Стоп» shows.
-        case hosted(answering: Bool)
-        /// Open elsewhere (`SessionInbox`, `CodexQueue`).
-        case inbox
-    }
-
-    private var writing: Writing {
-        switch target.source {
-        case .file:
-            if let info = hosted.sessions[session.id] { return .hosted(answering: info.answering) }
-            guard let item = sessions.items.first(where: { $0.id == session.id }),
-                  hosted.takesMessage(item, among: sessions.items + sessions.hiddenItems) else { return .none }
-            return .inbox
-        case .link(let pairing):
-            guard let row = links.sessionRow(session.id, on: pairing) else { return .none }
-            if row.writable { return .hosted(answering: row.running) }
-            return row.inbox ? .inbox : .none
-        }
-    }
+    private var writing: ConversationTarget.Writing { target.writing(hosted: hosted, sessions: sessions, links: links) }
 
     /// Whether the session open elsewhere is in the middle of an answer; one waiting for a permission is too, and reads
     /// the message after it.
@@ -458,7 +287,12 @@ struct ConversationComposer: View {
             if writing == .none, hosted.stuck[session.id]?.isEmpty == false { leftInQueue }
             bottom
         }
-        .onChange(of: feed.entries) { pending.update(feed.entries) }
+        .onChange(of: feed.entries) { if !pending.messages.isEmpty { pending.update(feed.entries) } }
+        .onChange(of: drafts.focus, initial: true) {
+            guard drafts.focus == session.id else { return }
+            drafts.focus = nil
+            focused = true
+        }
         .onChange(of: held) { old, new in heldChanged(from: old, to: new) }
         .task(id: session.id) { await watchCodex() }
         .task(id: session.id) { await readAntigravityAccess() }
@@ -614,7 +448,8 @@ struct ConversationComposer: View {
                         .padding(.horizontal, 20).padding(.top, 8)
                 }
                 HStack(alignment: .bottom, spacing: 10) {
-                    TextField("Написать в сессию", text: $text, axis: .vertical)
+                    TextField("Написать в сессию", text: typed, axis: .vertical)
+                        .focused($focused)
                         .textFieldStyle(.plain)
                         .scaledFont(size: 13.5)
                         .lineLimit(1...8)
@@ -624,7 +459,8 @@ struct ConversationComposer: View {
                             .help("Остановить ответ; сессия останется")
                     }
                     Button("Отправить", action: send)
-                        .keyboardShortcut(.return, modifiers: .command)
+                        // While a request waits and nothing is written, ⌘↩ allows it (`RequestCard`).
+                        .keyboardShortcut(text.isEmpty ? nil : KeyboardShortcut(.return, modifiers: .command))
                         // Into an open session only once the conversation is read: what was there before is not this message.
                         .disabled(text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || sending
                                   || (state == .inbox && !feed.loaded))
@@ -663,7 +499,8 @@ struct ConversationComposer: View {
                 .padding(.horizontal, 20).padding(.top, 8)
             }
             HStack(alignment: .bottom, spacing: 10) {
-                TextField("Написать в сессию", text: $text, axis: .vertical)
+                TextField("Написать в сессию", text: typed, axis: .vertical)
+                        .focused($focused)
                     .textFieldStyle(.plain)
                     .scaledFont(size: 13.5)
                     .lineLimit(1...8)

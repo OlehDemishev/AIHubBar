@@ -218,10 +218,16 @@ struct HubMessageTranscriptTests {
         #expect(entries.allSatisfy { $0.kind == .user && $0.via == .hub && $0.at != nil })
     }
 
+    /// Another session's words are a note under its name, never the person's.
+    @Test func anotherSessionsMessageIsANote() {
+        let text = [Self.idle("run the tests"), Self.midAnswer.replacingOccurrences(of: "From AI Hub Bar: ", with: "")].joined(separator: "\n")
+        let lines = SessionTranscript.lines(fromJSONL: text)
+        #expect(lines.map(\.text) == ["run the tests", "also end your answer with the word Papaya."])
+        #expect(lines.allSatisfy { $0.kind == .note && $0.via == .session && $0.name == nil })
+    }
+
     @Test func otherMessagesStayHidden() {
-        let text = [Self.idle("run the tests"),
-                    Self.idle("From AI Hub Bar: x", from: "task-notification"),
-                    Self.midAnswer.replacingOccurrences(of: "From AI Hub Bar: ", with: ""),
+        let text = [Self.idle("From AI Hub Bar: x", from: "task-notification"),
                     Self.midAnswer.replacingOccurrences(of: #""isSidechain":false"#, with: #""isSidechain":true"#),
                     Self.queued].joined(separator: "\n")
         #expect(SessionTranscript.lines(fromJSONL: text).isEmpty)
@@ -251,7 +257,12 @@ struct OpenSessionWireTests {
 
     @Test func aLogLineKeepsWhoPutItIn() throws {
         let lines = [SessionTranscript.Line(n: 0, kind: .user, text: "из хаба", via: .hub),
-                     SessionTranscript.Line(n: 1, kind: .user, text: "с клавиатуры")]
+                     SessionTranscript.Line(n: 1, kind: .user, text: "с телефона", via: .hub, name: "iPhone"),
+                     SessionTranscript.Line(n: 2, kind: .tool, text: "ls", tool: "Bash"),
+                     SessionTranscript.Line(n: 3, kind: .result, text: "a", of: 2),
+                     SessionTranscript.Line(n: 4, kind: .note, text: "готово", via: .session, name: "Сборка"),
+                     SessionTranscript.Line(n: 5, kind: .user, text: "в приложении", via: .app),
+                     SessionTranscript.Line(n: 6, kind: .user, text: "с клавиатуры")]
         let bytes = Mobile.message("session.log", body: Mobile.sessionLog(session: "s", lines: lines, rev: 5, before: nil, after: nil),
                                    re: String(repeating: "b", count: 32), at: 1_764_420_000)
         guard case .known(let message) = try Mobile.parseMessage(bytes) else {

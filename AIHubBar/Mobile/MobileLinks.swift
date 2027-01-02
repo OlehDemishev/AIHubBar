@@ -89,7 +89,9 @@ extension Mobile {
             return SessionTranscript.Line(
                 n: Int(n), kind: kind, at: line["at"]?.safeInteger.map { Date(timeIntervalSince1970: TimeInterval($0)) },
                 text: text, tool: line["tool"]?.string, cont: line["cont"]?.bool ?? false,
-                via: line["via"]?.string.flatMap(SessionTranscript.Via.init(rawValue:)))
+                via: line["via"]?.string.flatMap(SessionTranscript.Via.init(rawValue:)),
+                name: line["name"]?.string.map { String($0.prefix(SessionTranscript.nameLimit)) },
+                of: line["of"]?.safeInteger.flatMap { $0 >= 0 && $0 < n ? Int($0) : nil })
         }
         return .page(SessionLogPage(lines: lines, more: message.b["more"]?.bool ?? false, rev: message.b["rev"]?.safeInteger))
     }

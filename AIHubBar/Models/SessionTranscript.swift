@@ -19,10 +19,14 @@ enum SessionTranscript {
         case note
     }
 
-    /// Who put a person's message in, when not the person at the session.
+    /// Where a message came from, when that is known.
     enum Via: String, Sendable {
-        /// AI Hub Bar, into a session open elsewhere (`SessionInbox`, `CodexQueue`).
+        /// AI Hub Bar: into a session open elsewhere (`SessionInbox`, `CodexQueue`) or one it runs itself.
         case hub
+        /// Typed in the Claude app, in Terminal.
+        case app, terminal
+        /// Another Claude session, on a `note`: never the person's words.
+        case session
     }
 
     struct Line: Equatable, Sendable, Identifiable {
@@ -34,6 +38,12 @@ enum SessionTranscript {
         /// Goes on from the line before: one text longer than `maxText`.
         var cont = false
         var via: Via?
+        /// With `via` `hub` the device it was sent from, with `session` the other session's title.
+        var name: String?
+        /// On a result: the `n` of the tool call it belongs to.
+        var of: Int?
+        /// The agent's own id of a tool call (never on the wire).
+        var call: String?
         var id: Int { n }
     }
 
@@ -43,10 +53,16 @@ enum SessionTranscript {
         var text: String
         var tool: String?
         var via: Via?
+        var name: String?
+        /// The agent's id of the tool call this is, or is the result of.
+        var call: String?
     }
 
     /// The wire's limit for one line's text.
     static let maxText = 8000
+
+    /// How many lines back a result's tool call is looked for.
+    static let callReach = 2000
 
     /// Every line of a whole file's text (for tests and one-off reads; a live session uses `Reader`).
     static func lines(fromJSONL text: String) -> [Line] {
@@ -62,8 +78,11 @@ enum SessionTranscript {
         for part in parts(object) {
             var chunks = chunked(part.text)
             if chunks.isEmpty { chunks = [""] }
+            let isResult = part.kind == .result || part.kind == .error
+            let of = isResult ? part.call.flatMap { call in lines.suffix(callReach).last { $0.call == call && $0.kind == .tool && !$0.cont }?.n } : nil
             for (index, chunk) in chunks.enumerated() {
-                lines.append(Line(n: lines.count, kind: part.kind, at: at, text: chunk, tool: part.tool, cont: index > 0, via: part.via))
+                lines.append(Line(n: lines.count, kind: part.kind, at: at, text: chunk, tool: part.tool, cont: index > 0, via: part.via,
+                                  name: part.name, of: index == 0 ? of : nil, call: isResult ? nil : part.call))
             }
         }
     }
@@ -83,23 +102,14 @@ enum SessionTranscript {
     private static func claudeParts(_ record: [String: Any]) -> [Part] {
         // A subagent's own conversation and the text Claude Code adds for itself are not the person's conversation.
         if record["isSidechain"] as? Bool == true { return [] }
-        // Except what AI Hub Bar sent in: Claude Code files it as another process's message.
-        if let part = hubMessage(record) { return [part] }
-        if record["isMeta"] as? Bool == true { return [] }
+        // Except what came from elsewhere: Claude Code files it as another process's message, or as one read mid-answer.
+        if let parts = elsewhere(record) { return parts }
+        // Its summary of what it compacted is filed as the person's too.
+        if record["isMeta"] as? Bool == true || record["isCompactSummary"] as? Bool == true { return [] }
         let message = record["message"] as? [String: Any]
         switch record["type"] as? String {
         case "user":
-            if let text = message?["content"] as? String { return userText(text).map { [$0] } ?? [] }
-            return (message?["content"] as? [[String: Any]] ?? []).compactMap { block in
-                switch block["type"] as? String {
-                case "text": return (block["text"] as? String).flatMap(userText)
-                case "tool_result":
-                    let text = resultText(block["content"])
-                    return Part(kind: block["is_error"] as? Bool == true ? .error : .result, text: text)
-                case "image": return Part(kind: .user, text: String(localized: "[изображение]"))
-                default: return nil
-                }
-            }
+            return said(message?["content"], via: typedIn(record))
         case "assistant":
             return (message?["content"] as? [[String: Any]] ?? []).compactMap { block in
                 switch block["type"] as? String {
@@ -108,7 +118,7 @@ enum SessionTranscript {
                     return text.isEmpty ? nil : Part(kind: .assistant, text: text)
                 case "tool_use":
                     let name = block["name"] as? String ?? "tool"
-                    return Part(kind: .tool, text: toolInput(block["input"] as? [String: Any] ?? [:]), tool: name)
+                    return Part(kind: .tool, text: toolInput(block["input"] as? [String: Any] ?? [:]), tool: name, call: block["id"] as? String)
                 default: return nil // thinking is not shown
                 }
             }
@@ -119,41 +129,110 @@ enum SessionTranscript {
         }
     }
 
-    /// A message AI Hub Bar sent into the open session (`SessionInbox`): read while idle it is a `user` record with the
-    /// text wrapped in Claude Code's words about it; read mid-answer, a `queued_command` attachment with the bare text.
-    /// Another process's messages stay hidden.
-    private static func hubMessage(_ record: [String: Any]) -> Part? {
-        func isPeer(_ holder: [String: Any]) -> Bool { (holder["origin"] as? [String: Any])?["kind"] as? String == "peer" }
-        var text: String
+    /// A `user` record's content: a text, or blocks of texts, pictures and tool results.
+    private static func said(_ content: Any?, via: Via?) -> [Part] {
+        func typed(_ text: String) -> Part? {
+            guard var part = userText(text) else { return nil }
+            if part.kind == .user { part.via = via }
+            return part
+        }
+        if let text = content as? String { return typed(text).map { [$0] } ?? [] }
+        return (content as? [[String: Any]] ?? []).compactMap { block in
+            switch block["type"] as? String {
+            case "text": return (block["text"] as? String).flatMap(typed)
+            case "tool_result":
+                return Part(kind: block["is_error"] as? Bool == true ? .error : .result, text: resultText(block["content"]),
+                            call: block["tool_use_id"] as? String)
+            case "image": return Part(kind: .user, text: String(localized: "[изображение]"), via: via)
+            default: return nil
+            }
+        }
+    }
+
+    /// Where the person typed a message: each record names how its Claude Code was started. AI Hub Bar's own says
+    /// neither (`SentMessages` knows those).
+    private static func typedIn(_ record: [String: Any]) -> Via? {
+        switch record["entrypoint"] as? String {
+        case "claude-desktop": .app
+        case "cli": .terminal
+        default: nil
+        }
+    }
+
+    /// A message with an `origin` of its own: AI Hub Bar's (`SessionInbox`), another Claude session's, a background
+    /// command's end, or the person's own read mid-answer, which Claude Code files as a `queued_command` attachment.
+    /// Nil — an ordinary record; empty — nothing to show.
+    private static func elsewhere(_ record: [String: Any]) -> [Part]? {
+        let holder: [String: Any], content: Any?
         switch record["type"] as? String {
         case "user":
-            guard isPeer(record), let content = (record["message"] as? [String: Any])?["content"] as? String else { return nil }
-            text = content
-            let head = "Another Claude session sent a message:\n"
-            if text.hasPrefix(head) {
-                text.removeFirst(head.count)
-                // From the end: the person's own words can be the same.
-                if let tail = text.range(of: "\n\nThis came from another Claude session", options: .backwards) {
-                    text = String(text[..<tail.lowerBound])
-                }
-            }
+            (holder, content) = (record, (record["message"] as? [String: Any])?["content"])
         case "attachment":
-            guard let attachment = record["attachment"] as? [String: Any], attachment["type"] as? String == "queued_command",
-                  isPeer(attachment), let prompt = attachment["prompt"] as? String else { return nil }
-            text = prompt
+            guard let attachment = record["attachment"] as? [String: Any], attachment["type"] as? String == "queued_command" else { return nil }
+            (holder, content) = (attachment, attachment["prompt"])
         default:
             return nil
         }
-        guard text.hasPrefix(SessionInbox.prefix) else { return nil }
-        let rest = text.dropFirst(SessionInbox.prefix.count).trimmingCharacters(in: .whitespacesAndNewlines)
-        return rest.isEmpty ? nil : Part(kind: .user, text: rest, via: .hub)
+        let origin = holder["origin"] as? [String: Any]
+        let queued = record["type"] as? String == "attachment"
+        switch origin?["kind"] as? String {
+        case "peer":
+            return (content as? String).flatMap { peerMessage($0, origin: origin ?? [:]) }.map { [$0] } ?? []
+        case "task-notification":
+            return (content as? String).flatMap(taskNote).map { [$0] } ?? []
+        case "human" where queued:
+            return said(content, via: typedIn(record))
+        default:
+            // Texts Claude Code or the app put in by themselves.
+            return queued ? [] : nil
+        }
     }
 
-    /// The person's text, or what a slash command stands for; nil for text Claude Code adds around commands.
+    /// Another process's message. Idle, its text stands in Claude Code's words about it; mid-answer it is bare. AI Hub
+    /// Bar's starts with its mark and is the person's own (`SentMessages` checks that it is ours); another session's is
+    /// a note under that session's name; a subagent's report is the agent's own business.
+    private static func peerMessage(_ content: String, origin: [String: Any]) -> Part? {
+        var text = content
+        let head = "Another Claude session sent a message:\n"
+        if text.hasPrefix(head) {
+            text.removeFirst(head.count)
+            // From the end: the person's own words can be the same.
+            if let tail = text.range(of: "\n\nThis came from another Claude session", options: .backwards) {
+                text = String(text[..<tail.lowerBound])
+            }
+        }
+        if text.hasPrefix(SessionInbox.prefix) {
+            let rest = text.dropFirst(SessionInbox.prefix.count).trimmingCharacters(in: .whitespacesAndNewlines)
+            return rest.isEmpty ? nil : Part(kind: .user, text: rest, via: .hub)
+        }
+        if origin["senderTaskId"] != nil || text.hasPrefix("<agent-message") { return nil }
+        if text.hasPrefix("<cross-session-message"), let open = text.firstIndex(of: ">") {
+            text = String(text[text.index(after: open)...])
+            if let end = text.range(of: "</cross-session-message>", options: .backwards) { text = String(text[..<end.lowerBound]) }
+        }
+        text = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        let name = (origin["name"] as? String).map { String($0.prefix(nameLimit)) }.flatMap { $0.isEmpty ? nil : $0 }
+        return text.isEmpty ? nil : Part(kind: .note, text: text, via: .session, name: name)
+    }
+
+    /// The wire's limit for a device's name and a session's title beside a message.
+    static let nameLimit = 64
+
+    /// A background command or agent that ended, or a task started on schedule: what it says in one line.
+    private static func taskNote(_ text: String) -> Part? {
+        if text.hasPrefix("<scheduled-task") {
+            let name = between(text, "name=\"", "\"") ?? ""
+            return Part(kind: .note, text: [String(localized: "Задача по расписанию"), name].filter { !$0.isEmpty }.joined(separator: ": "))
+        }
+        guard let summary = between(text, "<summary>", "</summary>"), !summary.isEmpty else { return nil }
+        return Part(kind: .note, text: summary)
+    }
+
+    /// The person's text, or what a slash command stands for; nil for text Claude Code or the Claude app adds.
     private static func userText(_ raw: String) -> Part? {
-        let text = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        let text = withoutAdded(raw)
         guard !text.isEmpty else { return nil }
-        if text.hasPrefix("<command-name>") {
+        if text.hasPrefix("<command-name>") || (text.hasPrefix("<command-message>") && text.contains("<command-name>")) {
             let name = between(text, "<command-name>", "</command-name>") ?? ""
             let args = between(text, "<command-args>", "</command-args>") ?? ""
             return Part(kind: .note, text: [name, args].filter { !$0.isEmpty }.joined(separator: " "))
@@ -162,8 +241,23 @@ enum SessionTranscript {
             let output = between(text, "<local-command-stdout>", "</local-command-stdout>") ?? ""
             return output.isEmpty ? nil : Part(kind: .result, text: output)
         }
-        if text.hasPrefix("<local-command-caveat>") || text.hasPrefix("<system-reminder>") { return nil }
+        if text.hasPrefix("<local-command-caveat>") { return nil }
+        if text == "[Request interrupted by user]" || text == "[Request interrupted by user for tool use]" {
+            return Part(kind: .note, text: String(localized: "Ответ остановлен"))
+        }
         return Part(kind: .user, text: text)
+    }
+
+    /// The person's words without what the Claude app puts in front of them, as the hook strips it (`APP_TEXT`).
+    private static func withoutAdded(_ raw: String) -> String {
+        var text = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        let kept = ["<command-", "<local-command-"]
+        while text.hasPrefix("<"), !kept.contains(where: text.hasPrefix),
+              let tag = text.prefixMatch(of: /<([a-z]+(?:[-_][a-z]+)+)(?:\s[^>]*)?>/)?.output.1 {
+            guard let end = text.range(of: "</\(tag)>") else { return tag == "system-reminder" ? "" : text }
+            text = text[end.upperBound...].trimmingCharacters(in: .whitespacesAndNewlines)
+        }
+        return text
     }
 
     private static func resultText(_ content: Any?) -> String {
@@ -217,19 +311,20 @@ enum SessionTranscript {
             let arguments = (payload["arguments"] as? String).flatMap {
                 (try? JSONSerialization.jsonObject(with: Data($0.utf8))) as? [String: Any]
             } ?? (payload["action"] as? [String: Any]) ?? [:]
-            return [Part(kind: .tool, text: toolInput(arguments), tool: name)]
+            return [Part(kind: .tool, text: toolInput(arguments), tool: name, call: payload["call_id"] as? String)]
         case "custom_tool_call":
             let input = payload["input"] as? String ?? ""
             // apply_patch's input is the whole patch: its first file line says what it is about.
             let line = input.split(separator: "\n").first { $0.hasPrefix("*** ") && !$0.hasPrefix("*** Begin") }
-            return [Part(kind: .tool, text: line.map(String.init) ?? input, tool: payload["name"] as? String ?? "tool")]
+            return [Part(kind: .tool, text: line.map(String.init) ?? input, tool: payload["name"] as? String ?? "tool",
+                         call: payload["call_id"] as? String)]
         case "function_call_output", "custom_tool_call_output":
             // A string (sometimes JSON with `output` inside), an object with `output`, or since 0.17x a list of text parts.
             let output = payload["output"]
             let parts = (output as? [[String: Any]])?.compactMap { $0["text"] as? String }
             let text = (output as? String).map(codexOutput) ?? ((output as? [String: Any])?["output"] as? String)
                 ?? parts?.joined().trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-            return [Part(kind: .result, text: text)]
+            return [Part(kind: .result, text: text, call: payload["call_id"] as? String)]
         default:
             return [] // reasoning is not shown
         }
@@ -358,6 +453,9 @@ enum SessionTranscript {
         var text: String
         var tool: String?
         var via: Via?
+        var name: String?
+        /// On a result: the id of its tool call's entry.
+        var of: Int?
     }
 
     static func entries(_ lines: some Sequence<Line>) -> [Entry] {
@@ -366,7 +464,8 @@ enum SessionTranscript {
             if line.cont, !entries.isEmpty, entries[entries.count - 1].kind == line.kind {
                 entries[entries.count - 1].text += line.text
             } else {
-                entries.append(Entry(id: line.n, kind: line.kind, at: line.at, text: line.text, tool: line.tool, via: line.via))
+                entries.append(Entry(id: line.n, kind: line.kind, at: line.at, text: line.text, tool: line.tool, via: line.via,
+                                     name: line.name, of: line.of))
             }
         }
         return entries
@@ -403,11 +502,12 @@ actor SessionTranscriptCache {
     /// Files kept read at once; the one looked at longest ago goes first.
     private let keep = 8
 
-    /// The file's texts, or nil when it has no lines past the `known` ones counted last time.
-    func entries(of url: URL, known: Int) -> (count: Int, entries: [SessionTranscript.Entry])? {
+    /// The file's texts, or nil when it has no lines past the `known` ones counted last time. `sent` names AI Hub Bar's
+    /// own messages.
+    func entries(of url: URL, known: Int, session: String, sent: SentMessages.Known) -> (count: Int, entries: [SessionTranscript.Entry])? {
         let reader = read(url)
         guard reader.lines.count != known else { return nil }
-        return (reader.lines.count, SessionTranscript.entries(reader.lines))
+        return (reader.lines.count, SessionTranscript.entries(sent.marked(reader.lines, session: session)))
     }
 
     /// The file's lines as they are now, and how far it was read (`log_rev`).

@@ -96,6 +96,8 @@ final class HostedSessions {
     @ObservationIgnored var approvalsDirectory = ApprovalFiles.directory
     /// Where their list and their processes' stderr go (a test gives its own).
     @ObservationIgnored var directory = HostedSessions.logDirectory
+    /// What went into which session from here, and for which device.
+    @ObservationIgnored private(set) lazy var sent = SentMessages(url: directory.appending(path: "sent.json"))
     /// The sessions running here, kept so a quit or a crash of the app doesn't lose them: resumed at the next launch.
     private var listURL: URL { directory.appending(path: "sessions.json") }
     /// A crashed process is resumed in place, at most this many times in `restartWindow`.
@@ -276,8 +278,17 @@ final class HostedSessions {
     }
 
     /// Types a message into the session; one sent while it answers waits in Claude's queue. False — not running here.
+    /// `device` — the paired device that wrote it; a session started or resumed for one says so by the journal's origin.
     @discardableResult
-    func send(_ id: String, _ text: String, fromDevice: Bool = false) -> Bool {
+    func send(_ id: String, _ text: String, fromDevice: Bool = false, device: String? = nil) -> Bool {
+        guard isHosted(id) else { return false }
+        var device = device
+        switch ActionJournal.origin.place {
+        case .phone where device == nil: device = ActionJournal.origin.name
+        case .telegram where device == nil: device = "Telegram"
+        default: break
+        }
+        sent.record(text, into: id, device: device)
         if antigravity[id] != nil { return sendAntigravity(id, text, fromDevice: fromDevice) }
         if var run = codex[id] {
             guard run.busy else { return startTurn(id, text) }
