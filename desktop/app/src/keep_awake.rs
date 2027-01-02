@@ -1,11 +1,13 @@
 //! Stage 6 «Не спать» (SPEC-windows §4.10, the Mac's `KeepAwakeController` and `KeepAwakeView`): the rules are looked
 //! at every 15 seconds and on every change; the panel shows what holds the computer, a switch and quick timers;
-//! Settings → «Модули» switches the modules (`set_module`, also «Ресурсы компьютера») and these rules. Only while the module is on.
+//! Settings → «Модули» switches the modules (`set_module`, also «Ресурсы компьютера») and these rules. Only while the module is on;
+//! while it is taken out of the app (`settings::withdrawn`), «Пока работает Claude» and the rule for phones stay.
 
 use crate::{save, strings, AppState};
 use claudepult_core::keep_awake::{self, App, Hold, Manual, Reason, Rules};
 use claudepult_core::runs::RunState;
 use claudepult_core::sessions::State;
+use claudepult_core::settings::{withdrawn, MODULES};
 use serde::Serialize;
 use std::path::Path;
 use std::sync::{Arc, Mutex};
@@ -36,9 +38,9 @@ impl KeepAwake {
 
     /// Takes or releases the hold; the panel and the tray hear about a new reason.
     pub fn evaluate(&self, app: &AppHandle) {
-        let (on, rules, manual) = {
+        let (on, while_claude, rules, manual) = {
             let settings = app.state::<AppState>().settings.lock().unwrap().clone();
-            (settings.module_on(KIND), settings.keep_awake.clone(), settings.keep_awake_manual)
+            (settings.module_on(KIND), withdrawn(KIND) && settings.awake_while_claude_works(), settings.keep_awake.clone(), settings.keep_awake_manual)
         };
         let now = chrono::Utc::now();
         let hold = if on { Manual::from_stored(manual, now) } else { None };
@@ -50,8 +52,15 @@ impl KeepAwake {
         let (paired, connected) = app.state::<crate::phones::Phones>().seen(app);
         let tasks = app.state::<crate::runs::Runs>().list().iter().any(|r| r.state == RunState::Running);
         let seen = |situation: keep_awake::Situation| keep_awake::Situation { seen: paired, device_connected: connected, tasks_running: tasks, ..situation };
-        let reason = if on { rules.reason(hold, &seen(keep_awake::situation(claude_working(app))), now) } else { rules.seen_reason(&seen(keep_awake::Situation::default())) };
-        self.hold.lock().unwrap().set(reason.as_ref().map(|_| rules.keep_display_on));
+        let reason = if on {
+            rules.reason(hold, &seen(keep_awake::situation(claude_working(app))), now)
+        } else if while_claude && claude_working(app) {
+            Some(Reason::Claude)
+        } else {
+            rules.seen_reason(&seen(keep_awake::Situation::default()))
+        };
+        // «Не гасить и экран» can't be seen or changed while the module is taken out.
+        self.hold.lock().unwrap().set(reason.as_ref().map(|_| rules.keep_display_on && !withdrawn(KIND)));
         let changed = *self.reason.lock().unwrap() != reason;
         if changed {
             eprintln!("keep awake: {}", reason.as_ref().map(|r| format!("{r:?}")).unwrap_or_else(|| "off".into()));
@@ -159,12 +168,32 @@ pub fn keep_awake_release(app: AppHandle) -> KeepAwakeView {
 pub struct ModulesView {
     keep_awake: bool,
     resources: bool,
+    /// Taken out of this version: their rows and pages are not shown.
+    withdrawn: Vec<&'static str>,
+    /// «Не спать» while that module is taken out: its one rule here and what holds the computer now.
+    while_claude: bool,
+    status: String,
     rules: Rules,
 }
 
 fn modules(app: &AppHandle) -> ModulesView {
     let settings = app.state::<AppState>().settings.lock().unwrap().clone();
-    ModulesView { keep_awake: settings.module_on(KIND), resources: settings.module_on("resources"), rules: settings.keep_awake.clone() }
+    let reason = app.state::<KeepAwake>().reason.lock().unwrap().clone();
+    ModulesView {
+        keep_awake: settings.module_on(KIND),
+        resources: settings.module_on("resources"),
+        withdrawn: MODULES.into_iter().filter(|kind| withdrawn(kind)).collect(),
+        while_claude: settings.awake_while_claude_works(),
+        status: keep_awake::status(reason.as_ref(), chrono::Utc::now(), &strings(app)),
+        rules: settings.keep_awake.clone(),
+    }
+}
+
+#[tauri::command]
+pub fn set_awake_while_claude_works(app: AppHandle, on: bool) -> ModulesView {
+    save(&app, |settings| settings.set_awake_while_claude_works(on));
+    app.state::<KeepAwake>().evaluate(&app);
+    modules(&app)
 }
 
 #[tauri::command]
@@ -174,7 +203,7 @@ pub fn modules_view(app: AppHandle) -> ModulesView {
 
 #[tauri::command]
 pub fn set_module(app: AppHandle, kind: String, on: bool) -> Result<ModulesView, String> {
-    if !claudepult_core::settings::MODULES.contains(&kind.as_str()) {
+    if !MODULES.contains(&kind.as_str()) || withdrawn(&kind) {
         return Err(format!("{kind}: no such module"));
     }
     save(&app, |settings| settings.set_module(&kind, on));

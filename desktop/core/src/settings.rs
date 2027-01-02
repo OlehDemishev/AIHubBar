@@ -433,13 +433,29 @@ pub const TEXT_SIZES: [(&str, f64); 4] = [("small", 0.9), ("normal", 1.0), ("lar
 /// The stage 6 modules this version has, as the Mac's `ModuleKind` names them.
 pub const MODULES: [&str; 8] = ["resources", "keepAwake", "quickCommands", "toggles", "quickPrompt", "notes", "clipboard", "versions"];
 
+/// Everything that is not AI is taken out of the app, on the Mac too (Oleh, 2026-12-17 and 2026-12-21;
+/// `Availability.Released.macTools`): the modules keep their code, settings and places in the profiles, and nothing of
+/// them runs or shows. `true` brings them all back.
+pub const TOOLS_RELEASED: bool = false;
+const TOOLS: [&str; 6] = ["resources", "keepAwake", "quickCommands", "toggles", "notes", "clipboard"];
+
+/// The module is taken out of this version (the Mac's `ModuleKind.isWithdrawn`).
+pub fn withdrawn(kind: &str) -> bool {
+    !TOOLS_RELEASED && TOOLS.contains(&kind)
+}
+
 impl Settings {
     fn kinds(&self, key: &str) -> Vec<String> {
         self.mac_settings.get(key).and_then(Value::as_array).into_iter().flatten().filter_map(Value::as_str).map(str::to_owned).collect()
     }
 
-    /// Installed and not switched off (the Mac's `ProfileStore.isOn`).
+    /// Works now: switched on and not taken out of this version.
     pub fn module_on(&self, kind: &str) -> bool {
+        !withdrawn(kind) && self.switched_on(kind)
+    }
+
+    /// Installed and not switched off (the Mac's `ProfileStore.isOn`), whether or not this version has it.
+    pub fn switched_on(&self, kind: &str) -> bool {
         self.kinds("installed").iter().any(|k| k == kind) && !self.kinds("off").iter().any(|k| k == kind)
     }
 
@@ -469,11 +485,27 @@ impl Settings {
 
     /// The current profile shows the module: it lists it as shown, or lists no modules at all.
     pub fn shows_module(&self, kind: &str) -> bool {
-        self.module_on(kind)
-            && self.current().is_none_or(|p| match p.other.get("modules").and_then(Value::as_array) {
-                Some(modules) => modules.iter().any(|m| m["kind"] == kind && m["shown"].as_bool() != Some(false)),
-                None => true,
-            })
+        self.module_on(kind) && self.profile_shows(kind)
+    }
+
+    fn profile_shows(&self, kind: &str) -> bool {
+        self.current().is_none_or(|p| match p.other.get("modules").and_then(Value::as_array) {
+            Some(modules) => modules.iter().any(|m| m["kind"] == kind && m["shown"].as_bool() != Some(false)),
+            None => true,
+        })
+    }
+
+    /// «Пока работает Claude» holds the computer: the one rule of «Не спать» that stays while the module is taken out
+    /// (the Mac's `SessionsKeepAwakeSection`), for whoever had it on or switches it on.
+    pub fn awake_while_claude_works(&self) -> bool {
+        self.switched_on("keepAwake") && self.keep_awake.while_claude_works
+    }
+
+    pub fn set_awake_while_claude_works(&mut self, on: bool) {
+        if on {
+            self.set_module("keepAwake", true);
+        }
+        self.keep_awake.while_claude_works = on;
     }
 }
 
@@ -720,27 +752,46 @@ mod tests {
     }
 
     #[test]
+    fn what_is_not_ai_is_taken_out() {
+        let mut settings = Settings::default();
+        for kind in MODULES {
+            settings.set_module(kind, true);
+        }
+        let working: Vec<_> = MODULES.into_iter().filter(|kind| settings.module_on(kind)).collect();
+        assert_eq!(working, ["quickPrompt", "versions"]);
+        assert!(MODULES.iter().all(|kind| settings.switched_on(kind)), "what was chosen is kept");
+        assert!(!settings.shows_module("notes") && settings.shows_module("quickPrompt"));
+
+        let mut settings = Settings::default();
+        assert!(!settings.awake_while_claude_works(), "nobody gets it unasked, though the rule is on by default");
+        settings.set_awake_while_claude_works(true);
+        assert!(settings.awake_while_claude_works() && !settings.module_on("keepAwake"));
+        settings.set_awake_while_claude_works(false);
+        assert!(!settings.awake_while_claude_works());
+    }
+
+    #[test]
     fn modules_and_keep_awake() {
         let mut settings = Settings::from_json(r#"{"mac_settings": {"installed": ["limits", "keepAwake"], "off": ["keepAwake"]}, "keep_awake": {"whileOnPower": true}, "keep_awake_manual": -1}"#);
-        assert!(!settings.module_on("keepAwake"), "installed but switched off on the Mac");
+        assert!(!settings.switched_on("keepAwake"), "installed but switched off on the Mac");
         assert_eq!((settings.keep_awake.while_on_power, settings.keep_awake.while_claude_works, settings.keep_awake_manual), (true, true, Some(-1.0)));
         settings.ensure_profile("ru");
         let mut mac = settings.profiles[0].clone();
         mac.id = "mac".into();
         mac.other.insert("modules".into(), serde_json::json!([{"kind": "limits", "shown": true}]));
         settings.profiles.push(mac);
-        assert!(!settings.shows_module("keepAwake"));
+        assert!(!settings.switched_on("keepAwake"));
         settings.set_module("keepAwake", true);
-        assert!(settings.module_on("keepAwake") && settings.shows_module("keepAwake"));
+        assert!(settings.switched_on("keepAwake") && settings.profile_shows("keepAwake"));
         assert_eq!(settings.mac_settings["off"], serde_json::json!([]));
         assert_eq!(settings.profiles[1].other["modules"][1], serde_json::json!({"kind": "keepAwake", "shown": true}), "a Mac profile lists it now");
         assert!(settings.profiles[0].other.get("modules").is_none(), "a profile made here shows every module that is on");
         settings.set_module("keepAwake", false);
-        assert!(!settings.module_on("keepAwake"));
+        assert!(!settings.switched_on("keepAwake"));
         assert_eq!(settings.mac_settings["installed"], serde_json::json!(["limits", "keepAwake"]));
         let saved = Settings::from_json(&serde_json::to_string(&settings).unwrap());
-        assert_eq!((saved.keep_awake.clone(), saved.keep_awake_manual, saved.module_on("keepAwake")), (settings.keep_awake.clone(), Some(-1.0), false));
-        assert!(!Settings::default().module_on("keepAwake"), "off until switched on");
+        assert_eq!((saved.keep_awake.clone(), saved.keep_awake_manual, saved.switched_on("keepAwake")), (settings.keep_awake.clone(), Some(-1.0), false));
+        assert!(!Settings::default().switched_on("keepAwake"), "off until switched on");
         let resources = Settings::from_json(r#"{"resource_alerts": false, "resource_disk_below_gb": 0}"#);
         assert_eq!((resources.resource_alerts, resources.resource_disk_below_gb), (false, 20));
         assert_eq!(parse_thresholds("95, 50;80 % 80, 0, 101, x"), [50, 80, 95]);
