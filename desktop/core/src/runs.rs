@@ -304,9 +304,11 @@ const POWERSHELL_DENY: &[&str] = &[
     "*Get-Credential*", "*ConvertFrom-SecureString*", "*_daily-report\\config.json*",
 ];
 
-const READ_DENY: &[&str] = &[
+const FILE_DENY: &[&str] = &[
     "Read(**/.env)", "Read(**/.env.*)", "Read(**/*.pem)", "Read(**/*.key)", "Read(**/*.p12)", "Read(~/.ssh/**)",
     "Read(~/.aws/**)", "Read(~/.config/gh/**)", "Read(~/.claude.json)", "Read(**/_daily-report/config.json)",
+    // Git's own folder: a line in `.git/config` or a hook would run on the person's next git command.
+    "Edit(**/.git/**)",
 ];
 
 /// The rules of a background run (the Mac's `BackgroundPermissions` for the «код» profile), with PowerShell's on
@@ -326,7 +328,7 @@ pub fn rules(windows: bool) -> (Vec<String>, Vec<String>) {
         }
         deny.extend(COMMAND_DENY.iter().map(|c| format!("{shell}({c})")));
     }
-    deny.extend(READ_DENY.iter().map(|r| (*r).to_owned()));
+    deny.extend(FILE_DENY.iter().map(|r| (*r).to_owned()));
     if windows {
         deny.extend(POWERSHELL_DENY.iter().map(|c| format!("PowerShell({c})")));
     }
@@ -358,7 +360,7 @@ pub fn profile_rules(permissions: &str, windows: bool) -> (Vec<String>, Vec<Stri
         deny.extend(["WebFetch".into(), "WebSearch".into()]);
     }
     deny.push("NotebookEdit".into());
-    deny.extend(READ_DENY.iter().map(|r| (*r).to_owned()));
+    deny.extend(FILE_DENY.iter().map(|r| (*r).to_owned()));
     (allow, deny)
 }
 

@@ -652,7 +652,7 @@ pub fn is_secret_like(path: &str) -> bool {
 /// Ignored files of a project here that look like configuration — what a task there may need but git doesn't carry.
 /// Relative paths with `/`, at most 40, each 1 MB at most.
 pub fn secret_candidates(git: &std::path::Path, folder: &std::path::Path) -> Vec<String> {
-    let mut command = crate::command::command(git);
+    let mut command = crate::command::git(git);
     command.arg("-C").arg(folder).args(["ls-files", "--others", "--ignored", "--exclude-standard", "--directory"]);
     let Some(output) = crate::command::run(command, std::time::Duration::from_secs(20)).filter(|o| o.ok()) else { return Vec::new() };
     output
@@ -690,7 +690,7 @@ pub fn is_valid_branch(branch: &str) -> bool {
 /// them.
 pub fn known_commits(git: &std::path::Path, folder: &std::path::Path) -> Vec<String> {
     let run = |args: &[&str]| {
-        let mut command = crate::command::command(git);
+        let mut command = crate::command::git(git);
         command.arg("-C").arg(folder).args(args);
         crate::command::run(command, std::time::Duration::from_secs(15)).filter(|o| o.ok()).map(|o| o.stdout).unwrap_or_default()
     };

@@ -20,6 +20,9 @@
   }
 }
 
+/* Inside «Пульт»: the colours of design D. */
+:root.framed { --bg: var(--d-background); --card: var(--d-card); --text: var(--d-text); --secondary: var(--d-secondary); --line: var(--d-separator); }
+
 * { box-sizing: border-box; }
 
 body {
@@ -233,6 +236,8 @@ h2.group { margin: 4px 2px -8px; }
 #spend { margin-top: 6px; }
 #resumable { margin-top: 4px; }
 #resumable summary { cursor: pointer; font-size: 12px; }
+.resumable-line { display: flex; align-items: center; gap: 6px; }
+.resumable-line > button.resumable { flex: 1; }
 button.resumable { display: flex; align-items: center; gap: 6px; width: 100%; border: none; background: none; padding: 4px 2px; border-radius: 6px; text-align: start; min-width: 0; }
 button.resumable:hover { background: var(--line); border: none; }
 button.resumable .project { font-weight: 600; flex: none; max-width: 45%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -261,10 +266,10 @@ body.history-window { margin: 0; padding: 16px 20px; }
 .chart .bar { background: var(--accent, #0a6cff); border-radius: 2px 2px 0 0; min-height: 0; }
 .chart .column span { position: absolute; top: 100%; inset-inline-start: 0; font-size: 10px; white-space: nowrap; margin-top: 4px; }
 .history-note { font-size: 11px; }
-.today { border: 1px solid var(--line); border-radius: 8px; margin: 0 0 14px; padding: 6px 12px 10px; min-width: 0; }
-.today legend { font-size: 12px; color: var(--secondary); padding: 0 4px; }
-.today .line { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 1px 0; }
-.today .heading { font-size: 12px; font-weight: 600; padding-top: 6px; }
+fieldset.today { border: 1px solid var(--line); border-radius: 8px; margin: 0 0 14px; padding: 6px 12px 10px; min-width: 0; }
+fieldset.today legend { font-size: 12px; color: var(--secondary); padding: 0 4px; }
+fieldset.today .line { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 1px 0; }
+fieldset.today .heading { font-size: 12px; font-weight: 600; padding-top: 6px; }
 #spend summary { cursor: pointer; font-size: 12px; }
 #spend p, .spend-title { font-size: 12px; margin: 6px 0 4px; }
 .spend-note { font-size: 11px !important; }
@@ -341,7 +346,13 @@ h2.fold::before { content: "▾"; display: inline-block; width: 1em; color: var(
 .session .machine { flex: 0 1 auto; min-width: 3em; max-width: 30%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .session > button.small { flex: none; }
 .session .session-title { flex: 0 1 auto; min-width: 3em; max-width: 45%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.session > button.manage-open { padding: 0 6px; }
+.pin-mark { flex: none; font-size: 10px; }
+#hidden-rows { margin: 4px 0 6px; }
+.hidden-row { display: flex; align-items: center; gap: 6px; padding: 2px 0; }
+.hidden-row .project { flex: none; max-width: 40%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hidden-row .detail { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hidden-row .ago { flex: none; }
+.session > button.manage-open, .resumable-line > button.manage-open { padding: 0 6px; }
 .manage-box { margin: 2px 0 6px 14px; display: flex; flex-direction: column; gap: 6px; }
 .manage-box input[type="text"] { width: 100%; box-sizing: border-box; }
 .manage-box p { margin: 0; }
@@ -636,6 +647,7 @@ button.tile.on { background: color-mix(in srgb, var(--accent) 22%, transparent);
 .hub-service { margin-top: 6px; font-size: 12px; }
 .hub-service p { margin: 2px 0 0; font-size: 11px; }
 .hub-service .warning, .hub-source .warning { color: #ff9500; }
+.service-week { margin-top: 4px; font-size: 11px; }
 .hub-window { display: grid; grid-template-columns: minmax(70px, max-content) minmax(60px, 1fr) max-content; gap: 8px; align-items: center; margin-top: 3px; }
 .hub-window.spend { grid-template-columns: minmax(70px, max-content) 1fr; }
 .hub-window .bar { height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }

@@ -6,6 +6,7 @@ use chrono::{DateTime, Utc};
 use super::encoding::{hex, Out};
 use super::sodium;
 use crate::approvals::{Question, Request};
+use crate::limit_history::{self, LimitHistory};
 use crate::runs::Run;
 use crate::sessions::{Session, State};
 
@@ -55,8 +56,10 @@ fn tenth(value: f64) -> Out {
 }
 
 /// One session row; `log_rev` only for a conversation this computer can read (`session.log`).
-/// `writable` only on a session the hub runs itself (`session.send` goes in).
-pub fn session(session: &Session, state: State, context: Option<f64>, computer: &str, log_rev: Option<i64>, writable: bool) -> Out {
+/// `writable` only on a session the hub runs itself (`session.send` goes in); `resumable` on a closed one that
+/// `session.resume` goes on with there.
+#[allow(clippy::too_many_arguments)]
+pub fn session(session: &Session, state: State, context: Option<f64>, computer: &str, log_rev: Option<i64>, writable: bool, resumable: bool) -> Out {
     let state = match state {
         State::Running | State::Unknown => "running",
         State::Waiting => "waiting",
@@ -86,6 +89,8 @@ pub fn session(session: &Session, state: State, context: Option<f64>, computer: 
     }
     if let (true, Out::Object(fields)) = (writable, &mut row) {
         fields.push(("writable".to_owned(), Out::Bool(true)));
+    } else if let (true, Out::Object(fields)) = (resumable, &mut row) {
+        fields.push(("resumable".to_owned(), Out::Bool(true)));
     }
     if let (Some(title), Out::Object(fields)) = (&session.title, &mut row) {
         fields.push(("title".to_owned(), Out::str(prefix(title, crate::session_marks::TITLE_LIMIT))));
@@ -461,11 +466,29 @@ pub fn run_log(id: &str, entries: &[(&str, String)], after: usize) -> Out {
     ])
 }
 
-/// `limits.history`'s answer here: Windows keeps no readings of the services' limits yet, so its lists are empty.
-pub fn limits_history(service: &str) -> Out {
+const HISTORY_WINDOWS: usize = 12;
+/// All the windows' points together: at some 36 bytes each the answer stays well under a frame's 60 KB.
+const HISTORY_TOTAL: usize = 1_300;
+
+/// `limits.history`'s answer (the Mac's `Mobile.limitsHistory`): the readings kept of a service's windows. A service this
+/// computer doesn't read has empty lists; notes and tokens per project are not read here.
+pub fn limits_history(service: &str, limit: Option<&crate::hub::Limit>, history: &LimitHistory, now: DateTime<Utc>) -> Out {
+    let shown: Vec<_> = limit.iter().flat_map(|limit| limit.windows.iter().take(HISTORY_WINDOWS).map(|window| (window, history.of(&limit_history::key(limit.source, &window.title))))).collect();
+    let mut step = limit_history::STEP;
+    let points = loop {
+        let points: Vec<_> = shown.iter().map(|(_, readings)| limit_history::thinned(readings, step, now)).collect();
+        if points.iter().map(Vec::len).sum::<usize>() <= HISTORY_TOTAL {
+            break points;
+        }
+        step = step * 2;
+    };
+    let windows = shown.iter().zip(points).enumerate().map(|(index, ((window, _), points))| {
+        let points = points.into_iter().map(|p| Out::object(vec![("at", seconds(p.at)), ("percent", Out::Number((p.percent.clamp(0.0, 150.0) * 10.0).round() / 10.0))]));
+        Out::object(vec![("window", Out::str(index.to_string())), ("title", Out::str(prefix(&window.title, 128))), ("points", Out::Array(points.collect()))])
+    });
     Out::object(vec![
         ("service", Out::str(service)),
-        ("windows", Out::Array(Vec::new())),
+        ("windows", Out::Array(windows.collect())),
         ("notes", Out::Array(Vec::new())),
         ("projects", Out::Array(Vec::new())),
     ])
@@ -534,6 +557,38 @@ pub fn session_log(session: &str, lines: &[crate::transcript::Line], rev: i64, b
 mod tests {
     use super::*;
 
+    /// As the Mac's `limitsHistory` test: one reading for each half an hour, an unknown service has empty lists.
+    #[test]
+    fn a_services_history() {
+        use crate::hub::{Limit, Source, Window};
+        let now = DateTime::from_timestamp(1_764_420_000, 0).unwrap();
+        let window = |title: &str, percent: f64| Window { title: title.into(), percent: Some(percent), detail: None, resets_at: None, runs_out_at: None };
+        let mut history = LimitHistory::default();
+        for (ago, percent) in [(9 * 86_400, 90.0), (7200, 10.0), (4200, 20.0), (3600, 25.55), (60, 3.0)] {
+            history.record("codex|неделя", percent, None, now - chrono::Duration::seconds(ago));
+        }
+        let limit = Limit { source: Source::Codex, windows: vec![window("неделя", 3.0), window("5 ч", 0.0)], error: None };
+        let text = limits_history("codex", Some(&limit), &history, now).text();
+        assert_eq!(text, r#"{"service":"codex","windows":[{"window":"0","title":"неделя","points":[{"at":1764412800,"percent":10},{"at":1764416400,"percent":25.6},{"at":1764419940,"percent":3}]},{"window":"1","title":"5 ч","points":[]}],"notes":[],"projects":[]}"#);
+        assert_eq!(limits_history("mistral", None, &history, now).text(), r#"{"service":"mistral","windows":[],"notes":[],"projects":[]}"#);
+    }
+
+    /// Twelve full windows still go in one frame (60 KB).
+    #[test]
+    fn a_full_history_fits_a_frame() {
+        use crate::hub::{Limit, Source, Window};
+        let now = DateTime::from_timestamp(1_764_420_000, 0).unwrap();
+        let windows: Vec<Window> = (0..12).map(|i| Window { title: format!("Окно {i}"), percent: Some(1.0), detail: None, resets_at: None, runs_out_at: None }).collect();
+        let mut history = LimitHistory::default();
+        for step in (0..384).rev() {
+            for window in &windows {
+                history.record(&limit_history::key(Source::Codex, &window.title), f64::from(step % 90) + 0.5, None, now - chrono::Duration::minutes(i64::from(step) * 30));
+            }
+        }
+        let bytes = limits_history("codex", Some(&Limit { source: Source::Codex, windows, error: None }), &history, now).text().len();
+        assert!((15_000..56_000).contains(&bytes), "{bytes}");
+    }
+
     fn item(id: &str, value: i64) -> (String, Out) {
         (id.to_owned(), Out::object(vec![("id", Out::str(id)), ("n", Out::Integer(value))]))
     }
@@ -561,7 +616,16 @@ mod tests {
     }
 
     fn session_row(found: &Session) -> Out {
-        session(found, State::Done, None, "m1", None, false)
+        session(found, State::Done, None, "m1", None, false, false)
+    }
+
+    #[test]
+    fn a_closed_session_says_it_can_go_on_unless_it_runs_here() {
+        let found = Session::parse(r#"{"session_id":"s1","state":"ended"}"#).unwrap();
+        let row = |writable, resumable| serde_json::from_str::<serde_json::Value>(&session(&found, State::Ended, None, "m1", None, writable, resumable).text()).unwrap();
+        assert_eq!(row(false, true)["resumable"], true);
+        assert!(row(false, false).get("resumable").is_none());
+        assert!(row(true, true).get("resumable").is_none() && row(true, true)["writable"] == true);
     }
 
     #[test]

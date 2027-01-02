@@ -37319,6 +37319,82 @@
         }
       }
     },
+    "Вернуть все": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "استعادة الكل"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alle zurückholen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restore All"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restaurar todas"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tout rétablir"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kembalikan semua"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ripristina tutte"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "すべて戻す"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "모두 되돌리기"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Przywróć wszystkie"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restaurar todas"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Повернути всі"
+          }
+        }
+      }
+    },
     "Вернуть всю версию": {
       "localizations": {
         "ar": {
@@ -200908,6 +200984,82 @@
           "stringUnit": {
             "state": "translated",
             "value": "Повідомлення прибрано з черги Codex: сесію закрили раніше"
+          }
+        }
+      }
+    },
+    "Сообщения не приходят в Telegram. Замените или удалите токен бота в настройках, раздел «Telegram».": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الرسائل لا تصل إلى Telegram. استبدل رمز البوت أو احذفه في الإعدادات، قسم «Telegram»."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nachrichten kommen nicht in Telegram an. Ersetzen oder löschen Sie das Bot-Token in den Einstellungen, Abschnitt „Telegram“."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Messages aren’t reaching Telegram. Replace or delete the bot’s token in Settings, section “Telegram”."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los mensajes no llegan a Telegram. Cambia o elimina el token del bot en los ajustes, sección «Telegram»."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les messages n’arrivent pas dans Telegram. Remplacez ou supprimez le jeton du bot dans les réglages, section « Telegram »."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pesan tidak sampai ke Telegram. Ganti atau hapus token bot di pengaturan, bagian “Telegram”."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I messaggi non arrivano su Telegram. Sostituisci o elimina il token del bot nelle impostazioni, sezione «Telegram»."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "メッセージが Telegram に届いていません。設定の「Telegram」でボットのトークンを入れ替えるか削除してください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "메시지가 Telegram에 전달되지 않습니다. 설정의 ‘Telegram’에서 봇 토큰을 바꾸거나 삭제하세요."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wiadomości nie docierają do Telegramu. Zmień lub usuń token bota w ustawieniach, w sekcji „Telegram”."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "As mensagens não estão chegando ao Telegram. Troque ou exclua o token do bot nos ajustes, seção “Telegram”."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Повідомлення не надходять у Telegram. Замініть або видаліть токен бота в налаштуваннях, розділ «Telegram»."
           }
         }
       }

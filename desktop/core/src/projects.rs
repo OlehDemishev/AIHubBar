@@ -175,7 +175,7 @@ pub fn scan(root: &Path, tools: &Tools, fetch: bool, words: &Words, now: DateTim
 }
 
 fn git(tools: &Tools, repo: &Path, args: &[&str], timeout: Duration) -> String {
-    let mut command = command::command(&tools.git);
+    let mut command = command::git(&tools.git);
     command.arg("-C").arg(repo).args(args);
     command.env("LC_ALL", "C").env("GIT_TERMINAL_PROMPT", "0").env("GCM_INTERACTIVE", "never");
     match command::run(command, timeout) {

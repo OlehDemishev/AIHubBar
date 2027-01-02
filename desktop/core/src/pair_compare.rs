@@ -145,7 +145,7 @@ pub fn common<'a>(first: &'a [String], second: &'a [String]) -> Vec<&'a String> 
 }
 
 fn git(program: &Path, folder: &Path, args: &[&str], seconds: u64) -> Result<String, String> {
-    let mut command = command::command(program);
+    let mut command = command::git(program);
     command.arg("-C").arg(folder).args(["-c", "core.quotepath=off"]).args(args);
     command.env("LC_ALL", "C").env("GIT_TERMINAL_PROMPT", "0");
     match command::run(command, Duration::from_secs(seconds)) {

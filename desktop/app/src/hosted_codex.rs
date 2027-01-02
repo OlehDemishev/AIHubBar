@@ -2,8 +2,6 @@
 //! `HostedSessions` Codex part: the process stays, a message starts a turn (one sent while it answers waits in a queue
 //! here), «Стоп» interrupts the turn. Its row is written here (`hosted_row`): Codex runs with its hooks off. Approvals
 //! and questions become the hook's cards in `approvals/`, answered from the panel, the phone or Telegram.
-//!
-//! Not yet, as for Claude's: sessions surviving the app and a crashed process resumed in place.
 
 use std::collections::{HashMap, VecDeque};
 use std::io::{BufRead, BufReader, Write};
@@ -454,9 +452,13 @@ impl CodexSessions {
                 if this.list.quitting() || this.contains(&id) {
                     return;
                 }
-                if let Err(error) = this.start(&folder, &project, None, Some(&id)) {
+                let open = crate::hosted::is_open(&id) == Some(true);
+                let resumed = if open { Err("open elsewhere".to_owned()) } else { this.start(&folder, &project, None, Some(&id)) };
+                if let Err(error) = resumed {
                     eprintln!("Hosted Codex session {id} not resumed: {error}");
-                    row(&id, Change::Ended);
+                    if !open {
+                        row(&id, Change::Ended);
+                    }
                     this.list.remove(&id);
                 }
             });

@@ -216,7 +216,7 @@
           code.innerHTML = step.qr;
           code.setAttribute("role", "img");
           code.setAttribute("aria-label", t("QR-код для телефона"));
-          const copy = button(t("Скопировать код"), () => navigator.clipboard.writeText(step.url), "");
+          const copy = button(t("Скопировать код"), async () => { if (!(await invoke("phones_copy_code"))) await navigator.clipboard.writeText(step.url); }, "");
           return [
             code,
             element("p", "pairing-text", usesRelay

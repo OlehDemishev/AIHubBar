@@ -134,7 +134,7 @@ fn call(token: &str, method: &str, mut body: Value, timeout: Duration) -> Result
         return Err(Error::Http(401));
     }
     if let Some(text) = body.get("text").and_then(Value::as_str) {
-        body["text"] = json!(without_tokens(text, token));
+        body["text"] = json!(without_keys(&without_tokens(text, token)));
     }
     let agent: ureq::Agent = ureq::Agent::config_builder().http_status_as_error(false).max_redirects(0).timeout_global(Some(timeout)).build().into();
     let request = agent.post(&format!("https://api.telegram.org/bot{token}/{method}")).header("Content-Type", "application/json").header("User-Agent", "AIHubBar");
@@ -145,6 +145,14 @@ fn call(token: &str, method: &str, mut body: Value, timeout: Duration) -> Result
     }
     let text = response.body_mut().read_to_string().map_err(|_| Error::Network)?;
     serde_json::from_str(&text).map_err(|_| Error::Network)
+}
+
+/// Keys a command or an answer may have printed, out of a text for the chat (the Mac's `withoutKeys`): only the shapes that
+/// are surely keys, so a long path or a commit stays.
+pub fn without_keys(text: &str) -> String {
+    static KEY: std::sync::OnceLock<regex::Regex> = std::sync::OnceLock::new();
+    let shapes = r"sk-ant-[A-Za-z0-9_-]+|sk-[A-Za-z0-9_-]{20,}|gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|xox[abposr]-[A-Za-z0-9-]{10,}|AKIA[0-9A-Z]{16}|bot[0-9]+:[A-Za-z0-9_-]{20,}|\b[0-9]{8,10}:[A-Za-z0-9_-]{35}";
+    KEY.get_or_init(|| regex::Regex::new(shapes).unwrap()).replace_all(text, "‹key›").into_owned()
 }
 
 /// A text for the chat with any bot token in it cut out, this bot's own first (as the Mac's `redactingTokens`): a command
@@ -669,6 +677,16 @@ pub fn answer_press(token: &str, callback: &str, text: Option<&str>) {
         body["text"] = json!(text);
     }
     let _ = call(token, "answerCallbackQuery", body, Duration::from_secs(10));
+}
+
+/// After Telegram refused the token (401, or 404 for one it can't read): nothing more is asked with it for this long. A
+/// refused one stays refused; another look now and then only covers a mistake on the way.
+pub const REFUSED_PAUSE: Duration = Duration::from_secs(30 * 60);
+/// A request whose message didn't go out is not tried again before this.
+pub const RETRY_PAUSE: Duration = Duration::from_secs(30);
+
+pub fn is_refused(error: Error) -> bool {
+    matches!(error, Error::Http(401 | 404))
 }
 
 /// `getUpdates` for the reader: messages and button presses, waiting up to `wait` seconds.
