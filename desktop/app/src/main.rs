@@ -38,6 +38,7 @@ mod keep_awake;
 mod notes;
 mod search;
 mod limits;
+mod main_window;
 mod profiles;
 mod resources;
 mod projects;
@@ -252,6 +253,7 @@ fn build_panel(app: &AppHandle) -> tauri::Result<()> {
 fn tray_menu(app: &AppHandle) -> tauri::Result<Menu<tauri::Wry>> {
     let texts = strings(app);
     Menu::with_items(app, &[
+        &MenuItem::with_id(app, "main", texts.t("Пульт"), true, None::<&str>)?,
         &MenuItem::with_id(app, "panel", texts.t("Открыть панель"), true, None::<&str>)?,
         &MenuItem::with_id(app, "settings", texts.t("Настройки…"), true, None::<&str>)?,
         &MenuItem::with_id(app, "skills", skills::menu_title(app), true, None::<&str>)?,
@@ -288,6 +290,7 @@ fn build_tray(app: &AppHandle) -> tauri::Result<()> {
 fn run_command(app: &AppHandle, name: &str) -> bool {
     match name {
         "panel" => show_panel(app),
+        "main" => main_window::show(app, None),
         "settings" => open_settings_window(app),
         "quit" => quit_app(app, true),
         "quick-prompt" => quick_prompt::show(app),
@@ -644,6 +647,7 @@ fn main() {
             calendar::open_calendar, calendar::calendar_view, calendar::export_calendar, local_servers::project_servers, local_servers::open_local_server, local_servers::stop_local_server, calendar::reread_calendar, calendar::move_calendar_entry,
             calendar::add_calendar_date, assistant::open_assistant, assistant::assistant_start, assistant::assistant_look,
             assistant::assistant_choose_folder, assistant::assistant_apply_folder, assistant::assistant_finish,
+            main_window::open_main, main_window::take_main_section, main_window::main_sessions, main_window::main_limits, main_window::open_session_folder,
             runs::stop_run, runs::stop_all_runs, runs::run_log, projects::worktree_removal, launch_settings, set_launch_settings,
             telegram::telegram_view, telegram::telegram_save_token, telegram::telegram_remove_token, telegram::telegram_bind,
             telegram::telegram_cancel_binding, telegram::telegram_set_chat, telegram::telegram_test, telegram::set_telegram_event,

@@ -20,6 +20,9 @@
   }
 }
 
+/* Inside «Пульт»: the colours of design D. */
+:root.framed { --bg: var(--d-background); --card: var(--d-card); --text: var(--d-text); --secondary: var(--d-secondary); --line: var(--d-separator); }
+
 * { box-sizing: border-box; }
 
 body {

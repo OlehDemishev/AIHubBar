@@ -333,8 +333,8 @@ pub fn parse_hits(text: &str) -> Vec<LimitHit> {
         .collect()
 }
 
-/// How long a reading helps the forecast.
-pub const HISTORY_HOURS: i64 = 2;
+/// How long a reading is kept: the session's own five hours, for its curve (the forecast reads the last half hour).
+pub const HISTORY_HOURS: i64 = 5;
 
 /// `usage-history.json`, the Mac's file: the session's readings, so the forecast is there right after a restart
 /// instead of half an hour later.
@@ -364,6 +364,35 @@ pub fn parse_history(text: &str, now: DateTime<Utc>) -> Vec<UsagePoint> {
         .collect();
     points.sort_by_key(|point| point.date);
     points
+}
+
+/// Percent an hour over the last 30 minutes of this session (the Mac's `UsageForecast.pace`); None before five minutes.
+pub fn pace(history: &[UsagePoint], current: &UsageWindow, now: DateTime<Utc>) -> Option<f64> {
+    let resets = current.resets_at?;
+    let first = history
+        .iter()
+        .filter(|p| p.session_resets_at.is_some_and(|r| (r - resets).num_seconds().abs() < 60) && now - p.date <= Duration::minutes(30))
+        .min_by_key(|p| p.date)?;
+    let hours = (now - first.date).num_milliseconds() as f64 / 3_600_000.0;
+    (hours >= 5.0 / 60.0).then(|| (current.utilization - first.session).max(0.0) / hours)
+}
+
+/// The session's readings since it began, the last one now, and where the pace takes it by the reset, 100 at most (the
+/// Mac's `MainLimits.sessionCurve`).
+pub fn session_curve(history: &[UsagePoint], current: &UsageWindow, now: DateTime<Utc>) -> (Vec<UsagePoint>, Option<f64>) {
+    let start = current.resets_at.unwrap_or(now + Duration::hours(5)) - Duration::hours(5);
+    let mut points: Vec<UsagePoint> = history
+        .iter()
+        .filter(|p| p.date >= start && p.date < now)
+        .filter(|p| current.resets_at.is_none_or(|resets| p.session_resets_at.is_some_and(|r| (r - resets).num_seconds().abs() < 60)))
+        .cloned()
+        .collect();
+    points.push(UsagePoint { date: now, session: current.utilization, session_resets_at: current.resets_at });
+    let projected = current.resets_at.filter(|resets| *resets > now).and_then(|resets| {
+        let left = (resets - now).num_seconds() as f64 / 3600.0;
+        pace(history, current, now).map(|pace| (current.utilization + pace * left).min(100.0))
+    });
+    (points, projected)
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -645,17 +674,33 @@ mod tests {
     }
 
     #[test]
+    fn the_session_s_curve_and_where_it_goes() {
+        let now = DateTime::parse_from_rfc3339("2026-11-20T12:00:00Z").unwrap().with_timezone(&Utc);
+        let resets = now + Duration::hours(2);
+        let point = |minutes: i64, session: f64, resets_at| UsagePoint { date: now - Duration::minutes(minutes), session, session_resets_at: resets_at };
+        let window = |utilization: f64, resets_at| UsageWindow { key: "five_hour".into(), utilization, resets_at, model: None };
+        let history = [point(200, 90.0, Some(now - Duration::hours(3))), point(120, 20.0, Some(resets)), point(30, 40.0, Some(resets + Duration::seconds(20)))];
+        let (points, projected) = session_curve(&history, &window(50.0, Some(resets)), now);
+        assert_eq!(points.iter().map(|p| p.session).collect::<Vec<_>>(), [20.0, 40.0, 50.0], "the last session's readings are not this one's");
+        assert_eq!(projected, Some(90.0), "20 % an hour for two hours");
+        assert_eq!(session_curve(&history, &window(70.0, Some(resets)), now).1, Some(100.0), "never above the limit");
+        assert_eq!(session_curve(&history[..2], &window(50.0, Some(resets)), now).1, None, "no pace from an old reading");
+        let (points, projected) = session_curve(&[], &window(50.0, None), now);
+        assert_eq!((points.len(), projected), (1, None));
+    }
+
+    #[test]
     fn history_survives_a_restart() {
         let now = DateTime::parse_from_rfc3339("2026-11-20T12:00:00Z").unwrap().with_timezone(&Utc);
         let at = |minutes: i64| now - chrono::Duration::minutes(minutes);
         let points = vec![
-            UsagePoint { date: at(200), session: 10.0, session_resets_at: None },
+            UsagePoint { date: at(310), session: 10.0, session_resets_at: None },
             UsagePoint { date: at(30), session: 40.5, session_resets_at: Some(at(-120)) },
             UsagePoint { date: at(5), session: 47.0, session_resets_at: Some(at(-120)) },
         ];
         let text = history_json(&points);
         assert!(text.contains(r#""date":"2026-11-20T11:30:00Z""#) && text.contains(r#""sessionResetsAt":"2026-11-20T14:00:00Z""#), "{text}");
-        assert_eq!(parse_history(&text, now), points[1..], "older than two hours is dropped");
+        assert_eq!(parse_history(&text, now), points[1..], "older than the session is dropped");
         // The Mac writes fractions of a second in some versions; both read.
         let mac = r#"[{"date":"2026-11-20T11:55:00.123Z","session":47,"sessionResetsAt":"2026-11-20T14:00:00Z"},{"date":"bad","session":1},{"session":2}]"#;
         assert_eq!(parse_history(mac, now).len(), 1);

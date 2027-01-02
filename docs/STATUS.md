@@ -21,6 +21,18 @@
 - older checks, one by one: the journal entry «The header shortened» (2027-01-01)
 <!-- summary:end -->
 
+## 2027-01-02 — Windows: the 1.0 main window «Пульт» (branch `feat/desktop-main-window`)
+
+Done: line 5 of SPEC-windows §12, in design D. «Сессии и задачи»: waiting, working, done and «Можно продолжить» with search, the
+chosen one on the right (request or question, task, what it does now, the end of its conversation, plan, context, changes, log) and its
+actions with keys at the bottom. «Лимиты»: every service, Claude's session as a curve with where the pace takes it. «Компьютеры»,
+«Экономика», «Скиллы» and «Журнал» are the existing pages, shown inside. Opens from the panel's header, the tray menu and
+`--app-command main`. Colours come from `docs/design/tokens.json` through `desktop/scripts/tokens.py`, which CI checks. The
+session's readings are kept for its five hours instead of two. «Переписка» is no longer built on the main thread, where a window comes up white.
+Checked: on the laptop (Windows 11) `cargo test --workspace` on the head that holds this and the two entries around it: 427 core tests and the other crates passed; `keys_in_the_system_store` and `ipc_roundtrip` fail over SSH on `main` too and pass in CI. In a browser with stand-in data: sessions, limits with the curve, «Компьютеры» and «Журнал» inside, keys, dark and light, Arabic, German at 860×560.
+Left: not opened in the running app: that the embedded pages reach the app's commands is seen only with stand-in data.
+No key of its own and no drag of the divider, unlike the Mac; «Новая» opens the quick prompt.
+
 ## 2027-01-02 — Windows: limit history of the other services (branch `feat/desktop-limit-history`)
 
 Done: line 4 of SPEC-windows §12. The other services' readings are kept for 8 days in `limit-history.json`, in the Mac's format

@@ -164,6 +164,8 @@ pub struct WindowView {
     reset: Option<String>,
     /// «при текущем темпе хватит до ~14:30».
     forecast: Option<String>,
+    /// The same moment (milliseconds since 1970), for the main window.
+    pub(crate) runs_out: Option<i64>,
 }
 
 impl WindowView {
@@ -177,6 +179,7 @@ impl WindowView {
             detail: None,
             reset: texts::reset_text(s, window.resets_at, now),
             forecast: None,
+            runs_out: None,
         }
     }
 }
@@ -203,7 +206,7 @@ fn color(percent: f64) -> String {
 pub struct HubView {
     /// `claude` or the leading source's id: the panel draws its limits first and Claude among «Другие AI».
     main: &'static str,
-    services: Vec<ServiceView>,
+    pub(crate) services: Vec<ServiceView>,
 }
 
 /// The panel's «Другие AI» rows and who leads.
@@ -235,6 +238,7 @@ pub fn hub_view(app: AppHandle) -> HubView {
                     color: w.percent.map(color),
                     detail: w.detail.clone(),
                     reset: texts::reset_text(&texts, w.resets_at, now),
+                    runs_out: w.runs_out_at.map(|at| at.timestamp_millis()),
                     forecast: w.runs_out_at.map(|at| texts.format("при текущем темпе хватит до ~%@", &[&if (at - now).num_hours() < 20 { at.with_timezone(&Local).format("%H:%M").to_string() } else { texts.weekday_time(&at.with_timezone(&Local)) }])),
                 })
                 .collect(),

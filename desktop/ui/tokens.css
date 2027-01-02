@@ -1,0 +1,72 @@
+/* Written by scripts/tokens.py from docs/design/tokens.json: change it there. */
+:root {
+  --d-window: #f5f5f7;
+  --d-background: #fafafb;
+  --d-sidebar: #ececee;
+  --d-card: #ffffff;
+  --d-selected: #ebebee;
+  --d-text: #1d1d1f;
+  --d-secondary: #6e6e73;
+  --d-separator: #e4e4e7;
+  --d-action: #0062cc;
+  --d-primary: #1d1d1f;
+  --d-onPrimary: #ffffff;
+  --s-running: #0062cc;
+  --s-running-chip: #e3edfa;
+  --s-running-text: #0062cc;
+  --s-waiting: #b35500;
+  --s-waiting-chip: #fcebda;
+  --s-waiting-text: #8a4100;
+  --s-done: #1f7a3a;
+  --s-done-chip: #e2f2e7;
+  --s-done-text: #1f7a3a;
+  --s-ended: #6e6e73;
+  --s-ended-chip: #ededf0;
+  --s-ended-text: #4a4a4f;
+  --s-error: #c4251c;
+  --s-error-chip: #fdeceb;
+  --s-error-text: #a3201a;
+  --s-stuck: #8a6100;
+  --s-stuck-chip: #f6eed5;
+  --s-stuck-text: #6b4b00;
+  --limit-low: #1f7a3a;
+  --limit-middle: #b35500;
+  --limit-high: #c4251c;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --d-window: #0b0b0d;
+    --d-background: #111114;
+    --d-sidebar: #16161a;
+    --d-card: #18181c;
+    --d-selected: #222226;
+    --d-text: #ececee;
+    --d-secondary: #9c9ca5;
+    --d-separator: #242428;
+    --d-action: #4c9bff;
+    --d-primary: #f2f2f4;
+    --d-onPrimary: #111114;
+    --s-running: #4c9bff;
+    --s-running-chip: #1c2f48;
+    --s-running-text: #8dbdff;
+    --s-waiting: #ffb547;
+    --s-waiting-chip: #3d2c12;
+    --s-waiting-text: #ffc266;
+    --s-done: #5bd38a;
+    --s-done-chip: #173323;
+    --s-done-text: #7ee0a6;
+    --s-ended: #98989d;
+    --s-ended-chip: #222226;
+    --s-ended-text: #c7c7cc;
+    --s-error: #ff6961;
+    --s-error-chip: #47201e;
+    --s-error-text: #ff9c96;
+    --s-stuck: #e0b341;
+    --s-stuck-chip: #3d3317;
+    --s-stuck-text: #f0ce73;
+    --limit-low: #5bd38a;
+    --limit-middle: #ffb547;
+    --limit-high: #ff6961;
+  }
+}

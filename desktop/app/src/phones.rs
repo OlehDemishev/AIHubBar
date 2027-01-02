@@ -91,7 +91,7 @@ pub fn is_on(app: &AppHandle) -> bool {
     cfg!(debug_assertions) || app.state::<AppState>().settings.lock().unwrap().mobile_phones
 }
 
-fn name() -> String {
+pub(crate) fn name() -> String {
     std::env::var("COMPUTERNAME").or_else(|_| std::env::var("HOSTNAME")).ok().map(|n| n.trim().to_owned()).filter(|n| !n.is_empty()).unwrap_or_else(|| "PC".into())
 }
 
