@@ -6,14 +6,12 @@
 
 **Now:**
 - merged after 0.19.0, not released: limit history, pinning, the archive and deleting for paired devices (#1223, on the Mac mini as build 2987); a refused Telegram token and unreadable keys (#1224); conversations in the demo (#1225); the session window, stages 3–4
-
-- merged after 0.19.0, not released: limit history, pinning, the archive and deleting for paired devices (#1223, on the Mac mini as build 2987); a refused Telegram token and unreadable keys (#1224); conversations in the demo (#1225)
 - Windows is level with the Mac by SPEC-windows §12, all ten lines merged 2027-01-02 (#1227–#1230, #1232–#1236, #1238), not released
 
 **Next:**
 - the phone app's part of 1.0, in AIHubBar-mobile (its own session)
 - a release with the above, on Oleh's word; then 1.0 together with the phone app
-- the session window (SPEC-session-window): stages 4–7 on the Mac, stage 8 on Windows
+- the session window (SPEC-session-window): stages 5–7 on the Mac, stage 8 on Windows
 
 - Windows: the session window's stages 3–7 after the Mac's pattern; what linked computers still lack (SPEC-windows §12, line 9)
 
