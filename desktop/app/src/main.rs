@@ -6,6 +6,7 @@
 // No console window behind the app in a release build on Windows.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod agent_connection;
 mod agent_tasks;
 mod remote_setup;
 mod assistant;
@@ -27,6 +28,7 @@ mod history;
 mod continue_session;
 mod conversation;
 mod hosted;
+mod hosted_antigravity;
 mod hosted_codex;
 mod hosted_list;
 mod journal;

@@ -21,6 +21,21 @@
 - older checks, one by one: the journal entry «The header shortened» (2027-01-01)
 <!-- summary:end -->
 
+## 2027-01-02 — Windows: Antigravity's sessions (branch `feat/desktop-antigravity-sessions`)
+
+Done: line 7 of SPEC-windows §12. «Сессия» in «Быстрый запрос» starts Antigravity too: `agy acp` runs in AI Hub Bar, its permissions
+and questions come as cards, its conversation is read from its own transcript, a closed one goes on under its id. agy lets two
+processes write one conversation, so who has its files open is asked of Windows' Restart Manager before each message and every three
+seconds; one opened elsewhere is let go. Each session is put into the mode that asks, no flag that skips permissions is given, and a
+paired device writes only while agy's own settings let nothing run unasked. Codex and Antigravity now share one connection
+(`agent_connection`).
+Checked: on the laptop (Windows 11), built and every crate's tests run: all pass but `keys_in_the_system_store` and
+`request_and_reply`, which fail over SSH on `main` too and pass in CI. The sessions run against a stand-in `agy`: cards and answers,
+a prompt that ends early, a conversation opened elsewhere, no sign-in, a paired device. `strings-check.py`: 0 problems. Not seen in
+the running app.
+Left: not tried with a real `agy` (none on the laptop), so where it keeps its files on Windows is taken from the Mac. Conversations
+held only in agy's own list are not offered. A message held behind a card is lost if the session ends first; the Mac gives it back.
+
 ## 2027-01-02 — Windows: a new session inside the app (branch `feat/desktop-session-here`)
 
 Done: line 10 of SPEC-windows §12, found on the way. «Быстрый запрос», also behind «Новая сессия» of «Пульт», offers «Сессия» beside

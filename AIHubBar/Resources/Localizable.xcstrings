@@ -10195,6 +10195,82 @@
         }
       }
     },
+    "Antigravity может действовать в этой сессии без вопросов: писать в неё можно только на компьютере, где она идёт.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يمكن لـ Antigravity التصرّف في هذه الجلسة دون سؤال: لا يمكن الكتابة فيها إلا من الكمبيوتر الذي تعمل عليه."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Antigravity darf in dieser Sitzung ohne Rückfrage handeln: Schreiben kann man nur auf dem Computer, auf dem sie läuft."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Antigravity may act in this session without asking: it can be written to only on the computer it runs on."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Antigravity puede actuar en esta sesión sin preguntar: solo se puede escribir en ella desde el ordenador donde se ejecuta."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Antigravity peut agir sans demander dans cette session : on ne peut y écrire que sur l’ordinateur où elle tourne."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Antigravity dapat bertindak di sesi ini tanpa bertanya: hanya bisa ditulisi dari komputer tempat sesi berjalan."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Antigravity può agire in questa sessione senza chiedere: si può scrivere solo dal computer su cui è in esecuzione."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このセッションでは Antigravity が確認なしで操作できるため、書き込めるのは実行中のコンピュータだけです。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 세션에서는 Antigravity가 묻지 않고 작업할 수 있으므로, 세션이 실행 중인 컴퓨터에서만 입력할 수 있습니다."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Antigravity może działać w tej sesji bez pytania: pisać do niej można tylko na komputerze, na którym trwa."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Antigravity pode agir nesta sessão sem perguntar: só dá para escrever nela no computador em que ela roda."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Antigravity може діяти в цій сесії без запитань: писати в неї можна лише на комп’ютері, де вона йде."
+          }
+        }
+      }
+    },
     "Antigravity может действовать здесь без вопросов: так он настроен на этом Mac. С телефона и других Mac писать в эту сессию нельзя.": {
       "localizations": {
         "ar": {
