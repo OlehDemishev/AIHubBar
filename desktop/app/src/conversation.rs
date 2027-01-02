@@ -6,11 +6,13 @@
 
 use std::sync::Mutex;
 
+use claudepult_core::conversation::{blocks, entries, Block};
 use claudepult_core::sessions::{Session, State};
 use claudepult_core::transcript;
 use serde::Serialize;
 use tauri::{AppHandle, Manager};
 
+use crate::sessions::RequestRow;
 use crate::strings;
 
 #[derive(Default)]
@@ -80,47 +82,18 @@ pub fn open_when_known(app: &AppHandle, id: String) {
     });
 }
 
-/// One text of the conversation: the wire's lines with a long text's `cont` lines joined (the Mac's `entries`).
-#[derive(Serialize, Debug, PartialEq)]
-pub struct Entry {
-    n: usize,
-    kind: &'static str,
-    /// Seconds since 1970.
-    at: Option<i64>,
-    text: String,
-    tool: Option<String>,
-}
-
-pub fn entries(lines: &[transcript::Line]) -> Vec<Entry> {
-    let mut entries: Vec<Entry> = Vec::new();
-    for line in lines {
-        match entries.last_mut() {
-            Some(last) if line.cont && last.kind == line.kind.as_str() => last.text.push_str(&line.text),
-            _ => entries.push(Entry { n: line.n, kind: line.kind.as_str(), at: line.at.map(|a| a.timestamp()), text: line.text.clone(), tool: line.tool.clone() }),
-        }
-    }
-    entries
-}
-
-#[derive(Serialize)]
-#[serde(rename_all = "camelCase")]
-pub struct QuestionView {
-    id: String,
-    title: String,
-    text: String,
-    questions: Vec<claudepult_core::approvals::Question>,
-}
-
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ConversationView {
     project: String,
     /// «⎇ worktree · Codex».
     detail: String,
-    /// The file's size: entries come again only when it moved.
+    /// «Claude», «Codex», «Antigravity»: who the margin names.
+    agent: &'static str,
+    /// The file's size: blocks come again only when it moved.
     rev: Option<i64>,
     /// None — the same as at `known`.
-    entries: Option<Vec<Entry>>,
+    blocks: Option<Vec<Block>>,
     /// The session's agent keeps no file this app reads (or it isn't there yet).
     no_file: bool,
     /// AI Hub Bar runs it: the field and «Отправить».
@@ -131,8 +104,10 @@ pub struct ConversationView {
     resumable: bool,
     /// Closed on a linked computer: a message goes on with it there.
     resumes_with_text: bool,
-    /// A question with options it waits on, answered above the field.
-    question: Option<QuestionView>,
+    /// Nothing can be written here, and why: in place of the field.
+    closed: Option<String>,
+    /// What it waits on, answered above the field: a permission, or a question with options.
+    request: Option<RequestRow>,
 }
 
 /// The conversation as it is now; `known` — the `rev` the window already shows.
@@ -145,29 +120,46 @@ pub fn conversation_view(app: AppHandle, id: String, known: Option<i64>, machine
     let texts = strings(&app);
     let hosted = app.state::<crate::hosted::Hosted>();
     let detail = [session.worktree_name().map(|w| format!("⎇ {w}")), Some(agent_title(&session).to_owned())].into_iter().flatten().collect::<Vec<_>>().join(" · ");
-    let (rev, entries) = match transcript::file_of(&session) {
+    let (rev, blocks) = match transcript::file_of(&session) {
         Some((_, size)) if Some(size as i64) == known => (Some(size as i64), None),
         Some((path, _)) => {
             let labels = transcript::Labels::of(&texts);
             let (lines, rev) = app.state::<Conversations>().cache.lock().unwrap().lines(&path, &labels);
-            (Some(rev), Some(entries(&lines)))
+            (Some(rev), Some(blocks(entries(&lines), &texts)))
         }
         None => (None, Some(Vec::new())),
     };
     let answering = hosted.answering(&id);
-    let question = crate::sessions::open_requests(&[(session.clone(), state)]).remove(&id).and_then(|r| question_view(r, &texts));
+    let request = crate::sessions::open_requests(&[(session.clone(), state)]).remove(&id).map(|r| crate::sessions::request_row(r, &texts));
+    let resumable = crate::sessions::can_resume(&session, state, &hosted);
+    // The same words for every agent: a session AI Hub Bar runs is written into here, one open elsewhere there.
+    let closed = match (answering.is_some() || resumable, state) {
+        (true, _) => None,
+        (false, State::Ended) => (!std::path::Path::new(&session.cwd).is_dir()).then_some("Папки этой сессии уже нет."),
+        (false, _) => Some("Сессия сейчас открыта в другом месте: пишите в неё там."),
+    };
     Ok(ConversationView {
         project: session.display_project(),
         detail,
+        agent: agent_name(&session),
         no_file: rev.is_none(),
         rev,
-        entries,
+        blocks,
         writable: answering.is_some(),
         answering: answering == Some(true),
-        resumable: crate::sessions::can_resume(&session, state, &hosted),
+        resumable,
         resumes_with_text: false,
-        question,
+        closed: closed.map(|text| texts.t(text).to_owned()),
+        request,
     })
+}
+
+/// In the margin: the agent's short name.
+fn agent_name(session: &Session) -> &'static str {
+    match session.agent.as_deref().unwrap_or("claude") {
+        "claude" => "Claude",
+        id => claudepult_core::agents::kind(id).map_or("AI", |kind| kind.short),
+    }
 }
 
 fn agent_title(session: &Session) -> &str {
@@ -179,30 +171,28 @@ fn agent_title(session: &Session) -> &str {
     }
 }
 
-fn question_view(request: claudepult_core::approvals::Request, texts: &claudepult_core::i18n::Strings) -> Option<QuestionView> {
-    let questions = request.questions.clone()?;
-    Some(QuestionView { title: request.title(texts), text: request.text(), id: request.id, questions })
-}
-
 /// A linked computer's conversation: its lines are asked for when its hub says the file grew.
 fn linked_view(app: &AppHandle, machine: &str, id: &str, known: Option<i64>) -> Result<ConversationView, String> {
     let (row, fresh) = app.state::<crate::links::Links>().conversation(app, machine, id, known)?;
-    let (rev, entries) = match fresh {
-        Some((rev, lines)) => (Some(rev), Some(entries(&lines))),
+    let texts = strings(app);
+    let (rev, blocks) = match fresh {
+        Some((rev, lines)) => (Some(rev), Some(blocks(entries(&lines), &texts))),
         None if row.log_rev.is_some() => (known, None),
         None => (None, Some(Vec::new())),
     };
     Ok(ConversationView {
         project: row.session.display_project(),
         detail: [agent_title(&row.session), &row.computer].join(" · "),
+        agent: agent_name(&row.session),
         no_file: row.log_rev.is_none(),
         rev,
-        entries,
+        blocks,
         writable: row.writable || row.resumable,
         answering: row.hosted && row.state == State::Running,
         resumable: false,
         resumes_with_text: row.resumable,
-        question: row.request.and_then(|r| question_view(r, &strings(app))),
+        closed: (!row.writable && !row.resumable && row.state != State::Ended).then(|| texts.t("Сессия сейчас открыта в другом месте: пишите в неё там.").to_owned()),
+        request: row.request.map(|r| crate::sessions::request_row(r, &texts)),
     })
 }
 
@@ -266,14 +256,9 @@ pub fn conversation_resume_there(app: AppHandle, id: String, machine: String, te
 #[cfg(test)]
 mod tests {
     use super::*;
-    use claudepult_core::transcript::{Kind, Line};
 
     #[test]
-    fn a_long_text_is_one_entry() {
-        let line = |n, kind, text: &str, cont| Line { n, kind, at: None, text: text.into(), tool: None, cont };
-        let lines = [line(0, Kind::User, "hi", false), line(1, Kind::Assistant, "a", false), line(2, Kind::Assistant, "b", true), line(3, Kind::Tool, "ls", false), line(4, Kind::Result, "x", true)];
-        let joined = entries(&lines);
-        assert_eq!(joined.iter().map(|e| (e.n, e.kind, e.text.as_str())).collect::<Vec<_>>(), [(0, "user", "hi"), (1, "assistant", "ab"), (3, "tool", "ls"), (4, "result", "x")]);
+    fn a_window_per_session() {
         assert_eq!(label("0123-abcd", None).as_deref(), Some("conversation-0123-abcd"));
         assert_eq!(label("../x", None), None);
         assert_eq!(label("0123-abcd", Some("link:c0ffee")).as_deref(), Some("conversation-c0ffee-0123-abcd"));

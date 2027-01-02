@@ -252,6 +252,29 @@ type, radii and keys are design D's (`docs/design/tokens.json`).
 
 ¹ Writing was checked in the Claude app itself on 2026-12-25; the hook answers were checked in Terminal and under a host program.
 
+### Every agent alike, on Windows
+
+Oleh, 2027-01-02: a session looks and works the same whoever's agent it is, also for people who never installed Claude. On
+Windows there is one conversation view and one set of cards for Claude Code, Codex and Antigravity; the differences left are
+the agents' own. (The Mac's columns belong beside these.)
+
+| On Windows | Claude Code | Codex | Antigravity |
+|---|---|---|---|
+| Read, live, search, similar steps in one line, failures in red | yes | yes; a failed command is told by its exit code | yes |
+| Outputs put to their calls | by the call's id | by the call's id | in order: agy names no call |
+| A new session here, writing, «Стоп» | yes | yes | yes |
+| Going on with a closed one, here or in a terminal | yes | yes | yes |
+| Permission and question cards above the field | yes | yes | yes |
+| Permission of a session open elsewhere | yes, through the hook | yes, through the hook | no: agy has no hook this app uses, answer in agy |
+| Plan: approve / return | no card yet (stage 4) | no plan to approve | no plan to approve |
+| Writing into a session open elsewhere | no, «пишите в неё там» (stage 8 waits for Oleh) | the same words | the same words |
+| A session open elsewhere stands in the list | with its hooks | with its hooks | no, only those run here |
+| Project tasks («Следующий шаг», «Завершить», later) | yes | yes, in the background; the only choice without Claude Code | in a terminal |
+| A new task on another computer | yes | over the internet, as that computer offers | no |
+
+Without Claude Code nothing asks to install it or sign in to it: «Быстрый запрос» starts with the agent that is there, the
+sidebar shows that service's limit, and empty places name the agents one can connect.
+
 ### The phone and every connected computer
 
 The phone never talks to Claude. It is paired with AI Hub Bar on a computer and talks to it directly on the same network,

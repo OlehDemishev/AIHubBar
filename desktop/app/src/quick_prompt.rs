@@ -129,7 +129,7 @@ pub struct Start {
     agents: Vec<AgentChoice>,
 }
 
-/// What a new request starts with: the projects, the one in front (or the last), Claude Code first.
+/// What a new request starts with: the projects, the one in front (or the last), the installed agents, Claude Code first.
 #[tauri::command]
 pub fn quick_prompt_start(app: AppHandle) -> Start {
     let settings = app.state::<AppState>().settings.lock().unwrap().clone();
@@ -144,11 +144,18 @@ pub fn quick_prompt_start(app: AppHandle) -> Start {
         modes: quick_prompt::modes(id).to_vec(),
         start_mode: quick_prompt::mode(id, last.as_deref(), preferred.as_deref()),
     };
-    let mut agents = vec![agent("claude-code", "Claude Code".into())];
+    let mut agents = Vec::new();
+    if claudepult_core::launch::find_claude().is_some() {
+        agents.push(agent("claude-code", "Claude Code".into()));
+    }
     for found in app.state::<crate::services::Agents>().found() {
         if let Some(kind) = claudepult_core::agents::kind(found.id) {
             agents.push(agent(found.id, kind.title.to_owned()));
         }
+    }
+    // Nothing found (or not looked for yet): the choice isn't empty, and sending says what is missing.
+    if agents.is_empty() {
+        agents.push(agent("claude-code", "Claude Code".into()));
     }
     let computer = app.state::<QuickPrompt>().computer.lock().unwrap().take();
     Start { computer, projects: candidates.into_iter().map(|c| Choice { id: c.path, name: c.name }).collect(), project, agents }

@@ -13,13 +13,22 @@
       <div class="secondary mono" id="detail"></div>
     </div>
     <span class="spacer"></span>
+    <button id="find" aria-pressed="false" data-t-title="Найти в переписке">⌕</button>
     <button id="done" data-t="Готово"></button>
   </header>
+  <div class="conversation-find" id="find-bar" hidden>
+    <input id="find-words" type="search" data-t-placeholder="Найти в переписке" spellcheck="false">
+    <span class="secondary" id="find-place" role="status"></span>
+    <button id="find-before" data-t-title="Предыдущее">↑</button>
+    <button id="find-next" data-t-title="Следующее">↓</button>
+    <button id="find-close" data-t-title="Закрыть поиск">✕</button>
+  </div>
   <main class="conversation-body" id="body">
     <div class="conversation-list" id="list" role="log" aria-live="polite"></div>
     <p class="conversation-empty secondary" id="empty" hidden data-t="В переписке пока ничего нет"></p>
   </main>
-  <section class="conversation-question" id="question" hidden></section>
+  <div class="conversation-latest"><button id="latest" hidden><span aria-hidden="true">↓</span> <span data-t="К последнему"></span></button></div>
+  <section class="conversation-request" id="request" hidden></section>
   <footer class="conversation-composer" id="composer" hidden>
     <p class="error" id="problem" hidden></p>
     <button id="force" hidden data-t="Всё равно"></button>
@@ -29,6 +38,9 @@
       <button id="send" class="primary" data-t="Отправить"></button>
     </div>
   </footer>
+  <footer class="conversation-resume" id="closed" hidden>
+    <span class="secondary" id="closed-text"></span>
+  </footer>
   <footer class="conversation-resume" id="resume" hidden>
     <span class="secondary" id="resume-text" data-t="Сессия закрыта. Её можно продолжить здесь и писать в неё с любого устройства."></span>
     <span class="spacer"></span>
@@ -36,10 +48,11 @@
   </footer>
 
   <script type="module">
-    // «Переписка» (`app/src/conversation.rs`), as the Mac's SessionConversationView: the conversation's texts are the
+    // «Переписка» (`app/src/conversation.rs`), as the Mac's ConversationTranscript and the same for every agent: one
+    // column of text, a margin that says who wrote and when, similar steps folded into one line. The conversation's texts are the
     // agent's and the person's, shown through `textContent`, or through the small Markdown reader below, which escapes
     // first and makes no links.
-    import { loadTexts, invoke, t, buildQuestionCard } from "./app.js";
+    import { loadTexts, invoke, t, buildPermissionCard, buildQuestionCard } from "./app.js";
     const ui = await loadTexts();
     const lang = ui.lang || "ru";
     const id = new URLSearchParams(location.search).get("session") ?? "";
@@ -103,86 +116,235 @@
 
     const time = (seconds) => seconds ? new Date(seconds * 1000).toLocaleTimeString(lang, { hour: "2-digit", minute: "2-digit" }) : "";
 
-    function row(entry) {
-      switch (entry.kind) {
-        case "user": {
-          const box = el("div", "entry user");
-          const head = el("div", "caption");
-          head.append(el("span", "", t("Вы")));
-          if (entry.at) head.append(el("span", "", time(entry.at)));
-          box.append(head, el("div", "user-text", entry.text));
-          return box;
-        }
-        case "assistant": {
-          const box = el("div", "entry assistant");
-          box.innerHTML = markdown(entry.text);
-          return box;
-        }
-        case "tool": {
-          const box = el("div", "entry tool mono");
-          box.append(el("span", "chevron", "»"), el("strong", "", entry.tool ?? ""), el("span", "tool-text", entry.text));
-          return box;
-        }
-        case "note": {
-          const box = el("div", "entry note");
-          box.append(el("span", "rule"), el("span", "secondary", entry.text), el("span", "rule"));
-          return box;
-        }
-        default: {
-          // A tool's output: folded to its first line, an error in red; a click shows all of it.
-          const failed = entry.kind === "error";
-          const box = el("div", `entry output mono${failed ? " failed" : ""}`);
-          const first = entry.text.split("\n", 1)[0];
-          const more = entry.text.includes("\n") || first.length > 140;
-          const head = el("button", "output-head");
-          const mark = el("span", "mark", more ? "▸" : failed ? "✕" : "✓");
-          head.append(mark, el("span", "first", first || t("пусто")));
-          head.disabled = !more;
-          let full = null;
-          head.onclick = () => {
-            if (full) { full.remove(); full = null; mark.textContent = "▸"; return; }
-            full = el("pre", "output-full", entry.text);
-            box.append(full);
-            mark.textContent = "▾";
-          };
-          box.append(head);
-          return box;
-        }
-      }
+    let agent = "";
+    // What the person opened, by the numbers of the rows and steps: it stays open while the conversation grows.
+    const openRows = new Set();
+    const openSteps = new Set();
+
+    // The last parts of a path, or the command's first line.
+    function short(text) {
+      const first = text.split("\n", 1)[0];
+      if (!/^(\/|[A-Za-z]:[\\/])/.test(first) || first.includes(" ")) return first;
+      return first.split(/[\\/]/).filter(Boolean).slice(-2).join("/");
     }
 
-    // What is drawn: the entries' numbers and texts, so a grown conversation only adds at its end.
+    /// One quiet line; `open` null — nothing to open.
+    function stepLine(open, parts, toggle) {
+      const line = el("button", "step-line");
+      const mark = el("span", "mark", open === null ? "" : "›");
+      mark.setAttribute("aria-hidden", "true");
+      line.append(mark, ...parts.filter(Boolean));
+      line.disabled = open === null;
+      if (open !== null) line.setAttribute("aria-expanded", String(open));
+      line.onclick = toggle;
+      return line;
+    }
+
+    // Long output is drawn up to a limit: a text of a megabyte would stop the window.
+    const DRAWN = 20000;
+    function part(text, failed) {
+      const box = el("div", failed ? "failed" : "");
+      box.append(el("pre", "", text.slice(0, DRAWN)));
+      if (text.length > DRAWN) {
+        const copy = el("button", "link", t("Скопировать весь вывод"));
+        copy.onclick = () => navigator.clipboard.writeText(text);
+        box.append(copy);
+      }
+      return box;
+    }
+
+    function stepOf(step, redraw) {
+      const box = el("div", "step");
+      const output = step.output ?? "";
+      const shown = short(step.call);
+      const opens = output !== "" || step.call !== shown || step.call.length > 80;
+      const open = opens && openSteps.has(step.n);
+      box.append(stepLine(opens ? open : null, [
+        el("strong", "", step.tool ?? t("Вывод")), el("span", "cut", shown), step.failed ? el("span", "failed", t("ошибка")) : null,
+      ], () => { if (!openSteps.delete(step.n)) openSteps.add(step.n); redraw(); }));
+      if (open) {
+        const full = el("div", "step-full");
+        if (step.call !== shown) full.append(part(step.call));
+        if (output) full.append(part(output, step.failed));
+        box.append(full);
+      } else if (step.failed && output.trim()) {
+        // Why it failed is not a detail.
+        box.append(el("div", "failed cut step-why", output.trim().split("\n", 1)[0]));
+      }
+      return box;
+    }
+
+    function stepsOf(block, redraw) {
+      if (!block.title) return block.steps.map((step) => stepOf(step, redraw));
+      const open = openRows.has(block.n);
+      const line = stepLine(open, [
+        el("span", "", block.title),
+        block.failures > 0 ? el("span", "failed", t("ошибок: %lld", block.failures)) : open ? null : el("span", "cut faint", short(block.steps.at(-1).call)),
+      ], () => { if (!openRows.delete(block.n)) openRows.add(block.n); redraw(); });
+      if (!open) return [line];
+      const inside = el("div", "steps-inside");
+      inside.append(...block.steps.map((step) => stepOf(step, redraw)));
+      return [line, inside];
+    }
+
+    function blockOf(block) {
+      const steps = block.type === "steps";
+      const box = el("div", `block ${steps ? "steps" : block.kind}${block.opens ? " opens" : ""}`);
+      box.dataset.n = block.n;
+      const margin = el("div", "margin");
+      const text = el("div", "block-text");
+      box.append(margin, text);
+      if (steps) {
+        const redraw = () => {
+          // The pressed line keeps the keyboard.
+          const lines = [...text.querySelectorAll(".step-line")];
+          const at = lines.indexOf(document.activeElement);
+          text.replaceChildren(...stepsOf(block, redraw));
+          if (at >= 0) text.querySelectorAll(".step-line")[at]?.focus();
+          mark();
+        };
+        text.append(...stepsOf(block, redraw));
+        return box;
+      }
+      if (block.opens) margin.append(el("strong", "", block.kind === "user" ? t("Вы") : agent));
+      if ((block.opens || block.kind === "note") && block.at) margin.append(el("span", "", time(block.at)));
+      if (block.kind === "assistant") text.innerHTML = markdown(block.text);
+      else text.textContent = block.text;
+      return box;
+    }
+
+    // What is drawn, so a grown conversation only changes where it did: an output may come to a call further up.
     let drawn = [];
+    let blocks = [];
     let rev = null;
     let loaded = false;
     function atEnd() {
       const body = $("body");
       return body.scrollHeight - body.scrollTop - body.clientHeight < 40;
     }
-    function show(entries) {
+    const toEnd = () => { $("body").scrollTop = $("body").scrollHeight; };
+    function show(fresh) {
       const list = $("list");
-      // From the first text that changed (the last one grew, or the file was written anew) everything is drawn again.
-      const changed = drawn.findIndex((d, i) => entries[i]?.n !== d.n || entries[i]?.text !== d.text);
-      const from = changed < 0 ? drawn.length : changed;
-      while (list.children.length > from) list.lastChild.remove();
-      list.append(...entries.slice(from).map(row));
-      drawn = entries.map((e) => ({ n: e.n, text: e.text }));
-      $("empty").hidden = entries.length > 0;
+      blocks = fresh;
+      const keys = blocks.map((block) => JSON.stringify(block));
+      while (list.children.length > blocks.length) list.lastChild.remove();
+      keys.forEach((key, i) => {
+        if (key === drawn[i]) return;
+        const row = blockOf(blocks[i]);
+        if (list.children[i]) list.children[i].replaceWith(row); else list.append(row);
+      });
+      drawn = keys;
+      $("empty").hidden = blocks.length > 0;
+      if (!$("find-bar").hidden) search();
     }
+    $("latest").onclick = toEnd;
+    $("body").onscroll = () => { $("latest").hidden = atEnd(); };
 
-    let questionId = null;
-    function showQuestion(question) {
-      const box = $("question");
-      if (!question) {
+    // «Найти в переписке» (Ctrl+F): the whole of it, folded output too; the newest first.
+    const plain = (text) => text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+    let matches = [];
+    let current = -1;
+    const words = () => plain($("find-words").value.trim());
+    function search() {
+      const sought = words();
+      const before = matches[current];
+      const has = (text) => text && plain(text).includes(sought);
+      matches = !sought || $("find-bar").hidden ? [] : blocks.flatMap((block) => block.type === "steps"
+        ? block.steps.filter((step) => has(step.tool) || has(step.call) || has(step.output)).map((step) => ({ n: block.n, step: step.n }))
+        : has(block.text) ? [{ n: block.n }] : []);
+      const same = before ? matches.findIndex((match) => match.n === before.n && match.step === before.step) : -1;
+      current = same >= 0 ? same : matches.length - 1;
+      $("find-place").textContent = !sought ? "" : matches.length ? `${current + 1} / ${matches.length}` : t("Ничего не нашлось");
+      $("find-before").disabled = $("find-next").disabled = matches.length === 0;
+      mark();
+      return same < 0;
+    }
+    // The found words on a mark, where the engine can mark them; the row is marked in any case.
+    function mark() {
+      const match = matches[current];
+      for (const row of $("list").children) row.classList.toggle("found", Boolean(match) && Number(row.dataset.n) === match.n);
+      if (!window.Highlight || !CSS.highlights) return;
+      CSS.highlights.delete("found");
+      const sought = words();
+      if (!matches.length) return;
+      const ranges = [];
+      const rows = new Set(matches.map((m) => String(m.n)));
+      for (const row of $("list").children) {
+        if (!rows.has(row.dataset.n)) continue;
+        const walker = document.createTreeWalker(row.lastChild, NodeFilter.SHOW_TEXT);
+        for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+          const text = node.data.toLowerCase();
+          if (text.length !== node.data.length) continue;
+          for (let at = text.indexOf(sought); at >= 0 && ranges.length < 2000; at = text.indexOf(sought, at + sought.length)) {
+            const range = new Range();
+            range.setStart(node, at);
+            range.setEnd(node, at + sought.length);
+            ranges.push(range);
+          }
+        }
+      }
+      CSS.highlights.set("found", new Highlight(...ranges));
+    }
+    function reveal() {
+      const match = matches[current];
+      if (!match) return;
+      $("find-place").textContent = `${current + 1} / ${matches.length}`;
+      const index = blocks.findIndex((block) => block.n === match.n);
+      if (match.step !== undefined) {
+        openRows.add(match.n);
+        openSteps.add(match.step);
+        $("list").children[index].replaceWith(blockOf(blocks[index]));
+      }
+      mark();
+      $("list").children[index].scrollIntoView({ block: "center" });
+    }
+    function step(by) {
+      if (!matches.length) return;
+      current = (current + by + matches.length) % matches.length;
+      reveal();
+    }
+    function find(on) {
+      $("find-bar").hidden = !on;
+      $("find").setAttribute("aria-pressed", String(on));
+      if (on) { $("find-words").focus(); $("find-words").select(); }
+      search();
+      if (on) reveal();
+    }
+    $("find").onclick = () => find($("find-bar").hidden);
+    $("find-words").oninput = () => { if (search()) reveal(); };
+    $("find-before").onclick = () => step(-1);
+    $("find-next").onclick = () => step(1);
+    $("find-close").onclick = () => find(false);
+    $("find-words").onkeydown = (event) => {
+      if (event.key === "Enter") step(event.shiftKey ? -1 : 1);
+      else if (event.key === "ArrowUp") step(-1);
+      else if (event.key === "ArrowDown") step(1);
+      else return;
+      event.preventDefault();
+    };
+    window.addEventListener("keydown", (event) => {
+      if (event.ctrlKey && !event.altKey && event.code === "KeyF") { event.preventDefault(); find(true); }
+      if (event.key === "Escape" && !$("find-bar").hidden) find(false);
+    });
+
+    // What the agent waits on, above the field: a permission or a question, whoever the agent is.
+    let requestId = null;
+    function showRequest(request) {
+      const box = $("request");
+      if (!request) {
         box.hidden = true;
         box.replaceChildren();
-        questionId = null;
+        requestId = null;
         return;
       }
-      if (question.id === questionId) return;
-      questionId = question.id;
-      box.replaceChildren(buildQuestionCard(question, machine));
-      box.hidden = false;
+      if (request.id !== requestId) {
+        requestId = request.id;
+        const head = el("div", "request-head");
+        head.append(el("strong", "", request.questions ? request.title : `${request.title}: ${request.tool}`), el("span", "secondary", ""));
+        box.replaceChildren(head, request.questions ? buildQuestionCard(request, machine) : buildPermissionCard(request, machine));
+        box.hidden = false;
+      }
+      box.querySelector(".request-head .secondary").textContent = t("осталось %lld мин", Math.max(0, Math.floor((request.until - Date.now()) / 60000)));
     }
 
     let sending = false;
@@ -262,17 +424,21 @@
         $("project").textContent = view.project;
         $("detail").textContent = view.detail;
         document.title = `${t("Переписка")} — ${view.project}`;
-        if (view.entries) show(view.entries);
+        agent = view.agent;
+        if (view.blocks) show(view.blocks);
         rev = view.rev;
         loaded = true;
-        showQuestion(view.question);
+        showRequest(view.request);
+        $("closed").hidden = !view.closed;
+        $("closed-text").textContent = view.closed ?? "";
         resumesWithText = view.resumesWithText;
         const composerWas = $("composer").hidden;
         $("composer").hidden = !view.writable;
         if (composerWas && view.writable) grow();
         $("stop").hidden = !view.answering;
         $("resume").hidden = !view.resumable;
-        if (follow) $("body").scrollTop = $("body").scrollHeight;
+        if (follow && !matches.length) toEnd();
+        $("latest").hidden = atEnd();
       } catch (problem) {
         $("empty").textContent = String(problem);
         $("empty").hidden = false;
