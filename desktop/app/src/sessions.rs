@@ -1082,6 +1082,11 @@ fn hook_status(root: &Path) -> HookStatus {
     }
 }
 
+/// Claude Code's hooks are there, be it of an earlier version.
+pub(crate) fn hooks_installed(app: &AppHandle) -> bool {
+    hook_status(&projects_root(app)) != HookStatus::NotInstalled
+}
+
 fn status_key(status: HookStatus) -> &'static str {
     match status {
         HookStatus::Installed => "installed",

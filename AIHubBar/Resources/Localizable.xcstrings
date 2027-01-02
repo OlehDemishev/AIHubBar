@@ -58117,6 +58117,82 @@
         }
       }
     },
+    "Для сессии нужны hooks: Настройки → «Сервисы AI» → Claude Code": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تحتاج الجلسة إلى hooks: الإعدادات ← «خدمات الذكاء الاصطناعي» ← Claude Code"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Sitzung braucht die Hooks: Einstellungen → „KI-Dienste“ → Claude Code"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A session needs the hooks: Settings → “AI Services” → Claude Code"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La sesión necesita los hooks: Ajustes → «Servicios de IA» → Claude Code"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La session a besoin des hooks : Réglages → « Services d’IA » → Claude Code"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sesi memerlukan hooks: Pengaturan → “Layanan AI” → Claude Code"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La sessione richiede gli hooks: Impostazioni → «Servizi IA» → Claude Code"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "セッションには hooks が必要です：設定 →「AI サービス」→ Claude Code"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "세션에는 hooks가 필요합니다: 설정 → “AI 서비스” → Claude Code"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sesja wymaga hooks: Ustawienia → „Usługi AI” → Claude Code"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A sessão precisa dos hooks: Ajustes → “Serviços de IA” → Claude Code"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Для сесії потрібні hooks: Налаштування → «Сервіси AI» → Claude Code"
+          }
+        }
+      }
+    },
     "Для скриптов": {
       "localizations": {
         "ar": {
@@ -190639,6 +190715,82 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sesi di komputer lain, lewat Internet"
+          }
+        }
+      }
+    },
+    "Сессия — агент работает внутри AI Hub Bar, писать ему можно в окне переписки": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جلسة — يعمل الوكيل داخل AI Hub Bar، ويمكنك الكتابة إليه في نافذة المحادثة"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sitzung – der Agent läuft in AI Hub Bar; schreiben Sie ihm im Gesprächsfenster"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Session — the agent runs inside AI Hub Bar; write to it in the conversation window"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sesión: el agente funciona dentro de AI Hub Bar; escríbele en la ventana de la conversación"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Session : l’agent tourne dans AI Hub Bar ; écrivez-lui dans la fenêtre de conversation"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sesi — agen berjalan di dalam AI Hub Bar; tulis kepadanya di jendela percakapan"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sessione: l’agente lavora dentro AI Hub Bar; scrivigli nella finestra della conversazione"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "セッション — エージェントは AI Hub Bar の中で動き、会話ウインドウから書き込めます"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "세션 — 에이전트가 AI Hub Bar 안에서 실행되며 대화 창에서 메시지를 쓸 수 있습니다"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sesja — agent działa w AI Hub Bar; pisz do niego w oknie rozmowy"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sessão — o agente roda dentro do AI Hub Bar; escreva para ele na janela da conversa"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сесія — агент працює всередині AI Hub Bar, писати йому можна у вікні листування"
           }
         }
       }

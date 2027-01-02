@@ -35,6 +35,7 @@
   <div class="quick-prompt-row">
     <span class="segmented" id="modes">
       <button id="mode-background" data-t="Фон"></button>
+      <button id="mode-session" data-t="Сессия"></button>
       <button id="mode-terminal" data-t="Терминал"></button>
     </span>
     <span class="spacer"></span>
@@ -96,12 +97,12 @@
     function showModes() {
       const allowed = chosen().modes;
       if (!allowed.includes(mode)) mode = allowed[0];
-      for (const id of ["background", "terminal"]) {
+      for (const id of ["background", "session", "terminal"]) {
         const button = document.getElementById(`mode-${id}`);
         button.hidden = !allowed.includes(id);
         button.classList.toggle("pressed", id === mode);
       }
-      document.getElementById("hint").textContent = hints[chosen().id] ?? t("Другие агенты — только в Терминале: задача в буфере обмена, вставьте Ctrl+V");
+      document.getElementById("hint").textContent = mode === "session" ? t("Сессия — агент работает внутри AI Hub Bar, писать ему можно в окне переписки") : hints[chosen().id] ?? t("Другие агенты — только в Терминале: задача в буфере обмена, вставьте Ctrl+V");
       showSend();
     }
     function showSend() {
@@ -345,7 +346,7 @@
     document.getElementById("allow-background").onclick = () => { const there = place(); if (there) invoke("remote_allow_background", { machineId: there.machineId }); };
     project.onchange = () => { showBring(); loadNeeds(); loadSecrets(); showSend(); };
     task.oninput = showSend;
-    for (const id of ["background", "terminal"]) document.getElementById(`mode-${id}`).onclick = () => { mode = id; showModes(); };
+    for (const id of ["background", "session", "terminal"]) document.getElementById(`mode-${id}`).onclick = () => { mode = id; showModes(); };
     document.getElementById("send").onclick = () => send();
     document.getElementById("again").onclick = () => send(true);
     document.getElementById("cancel").onclick = () => invoke("close_quick_prompt");

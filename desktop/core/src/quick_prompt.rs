@@ -96,10 +96,11 @@ pub fn contains_word(name: &str, text: &str) -> bool {
     })
 }
 
-/// Claude Code and Codex run in the background (`claude -p`, `codex exec`); the others open in a terminal until their
+/// Claude Code and Codex run in the background (`claude -p`, `codex exec`) or as a session in AI Hub Bar (the Mac's
+/// «Сессия»); the others open in a terminal until their
 /// unattended modes are checked live.
 pub fn modes(agent: &str) -> &'static [&'static str] {
-    if agent == "claude-code" || agent == "codex" { &["background", "terminal"] } else { &["terminal"] }
+    if agent == "claude-code" || agent == "codex" { &["background", "session", "terminal"] } else { &["terminal"] }
 }
 
 /// The mode the window starts with for an agent: the last one if the agent can, else the profile's, else the first.
@@ -173,7 +174,8 @@ mod tests {
 
     #[test]
     fn agents_modes_and_keys() {
-        assert_eq!(modes("codex"), ["background", "terminal"]);
+        assert_eq!(modes("codex"), ["background", "session", "terminal"]);
+        assert_eq!((mode("codex", Some("session"), None), mode("gemini", Some("session"), None)), ("session", "terminal"));
         assert_eq!(modes("gemini"), ["terminal"]);
         assert_eq!(mode("gemini", Some("background"), None), "terminal");
         assert_eq!(mode("claude-code", None, Some("terminal")), "terminal");
