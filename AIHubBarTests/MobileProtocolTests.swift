@@ -494,7 +494,7 @@ struct MobileProtocolTests {
             checkedBodies += 1
             #expect(refusal { _ = try Mobile.hubCommand(message) }?.rawValue == fields["code"]?.string, "\(why)")
         }
-        #expect(checkedBodies == 39)
+        #expect(checkedBodies == 43)
     }
 
     @Test func unknownTypeIsAnsweredUnknown() throws {
