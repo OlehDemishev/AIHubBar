@@ -9,7 +9,7 @@ decision 1 of [SPEC-remote-sessions](SPEC-remote-sessions.md) (a terminal sessio
 stage below covers the phone and all connected computers, not this Mac alone. **State: stage 1 agreed
 2026-12-25 («Начинай этап 1») and merged on the Mac (#1189) and the phone (AIHubBar-mobile#98); stage 2 agreed the
 same day («Начинай 2й этап») and merged (#1194, AIHubBar-mobile#100). Writing into a Codex session open in Terminal:
-asked 2026-12-25 («Начни Codex»), built the same day, see «Codex»; stages 3–8 agreed 2027-01-02 (decision 3). Stage 3 is built.**
+asked 2026-12-25 («Начни Codex»), built the same day, see «Codex»; stages 3–8 agreed 2027-01-02 (decision 3). Stages 3–6 are built.**
 
 ## The answer in short
 
@@ -369,6 +369,43 @@ Left, and not closed:
 - A task's schedule, a background command's end and a shortened conversation's summary are quiet notes, not the person's words.
 - On the wire: a line of `session.log` also says `via: "app" | "terminal" | "session"`, `name` and `of` (the call a
   result belongs to).
+
+### Stage 4, as built
+
+- The hook puts a question's options or the plan into its request (`questions`, `plan`), or says it is answered there only
+  (`there_only`: a preview, a text too long, a shape not known). The answer goes back with the input unchanged but for
+  `answers`; a plan is approved with its own input, or refused with what to change. A plain «Разрешить» answers neither:
+  the app refuses it, and so does the hook.
+- A session that acts without asking (bypass, or a mode before the plan that isn't known) is answered on this Mac only
+  (`this_mac`): other devices see the question with «Ответьте там, где открыта сессия».
+- On the wire: a request's `plan` (to 8,000 characters) and `there_only`; `approval.answer` with `plan: true` or `message`.
+
+### Stage 5, as built
+
+- **Checked on Claude Code 2.1.358** (2027-01-02, one short turn): `initialize` lists commands and models with their
+  efforts, free of charge, at any time; `set_model`, `set_permission_mode`, `apply_flag_settings {effortLevel}` and
+  `get_settings` answer at once; `--include-partial-messages` gives the text as it is written.
+- The field: pictures (drop, paste, the clip; up to ten), files as `@path`, `/` for Claude Code's commands, menus for
+  model, effort and mode, kept over a restart. What is written while it answers waits in a visible line on this Mac.
+- **Modes offered: «asks», «accepts edits», «plan».** Nothing here switches permission prompts off.
+- On the wire: a row's `field`, `session.field`, `session.set`. A paired device may choose a model, an effort and the two
+  modes that ask (`default`, `plan`). «Accepts edits» is `not_allowed` from a device: it would let Claude act with fewer
+  questions than today. Oleh decides whether it may.
+- A message from a device goes in at once, as before. Pictures and files go from this Mac only.
+
+### Stage 6, as built
+
+- **Diffs** come from what Claude Code writes beside a result (`structuredPatch`, a new file's text, `bashEditDiff` of a
+  command) and from Codex's `apply_patch`. Twelve lines, the rest on a click. A row of similar steps stays one line with
+  «+21 −9»; opened, each step has its diff.
+- **The strip** over the field: «2 из 5», the step under way, «в фоне: 2». It opens the details, where subagents and background
+  commands are listed.
+- What runs is read from the transcript: a call, its task id, and the notice of its end (`queue-operation`). What an
+  earlier process of Claude Code left is not counted.
+- **Stopping one** works where AI Hub Bar runs the session: `stop_task {task_id}`, checked on 2.1.358. Not for a subagent the
+  answer waits for; «Стоп» ends that.
+- On the wire: `diff` in a line of `session.log`, `session.work`, `session.stop_work` (a smaller right than
+  `session.interrupt`, which devices have).
 
 ## Security
 
