@@ -172,7 +172,7 @@ struct SessionDetails: View {
         VStack(alignment: .leading, spacing: 16) {
             SessionPlan(todos: item.session.todos)
             let changes = changes(of: item)
-            HStack(spacing: 10) {
+            HStack(alignment: .top, spacing: 10) {
                 DetailTile(title: "Контекст") {
                     Text(verbatim: item.context.map { "\(Int(($0 * 100).rounded())) %" } ?? "—")
                         .scaledFont(size: 18, weight: .semibold).monospacedDigit()
