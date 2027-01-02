@@ -226,7 +226,7 @@ struct HostedSessionsTests {
         defer { mac.cleanUp() }
         #expect(await mac.send(.sessionSend(session: "nobody", text: "привет")) == false)
         #expect(await mac.send(.sessionInterrupt(session: "nobody")) == false)
-        #expect(await mac.send(.sessionStart(Mobile.SessionStart(computer: "elsewhere", project: "p", agent: .claude, text: "x",
+        #expect(await mac.send(.sessionStart(Mobile.SessionStart(computer: "elsewhere", project: "p", agent: .claudeCode, text: "x",
                                                                    whenLimit: nil, worktree: nil))) == false)
         #expect(mac.lines.isEmpty)
     }
@@ -400,7 +400,7 @@ struct LinkedSessionWriteTests {
     @Test func aComputerStartsASessionHere() async throws {
         let mac = MobileJournalTests.Mac()
         defer { mac.cleanUp() }
-        #expect(await mac.send(.sessionStart(Mobile.SessionStart(computer: "nowhere", project: "x", agent: .claude, text: "привет",
+        #expect(await mac.send(.sessionStart(Mobile.SessionStart(computer: "nowhere", project: "x", agent: .claudeCode, text: "привет",
                                                                    whenLimit: nil, worktree: nil)), from: MobileJournalTests.Mac.computer) == false)
         #expect(await mac.send(.sessionStart(Mobile.SessionStart(computer: mac.state.computer.id, project: "nope", agent: .codex, text: "x",
                                                                    whenLimit: nil, worktree: nil)), from: MobileJournalTests.Mac.computer) == false)

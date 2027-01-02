@@ -87,7 +87,7 @@ struct ConversationPane: View {
         .task(id: Search(words: finds ? words : "", size: feed.entries.count)) { await search() }
     }
 
-    private var todos: [SessionTodo] { feed.todos ?? session.todos }
+    private var todos: [SessionTodo] { feed.todos ?? (session.todos.isEmpty ? feed.listed : session.todos) }
     /// Nothing runs beside a session that is closed.
     private var work: [SessionWork.Item] { item.state == .ended ? [] : feed.work }
 

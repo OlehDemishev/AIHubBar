@@ -358,7 +358,7 @@ enum KeepAwakeText {
         case nil: String(localized: "Mac засыпает как обычно")
         case .manual(until: nil)?: String(localized: "держу до выключения")
         case let .manual(until: date?)?: String(localized: "держу ещё \(max(1, Int(date.timeIntervalSince(now) / 60))) мин")
-        case .claude?: String(localized: "держу: работает Claude")
+        case .claude?: String(localized: "держу: работает агент")
         case .device?: Availability.phoneApp ? String(localized: "держу: подключён телефон или другой компьютер")
                                              : String(localized: "держу: подключён другой компьютер")
         case .tasks?: String(localized: "держу: идут фоновые задачи")

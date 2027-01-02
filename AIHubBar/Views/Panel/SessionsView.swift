@@ -763,7 +763,7 @@ private struct SessionRowView: View {
                             Text("тихо \(quiet) мин")
                                 .scaledFont(.callout)
                                 .foregroundStyle(.attention)
-                                .help("Claude давно ничего не делал: возможно, сессия зависла или ждёт чего-то вне AI Hub Bar")
+                                .help("Агент давно ничего не делал: возможно, сессия зависла или ждёт чего-то вне AI Hub Bar")
                         } else {
                             Text(DurationText.short(from: startedAt, to: row.endedAt ?? context.date))
                                 .scaledFont(.callout)

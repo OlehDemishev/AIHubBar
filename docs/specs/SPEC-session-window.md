@@ -172,8 +172,8 @@ Tried 2026-12-25 with `agy` 1.6.4, Oleh's sign-in, on throwaway conversations.
   - `session/load` does not bring the model back; agy's transcript names it (`"model"` of the planner's records).
   - In the mode `default` a command, a new file and an edit are asked about, inside the folder and outside it, trusted
     folders included.
-- **Not tried**: pictures, `agy --hub`, a permission «always allow» given in a Terminal conversation and then gone on
-  with here, the phone, Windows.
+- **Not tried**: `agy --hub`, a permission «always allow» given in a Terminal conversation and then gone on
+  with here.
 
 ### What was not tried
 
@@ -256,7 +256,7 @@ type, radii and keys are design D's (`docs/design/tokens.json`).
 
 Oleh, 2027-01-02: a session looks and works the same whoever's agent it is, also for people who never installed Claude. On
 Windows there is one conversation view and one set of cards for Claude Code, Codex and Antigravity; the differences left are
-the agents' own. (The Mac's columns belong beside these.)
+the agents' own. (The Mac's table is the next section.)
 
 | On Windows | Claude Code | Codex | Antigravity |
 |---|---|---|---|
@@ -274,6 +274,49 @@ the agents' own. (The Mac's columns belong beside these.)
 
 Without Claude Code nothing asks to install it or sign in to it: «Быстрый запрос» starts with the agent that is there, the
 sidebar shows that service's limit, and empty places name the agents one can connect.
+
+### Every agent alike, on the Mac
+
+One view and one set of parts, for Claude Code, Codex and Antigravity; each agent's records and events are translated into
+one model (`SessionTranscript`, `SessionWork`, `HostedField`, `ApprovalRequest`). «Run here» — AI Hub Bar runs the session;
+«open elsewhere» — it is open in Terminal or the agent's own app. Checked live 2027-01-02 on Claude Code 2.1.358,
+codex-cli 0.180.0 and agy 1.6.7, with throwaway conversations.
+
+| On the Mac | Claude Code | Codex | Antigravity |
+|---|---|---|---|
+| Read, live, search, steps in one line, failures, pictures as a mark | yes | yes; its script steps (`exec`) read as the command or the patch they are | yes |
+| The diff under a step | yes | yes, from the patch | yes, from the edit's own text; a new file is all added |
+| The task strip | `TodoWrite`, tasks | `update_plan`, where the model has it (the one tried had not) | `update_steps` |
+| Background commands and subagents | listed, «Остановить» where run here | not listed: its records name none | listed; not stoppable, agy has no request for it |
+| Session run here: new, go on, «Стоп», the line of waiting messages | yes | yes; «send now» goes into the running answer (`turn/steer`) | yes; «send now» ends the answer first |
+| The text as it is written | yes | yes | yes |
+| Model and effort | yes | yes | yes; another model sets the effort anew |
+| Mode | asks, accepts edits, plan | the same three: policy and sandbox | the same three |
+| `/` commands | yes, `/` | its skills, `$`; its own `/` commands live in its window only | yes, `/` |
+| Files and pictures | yes | yes | yes |
+| Permission and question cards | yes | yes | yes |
+| Plan: approve or give back | yes | yes: approved, it goes on in «asks» | yes, the same |
+| Session open elsewhere: write | yes, its inbox | yes, `codex queue` or held until it is free | **no**: two processes would write one conversation; the field says so |
+| Session open elsewhere: permissions | yes, the hook | yes, the hook | **no**: agy has no hook this app uses; answer there |
+| Session open elsewhere: questions, plans | yes, the hook | **no**: its hook has neither; answer there | **no**, answer there |
+| «Остановить после шага» | yes | **no**: its hooks can't end an answer | **no** |
+| From the phone and other computers: start, go on, write, model, effort, «asks» and «plan» | yes | yes | yes, where agy asks before it acts; else a sentence says why not |
+| Background tasks, overnight, «Быстрый запрос» without a window | yes | yes | **no**: `agy -p` can't be held to rules; in Terminal |
+| Limits | session, week | its windows | its quota |
+
+**Without Claude Code** the app is complete: «Новая сессия» offers the installed agents, the last used first; the first start
+asks for any service; the sessions' page shows Claude's tracking only where Claude is; the limit at the foot of the
+main window is the main service's. With no agent at all «Новая сессия» says what it needs.
+
+**Rights of a paired device** are as before: «asks» and «plan». An Antigravity session is started, gone on with or written into
+from a device only while agy asks before commands and edits (`AntigravityAccess`, and its mode).
+
+**Gemini CLI, looked at once** (0.73.0, 2027-01-02): `gemini --acp` speaks the same protocol (version 1, `session/load`,
+pictures). With a personal Google account `session/new` is refused: «no longer supported… migrate to Antigravity». It
+also offers `authenticate` with a Gemini API key, Vertex AI or a gateway; not tried, there is no paid key here. The process and
+the protocol would be shared with `HostedAntigravity`, but not the rest: its conversations are other files, so reading, diffs,
+the list, «open elsewhere» and the key's place would be new. Not a small addition. **Antigravity stays the Google way**;
+Gemini CLI waits for people who ask for it with a key.
 
 ### The phone and every connected computer
 
@@ -581,9 +624,7 @@ What a stage needs on the wire goes first, as a PR in the phone's repository; th
   before going on, before every message and every few seconds, and then AI Hub Bar lets go. Opening a conversation it
   runs in Terminal ends its process first. Gemini CLI has `--resume` and `--acp`, but Google refuses its sign-in for
   personal accounts.
-  Follow-ups: **the phone and other computers** — start and go on from a device (they would need `hasAntigravity` in the
-  computer's state, `agent: "antigravity"` in `session.start`, closed conversations in the rows, and the phone's name and
-  icon: today it shows «other»); **Windows** — the ACP client, the open-elsewhere check and the settings' paths anew;
+  Built 2027-01-02: **the phone and other computers** (see «Every agent alike, on the Mac»), pictures, the plan card. Left:
   **writing into one open in Terminal** — not possible with agy 1.6.4.
 
 Each stage: unit tests with fixtures from real lines, a look at the Debug copy in dark and light, 13 languages.

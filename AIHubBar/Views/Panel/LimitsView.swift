@@ -12,6 +12,7 @@ struct LimitsView: View {
     @Environment(AIServiceStore.self) private var services
     @Environment(AppSettings.self) private var settings
     @Environment(\.openWindow) private var openWindow
+    @Environment(\.openSettingsPage) private var openSettings
     @AppStorage(StorageKey.limitsBreakdownExpanded) private var showBreakdown = false
     @State private var period: UsageStore.Period = .session
     @AppStorage(StorageKey.collapsedBlocks) private var collapsedRaw = ""
@@ -77,10 +78,10 @@ struct LimitsView: View {
             // Whoever works with another service is not asked to install Claude Code.
             if lead == nil {
             VStack(alignment: .leading, spacing: 6) {
-                Text("Лимиты подписки показывает Claude Code.")
+                Text("Лимиты появятся, когда на этом Mac будет сервис AI: Claude Code, Codex, Antigravity или другой.")
                     .scaledFont(.caption)
                     .foregroundStyle(Design.Base.secondary.color)
-                Button("Установить Claude Code") { ClaudeSignIn.openInstallPage() }
+                Button("Сервисы AI…") { openSettings(.service(.claude)) }
                     .controlSize(.small)
             }
             }

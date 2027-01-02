@@ -9,8 +9,8 @@ extension ModuleDefinition {
         group: .ai,
         symbol: "bubble.left.and.text.bubble.right",
         title: String(localized: "Сессии агентов"),
-        summary: String(localized: "Сессии Claude Code на этом Mac и фоновые задачи."),
-        tagline: String(localized: "Claude Code, фоновые задачи, очередь"),
+        summary: String(localized: "Сессии Claude Code, Codex и Antigravity на этом Mac и фоновые задачи."),
+        tagline: String(localized: "Claude Code, Codex, Antigravity, фоновые задачи"),
         isBuiltIn: true,
         places: ModulePlace.allCases,
         menuBarKinds: [.waiting, .running, .background, .queued],
@@ -51,40 +51,52 @@ private struct SessionsSketch: View {
 struct SessionSection: View {
     @Environment(HookController.self) private var hooks
     @Environment(AppSettings.self) private var settings
+    @Environment(AIServiceStore.self) private var services
+    @Environment(\.openSettingsPage) private var openSettings
+
+    /// Claude Code's own hooks: nothing to offer on a Mac without it, unless they are there.
+    private var hasClaude: Bool { services.agents[.claudeCode] != nil || !services.hasScanned || hooks.status != .notInstalled }
 
     var body: some View {
         @Bindable var settings = settings
         Section {
-            IconRow("Отслеживание сессий", systemImage: "link") {
-                Text(hooks.status.title)
-                    .foregroundStyle(hooks.status == .installed ? .success : hooks.status == .outdated ? .attention : .secondary)
-            }
-            HStack {
-                // «Обновить» only when something is out of date: installed hooks need nothing.
-                if hooks.status != .installed {
-                    Button(hooks.status == .notInstalled ? String(localized: "Включить отслеживание") : String(localized: "Обновить отслеживание")) { hooks.install() }
-                }
-                if hooks.status != .notInstalled {
-                    Button("Выключить отслеживание") { hooks.uninstall() }
-                }
-            }
-            if let message = hooks.message {
-                Text(message)
-                    .scaledFont(.callout)
-                    .foregroundStyle(hooks.isError ? .failure : .secondary)
-                    .fixedSize(horizontal: false, vertical: true)
+            if hasClaude { tracking }
+            if services.agents[.codex] != nil {
+                Button("Отслеживание Codex…") { openSettings(.service(.codex)) }
             }
             Toggle("Отвечать на запросы разрешений из уведомлений и панели", systemImage: "hand.raised", isOn: $settings.approvalsFromApp)
-            Text("Когда Claude просит разрешение (команда, правка файла), в уведомлении и в строке сессии появляются «Разрешить» и «Отклонить». Диалог Claude при этом тоже на месте — работает тот ответ, что пришёл первым. В режиме auto Claude спрашивает редко. Если у отслеживания написано «нужно обновить», нажмите «Обновить отслеживание».")
+            Text("Когда агент просит разрешение (команда, правка файла), в уведомлении и в строке сессии появляются «Разрешить» и «Отклонить». В сессии, открытой в другом месте, остаётся и собственный вопрос агента — работает тот ответ, что пришёл первым.")
                 .scaledFont(.caption)
                 .foregroundStyle(Design.Base.secondary.color)
                 .fixedSize(horizontal: false, vertical: true)
         } header: {
-            Text("Сессии Claude Code")
+            Text("Сессии агентов")
         } footer: {
-            Footnote(text: String(localized: "Записи отслеживания добавляются в ~/.claude/settings.json (остальные настройки не трогаются, перед изменением рядом сохраняется копия). Они записывают состояние каждой сессии Claude Code на этом Mac — в Терминале, в приложении Claude, фоновых — чтобы AI Hub Bar показывал их в панели."))
+            if hasClaude { Footnote(text: String(localized: "Записи отслеживания добавляются в ~/.claude/settings.json (остальные настройки не трогаются, перед изменением рядом сохраняется копия). Они записывают состояние каждой сессии Claude Code на этом Mac — в Терминале, в приложении Claude, фоновых — чтобы AI Hub Bar показывал их в панели.")) }
         }
         .onAppear { hooks.refresh() }
+    }
+
+    @ViewBuilder private var tracking: some View {
+        IconRow("Отслеживание сессий", systemImage: "link") {
+            Text(hooks.status.title)
+                .foregroundStyle(hooks.status == .installed ? .success : hooks.status == .outdated ? .attention : .secondary)
+        }
+        HStack {
+            // «Обновить» only when something is out of date: installed hooks need nothing.
+            if hooks.status != .installed {
+                Button(hooks.status == .notInstalled ? String(localized: "Включить отслеживание") : String(localized: "Обновить отслеживание")) { hooks.install() }
+            }
+            if hooks.status != .notInstalled {
+                Button("Выключить отслеживание") { hooks.uninstall() }
+            }
+        }
+        if let message = hooks.message {
+            Text(message)
+                .scaledFont(.callout)
+                .foregroundStyle(hooks.isError ? .failure : .secondary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
     }
 }
 

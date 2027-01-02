@@ -576,6 +576,181 @@
       }
      ]
     }
+   },
+   {
+    "v": 1,
+    "t": "patch",
+    "id": "46464646464646464646464646464646",
+    "re": null,
+    "at": 1764420000,
+    "b": {
+     "rev": 60,
+     "base": 59,
+     "ops": [
+      {
+       "op": "put",
+       "c": "sessions",
+       "v": {
+        "id": "agy-1",
+        "computer": "C0FFEE00-0000-4000-8000-000000000001",
+        "agent": "other",
+        "agent_id": "antigravity",
+        "project": "ClaudePult",
+        "worktree": null,
+        "state": "waiting",
+        "task": "Почини календарь",
+        "doing": null,
+        "context_percent": null,
+        "changed_files": 0,
+        "started_at": 1764419400,
+        "updated_at": 1764420000,
+        "log_rev": 3,
+        "writable": true,
+        "field": true
+       }
+      }
+     ]
+    }
+   },
+   {
+    "v": 1,
+    "t": "patch",
+    "id": "47474747474747474747474747474747",
+    "re": null,
+    "at": 1764420000,
+    "b": {
+     "rev": 61,
+     "base": 60,
+     "ops": [
+      {
+       "op": "put",
+       "c": "requests",
+       "v": {
+        "id": "req-agy",
+        "session": "agy-1",
+        "computer": "C0FFEE00-0000-4000-8000-000000000001",
+        "agent": "other",
+        "agent_id": "antigravity",
+        "project": "ClaudePult",
+        "tool": "run_command",
+        "summary": "npm test",
+        "created_at": 1764420000,
+        "expires_at": 1764420290
+       }
+      }
+     ]
+    }
+   },
+   {
+    "v": 1,
+    "t": "patch",
+    "id": "48484848484848484848484848484848",
+    "re": null,
+    "at": 1764420000,
+    "b": {
+     "rev": 62,
+     "base": 61,
+     "ops": [
+      {
+       "op": "put",
+       "c": "computers",
+       "v": {
+        "id": "C0FFEE00-0000-4000-8000-000000000001",
+        "name": "Mac mini",
+        "via": "self",
+        "online": true,
+        "agents": {
+         "claude": false,
+         "codex": true,
+         "antigravity": true
+        },
+        "background_allowed": true
+       }
+      }
+     ]
+    }
+   },
+   {
+    "v": 1,
+    "t": "session.start",
+    "id": "49494949494949494949494949494949",
+    "re": null,
+    "at": 1764420000,
+    "b": {
+     "computer": "C0FFEE00-0000-4000-8000-000000000001",
+     "project": "ClaudePult",
+     "agent": "antigravity",
+     "text": "Почини календарь"
+    }
+   },
+   {
+    "v": 1,
+    "t": "session.field",
+    "id": "4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a",
+    "re": null,
+    "at": 1764420000,
+    "b": {
+     "session": "agy-1"
+    }
+   },
+   {
+    "v": 1,
+    "t": "session.field",
+    "id": "4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b",
+    "re": "4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a",
+    "at": 1764420000,
+    "b": {
+     "session": "agy-1",
+     "model": "gemini-3-pro",
+     "effort": "high",
+     "mode": "ask",
+     "models": [
+      {
+       "id": "gemini-3-pro",
+       "title": "Gemini 3 Pro",
+       "efforts": [
+        "low",
+        "high"
+       ]
+      }
+     ],
+     "commands": [],
+     "modes": [
+      "ask"
+     ],
+     "mode_names": [
+      {
+       "id": "ask",
+       "title": "Request review"
+      }
+     ]
+    }
+   },
+   {
+    "v": 1,
+    "t": "session.field",
+    "id": "50505050505050505050505050505050",
+    "re": null,
+    "at": 1764420000,
+    "b": {
+     "session": "6f1d0c4e-9d1b-4f43-8a52-1e4b2c3d4e5f",
+     "models": [],
+     "commands": [
+      {
+       "name": "review",
+       "sign": "$",
+       "about": "Проверить изменения"
+      },
+      {
+       "name": "compact",
+       "sign": "/"
+      }
+     ],
+     "modes": [
+      "default",
+      "plan"
+     ]
+    }
    }
   ],
   "invalid": [
@@ -1088,6 +1263,145 @@
          "inbox": true,
          "stopping": "yes"
         }
+       }
+      ]
+     }
+    }
+   },
+   {
+    "why": "Antigravity as a row's agent",
+    "code": "shape",
+    "envelope": false,
+    "message": {
+     "v": 1,
+     "t": "patch",
+     "id": "4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c",
+     "re": null,
+     "at": 1764420000,
+     "b": {
+      "rev": 63,
+      "base": 62,
+      "ops": [
+       {
+        "op": "put",
+        "c": "sessions",
+        "v": {
+         "id": "agy-1",
+         "computer": "C0FFEE00-0000-4000-8000-000000000001",
+         "agent": "antigravity",
+         "agent_id": "antigravity",
+         "project": "ClaudePult",
+         "worktree": null,
+         "state": "waiting",
+         "task": "Почини календарь",
+         "doing": null,
+         "context_percent": null,
+         "changed_files": 0,
+         "started_at": 1764419400,
+         "updated_at": 1764420000,
+         "log_rev": 3,
+         "writable": true,
+         "field": true
+        }
+       }
+      ]
+     }
+    }
+   },
+   {
+    "why": "an empty agent_id",
+    "code": "shape",
+    "envelope": false,
+    "message": {
+     "v": 1,
+     "t": "patch",
+     "id": "4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d",
+     "re": null,
+     "at": 1764420000,
+     "b": {
+      "rev": 64,
+      "base": 63,
+      "ops": [
+       {
+        "op": "put",
+        "c": "sessions",
+        "v": {
+         "id": "agy-1",
+         "computer": "C0FFEE00-0000-4000-8000-000000000001",
+         "agent": "other",
+         "agent_id": "",
+         "project": "ClaudePult",
+         "worktree": null,
+         "state": "waiting",
+         "task": "Почини календарь",
+         "doing": null,
+         "context_percent": null,
+         "changed_files": 0,
+         "started_at": 1764419400,
+         "updated_at": 1764420000,
+         "log_rev": 3,
+         "writable": true,
+         "field": true
+        }
+       }
+      ]
+     }
+    }
+   },
+   {
+    "why": "a background task of Antigravity",
+    "code": "shape",
+    "envelope": false,
+    "message": {
+     "v": 1,
+     "t": "task.start",
+     "id": "4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e",
+     "re": null,
+     "at": 1764420000,
+     "b": {
+      "computer": "C0FFEE00-0000-4000-8000-000000000001",
+      "project": "ClaudePult",
+      "agent": "antigravity",
+      "text": "Почини календарь"
+     }
+    }
+   },
+   {
+    "why": "a mode's name without its id",
+    "code": "shape",
+    "envelope": false,
+    "message": {
+     "v": 1,
+     "t": "session.field",
+     "id": "4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f",
+     "re": null,
+     "at": 1764420000,
+     "b": {
+      "session": "agy-1",
+      "mode_names": [
+       {
+        "title": "Request review"
+       }
+      ]
+     }
+    }
+   },
+   {
+    "why": "a command with an unknown sign",
+    "code": "shape",
+    "envelope": false,
+    "message": {
+     "v": 1,
+     "t": "session.field",
+     "id": "5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d",
+     "re": null,
+     "at": 1764420000,
+     "b": {
+      "session": "6f1d0c4e-9d1b-4f43-8a52-1e4b2c3d4e5f",
+      "commands": [
+       {
+        "name": "review",
+        "sign": "!"
        }
       ]
      }

@@ -4,6 +4,7 @@ import SwiftUI
 /// project there, the agent and the first message. A session that computer's AI Hub Bar runs, written to from any device.
 struct NewSessionView: View {
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.openSettingsPage) private var openSettings
     @Environment(AppSettings.self) private var settings
     @Environment(ProjectStore.self) private var store
     @Environment(AIServiceStore.self) private var services
@@ -79,12 +80,10 @@ struct NewSessionView: View {
 
     private var agents: [AgentKind] {
         if computer.isEmpty {
-            // Antigravity on this Mac only: another computer's hub doesn't start it yet.
-            let installed = [AgentKind.claudeCode, .codex, .antigravity].filter { services.agents[$0] != nil }
-            return installed.isEmpty ? [.claudeCode] : installed
+            return AgentKind.conversational.filter { services.agents[$0] != nil }
         }
         guard let there = links.computer(computer) else { return [] }
-        return (there.hasClaude ? [.claudeCode] : []) + (there.hasCodex ? [.codex] : [])
+        return (there.hasClaude ? [.claudeCode] : []) + (there.hasCodex ? [.codex] : []) + (there.hasAntigravity ? [.antigravity] : [])
     }
 
     private var task: String { text.trimmingCharacters(in: .whitespacesAndNewlines) }
@@ -131,7 +130,9 @@ struct NewSessionView: View {
 
     private func pick() {
         picked = places.first?.id
-        if !agents.contains(agent) { agent = agents.first ?? .claudeCode }
+        // The last one started with, where it is there.
+        let last = settings.quickPrompt.lastSessionAgent
+        if let last, agents.contains(last) { agent = last } else if !agents.contains(agent) { agent = agents.first ?? .claudeCode }
     }
 
     private var computerPart: some View {
@@ -228,6 +229,16 @@ struct NewSessionView: View {
             .fixedSize()
         } else if let only = agents.first {
             Text(verbatim: only.title).scaledFont(size: 12, weight: .semibold).foregroundStyle(Design.Base.secondary.color)
+        } else if computer.isEmpty, services.hasScanned {
+            HStack(spacing: 10) {
+                Text("На этом Mac нет Claude Code, Codex или Antigravity. Сессии нужен любой из них.")
+                    .scaledFont(size: 12).foregroundStyle(Design.Base.secondary.color)
+                    .fixedSize(horizontal: false, vertical: true)
+                Button("Сервисы AI…") {
+                    dismiss()
+                    openSettings(.service(.claude))
+                }
+            }
         }
     }
 
@@ -295,7 +306,7 @@ struct NewSessionView: View {
                 }
                 return
             }
-            switch await links.startSession(on: computer, project: picked, agent: agent == .codex ? "codex" : "claude",
+            switch await links.startSession(on: computer, project: picked, agent: agent.rawValue,
                                             text: task, whenLimit: whenLimit) {
             case let .started(id): opened(id)
             case let .question(_, asked): question = asked
@@ -306,6 +317,7 @@ struct NewSessionView: View {
 
     /// The window closes; the conversation opens once the session's row comes (`MainSessionsView.openAsked`).
     private func opened(_ id: String?) {
+        settings.quickPrompt.lastSessionAgent = agent
         MainRoute.shared.conversation = id
         dismiss()
     }

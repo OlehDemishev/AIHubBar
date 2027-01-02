@@ -8,7 +8,7 @@ enum NotchEventKind: String, Codable, CaseIterable, Sendable {
     var title: String {
         switch self {
         case .request: String(localized: "Запросы разрешений")
-        case .waiting: String(localized: "Claude ждёт ответа")
+        case .waiting: String(localized: "Агент ждёт ответа")
         case .done: String(localized: "Сессия закончила")
         case .background: NotificationKind.background.title
         case .limits: NotificationKind.limits.title

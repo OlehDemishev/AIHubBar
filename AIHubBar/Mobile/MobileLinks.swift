@@ -31,7 +31,7 @@ extension Mobile {
                 return ApprovalRequest(
                     id: id, sessionID: session, project: item["project"]?.string, tool: item["tool"]?.string ?? "?",
                     summary: item["summary"]?.string ?? "", created: Double(created), pid: nil,
-                    agent: item["agent"]?.string, machineID: machine.id, questions: there ? nil : questions,
+                    agent: item["agent_id"]?.string ?? item["agent"]?.string, machineID: machine.id, questions: there ? nil : questions,
                     plan: there ? nil : plan, thereOnly: there)
             }
             .sorted { $0.created < $1.created }
@@ -48,7 +48,8 @@ extension Mobile {
         }
         var file: [String: Any] = [
             "session_id": id, "cwd": "", "state": state, "updated_at": iso(updated),
-            "agent": AgentKind(rawValue: item["agent"]?.string ?? "claude")?.rawValue ?? AgentKind.claudeCode.rawValue,
+            "agent": [item["agent_id"], item["agent"]].compactMap { $0?.string.flatMap(AgentKind.init(rawValue:)) }.first?.rawValue
+                ?? AgentKind.claudeCode.rawValue,
         ]
         if let project = item["project"]?.string { file["project"] = project }
         if let started = item["started_at"]?.safeInteger { file["started_at"] = iso(started) }
@@ -709,6 +710,10 @@ final class MobileLinks {
             item["id"]?.string.map { HostedField.Model(id: $0, resolved: nil, title: item["title"]?.string ?? $0, about: "",
                                                        efforts: (item["efforts"]?.array ?? []).compactMap(\.string)) }
         }
+        field.sign = b["commands"]?.array?.first?.object?["sign"]?.string ?? "/"
+        for name in (b["mode_names"]?.array ?? []).compactMap(\.object) {
+            if let id = name["id"]?.string, let title = name["title"]?.string { field.modeNames[id] = title }
+        }
         field.commands = (b["commands"]?.array ?? []).compactMap(\.object).compactMap { item in
             item["name"]?.string.map { HostedField.Command(id: $0, about: item["about"]?.string ?? "", hint: item["hint"]?.string ?? "") }
         }
@@ -794,7 +799,7 @@ final class MobileLinks {
         return refusal
     }
 
-    /// `session.start` there: a Claude Code or Codex session its AI Hub Bar runs, with the first message; `.started` carries the
+    /// `session.start` there: a session its AI Hub Bar runs, with the first message; `.started` carries the
     /// session's id. Its limit question comes back as `.question`, answered by sending again with `whenLimit`.
     func startSession(on pairing: String, project key: String, agent: String = "claude", text: String, whenLimit: String? = nil) async -> Mobile.TaskAnswer {
         guard let client, let record = records[pairing], let computer = computer(pairing), let id = computer.computerID else {

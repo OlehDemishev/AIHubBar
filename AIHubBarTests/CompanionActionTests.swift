@@ -405,7 +405,7 @@ import Testing
         #expect(go("start_session", "ClaudePult", "  ") == .success(.startSession(project: "ClaudePult", text: nil)))
         #expect(go("start_session", "ClaudePult", "Update the dependencies") == .success(.startSession(project: "ClaudePult", text: "Update the dependencies")))
         #expect(go("start_session", "Nowhere") == .failure(.noProject("Nowhere")))
-        #expect(CompanionAction.startSession(project: "ClaudePult", text: "Update").question == "Начинаю сессию Claude Code в ClaudePult: Update. Да?")
+        #expect(CompanionAction.startSession(project: "ClaudePult", text: "Update").question == "Начинаю сессию в ClaudePult: Update. Да?")
         // The prompt names each only when the Mac has it.
         let bare = CompanionTalk.prompt(question: "q", history: [], work: nil, name: "Lumen", language: "ru", nonce: "n", acts: Self.known).system
         #expect(!bare.contains(#""switch""#) && !bare.contains("keep_awake") && !bare.contains("start_session") && bare.contains("open_terminal"))

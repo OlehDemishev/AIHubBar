@@ -306,11 +306,15 @@ enum SessionTranscript {
     private static func codexParts(_ payload: [String: Any]) -> [Part] {
         switch payload["type"] as? String {
         case "message":
-            let text = (payload["content"] as? [[String: Any]] ?? []).compactMap { $0["text"] as? String }
+            let content = payload["content"] as? [[String: Any]] ?? []
+            // A picture stands between two texts of its own.
+            let text = content.compactMap { $0["text"] as? String }.filter { !$0.hasPrefix("<image ") && $0 != "</image>" }
                 .joined(separator: "\n").trimmingCharacters(in: .whitespacesAndNewlines)
-            guard !text.isEmpty else { return [] }
+            let pictures = content.count { $0["type"] as? String == "input_image" }
+            let shown = Array(repeating: Part(kind: .user, text: String(localized: "[изображение]")), count: pictures)
+            guard !text.isEmpty else { return payload["role"] as? String == "user" ? shown : [] }
             switch payload["role"] as? String {
-            case "assistant": return [Part(kind: .assistant, text: text)]
+            case "assistant": return [Part(kind: .assistant, text: between(text, "<proposed_plan>", "</proposed_plan>") ?? text)]
             case "user":
                 // Codex puts its environment and the project's instructions in the conversation as the person's text.
                 let added = ["<environment_context>", "<user_instructions>", "<permissions", "# AGENTS.md"]
@@ -320,7 +324,7 @@ enum SessionTranscript {
                     let rest = text.dropFirst(SessionInbox.prefix.count).trimmingCharacters(in: .whitespacesAndNewlines)
                     if !rest.isEmpty { return [Part(kind: .user, text: rest, via: .hub)] }
                 }
-                return [Part(kind: .user, text: text)]
+                return [Part(kind: .user, text: text)] + shown
             default: return [] // developer: Codex's own instructions
             }
         case "function_call", "local_shell_call":
@@ -331,6 +335,9 @@ enum SessionTranscript {
             return [Part(kind: .tool, text: toolInput(arguments), tool: name, call: payload["call_id"] as? String)]
         case "custom_tool_call":
             let input = payload["input"] as? String ?? ""
+            if payload["name"] as? String == "exec", let step = CodexScript.read(input) {
+                return [Part(kind: .tool, text: step.text, tool: step.tool, call: payload["call_id"] as? String, diffs: step.diffs)]
+            }
             // apply_patch's input is the whole patch: its first file line says what it is about.
             let line = input.split(separator: "\n").first { $0.hasPrefix("*** ") && !$0.hasPrefix("*** Begin") }
             return [Part(kind: .tool, text: line.map(String.init) ?? input, tool: payload["name"] as? String ?? "tool",
@@ -340,7 +347,7 @@ enum SessionTranscript {
             let output = payload["output"]
             let parts = (output as? [[String: Any]])?.compactMap { $0["text"] as? String }
             let text = (output as? String).map(codexOutput) ?? ((output as? [String: Any])?["output"] as? String)
-                ?? parts?.joined().trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+                ?? parts.map { CodexScript.output($0).joined().trimmingCharacters(in: .whitespacesAndNewlines) } ?? ""
             return [Part(kind: .result, text: text, call: payload["call_id"] as? String)]
         default:
             return [] // reasoning is not shown
@@ -361,14 +368,19 @@ enum SessionTranscript {
         switch record["type"] as? String {
         case "USER_INPUT":
             // Around the person's text agy writes the time and what was changed in its settings.
-            let text = between(content, "<USER_REQUEST>", "</USER_REQUEST>") ?? content
-            return text.isEmpty ? [] : [Part(kind: .user, text: text)]
+            var text = between(content, "<USER_REQUEST>", "</USER_REQUEST>") ?? content
+            // Its planning mode puts this before what was written.
+            if text.hasPrefix("/plan ") { text = String(text.dropFirst(6)) }
+            let pictures = content.firstMatch(of: /The user has uploaded (\d+) image/).flatMap { Int($0.output.1) } ?? 0
+            return (text.isEmpty ? [] : [Part(kind: .user, text: text)])
+                + Array(repeating: Part(kind: .user, text: String(localized: "[изображение]")), count: min(pictures, 20))
         case "PLANNER_RESPONSE":
             // Its thinking is not shown.
             var parts = content.isEmpty ? [] : [Part(kind: .assistant, text: content)]
             for call in record["tool_calls"] as? [[String: Any]] ?? [] {
                 let name = call["name"] as? String ?? "tool"
-                parts.append(Part(kind: .tool, text: antigravityInput(call["args"] as? [String: Any] ?? [:]), tool: name))
+                let args = call["args"] as? [String: Any] ?? [:]
+                parts.append(Part(kind: .tool, text: antigravityInput(args), tool: name, diffs: StepDiff.of(antigravity: name, args)))
             }
             return parts
         case "GENERIC":

@@ -65,7 +65,7 @@ struct SessionTranscriptTests {
         #expect(lines[3].text == "*** Add File: README.md")
         #expect(lines[4].text == "Success.")
         #expect(lines[5].text == "Added README.md.")
-        #expect(lines[6].text == "Script completed\nOutput:\n1")
+        #expect(lines[6].text == "1")
     }
 
     /// Nothing is cut: a long text goes on in the next lines, and its pieces put together give it back.

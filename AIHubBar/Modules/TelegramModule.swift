@@ -63,7 +63,7 @@ struct TelegramBotSection: View {
                           : String(localized: "Только один Mac читает сообщения бота; уведомления присылают все"))
             }
             Toggle("Запросы разрешений в этот бот", systemImage: "hand.raised", isOn: $settings.telegramApprovals)
-                .help("Когда Claude просит разрешение, бот присылает запрос с кнопками «Разрешить», «Отклонить», «Подробнее»")
+                .help("Когда агент просит разрешение, бот присылает запрос с кнопками «Разрешить», «Отклонить», «Подробнее»")
             if bot.usesSharedBot, settings.telegramApprovals {
                 Toggle("Ответы на запросы через общий бот", systemImage: "lock.open", isOn: Binding(
                     get: { settings.telegramBot.answersOverShared == true },

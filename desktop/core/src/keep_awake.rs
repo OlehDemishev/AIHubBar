@@ -154,7 +154,7 @@ pub fn status(reason: Option<&Reason>, now: DateTime<Utc>, s: &Strings) -> Strin
         None => s.t("Компьютер засыпает как обычно").to_owned(),
         Some(Reason::Manual(None)) => s.t("держу до выключения").to_owned(),
         Some(Reason::Manual(Some(until))) => s.format("держу ещё %lld мин", &[&((*until - now).num_minutes().max(1)).to_string()]),
-        Some(Reason::Claude) => s.t("держу: работает Claude").to_owned(),
+        Some(Reason::Claude) => s.t("держу: работает агент").to_owned(),
         Some(Reason::Device) => s.t("держу: подключён телефон или другой компьютер").to_owned(),
         Some(Reason::Tasks) => s.t("держу: идут фоновые задачи").to_owned(),
         Some(Reason::Power) => s.t("держу: подключено питание").to_owned(),

@@ -2,13 +2,14 @@ import AppKit
 import SwiftUI
 import UniformTypeIdentifiers
 
-/// The full field's parts for a Claude Code session this Mac runs (docs/specs/SPEC-session-window.md, stage 5): what
+/// The full field's parts for a session this Mac runs (docs/specs/SPEC-session-window.md, stage 5): what
 /// waits in line, the pictures to send, the menu of «/» and «@», and the model, the effort and the mode.
 
-/// Messages written while Claude answers: each can go now, be changed or removed.
+/// Messages written while the agent answers: each can go now, be changed or removed.
 struct ComposerQueue: View {
     let messages: [HostedQueued]
     let answering: Bool
+    var agent = AgentKind.claudeCode.assistant
     var send: (HostedQueued) -> Void
     var edit: (HostedQueued) -> Void
     var remove: (HostedQueued) -> Void
@@ -16,7 +17,7 @@ struct ComposerQueue: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             Rectangle().fill(Design.Base.separator.color).frame(height: 1)
-            Text(answering ? "Уйдёт по очереди, когда Claude закончит ответ" : "Ждёт вас: ответ был остановлен")
+            Text(answering ? "Уйдёт по очереди, когда \(agent) закончит ответ" : "Ждёт вас: ответ был остановлен")
                 .scaledFont(size: 11.5, weight: .medium).foregroundStyle(Design.Base.secondary.color)
                 .padding(.horizontal, 20)
             ForEach(messages) { message in
@@ -29,7 +30,7 @@ struct ComposerQueue: View {
                     Text(verbatim: message.text).scaledFont(size: 12.5).lineLimit(2).help(message.text)
                         .frame(maxWidth: .infinity, alignment: .leading)
                     Button("Отправить сейчас") { send(message) }
-                        .help("Claude прочтёт это после текущего шага")
+                        .help("\(agent) прочтёт это после текущего шага")
                     Button("Изменить") { edit(message) }
                     Button { remove(message) } label: { Image(systemName: "xmark").accessibilityLabel(Text("Убрать")) }
                         .help("Убрать")
@@ -123,6 +124,7 @@ struct ComposerMenu: View {
 struct ComposerChoices: View {
     let field: HostedField
     var modes = HostedField.modes
+    var agent = AgentKind.claudeCode.assistant
     var choose: (HostedSessions.FieldChoice) -> Void
 
     var body: some View {
@@ -133,7 +135,7 @@ struct ComposerChoices: View {
                 }
             }
             if let efforts = field.current?.efforts, !efforts.isEmpty {
-                menu(field.effort.map(HostedField.effortTitle) ?? String(localized: "Усилие"), help: String(localized: "Сколько Claude думает над ответом")) {
+                menu(field.effort.map(HostedField.effortTitle) ?? String(localized: "Усилие"), help: String(localized: "Сколько \(agent) думает над ответом")) {
                     ForEach(efforts, id: \.self) { effort in
                         item(HostedField.effortTitle(effort), on: effort == field.effort) { choose(.effort(effort)) }
                     }
@@ -141,7 +143,7 @@ struct ComposerChoices: View {
             }
         }
         if let mode = field.mode {
-            menu(HostedField.modeTitle(mode), help: String(localized: "Что Claude делает без вопросов")) {
+            menu(field.modeNames[mode] ?? HostedField.modeTitle(mode), help: String(localized: "Что \(agent) делает без вопросов")) {
                 ForEach(modes, id: \.self) { item in
                     self.item(HostedField.modeTitle(item), on: item == mode) { choose(.mode(item)) }
                 }
@@ -163,9 +165,10 @@ struct ComposerChoices: View {
     }
 }
 
-/// What Claude is writing now, under the conversation, until its transcript has it.
+/// What the agent is writing now, under the conversation, until its transcript has it.
 struct ConversationWriting: View {
     let text: String
+    var agent = AgentKind.claudeCode.assistant
 
     /// Nil once the conversation shows it: the newest lines have what was written.
     static func shown(_ text: String?, entries: [SessionTranscript.Entry]) -> String? {
@@ -178,7 +181,7 @@ struct ConversationWriting: View {
         Text(MarkdownText.attributed(text))
             .scaledFont(size: 13.5)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .accessibilityLabel(Text("Claude пишет: \(text)"))
+            .accessibilityLabel(Text("\(agent) пишет: \(text)"))
     }
 }
 

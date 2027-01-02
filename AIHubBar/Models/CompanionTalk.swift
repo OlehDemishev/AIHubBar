@@ -306,7 +306,7 @@ enum CompanionTalk {
             "keep_awake" — keep the Mac from sleeping: "target" is the number of minutes they named, "forever" when \
             they named no time, or "off" to let it sleep again («не засыпай час» → "60", «можно спать» → "off");\u{20}
             """ : "") + (known?.hostsSessions == true ? """
-            "start_session" — start a new Claude Code session in one of their projects, run by the app: "target" is the \
+            "start_session" — start a new agent session in one of their projects, run by the app: "target" is the \
             project's name as in the list, "task" is the first message if their phrase gives one, else an empty string \
             («начни сессию в Cantero», «открой новую сессию в AIHubBar и попроси обновить зависимости») — not for \
             background work, which is start_task;\u{20}

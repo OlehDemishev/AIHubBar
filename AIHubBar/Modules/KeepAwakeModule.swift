@@ -9,7 +9,7 @@ extension ModuleDefinition {
         group: .mac,
         symbol: "cup.and.saucer",
         title: String(localized: "Не спать"),
-        summary: String(localized: "Mac не засыпает, пока работает Claude, на время, при подключённом питании или мониторе, пока открыты выбранные приложения."),
+        summary: String(localized: "Mac не засыпает, пока работает агент, на время, при подключённом питании или мониторе, пока открыты выбранные приложения."),
         tagline: String(localized: "Mac не засыпает по правилам"),
         isMacTool: true,
         places: [.panel, .menuBar],
@@ -45,7 +45,7 @@ struct KeepAwakeSection: View {
     var body: some View {
         @Bindable var settings = settings
         Section {
-            Toggle("Пока работает Claude (сессия или фоновая задача)", systemImage: "sparkles", isOn: $settings.keepAwakeRules.whileClaudeWorks)
+            Toggle("Пока работает агент (сессия или фоновая задача)", systemImage: "sparkles", isOn: $settings.keepAwakeRules.whileClaudeWorks)
             if MobileFeature.isOn {
                 Toggle(Availability.phoneApp ? String(localized: "Пока подключён другой компьютер или телефон или идут задачи")
                                              : String(localized: "Пока подключён другой компьютер или идут задачи"),
@@ -168,7 +168,7 @@ struct SessionsKeepAwakeSection: View {
     var body: some View {
         if modes.isWithdrawn(.keepAwake) {
             Section {
-                Toggle("Пока работает Claude (сессия или фоновая задача)", systemImage: "sparkles", isOn: Binding(
+                Toggle("Пока работает агент (сессия или фоновая задача)", systemImage: "sparkles", isOn: Binding(
                     get: { settings.awakeWhileClaudeWorks ?? false },
                     set: { on in
                         settings.awakeWhileClaudeWorks = on

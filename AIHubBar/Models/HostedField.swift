@@ -1,7 +1,7 @@
 import Foundation
 
-/// What the full field of a Claude Code session AI Hub Bar runs offers (docs/specs/SPEC-session-window.md, stage 5), as
-/// Claude Code itself lists it. Checked live against Claude Code 2.1.358 on 2027-01-02: `control_request` `initialize`
+/// What the full field of a session AI Hub Bar runs offers (docs/specs/SPEC-session-window.md, stage 5), as the agent
+/// itself lists it; Codex's and Antigravity's are read by `CodexAppServer` and `AntigravityACP`. Claude Code's: Checked live against Claude Code 2.1.358 on 2027-01-02: `control_request` `initialize`
 /// answers `commands`, `models` and `current_permission_mode` and costs no message; `set_model`, `set_permission_mode`
 /// and `apply_flag_settings` (`effortLevel`) change the session and no settings file; `get_settings` answers `applied`.
 struct HostedField: Equatable, Sendable {
@@ -26,6 +26,10 @@ struct HostedField: Equatable, Sendable {
     var model: String?
     var effort: String?
     var mode: String?
+    /// What a command starts with: «/», Codex's skills «$».
+    var sign = "/"
+    /// A linked computer's own words for a mode this app has none for.
+    var modeNames: [String: String] = [:]
 
     /// The modes offered here. One that lets everything through is never turned on from AI Hub Bar.
     static let modes = ["default", "acceptEdits", "plan"]
@@ -42,6 +46,10 @@ struct HostedField: Equatable, Sendable {
         case "acceptEdits": String(localized: "Правки без вопросов")
         case "plan": String(localized: "Только план")
         case "bypassPermissions": String(localized: "Всё без вопросов")
+        // Codex that asks nothing and is refused what its sandbox forbids.
+        case "never": String(localized: "Без вопросов, в песочнице")
+        // Antigravity's own.
+        case "auto": String(localized: "Решает сам")
         default: mode
         }
     }
@@ -116,14 +124,14 @@ struct HostedField: Equatable, Sendable {
 
     /// What is being typed that a menu can finish.
     enum Typing: Equatable {
-        /// «/» and the start of a command, alone in the field.
+        /// «/» (Codex: «$») and the start of a command, alone in the field.
         case command(String)
         /// «@» and a part of a file's path, at the text's end.
         case file(String)
     }
 
-    static func typing(_ text: String) -> Typing? {
-        if text.hasPrefix("/"), !text.contains(where: \.isWhitespace) { return .command(String(text.dropFirst())) }
+    static func typing(_ text: String, sign: String = "/") -> Typing? {
+        if text.hasPrefix(sign), !text.contains(where: \.isWhitespace) { return .command(String(text.dropFirst())) }
         guard let word = text.split(omittingEmptySubsequences: false, whereSeparator: \.isWhitespace).last, word.first == "@" else { return nil }
         return .file(String(word.dropFirst()))
     }

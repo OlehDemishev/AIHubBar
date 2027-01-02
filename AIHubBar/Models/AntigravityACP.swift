@@ -54,8 +54,50 @@ enum AntigravityACP {
         CodexAppServer.request(id, "session/set_model", ["sessionId": session, "modelId": model])
     }
 
-    static func prompt(_ id: Int, session: String, text: String) -> Data {
-        CodexAppServer.request(id, "session/prompt", ["sessionId": session, "prompt": [["type": "text", "text": text]]])
+    /// The model, the thinking or the mode (`config` — agy's name of the option); answered with every option as it is now.
+    static func setOption(_ id: Int, session: String, config: String, value: String) -> Data {
+        CodexAppServer.request(id, "session/set_config_option", ["sessionId": session, "configId": config, "value": value])
+    }
+
+    static func prompt(_ id: Int, session: String, text: String, pictures: [(type: String, data: Data)] = []) -> Data {
+        let input: [[String: Any]] = (text.isEmpty ? [] : [["type": "text", "text": text]])
+            + pictures.map { ["type": "image", "mimeType": $0.type, "data": $0.data.base64EncodedString()] }
+        return CodexAppServer.request(id, "session/prompt", ["sessionId": session, "prompt": input])
+    }
+
+    // MARK: The field (HostedField), checked live against agy 1.6.7 on 2027-01-02
+
+    /// Claude Code's name of a mode, as the field has it; agy's own «auto» stays as it is.
+    static func mode(_ id: String) -> String { id == "accept-edits" ? "acceptEdits" : id }
+    static func modeValue(_ mode: String) -> String { mode == "acceptEdits" ? "accept-edits" : mode }
+
+    /// The options of `session/new`, `session/load` or `session/set_config_option`: the models, and the thinking levels of
+    /// the chosen one.
+    static func options(_ result: Data?) -> Options? {
+        guard let result, let object = (try? JSONSerialization.jsonObject(with: result)) as? [String: Any] else { return nil }
+        return options(object)
+    }
+
+    struct Options: Equatable, Sendable {
+        var models: [HostedField.Model]
+        var model: String?
+        var effort: String?
+        var mode: String?
+    }
+
+    private static func options(_ object: [String: Any]) -> Options? {
+        guard let list = object["configOptions"] as? [[String: Any]] else { return nil }
+        func option(_ id: String) -> [String: Any]? { list.first { $0["id"] as? String == id } }
+        func values(_ option: [String: Any]?) -> [[String: Any]] { option?["options"] as? [[String: Any]] ?? [] }
+        let model = option("model")?["currentValue"] as? String
+        let efforts = values(option("thought_level")).compactMap { $0["value"] as? String }
+        let models = values(option("model")).compactMap { item -> HostedField.Model? in
+            guard let id = item["value"] as? String else { return nil }
+            return HostedField.Model(id: id, resolved: nil, title: item["name"] as? String ?? id, about: item["description"] as? String ?? "",
+                                     efforts: id == model ? efforts : [])
+        }
+        return Options(models: models, model: model, effort: option("thought_level")?["currentValue"] as? String,
+                       mode: (option("mode")?["currentValue"] as? String).map(mode))
     }
 
     static func cancel(session: String) -> Data {
@@ -132,6 +174,13 @@ enum AntigravityACP {
         case unsupported(id: RequestID, method: String)
         /// What agy does now, for the session's row.
         case action(tool: String, target: String)
+        case options(Options)
+        case mode(String)
+        case commands([HostedField.Command])
+        /// A piece of what agy is writing; `item` — the text it belongs to.
+        case text(item: String, String)
+        /// A plan it wrote and asks to approve: the turn ends after it.
+        case plan(String)
         case other
     }
 
@@ -226,9 +275,28 @@ enum AntigravityACP {
     }
 
     private static func update(_ update: [String: Any]) -> Event {
-        guard update["sessionUpdate"] as? String == "tool_call" else { return .other }
-        let (tool, summary) = shown(update)
-        return .action(tool: tool, target: summary)
+        switch update["sessionUpdate"] as? String {
+        case "tool_call":
+            let args = update["args"] as? [String: Any] ?? update["rawInput"] as? [String: Any]
+            if (args?["ArtifactMetadata"] as? [String: Any])?["RequestFeedback"] as? Bool == true, let text = args?["Content"] as? String {
+                return .plan(text)
+            }
+            let (tool, summary) = shown(update)
+            return .action(tool: tool, target: summary)
+        case "agent_message_chunk":
+            guard let text = (update["content"] as? [String: Any])?["text"] as? String else { return .other }
+            return .text(item: update["messageId"] as? String ?? "", text)
+        case "config_option_update": return options(update).map { .options($0) } ?? .other
+        case "current_mode_update": return (update["currentModeId"] as? String).map { .mode(mode($0)) } ?? .other
+        case "available_commands_update":
+            return .commands((update["availableCommands"] as? [[String: Any]] ?? []).compactMap { command in
+                (command["name"] as? String).map {
+                    HostedField.Command(id: $0, about: command["description"] as? String ?? "",
+                                        hint: (command["input"] as? [String: Any])?["hint"] as? String ?? "")
+                }
+            })
+        default: return .other
+        }
     }
 
     /// The session a `session/new` result names.

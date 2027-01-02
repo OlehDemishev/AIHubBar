@@ -57,6 +57,7 @@ struct ReadinessSection: View {
     @Environment(NotificationPermission.self) private var notifications
     @Environment(LoginItemController.self) private var loginItem
     @Environment(AppSettings.self) private var settings
+    @Environment(\.openSettingsPage) private var openSettings
     /// In «Помощь» a Mac with nothing left to do gets one line instead of four rows.
     var collapsesWhenReady = false
     @State private var expanded = false
@@ -116,7 +117,7 @@ struct ReadinessSection: View {
 
     private func perform(_ action: ReadinessItem.Action) {
         switch action {
-        case .installClaude: ClaudeSignIn.openInstallPage()
+        case .chooseService: openSettings(.service(.claude))
         case .signInClaude: ClaudeSignIn.start(usage: usage, claudePath: settings.claudePath)
         case .installHooks, .updateHooks: hooks.install()
         case .allowNotifications: notifications.request()

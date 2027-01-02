@@ -745,7 +745,7 @@ final class AppContainer {
                 guard let computer = remoteMachines.computerIDs[machine.id] else { return nil }
                 return links.links.first { $0.computer.caseInsensitiveCompare(computer) == .orderedSame }?.id
             }
-            companion.readKnown = { [store, modes, runs, sessions, links, settings, hosted, remoteMachines] in
+            companion.readKnown = { [store, modes, runs, sessions, links, settings, hosted, remoteMachines, services] in
                 var known = CompanionAction.Known()
                 known.projects = store.projects.map(\.name)
                 known.profiles = modes.modes.map { .init(id: $0.id, name: $0.name) }
@@ -755,7 +755,7 @@ final class AppContainer {
                 known.switches = CompanionAction.Switch.offered(tiles: QuickToggle.available(installed: modes.activeModules),
                                                                  macTools: !modes.isWithdrawn(.toggles))
                 known.keepsAwake = modes.isOn(.keepAwake)
-                known.hostsSessions = AgentLocator.detect("claude") != nil
+                known.hostsSessions = AgentKind.conversational.contains { services.agents[$0] != nil }
                 known.sessions = sessions.items
                     .filter { $0.state != .ended && (settings.companion.otherComputers || $0.session.machine == nil) }
                     .map { .init(id: $0.id, name: $0.session.placeTitle) }
@@ -810,7 +810,7 @@ final class AppContainer {
                 known.notReady = notReady
                 return known
             }
-            companion.act = { [store, modes, runs, launcher, requests, companion, sessions, links, quickPrompt, hosted, quickTools, keepAwake, remoteMachines] action in
+            companion.act = { [store, modes, runs, launcher, requests, companion, sessions, links, quickPrompt, hosted, quickTools, keepAwake, remoteMachines, services, settings] action in
                 switch action {
                 case .setSwitch(let which, let on):
                     let tile: QuickToggle = switch which {
@@ -841,7 +841,10 @@ final class AppContainer {
                     }
                     Task { @MainActor in
                         do {
-                            let id = try await hosted.start(.claudeCode, folder: project.path, project: project.name, text: text)
+                            // The one the last session was started with, else the first there is.
+                            let here = AgentKind.conversational.filter { services.agents[$0] != nil }
+                            let agent = settings.quickPrompt.lastSessionAgent.flatMap { here.contains($0) ? $0 : nil } ?? here.first ?? .claudeCode
+                            let id = try await hosted.start(agent, folder: project.path, project: project.name, text: text)
                             companion.report(String(localized: "Сессия в \(name) начата."))
                             // Its window comes forward once the list has it.
                             try? await Task.sleep(for: .seconds(1))

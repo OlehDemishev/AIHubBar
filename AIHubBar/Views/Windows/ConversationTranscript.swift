@@ -28,7 +28,7 @@ struct ConversationTranscript: View {
                             .id(block.id)
                     }
                     if let writing {
-                        ConversationWriting(text: writing).padding(.leading, ConversationBlockRow.margin(scale) + 16).padding(.top, 10)
+                        ConversationWriting(text: writing, agent: agent).padding(.leading, ConversationBlockRow.margin(scale) + 16).padding(.top, 10)
                     }
                     // On screen only while the conversation is scrolled to its end.
                     Color.clear.frame(height: 18).id(Self.end)
